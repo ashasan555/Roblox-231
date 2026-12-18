@@ -1,0 +1,8 @@
+# deps / builds
+code/node_modules/
+code/out/
+code/.remotion/
+# os/editor
+.DS_Store
+Thumbs.db
+*.log

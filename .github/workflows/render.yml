@@ -1,0 +1,109 @@
+name: Render animated short
+
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        description: 'Video folder (e.g. 03_roblox_10s, 02_roblox_midnight, 04_roblox_day_house)'
+        required: true
+        default: '03_roblox_10s'
+      size:
+        description: 'Output size'
+        required: true
+        default: 'preview'
+        type: choice
+        options:
+          - preview
+          - full
+      look:
+        description: 'Light (Ricks Clips only; Roblox ignores this)'
+        required: true
+        default: 'lite'
+        type: choice
+        options:
+          - lite
+          - full
+  push:
+    branches: [main]
+    paths:
+      - 'code/src/videos/**'
+      - 'code/public/**'
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: code
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install system deps (ffmpeg + Chrome libs)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg python3 \
+            libnss3 libatk1.0-0t64 libatk-bridge2.0-0t64 libcups2t64 libdrm2 \
+            libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 \
+            libpango-1.0-0 libcairo2 libasound2t64 libxshmfence1 libxfixes3 \
+            libx11-xcb1 libxcb-dri3-0 || \
+          sudo apt-get install -y ffmpeg python3 libnss3 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libpango-1.0-0 libcairo2 libasound2 libxshmfence1
+
+      - name: Install project deps
+        run: npm install
+
+      - name: Install Remotion browser
+        run: npx remotion browser ensure
+
+      - name: Resolve video
+        id: pick
+        env:
+          INPUT_VIDEO: ${{ inputs.video }}
+          INPUT_SIZE: ${{ inputs.size }}
+          INPUT_LOOK: ${{ inputs.look }}
+        run: |
+          # For push runs (no inputs), render the video folder that changed; fall back to 03_roblox_10s
+          VIDEO="$INPUT_VIDEO"
+          if [ -z "$VIDEO" ]; then
+            VIDEO=$(git diff --name-only HEAD~1 HEAD 2>/dev/null | grep -oE 'code/src/videos/[0-9]+_[^/]+' | head -1 | xargs -n1 basename 2>/dev/null || true)
+          fi
+          if [ -z "$VIDEO" ]; then VIDEO="03_roblox_10s"; fi
+          SIZE="$INPUT_SIZE"; [ -z "$SIZE" ] && SIZE="preview"
+          LOOK="$INPUT_LOOK"; [ -z "$LOOK" ] && LOOK="lite"
+          echo "video=$VIDEO" >> $GITHUB_OUTPUT
+          echo "size=$SIZE" >> $GITHUB_OUTPUT
+          echo "look=$LOOK" >> $GITHUB_OUTPUT
+          echo "Rendering video=$VIDEO size=$SIZE look=$LOOK"
+
+      - name: Run checks (gates)
+        env:
+          VIDEO: ${{ steps.pick.outputs.video }}
+        run: npx tsx --tsconfig src/videos/$VIDEO/tsconfig.json src/engine/check/gates.ts
+
+      - name: Render
+        env:
+          VIDEO: ${{ steps.pick.outputs.video }}
+          REMOTION_LOOK: ${{ steps.pick.outputs.look }}
+        run: |
+          mkdir -p out
+          V=$(cat src/videos/$VIDEO/VERSION 2>/dev/null || echo v1)
+          if [ "${{ steps.pick.outputs.size }}" = "full" ]; then COMP=Video; SUF=full; else COMP=Preview; SUF=preview; fi
+          if [[ "$VIDEO" == *roblox* ]]; then
+            F="out/${VIDEO}_${V}_${SUF}.mp4"
+          else
+            F="out/${VIDEO}_${V}_${REMOTION_LOOK}_${SUF}.mp4"
+          fi
+          echo "Rendering $F (composition: $COMP)"
+          npx remotion render src/index.ts $COMP "$F" --codec h264 --crf 18 --timeout=240000 --concurrency=2
+
+      - name: Upload rendered video
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.pick.outputs.video }}-${{ steps.pick.outputs.size }}
+          path: code/out/*.mp4
+          if-no-files-found: error

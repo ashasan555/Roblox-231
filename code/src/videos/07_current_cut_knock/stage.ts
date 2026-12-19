@@ -20,7 +20,7 @@ const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 export const EXT_SHOTS = new Set(['hook', 'price', 'world2', 'empty']);
 export const KITCHEN_SHOTS = new Set(['planted']);
 // All other shots happen in the dark bedroom/hallway interior at ROOM_P = [0, 0, 9]
-export const DOOR_WORLD: [number, number, number] = [1.3, 0, 6.92];
+export const DOOR_WORLD: [number, number, number] = [0.52, 0, 6.88];
 
 export function ROBLOX(f: number): RobloxP[] {
   const t = f / 30;
@@ -98,27 +98,27 @@ export function ROBLOX(f: number): RobloxP[] {
   }
   if (n === 'open') {
     // Door swings open; leo stands right at the doorway smiling
-    P.push({who: 'leo', p: [1.0, 0, 7.65], ry: Math.PI, expr: 'neutral', t, blink: true});
-    P.push({who: 'kid', p: [-0.15, 0, 8.9], ry: 2.6, expr: 'scared', t, blink: false});
+    P.push({who: 'leo', p: [0.52, 0, 7.65], ry: Math.PI, expr: 'neutral', t, blink: true});
+    P.push({who: 'kid', p: [-0.25, 0, 8.7], ry: 2.55, expr: 'scared', t, blink: false});
     return P;
   }
   if (n === 'foot') {
     // Kid shakes, aims torch straight DOWN at the doorway floor
-    P.push({who: 'kid', p: [0.25, 0, 8.9], ry: 2.55, expr: 'scared', nod: 0.42, lean: 0.16, t, blink: false,
+    P.push({who: 'kid', p: [-0.15, 0, 8.55], ry: 2.45, expr: 'scared', nod: 0.42, lean: 0.16, t, blink: false,
       hands: {r: {at: [-0.2, 0.62, 0.36], fingers: [0, -0.5, 1]}, k: 0.95}});
     P.push({who: 'leo', p: [0.95, 0, 7.95], ry: -2.4, expr: 'smile', nod: 0.1, t, blink: true});
     return P;
   }
   if (n === 'twist') {
-    // ONE-PICTURE HORROR TWIST: wet muddy slippers point INSIDE, and tall faceless shadow stands frozen in corner behind them!
+    // ONE-PICTURE HORROR TWIST: wet muddy slippers point INSIDE, and tall faceless shadow stands frozen in corner right behind them!
     const peek = sm(0.0, 0.8, (t % 10));
-    P.push({who: 'kid', p: [-0.55, 0, 8.95], ry: 1.95, expr: 'scared', lean: -0.06, nod: -0.08, t, blink: false});
-    P.push({who: 'leo', p: [0.55, 0, 8.05], ry: -2.2, expr: 'wow', t, blink: false});
-    P.push({who: 'icecream', p: [lerp(1.9, 1.65, peek), 0, 9.25], ry: -1.45, expr: 'blank', lean: 0.14, nod: 0.22, t});
+    P.push({who: 'kid', p: [-0.4, 0, 8.95], ry: 0.45, expr: 'scared', lean: -0.06, nod: -0.08, t, blink: false});
+    P.push({who: 'leo', p: [0.25, 0, 8.65], ry: -0.25, expr: 'wow', t, blink: false});
+    P.push({who: 'icecream', p: [lerp(1.25, 1.05, peek), 0, 8.2], ry: -0.45, expr: 'blank', lean: 0.14, nod: 0.22, t});
     return P;
   }
-  // callback: terrified close-up + faceless silhouette looming in the background
-  P.push({who: 'kid', p: [-0.5, 0, 9.2], ry: 0.15, expr: 'scared', nod: 0.05, t, blink: false});
-  P.push({who: 'icecream', p: [1.55, 0, 9.1], ry: -1.65, expr: 'blank', lean: 0.18, nod: 0.25, t});
+  // callback: terrified close-up + faceless silhouette looming directly behind shoulder
+  P.push({who: 'kid', p: [-0.25, 0, 8.95], ry: 0.12, expr: 'scared', nod: 0.05, t, blink: false});
+  P.push({who: 'icecream', p: [0.75, 0, 8.35], ry: -0.35, expr: 'blank', lean: 0.18, nod: 0.25, t});
   return P;
 }

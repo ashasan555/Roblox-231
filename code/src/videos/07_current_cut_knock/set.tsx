@@ -53,20 +53,20 @@ const FrontDoor: React.FC<{p: [number, number, number]; open: number; shake: num
   <group position={p}>
     {/* dark rainy outside void behind door */}
     <mesh position={[0, 1.05, -0.14]}><boxGeometry args={[0.96, 2.1, 0.04]} /><meshStandardMaterial color="#0b1630" emissive="#1a3466" emissiveIntensity={0.45} /></mesh>
-    {/* door frame */}
-    <mesh position={[-0.5, 1.05, 0]}><boxGeometry args={[0.08, 2.16, 0.14]} /><meshStandardMaterial color="#3b2618" roughness={0.8} /></mesh>
-    <mesh position={[0.5, 1.05, 0]}><boxGeometry args={[0.08, 2.16, 0.14]} /><meshStandardMaterial color="#3b2618" roughness={0.8} /></mesh>
-    <mesh position={[0, 2.12, 0]}><boxGeometry args={[1.08, 0.08, 0.14]} /><meshStandardMaterial color="#3b2618" roughness={0.8} /></mesh>
+    {/* door frame (narrowed cleanly to 0.86m to sit completely clear of window and toy shelf) */}
+    <mesh position={[-0.44, 1.05, 0]}><boxGeometry args={[0.07, 2.16, 0.14]} /><meshStandardMaterial color="#3b2618" roughness={0.8} /></mesh>
+    <mesh position={[0.44, 1.05, 0]}><boxGeometry args={[0.07, 2.16, 0.14]} /><meshStandardMaterial color="#3b2618" roughness={0.8} /></mesh>
+    <mesh position={[0, 2.12, 0]}><boxGeometry args={[0.96, 0.08, 0.14]} /><meshStandardMaterial color="#3b2618" roughness={0.8} /></mesh>
     {/* hinged leaf */}
-    <group position={[-0.46, 0, shake * 0.015]} rotation={[0, open * 1.15, 0]}>
-      <mesh position={[0.46, 1.03, 0]} castShadow receiveShadow><boxGeometry args={[0.92, 2.02, 0.06]} /><meshStandardMaterial color="#5c3820" roughness={0.75} /></mesh>
+    <group position={[-0.40, 0, shake * 0.015]} rotation={[0, open * 1.15, 0]}>
+      <mesh position={[0.40, 1.03, 0]} castShadow receiveShadow><boxGeometry args={[0.80, 2.02, 0.06]} /><meshStandardMaterial color="#5c3820" roughness={0.75} /></mesh>
       {/* brass handle */}
-      <mesh position={[0.8, 0.96, 0.06]}><sphereGeometry args={[0.045, 12, 10]} /><meshStandardMaterial color="#e0b84c" metalness={0.8} roughness={0.25} /></mesh>
+      <mesh position={[0.70, 0.96, 0.06]}><sphereGeometry args={[0.042, 12, 10]} /><meshStandardMaterial color="#e0b84c" metalness={0.8} roughness={0.25} /></mesh>
       {/* glowing warning rule note taped to door */}
       {showNote && (
-        <group position={[0.46, 1.38, 0.042]}>
-          <mesh><planeGeometry args={[0.38, 0.28]} /><meshStandardMaterial color="#fff3b0" emissive="#ffe57a" emissiveIntensity={0.55} roughness={0.8} /></mesh>
-          <mesh position={[0, 0.06, 0.005]}><planeGeometry args={[0.28, 0.03]} /><meshBasicMaterial color="#b02020" /></mesh>
+        <group position={[0.40, 1.38, 0.042]}>
+          <mesh><planeGeometry args={[0.38, 0.28]} /><meshStandardMaterial color="#fff3b0" emissive="#ffe57a" emissiveIntensity={0.6} roughness={0.8} /></mesh>
+          <mesh position={[0, 0.06, 0.005]}><planeGeometry args={[0.28, 0.032]} /><meshBasicMaterial color="#c02020" /></mesh>
           <mesh position={[0, 0.0, 0.005]}><planeGeometry args={[0.26, 0.025]} /><meshBasicMaterial color="#222" /></mesh>
           <mesh position={[0, -0.055, 0.005]}><planeGeometry args={[0.22, 0.025]} /><meshBasicMaterial color="#222" /></mesh>
         </group>
@@ -154,19 +154,19 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
   return (<>
     <Bedroom r={{kind: 'kids', p: ROOM_P, time: '12:04', lamp: powerOff ? 0 : 0.25, open: 0, wind: powerOff ? 0.75 : 0.15, windT: t, night: true, noBell: true, fillC: '#7b8db8', fillI: powerOff ? 5.5 : 8.5, nightI: powerOff ? 1.5 : 2.8, coldK: 0.9}} />
     <CeilingFan p={[rx + 0.0, 2.52, rz + 0.15]} angle={fanAngle} />
-    <FrontDoor p={[rx + 1.3, 0, rz - 2.1]} open={openAmt} shake={knockShake} showNote={n === 'rule' || n === 'world3' || n === 'knock'} />
-    {showTrail && <MudTrail p={[rx + 1.1, 0.005, rz - 1.72]} />}
+    <FrontDoor p={[rx + 0.52, 0, rz - 2.12]} open={openAmt} shake={knockShake} showNote={n === 'rule' || n === 'world3' || n === 'knock'} />
+    {showTrail && <MudTrail p={[rx + 0.52, 0.005, rz - 1.65]} />}
     {/* Torch beam cone lighting the floor/corner */}
     {torchOn && (
       <pointLight
-        position={n === 'foot' ? [rx + 0.9, 0.45, rz - 1.25] : n === 'twist' ? [rx + 1.35, 1.1, rz + 0.2] : [rx - 0.1, 0.75, rz + 0.6]}
-        intensity={n === 'twist' ? 8.5 : 6.0}
-        distance={n === 'twist' ? 4.8 : 3.5}
+        position={n === 'foot' ? [rx + 0.52, 0.42, rz - 1.25] : n === 'twist' ? [rx + 0.85, 1.25, rz - 0.1] : [rx - 0.05, 0.78, rz + 0.45]}
+        intensity={n === 'twist' ? 9.5 : 6.2}
+        distance={n === 'twist' ? 5.0 : 3.6}
         decay={1.5}
         color={flashRed ? '#ff4433' : '#ffe69a'}
       />
     )}
-    {flashRed && <pointLight position={[rx + 1.4, 1.6, rz + 0.35]} intensity={10} distance={4.5} decay={1.6} color="#ff2a2a" />}
+    {flashRed && <pointLight position={[rx + 0.9, 1.55, rz + 0.1]} intensity={10} distance={4.8} decay={1.6} color="#ff2a2a" />}
     <FaceKey n={n} cam={cam} i={powerOff ? 2.1 : 2.6} c={flashRed ? '#ff8a80' : '#ffe2c4'} />
   </>);
 };

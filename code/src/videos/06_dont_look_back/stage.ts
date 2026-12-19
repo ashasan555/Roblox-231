@@ -30,7 +30,7 @@ export function ROBLOX(f: number): RobloxP[] {
   const shake = t > 50 && t < 54 ? 1 : 0;
   const stride = (t > walkStart && t < walkEnd && frozen < 0.5) ? 1 : 0;
   const walk = (kx - (-10)) / 0.5;
-  const expr = (t > 60 && t < 64.5) ? 'scared' : (t > 50 && t < 54 ? 'worried' : (t > 43.8 && t < 50 ? 'shocked' : 'idle'));
+  const expr = (t > 60 && t < 64.5) ? 'scared' : (t > 50 && t < 54 ? 'worried' : (t > 43.8 && t < 50 ? 'scared' : 'neutral'));
   // main hero visible in most shots
   if (t < 33.8 || t >= 38.9) {
     const ry = Math.PI/2; // facing right, walking forward (does NOT turn back)

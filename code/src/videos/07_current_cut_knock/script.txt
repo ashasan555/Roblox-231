@@ -1,0 +1,17 @@
+[hook] Intha oorula, current cut aanaa, front door-ai open panna koodaadhu.
+[price] Open panninaa, veliya irukkuradhu unga voice-ai eduthuttu ulla vandhudum.
+[world1] Current ponaale street light off, TV blank, ceiling fan medhuvaa nikkum.
+[world2] Pakkathu veettu uncle oru naal open pannaaru. Next morning, avaru slippers mattum porch-la irundhuchu.
+[world3] Andha night doorbell adikkaadhu. Direct-aa wooden door-la... Knock. Knock. Knock.
+[rule] Ore oru rule thaan: current cut-la knock vandhaa, never open the door.
+[me] Naanaa? Enakku iruttu romba bayam. Table keezha, door gap-la mattum torch adichu paappen.
+[planted] Amma eppavum solluvaanga: "Current ponaa, light podaadha... floor-ai mattum paaru da."
+[oneday] Oru Friday midnight, semma mazhai. Dheedeernu current cut. Ceiling fan ninnuduchu.
+[knock] Room full-aa pitch dark. Appo door-la... Knock. Knock. Knock.
+[dadvoice] Veliya Appa voice maadhiriye kettuchu: "Da! Key marandhutten, door open pannu!"
+[argue] Anna sirichittu latch-ai thoda ponaan. "Wait anna, Amma sonnadhu nyabagam illaiyaa?!"
+[open] Anna ketkala. Latch-ai thirandhu front door-ai full-aa open pannaan.
+[empty] Porch-la yaarum illa. Full-aa empty. Anna sirichaan: "Paaththiyaa? Onnum illa!"
+[foot] Aanaa en kai nadunguchu. Naan torch-ai keezha floor-la adichen...
+[twist] Wet muddy slippers door-kku ulla paarthu irundhuchu. En torch beam mela ponappo... pinnadi corner-la... mugame illaadha oru uruvam.
+[callback] Current cut aanaa, door veliya paakkaadha. Unga pinnadi irukkura floor-ai paaru.

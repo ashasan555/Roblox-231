@@ -18,7 +18,7 @@ export function ROBLOX(f: number): RobloxP[] {
   const P: RobloxP[] = [];
   // flashback: paati (grandma -> use mom) warns him
   if (t > 33.8 && t < 39.0) {
-    P.push({who: 'mom', p: [-1.2, 0, 6.8], ry: Math.PI/2 - 0.3, expr: 'talk', talk: true, t});
+    P.push({who: 'mom', p: [-1.2, 0, 6.8], ry: Math.PI/2 - 0.3, expr: 'smile', talk: 1, t});
     P.push({who: 'kid', p: [-0.2, 0, 6.9], ry: -Math.PI/2 + 0.2, expr: 'worried', t});
   }
   // main: Karthi walking along street toward "home" (window prop area) 
@@ -44,7 +44,7 @@ export function ROBLOX(f: number): RobloxP[] {
   // reflection "Karthi" in window at twist - represented as another kid facing camera at window pos
   if (t > 57.5 && t < 65.0) {
     const mouthOpen = (t > 61.0 && t < 64.0);
-    P.push({who: 'leo', p: [2.0, 0, 6.6], ry: -Math.PI/2 + 0.2, expr: mouthOpen ? 'talk' : 'surprised', talk: mouthOpen, t});
+    P.push({who: 'leo', p: [2.0, 0, 6.6], ry: -Math.PI/2 + 0.2, expr: mouthOpen ? 'smile' : 'wow', talk: mouthOpen ? 1 : 0, t});
   }
   return P;
 }

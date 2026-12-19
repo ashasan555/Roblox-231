@@ -25,9 +25,9 @@ export function ROBLOX(f: number): RobloxP[] {
   if (t < 40) {
     const fade = 1 - sm(36, 40, t);
     if (fade > 0) {
-      P.push({who: 'maya', p: [-2.2, 0, STOP_Z], ry: Math.PI/2, expr: 'bored', t});
-      P.push({who: 'sam', p: [-3.0, 0, STOP_Z+0.4], ry: Math.PI/2, expr: 'talk', t});
-      P.push({who: 'nina', p: [-1.4, 0, STOP_Z-0.2], ry: Math.PI/2, expr: 'phone', t});
+      P.push({who: 'maya', p: [-2.2, 0, STOP_Z], ry: Math.PI/2, expr: 'neutral', t});
+      P.push({who: 'sam', p: [-3.0, 0, STOP_Z+0.4], ry: Math.PI/2, expr: 'smile', t});
+      P.push({who: 'nina', p: [-1.4, 0, STOP_Z-0.2], ry: Math.PI/2, expr: 'neutral', t});
     }
   }
   // HERO kid arrives and waits
@@ -44,7 +44,7 @@ export function ROBLOX(f: number): RobloxP[] {
   const lookDown = sm(63.5, 65.0, t);
   const relief = sm(66.5, 67.5, t);
   const terror = sm(69.0, 71.5, t);
-  const expr = terror > 0.5 ? 'scared' : relief > 0.5 ? 'wow' : kidScared > 0.5 ? 'worried' : (t > 40 && t < 49 ? 'think' : 'idle');
+  const expr = terror > 0.5 ? 'scared' : relief > 0.5 ? 'wow' : kidScared > 0.5 ? 'worried' : (t > 40 && t < 49 ? 'worried' : 'neutral');
   const headLook = lookDown > 0 ? -0.5 * lookDown : 0; // look down at feet
   const nod = terror > 0 ? -0.25 * terror : 0;
   // walking anim before sitting
@@ -68,7 +68,7 @@ export function ROBLOX(f: number): RobloxP[] {
   // DAD in planted flashback (32-36s) standing near stop
   if (t > 32 && t < 36.5) {
     const a = sm(32,32.5,t) * (1-sm(36,36.5,t));
-    if (a > 0) P.push({who: 'dad', p: [STOP_X + 1.5, 0, STOP_Z - 0.5], ry: -Math.PI/2 + 0.4, expr: 'talk', talk: true, t});
+    if (a > 0) P.push({who: 'dad', p: [STOP_X + 1.5, 0, STOP_Z - 0.5], ry: -Math.PI/2 + 0.4, expr: 'smile', talk: 1, t});
   }
 
   // DRIVER silhouette hinted (static) near bus front during bus shots

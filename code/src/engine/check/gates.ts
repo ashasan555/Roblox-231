@@ -16,8 +16,10 @@ import {camAt, applyCam, oldF, charPts, ASPECT} from '../camera/camera';
 import {check} from './check_framing';
 import {logic} from './check_logic';
 import {GATE_WAIVERS} from '@story/solids';
+import * as StageMod from '@story/stage';
+import {RWHO} from '../chars/roblox';
 
-const HARD = ['LOGIC', 'FLOOR', 'CAMIN', 'CAMFACE', 'CROP', 'OCCL', 'FGBLOCK'];
+const HARD = ['LOGIC', 'FLOOR', 'CAMIN', 'CAMFACE', 'CROP', 'OCCL', 'FGBLOCK', 'ROBLOX'];
 type G = {kind: string; key: string; f: number; msg: string};
 const out: G[] = [];
 
@@ -38,6 +40,19 @@ for (let fr = 0; fr < TOTAL; fr++) {
   });
   st.carts.forEach((k, j) => { if (Math.abs(k.p[1]) > 0.02) out.push({kind: 'FLOOR', key: c.key, f: fr, msg: `cart ${j} y=${k.p[1].toFixed(2)}`}); });
   st.cars.forEach((k, j) => { if (Math.abs(k.p[1]) > 0.02) out.push({kind: 'FLOOR', key: c.key, f: fr, msg: `car ${j} y=${k.p[1].toFixed(2)}`}); });
+}
+
+// ---- ROBLOX spec (who / expr / talk) — catches rig crashes before the renderer does ----
+const REXPR = new Set(['laugh', 'smile', 'grin', 'wow', 'neutral', 'scared', 'angry', 'sad', 'sleep', 'blank', 'worried', 'trance']);
+const roblox = (StageMod as any).ROBLOX as undefined | ((f: number) => any[]);
+if (roblox) {
+  for (let fr = 0; fr < TOTAL; fr += 10) {
+    for (const c of roblox(fr) ?? []) {
+      if (!RWHO.includes(c.who)) out.push({kind: 'ROBLOX', key: 'spec', f: fr, msg: `unknown who=${c.who}`});
+      if (c.expr !== undefined && !REXPR.has(c.expr)) out.push({kind: 'ROBLOX', key: 'spec', f: fr, msg: `unknown expr=${c.expr}`});
+      if (c.talk !== undefined && typeof c.talk !== 'number') out.push({kind: 'ROBLOX', key: 'spec', f: fr, msg: `talk must be a number, got ${typeof c.talk}`});
+    }
+  }
 }
 
 // ---- framing (every 2nd real frame) ----

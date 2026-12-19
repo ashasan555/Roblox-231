@@ -73,7 +73,7 @@ export function ROBLOX(f: number): RobloxP[] {
 
   // DRIVER silhouette hinted (static) near bus front during bus shots
   if (t > 40 && t < 60) {
-    P.push({who: 'guard', p: [BUS_X + 2.2, 0, BUS_Z - 0.2], ry: Math.PI, expr: 'blank', t});
+    P.push({who: 'mrsgreen', p: [BUS_X + 2.2, 0, BUS_Z - 0.2], ry: Math.PI, expr: 'blank', t});
   }
   return P;
 }

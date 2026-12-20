@@ -31,17 +31,44 @@ Every single line must chain curiosity loops:
 
 ---
 
-## 3. Voice, Pacing & Audio (`auto_voice.py`)
+## 3. Voice Emotion, Pacing & Timed SFX (`auto_voice.py`)
 - **Engine:** **Gemini 3.8 Flash TTS** (`gemini-3.8-flash-tts`, stored `GEMINI_API_KEY` GitHub secret; fallback `gemini-3.1-flash-tts-preview` → `gemini-2.5-flash-preview-tts` → `edge-tts`).
 - **Voices:** `Charon` for horror/suspense, `Puck` for lighter/fast stories.
-- **Pure beat text only:** Never prepend English style instructions inside `contents` (the model reads them aloud!).
+- **Emotion control (NEVER flat):**
+  - Set turn-level **`speechMetadata.style`** per beat via `voice_meta.json` `"styles"` (e.g., `"Terrified, breathless whisper"`, `"Urgent warning"`, `"Relieved, laughing softly"`, `"Creeping dread"`). `auto_voice.py` automatically falls back to plain text if an older model rejects it.
+  - Inject inline angle-bracket vocal cues inside `voice_text.txt` where natural: `<whisper>`, `<gasp>`, `<sigh>`, `<whimper>`, `<breath>`, `<short pause>`. (Tags are auto-stripped from captions!)
 - **Fast Shorts pacing:** `speed: 1.18–1.25`, `pauseSec: 0.08–0.12`, **`pitch: 1.0`** (**ZERO `asetrate` pitch-shifting**, which causes metallic warping!).
-- **Ambient bed:** Subtle `ffmpeg` horror/night drone + filtered pink noise mixed quietly under the voice (`volume=0.35`, `alimiter=limit=0.95`, zero bells/beeps/chirps).
+- **Timed procedural SFX (`voice_meta.json` `"sfx"`):** Synced directly to exact beat `SHOT_REAL` timestamps and mixed into `bed.mp3` with pure `ffmpeg` (`alimiter=limit=0.95`):
+  - `thunder`, `rain`, `knock` (3 hollow wooden hits), `boom` (twist sub-drop), `creak` (door opening), `fan_stop` (hum winding down).
+- **Ambient bed:** Subtle `ffmpeg` horror/night drone + filtered pink noise mixed quietly under the voice (`volume=0.35`, zero bells/beeps/chirps).
 - **Lip sync:** Auto-generated per frame via `mouth.py`.
 
 ---
 
-## 4. 3D Staging, Camera & Lighting QA Rules (from `07_current_cut_knock` v1–v4 Audit)
+## 4. Camera Pacing & Camera Movement (Extracted ONLY from `roblox-shorts-v3.8`)
+*(Only camera pacing and camera movement rules are adopted here — nothing else from that kit.)*
+
+### A. Shot Pacing & Cutting Rhythm
+- **One beat per shot — cut ~once per second (~1 shot per 3–5 words, min `0.6 s`).**
+- **Genre hold + scare:** Horror holds tense/calm beats slightly longer (`hold`), then snaps hard into a sudden **`scare`** cut (threat or reaction close-up).
+- **Cause → Result → Reaction:** Split interactions into separate shots — action shot, result/insert shot, then a dedicated reaction close-up held `0.8–1.5 s`. Never cram action + reaction into one shot.
+- **No-face inserts (~50% of shots):** Film the object/event itself (latch, warning note, stopping fan, clock, wet slippers) — not always a face with action happening far behind.
+- **New place = map first:** Open every new location on a wide establishing shot before cutting close.
+- **One take for continuous action:** Chases, rushes, or crossings stay in one unbroken tracking shot; short cuts for everything else.
+- **Callback camera reuse:** Reuse the exact camera angle of an early planted shot on the final twist/callback.
+
+### B. Lens, Angles & Movement
+- **Lens FOV by shot size:** `CU = 35°`, `MS = 48°`, `WS = 62°` *(never use `70°` on a close-up — distorts blocky heads)*.
+- **Close-up framing:** Slightly below eyes looking up a touch (`height = -0.35`), head filling `50–70%` frame width (`CU`) / `30–40%` (`MCU`).
+- **Always moving (no dead-still lens):** Apply a slow push-in by default (~40%+ prominent push-ins), stopping before any subject or prop leaves frame.
+- **Angle choices:** `front`, `left`, `right`, `profile-left`/`profile-right` (reaches, hand-overs, slaps between two people), `low` (power/menace), `top` (**maps ONLY — never action shots**), `wide`, `two`, `over` (over-the-shoulder POV).
+- **Organic decaying shake:** Multi-frequency sinusoidal shake (`amt = 1` for running/tension, `amt = 2–3` for knocks/impacts/jumpscares, decaying over shot time).
+- **Dutch tilt roll:** `≤ 5°` on hits/falls/scares — **never two shots in a row**.
+- **Depth precision:** Prefer `camera.near = 0.3` (instead of `0.05`) for 3× depth-buffer precision to eliminate z-fighting shimmer.
+
+---
+
+## 5. 3D Staging, Lighting & Anti-Bug Rules (from `07_current_cut_knock` v1–v4 Audit)
 1. **Active motion in EVERY shot:** Never leave characters standing stiff — include `walk`, `wave`, `look`, `armBend`, `hands` IK pointing/torch-sweeping/latch-reaching, knock flinches, recoils, breathing/sway, and creeping silhouettes.
 2. **Interior 9:16 camera bounds:** `pos:x,y,z,r` treats `r` as a bounding-box radius in `solveFit` (`ASPECT = 9/16`). Keep interior `r` between `0.36..0.64` so cameras stay strictly inside `ROOM` (`x in [-2.6, 2.6], z in [6.8, 12.8]`). Verify mathematically before pushing.
 3. **Real open doorway & zero z-fighting:** Never mount doors/notes flush on `Bedroom`'s solid back wall (`z = -2.20`, skirting `-2.18`). Mount proud (`z = -2.02` local), place raised note/text planes ≥ `0.008 m` apart, and put an **opaque dark stormy night portal + animated rain streaks + floor moonlight spill** behind the door leaf so opening the door never exposes blue wallpaper.

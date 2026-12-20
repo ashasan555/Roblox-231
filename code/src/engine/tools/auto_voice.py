@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Hands-free voice + bed + timeline + lip-sync builder for animated-shorts-kit.
+"""Hands-free voice + emotional TTS + timed SFX + bed + timeline + lip-sync builder.
 Supports Gemini 3.8 Flash TTS (preferred when GEMINI_API_KEY is set, zero pitch warp!)
-with automatic fallback to edge-tts.
+with turn-level speechMetadata.style emotion + inline vocal tags (<whisper>, <gasp>, <short pause>),
+plus procedural timed SFX (thunder, rain, knock, boom, creak, fan_stop) mixed directly into bed.mp3.
 Usage: python3 src/engine/tools/auto_voice.py <VIDEO_ID>
 """
 import asyncio
@@ -31,6 +32,11 @@ def parse_beats(text: str):
     return beats
 
 
+def strip_tts_tags(text: str) -> str:
+    """Remove inline <whisper>/<gasp>/<short pause> tags for fallback models or captions."""
+    return " ".join(re.sub(r"<[^>]+>", "", text).split()).strip()
+
+
 def ffprobe_dur(path: str) -> float:
     out = subprocess.check_output(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
@@ -39,62 +45,138 @@ def ffprobe_dur(path: str) -> float:
     return float(out)
 
 
-def synth_gemini_beat(text: str, key: str, model: str, voice_name: str, out_wav: Path):
+def synth_gemini_beat(text: str, key: str, model: str, voice_name: str, style: str, out_wav: Path):
     models_to_try = [model, "gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts"]
-    # Deduplicate keeping order
     seen = set()
     models_to_try = [m for m in models_to_try if not (m in seen or seen.add(m))]
-
-    payload = {
-        "contents": [{"parts": [{"text": text}]}],
-        "generationConfig": {
-            "responseModalities": ["AUDIO"],
-            "speechConfig": {
-                "voiceConfig": {
-                    "prebuiltVoiceConfig": {
-                        "voiceName": voice_name
-                    }
-                }
-            },
-        },
-    }
-    body = json.dumps(payload).encode("utf-8")
 
     last_err = None
     for m in models_to_try:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={key}"
-        for attempt in range(3):
-            req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
-            try:
-                with urllib.request.urlopen(req, timeout=60) as resp:
-                    data = json.loads(resp.read().decode("utf-8"))
-                part = data["candidates"][0]["content"]["parts"][0]
-                raw = base64.b64decode(part["inlineData"]["data"])
-                mime = part["inlineData"].get("mimeType", "")
-                raw_path = out_wav.with_suffix(".raw")
-                raw_path.write_bytes(raw)
-                # Normalize any returned WAV/PCM to 44.1kHz mono WAV
-                if "wav" in mime.lower() or raw[:4] == b"RIFF":
-                    subprocess.check_call(
-                        ["ffmpeg", "-v", "error", "-y", "-i", str(raw_path), "-ar", "44100", "-ac", "1", str(out_wav)]
-                    )
-                else:
-                    subprocess.check_call(
-                        ["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", "24000", "-ac", "1", "-i", str(raw_path), "-ar", "44100", "-ac", "1", str(out_wav)]
-                    )
-                raw_path.unlink(missing_ok=True)
-                return m
-            except urllib.error.HTTPError as e:
-                msg = e.read().decode("utf-8", errors="ignore")[:300]
-                last_err = f"{m} HTTP {e.code}: {msg}"
-                if e.code in (429, 500, 502, 503, 504):
-                    time.sleep(2.5 * (attempt + 1))
-                    continue
-                break
-            except Exception as e:
-                last_err = f"{m} {type(e).__name__}: {e}"
-                time.sleep(2.0 * (attempt + 1))
+        # Prefer emotional speechMetadata.style on 3.8+; automatically fall back to plain text if rejected
+        attempts_cfg = [True, False] if style else [False]
+        for use_style in attempts_cfg:
+            part_obj = {"text": text if use_style else strip_tts_tags(text)}
+            if use_style and style:
+                part_obj["speechMetadata"] = {"style": style}
+            voice_cfg = {"prebuiltVoiceConfig": {"voiceName": voice_name}}
+            payload = {
+                "contents": [{"role": "user", "parts": [part_obj]}],
+                "generationConfig": {
+                    "responseModalities": ["AUDIO"],
+                    "speechConfig": {"voiceConfig": voice_cfg},
+                },
+            }
+            body = json.dumps(payload).encode("utf-8")
+            for attempt in range(3):
+                req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
+                try:
+                    with urllib.request.urlopen(req, timeout=60) as resp:
+                        data = json.loads(resp.read().decode("utf-8"))
+                    part = data["candidates"][0]["content"]["parts"][0]
+                    raw = base64.b64decode(part["inlineData"]["data"])
+                    mime = part["inlineData"].get("mimeType", "")
+                    raw_path = out_wav.with_suffix(".raw")
+                    raw_path.write_bytes(raw)
+                    if "wav" in mime.lower() or raw[:4] == b"RIFF":
+                        subprocess.check_call(
+                            ["ffmpeg", "-v", "error", "-y", "-i", str(raw_path), "-ar", "44100", "-ac", "1", str(out_wav)]
+                        )
+                    else:
+                        subprocess.check_call(
+                            ["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", "24000", "-ac", "1", "-i", str(raw_path), "-ar", "44100", "-ac", "1", str(out_wav)]
+                        )
+                    raw_path.unlink(missing_ok=True)
+                    return f"{m}{'+style' if use_style else ''}"
+                except urllib.error.HTTPError as e:
+                    msg = e.read().decode("utf-8", errors="ignore")[:300]
+                    last_err = f"{m} HTTP {e.code}: {msg}"
+                    if e.code in (429, 500, 502, 503, 504):
+                        time.sleep(2.5 * (attempt + 1))
+                        continue
+                    break  # e.g. 400 -> fall back to plain text / next model
+                except Exception as e:
+                    last_err = f"{m} {type(e).__name__}: {e}"
+                    time.sleep(2.0 * (attempt + 1))
     raise RuntimeError(f"Gemini TTS failed for beat: {last_err}")
+
+
+def render_sfx_wav(kind: str, out_wav: Path, dur: float = 2.5):
+    """Synthesize timed horror/story SFX with pure ffmpeg (zero external downloads)."""
+    if kind == "knock":
+        # Three crisp hollow wooden knocks spaced ~0.36s apart
+        flt = (
+            "aevalsrc=0.75*sin(2*PI*165*t)*exp(-26*t)+0.4*sin(2*PI*340*t)*exp(-42*t):d=0.18:s=44100[k];"
+            "[k]asplit=3[k1][k2][k3];"
+            "[k2]adelay=360|360[d2];"
+            "[k3]adelay=720|720[d3];"
+            "[k1][d2][d3]amix=inputs=3:normalize=0,lowpass=f=900,volume=1.1"
+        )
+    elif kind == "thunder":
+        # Sharp crack + deep rolling sub-bass rumble
+        flt = (
+            f"anoisesrc=c=brown:r=44100:d={dur:.2f},lowpass=f=220,volume='2.4*exp(-1.25*t)':eval=frame[r];"
+            f"anoisesrc=c=white:r=44100:d=0.22,bandpass=f=900:w=700,volume='1.5*exp(-11*t)':eval=frame[c];"
+            "[r][c]amix=inputs=2:normalize=0,alimiter=limit=0.95"
+        )
+    elif kind == "boom":
+        # Deep cinematic twist hit / sub-drop
+        flt = (
+            f"aevalsrc=0.9*sin(2*PI*(95*exp(-2.2*t)+34)*t)*exp(-1.8*t):d={dur:.2f}:s=44100,"
+            "lowpass=f=280,alimiter=limit=0.95"
+        )
+    elif kind == "creak":
+        # Low wooden door creak
+        flt = (
+            "aevalsrc=0.35*sin(2*PI*(210+65*sin(2*PI*4.5*t))*t)*sin(PI*t/0.9):d=0.9:s=44100,"
+            "bandpass=f=480:w=260,volume=0.9"
+        )
+    elif kind == "fan_stop":
+        # Ceiling fan hum winding down to dead silence
+        flt = (
+            "aevalsrc=0.32*sin(2*PI*(110*exp(-1.1*t)+22)*t)*(1-t/2.4):d=2.4:s=44100,"
+            "lowpass=f=260,volume=0.8"
+        )
+    elif kind == "rain":
+        # Filtered steady rain shower
+        flt = (
+            f"anoisesrc=c=pink:r=44100:d={dur:.2f},"
+            "highpass=f=450,lowpass=f=3200,volume=0.22,"
+            f"afade=t=in:d=0.6,afade=t=out:st={max(0.1, dur - 0.8):.2f}:d=0.8"
+        )
+    else:
+        raise ValueError(f"Unknown SFX kind: {kind}")
+
+    subprocess.check_call(
+        ["ffmpeg", "-v", "error", "-y", "-filter_complex", flt, "-ar", "44100", "-ac", "1", str(out_wav)]
+    )
+
+
+def mix_bed_and_sfx(base_bed: Path, sfx_events: list, out_mp3: Path, tmp_dir: Path):
+    """Overlay timed SFX events [(kind, start_sec, vol, dur), ...] onto ambient bed."""
+    if not sfx_events:
+        subprocess.check_call(["ffmpeg", "-v", "error", "-y", "-i", str(base_bed), "-c:a", "libmp3lame", "-b:a", "128k", str(out_mp3)])
+        return
+
+    inputs = ["-i", str(base_bed)]
+    filt_parts = ["[0:a]volume=1.0[base]"]
+    mix_labels = ["[base]"]
+    for idx, ev in enumerate(sfx_events, start=1):
+        kind = ev["sfx"]
+        at_ms = max(0, int(round(float(ev["at"]) * 1000)))
+        vol = float(ev.get("vol", 0.75))
+        dur = float(ev.get("dur", 3.0 if kind in ("thunder", "rain") else 1.8))
+        swav = tmp_dir / f"sfx_{idx:02d}_{kind}.wav"
+        render_sfx_wav(kind, swav, dur)
+        inputs += ["-i", str(swav)]
+        lbl = f"[s{idx}]"
+        filt_parts.append(f"[{idx}:a]adelay={at_ms}|{at_ms},volume={vol:.2f}{lbl}")
+        mix_labels.append(lbl)
+
+    filt = ";".join(filt_parts) + f";{''.join(mix_labels)}amix=inputs={len(mix_labels)}:duration=first:normalize=0,alimiter=limit=0.95[out]"
+    subprocess.check_call(
+        ["ffmpeg", "-v", "error", "-y"] + inputs + ["-filter_complex", filt, "-map", "[out]", "-c:a", "libmp3lame", "-b:a", "128k", str(out_mp3)]
+    )
 
 
 async def synth_edge_beats(beats, voice: str, rate: str, tmp_dir: Path):
@@ -102,9 +184,10 @@ async def synth_edge_beats(beats, voice: str, rate: str, tmp_dir: Path):
 
     segs = []
     for idx, (shot, text) in enumerate(beats):
+        clean = strip_tts_tags(text)
         mp3 = tmp_dir / f"seg_{idx:02d}_{shot}.mp3"
         wav = tmp_dir / f"seg_{idx:02d}_{shot}.wav"
-        comm = edge_tts.Communicate(text, voice=voice, rate=rate)
+        comm = edge_tts.Communicate(clean, voice=voice, rate=rate)
         await comm.save(str(mp3))
         subprocess.check_call(["ffmpeg", "-v", "error", "-y", "-i", str(mp3), "-ar", "44100", "-ac", "1", str(wav)])
         segs.append((shot, wav, ffprobe_dur(str(wav))))
@@ -127,6 +210,9 @@ def main():
         "engine": "gemini",
         "model": "gemini-3.8-flash-tts",
         "voice": "Charon",
+        "defaultStyle": "Expressive, tense, engaging young Tamil storyteller — dynamic emotion, never flat or robotic.",
+        "styles": {},
+        "sfx": {},
         "rate": "+0%",
         "pitch": 1.0,
         "speed": 1.18,
@@ -151,6 +237,8 @@ def main():
 
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
     use_gemini = meta.get("engine", "gemini") == "gemini" and bool(gemini_key)
+    styles_map = meta.get("styles") or {}
+    default_style = meta.get("defaultStyle", "")
 
     segs = []
     if use_gemini:
@@ -159,7 +247,8 @@ def main():
         print(f"[auto_voice] Synthesizing {len(tts_beats)} beats with Gemini TTS ({model} / {voice})...")
         for idx, (shot, text) in enumerate(tts_beats):
             wav = tmp_dir / f"seg_{idx:02d}_{shot}.wav"
-            used = synth_gemini_beat(text, gemini_key, model, voice, wav)
+            style = styles_map.get(shot, default_style)
+            used = synth_gemini_beat(text, gemini_key, model, voice, style, wav)
             d = ffprobe_dur(str(wav))
             print(f"  [{idx+1}/{len(tts_beats)}] {shot}: {d:.2f}s ({used})")
             segs.append((shot, wav, d))
@@ -169,8 +258,7 @@ def main():
         print(f"[auto_voice] GEMINI_API_KEY not set or engine!=gemini; falling back to edge-tts ({voice})...")
         segs = asyncio.run(synth_edge_beats(tts_beats, voice, meta.get("rate", "+0%"), tmp_dir))
 
-    # Build concat list with natural pause between beats
-    pause_sec = float(meta.get("pauseSec", 0.24))
+    pause_sec = float(meta.get("pauseSec", 0.10))
     pause_wav = tmp_dir / "pause.wav"
     subprocess.check_call(
         ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", str(pause_sec), str(pause_wav)]
@@ -192,10 +280,9 @@ def main():
     subprocess.check_call(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(list_file), str(raw_wav)])
 
     pitch = float(meta.get("pitch", 1.0))
-    speed = float(meta.get("speed", 1.0))
+    speed = float(meta.get("speed", 1.18))
     voice_mp3 = pub_dir / "voice.mp3"
 
-    # Zero pitch-warp for natural Gemini Tamil voices (pitch==1.0); clean broadcast loudnorm only!
     if abs(pitch - 1.0) < 0.005:
         af = "loudnorm=I=-15:TP=-1.5:LRA=11"
         if abs(speed - 1.0) >= 0.005:
@@ -217,8 +304,9 @@ def main():
         raise RuntimeError(f"Generated voice is unexpectedly short ({final_dur:.2f}s)")
     scale = final_dur / max(0.01, cursor)
 
-    # Subtle horror/night ambient bed (-14 dB under voice, zero jarring bells/beeps)
+    # Synthesize subtle horror/night ambient bed (-14 dB under voice)
     bed_dur = final_dur + 1.8
+    base_bed = tmp_dir / "base_bed.wav"
     bed_mp3 = pub_dir / "bed.mp3"
     mood = meta.get("bedMood", "night")
     if mood == "horror":
@@ -235,26 +323,39 @@ def main():
             f"[a][b]amix=inputs=2:normalize=0,afade=t=in:d=1.0,afade=t=out:st={max(0.1, bed_dur - 1.2):.2f}:d=1.2"
         )
     subprocess.check_call(
-        ["ffmpeg", "-v", "error", "-y", "-filter_complex", filt, "-c:a", "libmp3lame", "-b:a", "128k", str(bed_mp3)]
+        ["ffmpeg", "-v", "error", "-y", "-filter_complex", filt, "-ar", "44100", "-ac", "1", str(base_bed)]
     )
 
     # Real frame-by-frame lip sync
     subprocess.check_call(["python3", "src/engine/tools/mouth.py", str(voice_mp3), str(root / "mouth.ts")])
 
-    # Exact timeline.ts aligned to real Gemini beat durations
+    # Exact timeline.ts aligned to real beat durations
     words = []
     shot_real = {}
     for (shot, cap_text), (_, s0, s1) in zip(cap_beats, beat_raw_spans):
         t0 = round(s0 * scale, 3)
         t1 = round(s1 * scale, 3)
         shot_real[shot] = round(t0, 2)
-        toks = cap_text.split()
+        toks = strip_tts_tags(cap_text).split()
         total_w = sum(max(1, len(tok)) for tok in toks)
         wt = t0
         for tok in toks:
             wd = (t1 - t0) * (max(1, len(tok)) / total_w)
             words.append([tok, round(wt, 3), round(wt + wd, 3)])
             wt += wd
+
+    # Overlay timed SFX cues mapped by shot name in voice_meta.json "sfx": {"knock": [{"sfx":"knock","offset":0.8,"vol":0.9}]}
+    sfx_map = meta.get("sfx") or {}
+    sfx_events = []
+    for shot, cues in sfx_map.items():
+        if shot not in shot_real:
+            continue
+        base_t = shot_real[shot]
+        for cue in (cues if isinstance(cues, list) else [cues]):
+            ev = {"sfx": cue} if isinstance(cue, str) else dict(cue)
+            ev["at"] = max(0.0, base_t + float(ev.get("offset", 0.0)))
+            sfx_events.append(ev)
+    mix_bed_and_sfx(base_bed, sfx_events, bed_mp3, tmp_dir)
 
     caps = []
     i = 0
@@ -299,7 +400,7 @@ export const warp = (t: number) => t;
     except OSError:
         pass
 
-    print(f"[auto_voice] Done {vid}: engine={'gemini' if use_gemini else 'edge-tts'}, {len(shot_real)} shots, {len(words)} words, voice={final_dur:.2f}s, total={end_real:.2f}s")
+    print(f"[auto_voice] Done {vid}: engine={'gemini' if use_gemini else 'edge-tts'}, {len(shot_real)} shots, {len(words)} words, sfx={len(sfx_events)}, voice={final_dur:.2f}s, total={end_real:.2f}s")
 
 
 if __name__ == "__main__":

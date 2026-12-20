@@ -3,7 +3,43 @@
   "model": "gemini-3.8-flash-tts",
   "voice": "Charon",
   "pitch": 1.0,
-  "speed": 1.0,
-  "pauseSec": 0.22,
-  "bedMood": "horror"
+  "speed": 1.18,
+  "pauseSec": 0.10,
+  "bedMood": "horror",
+  "defaultStyle": "Tense, gripping young Tamil horror storyteller, snappy pace, natural emotion, never flat",
+  "styles": {
+    "hook": "Urgent, hushed warning to hook the listener immediately",
+    "price": "Eerie, quiet dread building fear",
+    "world1": "Low suspenseful tone, describing power shutting off",
+    "world2": "Shocked, uneasy storyteller lowering voice",
+    "world3": "Tense, slow ominous cadence",
+    "rule": "Firm, urgent warning",
+    "me": "Vulnerable, nervous young kid confessing fear",
+    "planted": "Protective, serious mother warning gently with urgency",
+    "oneday": "Sudden tension rising as storm and power cut hit",
+    "knock": "Breathless, terrified whisper between knocks",
+    "dadvoice": "Eerie mix of relief and unease",
+    "argue": "Panicked, desperate brother yelling urgently",
+    "open": "Slow suspenseful dread as the door opens",
+    "empty": "Brief nervous relief turning into a light laugh",
+    "foot": "Trembling, terrified whisper slowing down",
+    "twist": "Chilling shock and rising horror climax",
+    "callback": "Cold, haunted final warning in a hushed voice"
+  },
+  "sfx": {
+    "world1": [{"sfx": "fan_stop", "offset": 2.2, "vol": 0.55}],
+    "world3": [{"sfx": "knock", "offset": 2.6, "vol": 0.85}],
+    "oneday": [
+      {"sfx": "thunder", "offset": 0.3, "vol": 0.80, "dur": 3.2},
+      {"sfx": "rain", "offset": 0.0, "vol": 0.45, "dur": 16.0},
+      {"sfx": "fan_stop", "offset": 2.0, "vol": 0.60}
+    ],
+    "knock": [{"sfx": "knock", "offset": 1.6, "vol": 0.95}],
+    "open": [
+      {"sfx": "creak", "offset": 0.8, "vol": 0.70},
+      {"sfx": "rain", "offset": 1.0, "vol": 0.55, "dur": 14.0}
+    ],
+    "twist": [{"sfx": "boom", "offset": 0.2, "vol": 0.85, "dur": 2.2}],
+    "callback": [{"sfx": "boom", "offset": 0.1, "vol": 0.65, "dur": 1.8}]
+  }
 }

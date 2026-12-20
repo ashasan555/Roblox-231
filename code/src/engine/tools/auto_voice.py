@@ -92,7 +92,8 @@ def synth_gemini_beat(text: str, key: str, model: str, voice_name: str, style: s
                     msg = e.read().decode("utf-8", errors="ignore")[:300]
                     last_err = f"{m} HTTP {e.code}: {msg}"
                     if e.code in (429, 500, 502, 503, 504):
-                        time.sleep(2.5 * (attempt + 1))
+                        wait = (18 * (attempt + 1)) if e.code == 429 else (3.0 * (attempt + 1))
+                        time.sleep(wait)
                         continue
                     break  # e.g. 400 -> fall back to plain text / next model
                 except Exception as e:
@@ -232,6 +233,10 @@ def main():
 
     pub_dir = Path("public") / vid
     pub_dir.mkdir(parents=True, exist_ok=True)
+    # If pre-built voice.mp3 + bed.mp3 already exist and SKIP_TTS=1 (or audio.ts points to them), skip re-calling TTS API.
+    if os.environ.get("SKIP_TTS") == "1" and (pub_dir / "voice.mp3").exists() and (pub_dir / "bed.mp3").exists():
+        print(f"[auto_voice] SKIP_TTS=1 and pre-built voice.mp3 + bed.mp3 exist for {vid}; reusing them.")
+        return
     tmp_dir = pub_dir / "_tmp"
     tmp_dir.mkdir(parents=True, exist_ok=True)
 
@@ -247,12 +252,17 @@ def main():
         print(f"[auto_voice] Synthesizing {len(tts_beats)} beats with Gemini TTS ({model} / {voice})...")
         for idx, (shot, text) in enumerate(tts_beats):
             wav = tmp_dir / f"seg_{idx:02d}_{shot}.wav"
+            if wav.exists() and wav.stat().st_size > 8192:
+                d = ffprobe_dur(str(wav))
+                print(f"  [{idx+1}/{len(tts_beats)}] {shot}: {d:.2f}s (cached)")
+                segs.append((shot, wav, d))
+                continue
             style = styles_map.get(shot, default_style)
             used = synth_gemini_beat(text, gemini_key, model, voice, style, wav)
             d = ffprobe_dur(str(wav))
             print(f"  [{idx+1}/{len(tts_beats)}] {shot}: {d:.2f}s ({used})")
             segs.append((shot, wav, d))
-            time.sleep(0.35)
+            time.sleep(3.5)
     else:
         voice = meta.get("edgeVoice", "ta-IN-ValluvarNeural")
         print(f"[auto_voice] GEMINI_API_KEY not set or engine!=gemini; falling back to edge-tts ({voice})...")

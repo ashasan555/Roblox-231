@@ -120,7 +120,9 @@ jobs:
           N: ${{ steps.pick.outputs.n }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          if [ -f "src/videos/$VIDEO/script.txt" ]; then
+          if [ -s "public/$VIDEO/voice.mp3" ] && [ -s "public/$VIDEO/bed.mp3" ]; then
+            echo "Pre-built voice.mp3 + bed.mp3 found for $VIDEO; skipping TTS API."
+          elif [ -f "src/videos/$VIDEO/script.txt" ]; then
             python3 src/engine/tools/auto_voice.py "$VIDEO"
           fi
           npx tsx --tsconfig "src/videos/$VIDEO/tsconfig.json" src/engine/check/gates.ts

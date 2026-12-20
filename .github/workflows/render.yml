@@ -221,9 +221,6 @@ jobs:
   stitch:
     needs: [prepare, render]
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: code
     steps:
       - name: Install ffmpeg
         run: |
@@ -244,6 +241,7 @@ jobs:
           merge-multiple: true
 
       - name: Stitch video + mix voice & horror bed + contact sheet
+        working-directory: code
         env:
           VIDEO: ${{ needs.prepare.outputs.video }}
           V: ${{ needs.prepare.outputs.version }}

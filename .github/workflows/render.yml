@@ -24,7 +24,7 @@ on:
           - lite
           - full
       chunks:
-        description: 'Parallel render chunks (auto if empty: 12 for full, 4 for preview)'
+        description: 'Parallel render chunks (auto if empty: 16 for full, 4 for preview)'
         required: false
         default: ''
   push:
@@ -57,17 +57,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 9
-
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: 'pnpm'
-          cache-dependency-path: code/pnpm-lock.yaml
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -81,7 +74,7 @@ jobs:
           pip install --quiet edge-tts numpy
 
       - name: Install project deps
-        run: pnpm install --frozen-lockfile || pnpm install
+        run: npm install
 
       - name: Resolve video & options
         id: pick
@@ -111,7 +104,7 @@ jobs:
           LOOK="$INPUT_LOOK"; [ -z "$LOOK" ] && LOOK="lite"
           N="$INPUT_CHUNKS"
           if [ -z "$N" ]; then
-            if [ "$SIZE" = "full" ]; then N=12; else N=4; fi
+            if [ "$SIZE" = "full" ]; then N=16; else N=4; fi
           fi
           echo "video=$VIDEO" >> "$GITHUB_OUTPUT"
           echo "size=$SIZE" >> "$GITHUB_OUTPUT"
@@ -128,7 +121,7 @@ jobs:
           if [ -f "src/videos/$VIDEO/script.txt" ]; then
             python3 src/engine/tools/auto_voice.py "$VIDEO"
           fi
-          pnpm exec tsx --tsconfig "src/videos/$VIDEO/tsconfig.json" src/engine/check/gates.ts
+          npx tsx --tsconfig "src/videos/$VIDEO/tsconfig.json" src/engine/check/gates.ts
           V=$(cat "src/videos/$VIDEO/VERSION" 2>/dev/null | tr -d '[:space:]' || echo v1)
           TOTAL=$(node -e "const s=require('fs').readFileSync('src/videos/$VIDEO/timeline.ts','utf8'); const m=/VOICE_END\s*=\s*([\d.]+)/.exec(s); console.log(Math.ceil(Number(m[1])*30));")
           CHUNKS=$(python3 -c "import json; n=int('$N'); print(json.dumps(list(range(n))))")
@@ -173,17 +166,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 9
-
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: 'pnpm'
-          cache-dependency-path: code/pnpm-lock.yaml
 
       - name: Install system deps (ffmpeg + Chrome libs)
         run: |
@@ -196,10 +182,10 @@ jobs:
           sudo apt-get install -y -qq ffmpeg libnss3 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libpango-1.0-0 libcairo2 libasound2 libxshmfence1
 
       - name: Install project deps
-        run: pnpm install --frozen-lockfile || pnpm install
+        run: npm install
 
       - name: Install Remotion browser
-        run: pnpm exec remotion browser ensure
+        run: npx remotion browser ensure
 
       - name: Download prepared bundle
         uses: actions/download-artifact@v4
@@ -222,7 +208,7 @@ jobs:
           RANGE=$(python3 -c "i=int('$CHUNK'); n=int('$N'); t=int('$TOTAL'); s=i*t//n; e=(i+1)*t//n-1; print(f'{s}-{e}')")
           if [ "$SIZE" = "full" ]; then COMP=Video; else COMP=Preview; fi
           echo "Rendering $VIDEO chunk $CHUNK/$N frames=$RANGE comp=$COMP"
-          pnpm exec remotion render src/index.ts "$COMP" "out/chunk_${CHUNK}.mp4" \
+          npx remotion render src/index.ts "$COMP" "out/chunk_${CHUNK}.mp4" \
             --frames="$RANGE" --muted --codec h264 --crf 18 --timeout=240000 --concurrency=2
 
       - name: Upload chunk ${{ matrix.chunk }}

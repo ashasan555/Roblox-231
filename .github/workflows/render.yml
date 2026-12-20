@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       video:
-        description: 'Video folder (e.g. 07_current_cut_knock, 03_roblox_10s)'
+        description: 'Video folder (e.g. 07_current_cut_knock, 08_next_short)'
         required: true
         default: '07_current_cut_knock'
       size:
@@ -24,7 +24,7 @@ on:
           - lite
           - full
       chunks:
-        description: 'Parallel render chunks (auto if empty: 16 for full, 4 for preview)'
+        description: 'Parallel render chunks (auto if empty: 20 for full, 4 for preview)'
         required: false
         default: ''
   push:
@@ -38,6 +38,7 @@ on:
 jobs:
   prepare:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     outputs:
       video: ${{ steps.pick.outputs.video }}
       size: ${{ steps.pick.outputs.size }}
@@ -74,7 +75,7 @@ jobs:
           pip install --quiet edge-tts numpy
 
       - name: Install project deps
-        run: npm install
+        run: npm install --no-audit --no-fund
 
       - name: Resolve video & options
         id: pick
@@ -104,7 +105,7 @@ jobs:
           LOOK="$INPUT_LOOK"; [ -z "$LOOK" ] && LOOK="lite"
           N="$INPUT_CHUNKS"
           if [ -z "$N" ]; then
-            if [ "$SIZE" = "full" ]; then N=16; else N=4; fi
+            if [ "$SIZE" = "full" ]; then N=20; else N=4; fi
           fi
           echo "video=$VIDEO" >> "$GITHUB_OUTPUT"
           echo "size=$SIZE" >> "$GITHUB_OUTPUT"
@@ -126,8 +127,8 @@ jobs:
           V=$(cat "src/videos/$VIDEO/VERSION" 2>/dev/null | tr -d '[:space:]' || echo v1)
           TOTAL=$(node -e "const s=require('fs').readFileSync('src/videos/$VIDEO/timeline.ts','utf8'); const m=/VOICE_END\s*=\s*([\d.]+)/.exec(s); console.log(Math.ceil(Number(m[1])*30));")
           CHUNKS=$(python3 -c "import json; n=int('$N'); print(json.dumps(list(range(n))))")
-          HAS_VOICE=false; [ -f "public/$VIDEO/voice.mp3" ] && HAS_VOICE=true
-          HAS_BED=false; [ -f "public/$VIDEO/bed.mp3" ] && HAS_BED=true
+          HAS_VOICE=false; [ -s "public/$VIDEO/voice.mp3" ] && HAS_VOICE=true
+          HAS_BED=false; [ -s "public/$VIDEO/bed.mp3" ] && HAS_BED=true
           echo "version=$V" >> "$GITHUB_OUTPUT"
           echo "total=$TOTAL" >> "$GITHUB_OUTPUT"
           echo "chunks=$CHUNKS" >> "$GITHUB_OUTPUT"
@@ -156,6 +157,7 @@ jobs:
   render:
     needs: prepare
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -183,7 +185,7 @@ jobs:
           sudo apt-get install -y -qq ffmpeg libnss3 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libpango-1.0-0 libcairo2 libasound2 libxshmfence1
 
       - name: Install project deps
-        run: npm install
+        run: npm install --no-audit --no-fund
 
       - name: Install Remotion browser
         run: npx remotion browser ensure
@@ -194,7 +196,7 @@ jobs:
           name: prepared-${{ needs.prepare.outputs.video }}-${{ github.run_id }}
           path: code/_bundle
 
-      - name: Render chunk ${{ matrix.chunk }}
+      - name: Render & verify chunk ${{ matrix.chunk }}
         env:
           VIDEO: ${{ needs.prepare.outputs.video }}
           REMOTION_LOOK: ${{ needs.prepare.outputs.look }}
@@ -207,10 +209,18 @@ jobs:
           mkdir -p "public/$VIDEO" out
           cp -r _bundle/public/. "public/$VIDEO/" 2>/dev/null || true
           RANGE=$(python3 -c "i=int('$CHUNK'); n=int('$N'); t=int('$TOTAL'); s=i*t//n; e=(i+1)*t//n-1; print(f'{s}-{e}')")
+          EXPECTED=$(python3 -c "i=int('$CHUNK'); n=int('$N'); t=int('$TOTAL'); s=i*t//n; e=(i+1)*t//n-1; print(e-s+1)")
           if [ "$SIZE" = "full" ]; then COMP=Video; else COMP=Preview; fi
-          echo "Rendering $VIDEO chunk $CHUNK/$N frames=$RANGE comp=$COMP"
-          npx remotion render src/index.ts "$COMP" "out/chunk_${CHUNK}.mp4" \
+          OUT="out/chunk_${CHUNK}.mp4"
+          echo "Rendering $VIDEO chunk $CHUNK/$N frames=$RANGE ($EXPECTED frames) comp=$COMP"
+          npx remotion render src/index.ts "$COMP" "$OUT" \
             --frames="$RANGE" --muted --codec h264 --crf 18 --timeout=240000 --concurrency=2
+          # Per-chunk integrity check (fails fast before stitch if corrupt or short)
+          ACTUAL=$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "$OUT" | tr -d '[:space:]')
+          SIZE_BYTES=$(stat -c%s "$OUT")
+          echo "Verified chunk $CHUNK: frames=${ACTUAL}/${EXPECTED} bytes=${SIZE_BYTES}"
+          test "$SIZE_BYTES" -gt 10240
+          test "$ACTUAL" -eq "$EXPECTED"
 
       - name: Upload chunk ${{ matrix.chunk }}
         uses: actions/upload-artifact@v4
@@ -222,11 +232,13 @@ jobs:
   stitch:
     needs: [prepare, render]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - name: Install ffmpeg
+      - name: Install ffmpeg & prepare dirs
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg
+          mkdir -p code/_bundle code/_chunks code/out
 
       - name: Download prepared bundle
         uses: actions/download-artifact@v4
@@ -241,13 +253,14 @@ jobs:
           path: code/_chunks
           merge-multiple: true
 
-      - name: Stitch video + mix voice & horror bed + contact sheet
+      - name: Verify all chunks + stitch + mix audio + contact sheet
         working-directory: code
         env:
           VIDEO: ${{ needs.prepare.outputs.video }}
           V: ${{ needs.prepare.outputs.version }}
           SIZE: ${{ needs.prepare.outputs.size }}
           LOOK: ${{ needs.prepare.outputs.look }}
+          TOTAL: ${{ needs.prepare.outputs.total }}
           N: ${{ needs.prepare.outputs.chunk_count }}
           HAS_VOICE: ${{ needs.prepare.outputs.has_voice }}
           HAS_BED: ${{ needs.prepare.outputs.has_bed }}
@@ -255,11 +268,13 @@ jobs:
           mkdir -p out
           rm -f _list.txt
           for i in $(seq 0 $((N - 1))); do
-            echo "file '$(pwd)/_chunks/chunk_${i}.mp4'" >> _list.txt
+            F="$(pwd)/_chunks/chunk_${i}.mp4"
+            test -s "$F" || { echo "MISSING CHUNK: $F"; exit 1; }
+            echo "file '$F'" >> _list.txt
           done
           ffmpeg -v error -y -f concat -safe 0 -i _list.txt -c copy out/video_silent.mp4
 
-          if [[ "$VIDEO" == *roblox* || "$VIDEO" == 05_* || "$VIDEO" == 06_* || "$VIDEO" == 07_* ]]; then
+          if [[ "$VIDEO" == *roblox* || "$VIDEO" == 05_* || "$VIDEO" == 06_* || "$VIDEO" == 07_* || "$VIDEO" == 08_* || "$VIDEO" == 09_* ]]; then
             FINAL="out/${VIDEO}_${V}_${SIZE}.mp4"
           else
             FINAL="out/${VIDEO}_${V}_${LOOK}_${SIZE}.mp4"
@@ -268,16 +283,20 @@ jobs:
           if [ "$HAS_VOICE" = "true" ] && [ "$HAS_BED" = "true" ]; then
             ffmpeg -v error -y -i out/video_silent.mp4 -i _bundle/public/voice.mp3 -i _bundle/public/bed.mp3 \
               -filter_complex "[1:a]volume=1.0,apad[v];[2:a]volume=0.35,apad[b];[v][b]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95[a]" \
-              -map 0:v:0 -map "[a]" -c:v copy -c:a aac -b:a 192k -shortest "$FINAL"
+              -map 0:v:0 -map "[a]" -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart "$FINAL"
           elif [ "$HAS_VOICE" = "true" ]; then
             ffmpeg -v error -y -i out/video_silent.mp4 -i _bundle/public/voice.mp3 \
-              -filter_complex "[1:a]apad[a]" -map 0:v:0 -map "[a]" -c:v copy -c:a aac -b:a 192k -shortest "$FINAL"
+              -filter_complex "[1:a]apad[a]" -map 0:v:0 -map "[a]" -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart "$FINAL"
           else
             mv out/video_silent.mp4 "$FINAL"
           fi
 
+          FINAL_FRAMES=$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "$FINAL" | tr -d '[:space:]')
+          echo "Final stitched frames: ${FINAL_FRAMES}/${TOTAL}"
+          test "$FINAL_FRAMES" -eq "$TOTAL"
+
           ffmpeg -v error -y -discard nokey -i "$FINAL" -vf "scale=270:480,tile=5x4" -frames:v 1 "out/${VIDEO}_${V}_sheet.jpg" || true
-          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames -of default=noprint_wrappers=1 "$FINAL"
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,codec_type,width,height,r_frame_rate,nb_frames,sample_rate -of default=noprint_wrappers=1 "$FINAL"
           ls -lh out/
 
       - name: Upload final video and contact sheet

@@ -8,6 +8,8 @@ description: Make viral-style animated story shorts (YouTube Shorts, TikTok, Ree
 Built during the Version Six videos 1-4: a shopping-cart story and a parking-meter story (Ricks Clips style),
 and "Midnight Ice Cream" (Roblox style). It gets you a working base on day one. Your story and your own fixes do the rest.
 
+> **Hands-Free Vernacular Tamil Shorts Pipeline:** For end-to-end automated Tamil/Tanglish Roblox shorts (4 S's hook formula, Open & Close Loops suspense, Gemini 3.8 Flash TTS `Charon`/`Puck`, fast Shorts pacing, 17-scene QA rules, and 20-chunk parallel GitHub Actions rendering), read `references/HANDSFREE_TANGLISH_PIPELINE.md` first.
+
 ## Step 0 — always ask the style first
 "Which style do you want to make? ① **Ricks Clips style** (flat 2D characters in a 3D toon world, true/strange-fact stories, 45-65 s)
 ② **Roblox 'In this town…'** (Roblox-style characters in a Roblox town, lore story with one strange rule, 1-2.5 min)."

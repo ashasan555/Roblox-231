@@ -129,9 +129,9 @@ def main():
         "voice": "Charon",
         "rate": "+0%",
         "pitch": 1.0,
-        "speed": 1.0,
+        "speed": 1.18,
         "bedMood": "night",
-        "pauseSec": 0.24,
+        "pauseSec": 0.10,
     }
     meta_path = root / "voice_meta.json"
     if meta_path.exists():
@@ -213,6 +213,8 @@ def main():
         )
 
     final_dur = ffprobe_dur(str(voice_mp3))
+    if final_dur < 1.0:
+        raise RuntimeError(f"Generated voice is unexpectedly short ({final_dur:.2f}s)")
     scale = final_dur / max(0.01, cursor)
 
     # Subtle horror/night ambient bed (-14 dB under voice, zero jarring bells/beeps)

@@ -87,7 +87,8 @@ Every single line must chain curiosity loops:
 1. **`prepare`:** Runs `auto_voice.py` (Gemini TTS + horror bed + `mouth.py` + `timeline.ts` + `audio.ts`), runs `gates.ts` (`hard=0`), computes `TOTAL` frames, uploads `prepared` bundle.
 2. **`render` (20 parallel chunks for `full`, 4 for `preview`):** Uses `npm install --no-audit --no-fund` + `npx remotion render --muted --frames="$RANGE"`. Each chunk has `timeout-minutes: 60` and runs an **automated `ffprobe` check** verifying exact frame count & non-zero size before upload.
 3. **`stitch`:** Verifies all `N` chunks exist, concatenates with `ffmpeg -c copy`, mixes `voice.mp3` + `bed.mp3` cleanly into AAC `192 kbps`, verifies `FINAL_FRAMES == TOTAL`, builds `sheet.jpg`, and uploads artifacts.
-4. **Trigger command:** `gh workflow run render.yml --ref main -f video=<VIDEO_ID> -f size=full -f look=lite -f chunks=20`
+4. **Trigger command:** `gh workflow run render.yml --ref main -f video=<VIDEO_ID> -f size=full -f look=lite -f chunks=20` *(throttle to `4–6` chunks on free private repos to avoid GitHub anti-abuse flags)*.
+5. **Always skip previews (User preference, 2026-12-20):** Never build or render 10-second or `540×960` preview renders unless the user explicitly asks — go straight from `gates.ts` to the direct **full `1080×1920`** render.
 
 ---
 

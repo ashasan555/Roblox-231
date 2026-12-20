@@ -81,10 +81,10 @@ export function ROBLOX(f: number): RobloxP[] {
     return P;
   }
   if (n === 'oneday') {
-    // Power cuts suddenly! Both jump back looking up at the stopped fan waving hands
+    // Power cuts suddenly! Both jump back tighter together so neither clips off frame
     const j = sm(0, 0.35, u);
-    P.push({who: 'kid', p: [lerp(-0.15, -0.35, j), 0, 9.4], ry: 0.55, lean: -0.12 * j, nod: -0.3 * j, expr: 'scared', armBend: 0.75 * j, sway: 1.4, t, blink: true});
-    P.push({who: 'leo', p: [lerp(0.65, 0.82, j), 0, 9.55], ry: -0.35, lean: -0.1 * j, nod: -0.28 * j, expr: 'wow', wave: 0.65 * j, waveT: t * 2, t, blink: true});
+    P.push({who: 'kid', p: [lerp(-0.12, -0.25, j), 0, 9.3], ry: 0.45, lean: -0.1 * j, nod: -0.3 * j, expr: 'scared', armBend: 0.7 * j, sway: 1.4, t, blink: true});
+    P.push({who: 'leo', p: [lerp(0.32, 0.44, j), 0, 9.4], ry: -0.3, lean: -0.08 * j, nod: -0.28 * j, expr: 'wow', wave: 0.65 * j, waveT: t * 2, t, blink: true});
     return P;
   }
   if (n === 'knock') {

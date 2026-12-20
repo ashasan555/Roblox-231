@@ -1,17 +1,17 @@
-[hook] இந்த ஊர்ல, current cut ஆனா, front door-ஐ open பண்ண கூடாது.
-[price] open பண்ணினா, வெளிய இருக்கறது உங்க voice-ஐ எடுத்துட்டு உள்ள வந்துடும்.
-[world1] current போனாலே street light off, TV blank, ceiling fan மெதுவா நிக்கும்.
-[world2] பக்கத்து வீட்டு uncle ஒரு நாள் open பண்ணாரு. next morning, அவரு slippers மட்டும் porch-ல இருந்துச்சு.
-[world3] அந்த night doorbell அடிக்காது. direct-ஆ wooden door-ல... knock. knock. knock.
+[hook] இந்த ஊர்ல, <short pause> current cut ஆனா, front door-ஐ open பண்ணவே கூடாது.
+[price] open பண்ணினா, <short pause> வெளிய இருக்கறது உங்க voice-ஐ எடுத்துட்டு <whisper> உள்ள வந்துடும். </whisper>
+[world1] current போனாலே street light off, TV blank, <short pause> ceiling fan மெதுவா நிக்கும்.
+[world2] பக்கத்து வீட்டு uncle ஒரு நாள் open பண்ணாரு. <short pause> next morning, <whisper> அவரு slippers மட்டும் porch-ல இருந்துச்சு. </whisper>
+[world3] அந்த night doorbell அடிக்காது. <short pause> direct-ஆ wooden door-ல... knock. <short pause> knock. <short pause> knock.
 [rule] ஒரே ஒரு rule தான்: current cut-ல knock வந்தா, never open the door.
-[me] நானா? எனக்கு இருட்டு ரொம்ப பயம். table கீழ, door gap-ல மட்டும் torch அடிச்சு பார்ப்பேன்.
-[planted] அம்மா எப்பவும் சொல்லுவாங்க: current போனா, light போடாத... floor-ஐ மட்டும் பாரு டா.
-[oneday] ஒரு Friday midnight, செம்ம மழை. திடீர்னு current cut. ceiling fan நின்னுடுச்சு.
-[knock] room full-ஆ pitch dark. அப்போ door-ல... knock. knock. knock.
+[me] நானா? எனக்கு இருட்டு ரொம்ப பயம். <short pause> table கீழ, door gap-ல மட்டும் torch அடிச்சு பார்ப்பேன்.
+[planted] அம்மா எப்பவும் சொல்லுவாங்க: <short pause> current போனா, light போடாத... <whisper> floor-ஐ மட்டும் பாரு டா. </whisper>
+[oneday] ஒரு Friday midnight, செம்ம மழை. <short pause> திடீர்னு current cut. <gasp> ceiling fan நின்னுடுச்சு.
+[knock] room full-ஆ pitch dark. <short pause> <whisper> அப்போ door-ல... knock. knock. knock. </whisper>
 [dadvoice] வெளிய அப்பா voice மாதிரியே கேட்டுச்சு: டா! key மறந்துட்டேன், door open பண்ணு!
-[argue] அண்ணா சிரிச்சுட்டு latch-ஐ தொட போனான். wait அண்ணா, அம்மா சொன்னது ஞாபகம் இல்லையா?
-[open] அண்ணா கேட்கல. latch-ஐ திறந்து front door-ஐ full-ஆ open பண்ணான்.
-[empty] porch-ல யாரும் இல்ல. full-ஆ empty. அண்ணா சிரிச்சான்: பார்த்தியா? ஒன்னும் இல்ல!
-[foot] ஆனா என் கை நடுங்குச்சு. நான் torch-ஐ கீழ floor-ல அடிச்சேன்...
-[twist] wet muddy slippers door-க்கு உள்ள பார்த்து இருந்துச்சு. என் torch beam மேல போனப்போ... பின்னாடி corner-ல... முகமே இல்லாத ஒரு உருவம்.
-[callback] current cut ஆனா, door வெளிய பார்க்காத. உங்க பின்னாடி இருக்கற floor-ஐ பாரு.
+[argue] அண்ணா சிரிச்சுட்டு latch-ஐ தொட போனான். <gasp> wait அண்ணா, அம்மா சொன்னது ஞாபகம் இல்லையா?!
+[open] அண்ணா கேட்கல. <short pause> latch-ஐ திறந்து... front door-ஐ full-ஆ open பண்ணான்.
+[empty] porch-ல யாரும் இல்ல. full-ஆ empty. <sigh> அண்ணா சிரிச்சான்: பார்த்தியா? ஒன்னும் இல்ல!
+[foot] ஆனா என் கை நடுங்குச்சு. <short pause> <whisper> நான் torch-ஐ கீழ floor-ல அடிச்சேன்... </whisper>
+[twist] <gasp> wet muddy slippers door-க்கு உள்ள பார்த்து இருந்துச்சு. <short pause> என் torch beam மேல போனப்போ... பின்னாடி corner-ல... <whisper> முகமே இல்லாத ஒரு உருவம். </whisper>
+[callback] <whisper> current cut ஆனா, door வெளிய பார்க்காத. <short pause> உங்க பின்னாடி இருக்கற floor-ஐ பாரு. </whisper>

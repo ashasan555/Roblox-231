@@ -168,7 +168,7 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
           </mesh>
           <Slipper p={[-0.17, 0.026, -0.02]} ry={0.18} col="#8c5838" sc={1.38} />
           <Slipper p={[0.17, 0.026, 0.04]} ry={-0.16} col="#8c5838" sc={1.38} />
-          <pointLight position={[0, 1.35, 0.45]} intensity={5.5} distance={3.8} decay={1.6} color="#ffd99a" />
+          <pointLight position={[0, 1.35, 0.45]} intensity={2.4} distance={3.8} decay={1.7} color="#ffd99a" />
         </group>
       )}
       <FaceKey n={n} cam={cam} i={n === 'price' ? 2.0 : 2.5} c={n === 'price' ? '#9cb8ff' : '#ffe2c4'} />
@@ -220,7 +220,7 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
     {openAmt > 0.08 && (
       <pointLight position={[rx + 0.52, 1.2, rz - 1.5]} intensity={3.2 * openAmt} distance={4.5} decay={1.6} color="#7ea8ff" />
     )}
-    {/* Torch beam cone lighting the floor/corner (sweeps with hero's hand, bloom-safe on twist/callback!) */}
+    {/* Torch beam cone lighting the floor/corner (v5: capped 2.4-2.8 pushed ahead of hands to prevent purple chest hotspot!) */}
     {torchOn && (
       <pointLight
         position={
@@ -228,15 +228,15 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
             ? [rx + 0.52 + torchSweepX * 0.7, 0.45, rz - 1.25]
             : n === 'twist'
               ? [rx + 0.35 + torchSweepX * 0.2, 1.05, rz + 0.4]
-              : [rx - 0.12 + torchSweepX, 0.82, rz + 0.45]
+              : [rx - 0.12 + torchSweepX, 0.85, rz + 0.0]
         }
-        intensity={n === 'twist' ? 3.2 : n === 'callback' ? 2.6 : 5.0}
+        intensity={n === 'twist' ? 2.9 : n === 'callback' ? 2.5 : 2.6}
         distance={n === 'twist' ? 4.4 : 3.6}
         decay={1.8}
         color={flashRed ? '#ff4433' : '#ffe29a'}
       />
     )}
-    {flashRed && <pointLight position={[rx + 0.9, 1.65, rz + 0.25]} intensity={4.2} distance={4.4} decay={1.9} color="#ff2a2a" />}
+    {flashRed && <pointLight position={[rx + 0.9, 1.65, rz + 0.25]} intensity={3.8} distance={4.4} decay={1.9} color="#ff2a2a" />}
     <FaceKey n={n} cam={cam} i={n === 'twist' || n === 'callback' ? 1.35 : powerOff ? 2.0 : 2.5} c={flashRed ? '#ff8a80' : '#ffe2c4'} />
   </>);
 };

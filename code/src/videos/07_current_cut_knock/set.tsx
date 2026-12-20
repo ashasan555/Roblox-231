@@ -156,18 +156,18 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
     <CeilingFan p={[rx + 0.0, 2.52, rz + 0.15]} angle={fanAngle} />
     <FrontDoor p={[rx + 0.52, 0, rz - 2.12]} open={openAmt} shake={knockShake} showNote={n === 'rule' || n === 'world3' || n === 'knock'} />
     {showTrail && <MudTrail p={[rx + 0.52, 0.005, rz - 1.65]} />}
-    {/* Torch beam cone lighting the floor/corner */}
+    {/* Torch beam cone lighting the floor/corner (toned down in v3 so white uniform never blooms out) */}
     {torchOn && (
       <pointLight
-        position={n === 'foot' ? [rx + 0.52, 0.42, rz - 1.25] : n === 'twist' ? [rx + 0.85, 1.25, rz - 0.1] : [rx - 0.05, 0.78, rz + 0.45]}
-        intensity={n === 'twist' ? 9.5 : 6.2}
-        distance={n === 'twist' ? 5.0 : 3.6}
-        decay={1.5}
-        color={flashRed ? '#ff4433' : '#ffe69a'}
+        position={n === 'foot' ? [rx + 0.52, 0.42, rz - 1.25] : n === 'twist' ? [rx + 0.35, 1.05, rz + 0.4] : [rx - 0.12, 0.82, rz + 0.45]}
+        intensity={n === 'twist' ? 3.2 : n === 'callback' ? 2.6 : 5.0}
+        distance={n === 'twist' ? 4.4 : 3.4}
+        decay={1.8}
+        color={flashRed ? '#ff4433' : '#ffe29a'}
       />
     )}
-    {flashRed && <pointLight position={[rx + 0.9, 1.55, rz + 0.1]} intensity={10} distance={4.8} decay={1.6} color="#ff2a2a" />}
-    <FaceKey n={n} cam={cam} i={powerOff ? 2.1 : 2.6} c={flashRed ? '#ff8a80' : '#ffe2c4'} />
+    {flashRed && <pointLight position={[rx + 0.9, 1.65, rz + 0.25]} intensity={4.2} distance={4.4} decay={1.9} color="#ff2a2a" />}
+    <FaceKey n={n} cam={cam} i={n === 'twist' || n === 'callback' ? 1.35 : powerOff ? 2.0 : 2.5} c={flashRed ? '#ff8a80' : '#ffe2c4'} />
   </>);
 };
 

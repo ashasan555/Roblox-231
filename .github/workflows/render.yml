@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       video:
-        description: 'Video folder (e.g. 03_roblox_10s, 02_roblox_midnight, 04_roblox_day_house)'
+        description: 'Video folder (e.g. 07_current_cut_knock, 03_roblox_10s)'
         required: true
-        default: '03_roblox_10s'
+        default: '07_current_cut_knock'
       size:
         description: 'Output size'
         required: true
-        default: 'preview'
+        default: 'full'
         type: choice
         options:
           - preview
@@ -23,15 +23,149 @@ on:
         options:
           - lite
           - full
+      chunks:
+        description: 'Parallel render chunks (auto if empty: 12 for full, 4 for preview)'
+        required: false
+        default: ''
   push:
     branches: [main]
     paths:
       - 'code/src/videos/**'
       - 'code/public/**'
+      - 'code/src/engine/tools/auto_voice.py'
+      - '.github/workflows/render.yml'
 
 jobs:
-  render:
+  prepare:
     runs-on: ubuntu-latest
+    outputs:
+      video: ${{ steps.pick.outputs.video }}
+      size: ${{ steps.pick.outputs.size }}
+      look: ${{ steps.pick.outputs.look }}
+      version: ${{ steps.prep.outputs.version }}
+      total: ${{ steps.prep.outputs.total }}
+      chunks: ${{ steps.prep.outputs.chunks }}
+      chunk_count: ${{ steps.prep.outputs.chunk_count }}
+      has_voice: ${{ steps.prep.outputs.has_voice }}
+      has_bed: ${{ steps.prep.outputs.has_bed }}
+    defaults:
+      run:
+        working-directory: code
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+          cache-dependency-path: code/pnpm-lock.yaml
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install audio tools (ffmpeg + edge-tts + numpy)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install --quiet edge-tts numpy
+
+      - name: Install project deps
+        run: pnpm install --frozen-lockfile || pnpm install
+
+      - name: Resolve video & options
+        id: pick
+        env:
+          INPUT_VIDEO: ${{ inputs.video }}
+          INPUT_SIZE: ${{ inputs.size }}
+          INPUT_LOOK: ${{ inputs.look }}
+          INPUT_CHUNKS: ${{ inputs.chunks }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        run: |
+          VIDEO="$INPUT_VIDEO"
+          if [ -z "$VIDEO" ]; then
+            if [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then
+              RANGE="$BEFORE..$AFTER"
+            else
+              RANGE="HEAD~1..HEAD"
+            fi
+            VIDEO=$(git diff --name-only "$RANGE" 2>/dev/null | grep -oE 'code/src/videos/[0-9]+_[^/]+' | xargs -r -n1 basename | sort -u | tail -1 || true)
+            if [ -z "$VIDEO" ]; then VIDEO="07_current_cut_knock"; fi
+          fi
+          SIZE="$INPUT_SIZE"
+          if [ -z "$SIZE" ]; then
+            if echo "$COMMIT_MSG" | grep -qi '\[full\]'; then SIZE="full"; else SIZE="preview"; fi
+          fi
+          LOOK="$INPUT_LOOK"; [ -z "$LOOK" ] && LOOK="lite"
+          N="$INPUT_CHUNKS"
+          if [ -z "$N" ]; then
+            if [ "$SIZE" = "full" ]; then N=12; else N=4; fi
+          fi
+          echo "video=$VIDEO" >> "$GITHUB_OUTPUT"
+          echo "size=$SIZE" >> "$GITHUB_OUTPUT"
+          echo "look=$LOOK" >> "$GITHUB_OUTPUT"
+          echo "n=$N" >> "$GITHUB_OUTPUT"
+          echo "Preparing video=$VIDEO size=$SIZE look=$LOOK chunks=$N"
+
+      - name: Auto voice + gates + compute chunks
+        id: prep
+        env:
+          VIDEO: ${{ steps.pick.outputs.video }}
+          N: ${{ steps.pick.outputs.n }}
+        run: |
+          if [ -f "src/videos/$VIDEO/script.txt" ]; then
+            python3 src/engine/tools/auto_voice.py "$VIDEO"
+          fi
+          pnpm exec tsx --tsconfig "src/videos/$VIDEO/tsconfig.json" src/engine/check/gates.ts
+          V=$(cat "src/videos/$VIDEO/VERSION" 2>/dev/null | tr -d '[:space:]' || echo v1)
+          TOTAL=$(node -e "const s=require('fs').readFileSync('src/videos/$VIDEO/timeline.ts','utf8'); const m=/VOICE_END\s*=\s*([\d.]+)/.exec(s); console.log(Math.ceil(Number(m[1])*30));")
+          CHUNKS=$(python3 -c "import json; n=int('$N'); print(json.dumps(list(range(n))))")
+          HAS_VOICE=false; [ -f "public/$VIDEO/voice.mp3" ] && HAS_VOICE=true
+          HAS_BED=false; [ -f "public/$VIDEO/bed.mp3" ] && HAS_BED=true
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "total=$TOTAL" >> "$GITHUB_OUTPUT"
+          echo "chunks=$CHUNKS" >> "$GITHUB_OUTPUT"
+          echo "chunk_count=$N" >> "$GITHUB_OUTPUT"
+          echo "has_voice=$HAS_VOICE" >> "$GITHUB_OUTPUT"
+          echo "has_bed=$HAS_BED" >> "$GITHUB_OUTPUT"
+          echo "Prepared $VIDEO $V: total=$TOTAL frames across $N chunks (voice=$HAS_VOICE bed=$HAS_BED)"
+
+      - name: Pack prepared video assets
+        env:
+          VIDEO: ${{ steps.pick.outputs.video }}
+        run: |
+          mkdir -p _bundle/story _bundle/public
+          cp "src/videos/$VIDEO/timeline.ts" _bundle/story/
+          [ -f "src/videos/$VIDEO/mouth.ts" ] && cp "src/videos/$VIDEO/mouth.ts" _bundle/story/ || true
+          [ -f "src/videos/$VIDEO/audio.ts" ] && cp "src/videos/$VIDEO/audio.ts" _bundle/story/ || true
+          [ -d "public/$VIDEO" ] && cp -r "public/$VIDEO/." _bundle/public/ || true
+
+      - name: Upload prepared bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: prepared-${{ steps.pick.outputs.video }}-${{ github.run_id }}
+          path: code/_bundle
+          if-no-files-found: error
+
+  render:
+    needs: prepare
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: ${{ fromJSON(needs.prepare.outputs.chunks) }}
     defaults:
       run:
         working-directory: code
@@ -39,71 +173,133 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: 'pnpm'
+          cache-dependency-path: code/pnpm-lock.yaml
 
       - name: Install system deps (ffmpeg + Chrome libs)
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg python3 \
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg \
             libnss3 libatk1.0-0t64 libatk-bridge2.0-0t64 libcups2t64 libdrm2 \
             libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 \
             libpango-1.0-0 libcairo2 libasound2t64 libxshmfence1 libxfixes3 \
             libx11-xcb1 libxcb-dri3-0 || \
-          sudo apt-get install -y ffmpeg python3 libnss3 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libpango-1.0-0 libcairo2 libasound2 libxshmfence1
+          sudo apt-get install -y -qq ffmpeg libnss3 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libpango-1.0-0 libcairo2 libasound2 libxshmfence1
 
       - name: Install project deps
-        run: npm install
+        run: pnpm install --frozen-lockfile || pnpm install
 
       - name: Install Remotion browser
-        run: npx remotion browser ensure
+        run: pnpm exec remotion browser ensure
 
-      - name: Resolve video
-        id: pick
+      - name: Download prepared bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: prepared-${{ needs.prepare.outputs.video }}-${{ github.run_id }}
+          path: code/_bundle
+
+      - name: Render chunk ${{ matrix.chunk }}
         env:
-          INPUT_VIDEO: ${{ inputs.video }}
-          INPUT_SIZE: ${{ inputs.size }}
-          INPUT_LOOK: ${{ inputs.look }}
+          VIDEO: ${{ needs.prepare.outputs.video }}
+          REMOTION_LOOK: ${{ needs.prepare.outputs.look }}
+          SIZE: ${{ needs.prepare.outputs.size }}
+          TOTAL: ${{ needs.prepare.outputs.total }}
+          N: ${{ needs.prepare.outputs.chunk_count }}
+          CHUNK: ${{ matrix.chunk }}
         run: |
-          # For push runs (no inputs), render the video folder that changed; fall back to 03_roblox_10s
-          VIDEO="$INPUT_VIDEO"
-          if [ -z "$VIDEO" ]; then
-            VIDEO=$(git diff --name-only HEAD~1 HEAD 2>/dev/null | grep -oE 'code/src/videos/[0-9]+_[^/]+' | head -1 | xargs -n1 basename 2>/dev/null || true)
-          fi
-          if [ -z "$VIDEO" ]; then VIDEO="03_roblox_10s"; fi
-          SIZE="$INPUT_SIZE"; [ -z "$SIZE" ] && SIZE="preview"
-          LOOK="$INPUT_LOOK"; [ -z "$LOOK" ] && LOOK="lite"
-          echo "video=$VIDEO" >> $GITHUB_OUTPUT
-          echo "size=$SIZE" >> $GITHUB_OUTPUT
-          echo "look=$LOOK" >> $GITHUB_OUTPUT
-          echo "Rendering video=$VIDEO size=$SIZE look=$LOOK"
+          cp _bundle/story/* "src/videos/$VIDEO/"
+          mkdir -p "public/$VIDEO" out
+          cp -r _bundle/public/. "public/$VIDEO/" 2>/dev/null || true
+          RANGE=$(python3 -c "i=int('$CHUNK'); n=int('$N'); t=int('$TOTAL'); s=i*t//n; e=(i+1)*t//n-1; print(f'{s}-{e}')")
+          if [ "$SIZE" = "full" ]; then COMP=Video; else COMP=Preview; fi
+          echo "Rendering $VIDEO chunk $CHUNK/$N frames=$RANGE comp=$COMP"
+          pnpm exec remotion render src/index.ts "$COMP" "out/chunk_${CHUNK}.mp4" \
+            --frames="$RANGE" --muted --codec h264 --crf 18 --timeout=240000 --concurrency=2
 
-      - name: Run checks (gates)
-        env:
-          VIDEO: ${{ steps.pick.outputs.video }}
-        run: npx tsx --tsconfig src/videos/$VIDEO/tsconfig.json src/engine/check/gates.ts
-
-      - name: Render
-        env:
-          VIDEO: ${{ steps.pick.outputs.video }}
-          REMOTION_LOOK: ${{ steps.pick.outputs.look }}
-        run: |
-          mkdir -p out
-          V=$(cat src/videos/$VIDEO/VERSION 2>/dev/null || echo v1)
-          if [ "${{ steps.pick.outputs.size }}" = "full" ]; then COMP=Video; SUF=full; else COMP=Preview; SUF=preview; fi
-          if [[ "$VIDEO" == *roblox* ]]; then
-            F="out/${VIDEO}_${V}_${SUF}.mp4"
-          else
-            F="out/${VIDEO}_${V}_${REMOTION_LOOK}_${SUF}.mp4"
-          fi
-          echo "Rendering $F (composition: $COMP)"
-          npx remotion render src/index.ts $COMP "$F" --codec h264 --crf 18 --timeout=240000 --concurrency=2
-
-      - name: Upload rendered video
+      - name: Upload chunk ${{ matrix.chunk }}
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ steps.pick.outputs.video }}-${{ steps.pick.outputs.size }}
-          path: code/out/*.mp4
+          name: chunk-${{ matrix.chunk }}-${{ github.run_id }}
+          path: code/out/chunk_${{ matrix.chunk }}.mp4
+          if-no-files-found: error
+
+  stitch:
+    needs: [prepare, render]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: code
+    steps:
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+
+      - name: Download prepared bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: prepared-${{ needs.prepare.outputs.video }}-${{ github.run_id }}
+          path: code/_bundle
+
+      - name: Download all rendered chunks
+        uses: actions/download-artifact@v4
+        with:
+          pattern: chunk-*-${{ github.run_id }}
+          path: code/_chunks
+          merge-multiple: true
+
+      - name: Stitch video + mix voice & horror bed + contact sheet
+        env:
+          VIDEO: ${{ needs.prepare.outputs.video }}
+          V: ${{ needs.prepare.outputs.version }}
+          SIZE: ${{ needs.prepare.outputs.size }}
+          LOOK: ${{ needs.prepare.outputs.look }}
+          N: ${{ needs.prepare.outputs.chunk_count }}
+          HAS_VOICE: ${{ needs.prepare.outputs.has_voice }}
+          HAS_BED: ${{ needs.prepare.outputs.has_bed }}
+        run: |
+          mkdir -p out
+          rm -f _list.txt
+          for i in $(seq 0 $((N - 1))); do
+            echo "file '$(pwd)/_chunks/chunk_${i}.mp4'" >> _list.txt
+          done
+          ffmpeg -v error -y -f concat -safe 0 -i _list.txt -c copy out/video_silent.mp4
+
+          if [[ "$VIDEO" == *roblox* || "$VIDEO" == 05_* || "$VIDEO" == 06_* || "$VIDEO" == 07_* ]]; then
+            FINAL="out/${VIDEO}_${V}_${SIZE}.mp4"
+          else
+            FINAL="out/${VIDEO}_${V}_${LOOK}_${SIZE}.mp4"
+          fi
+
+          if [ "$HAS_VOICE" = "true" ] && [ "$HAS_BED" = "true" ]; then
+            ffmpeg -v error -y -i out/video_silent.mp4 -i _bundle/public/voice.mp3 -i _bundle/public/bed.mp3 \
+              -filter_complex "[1:a]volume=1.0,apad[v];[2:a]volume=0.35,apad[b];[v][b]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95[a]" \
+              -map 0:v:0 -map "[a]" -c:v copy -c:a aac -b:a 192k -shortest "$FINAL"
+          elif [ "$HAS_VOICE" = "true" ]; then
+            ffmpeg -v error -y -i out/video_silent.mp4 -i _bundle/public/voice.mp3 \
+              -filter_complex "[1:a]apad[a]" -map 0:v:0 -map "[a]" -c:v copy -c:a aac -b:a 192k -shortest "$FINAL"
+          else
+            mv out/video_silent.mp4 "$FINAL"
+          fi
+
+          ffmpeg -v error -y -discard nokey -i "$FINAL" -vf "scale=270:480,tile=5x4" -frames:v 1 "out/${VIDEO}_${V}_sheet.jpg" || true
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames -of default=noprint_wrappers=1 "$FINAL"
+          ls -lh out/
+
+      - name: Upload final video and contact sheet
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ needs.prepare.outputs.video }}-${{ needs.prepare.outputs.version }}-${{ needs.prepare.outputs.size }}
+          path: |
+            code/out/${{ needs.prepare.outputs.video }}_*.mp4
+            code/out/${{ needs.prepare.outputs.video }}_*.jpg
           if-no-files-found: error

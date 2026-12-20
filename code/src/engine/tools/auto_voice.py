@@ -1,24 +1,19 @@
 #!/usr/bin/env python3
 """Hands-free voice + bed + timeline + lip-sync builder for animated-shorts-kit.
-Runs in GitHub Actions (needs edge-tts, ffmpeg, ffprobe, numpy).
+Supports Gemini 3.8 Flash TTS (preferred when GEMINI_API_KEY is set, zero pitch warp!)
+with automatic fallback to edge-tts.
 Usage: python3 src/engine/tools/auto_voice.py <VIDEO_ID>
-Reads:
-  src/videos/<VIDEO_ID>/script.txt       (captions / shot markers, e.g. Tanglish)
-  src/videos/<VIDEO_ID>/voice_text.txt   (optional: native script for better TTS pronunciation)
-  src/videos/<VIDEO_ID>/voice_meta.json  (optional: {voice, rate, pitch, speed, bedMood})
-Writes:
-  public/<VIDEO_ID>/voice.mp3
-  public/<VIDEO_ID>/bed.mp3
-  src/videos/<VIDEO_ID>/mouth.ts
-  src/videos/<VIDEO_ID>/timeline.ts
-  src/videos/<VIDEO_ID>/audio.ts
 """
 import asyncio
+import base64
 import json
 import os
 import re
 import subprocess
 import sys
+import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 
@@ -44,16 +39,75 @@ def ffprobe_dur(path: str) -> float:
     return float(out)
 
 
-async def synth_beats(beats, voice: str, rate: str, tmp_dir: Path):
+def synth_gemini_beat(text: str, key: str, model: str, voice_name: str, out_wav: Path):
+    models_to_try = [model, "gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts"]
+    # Deduplicate keeping order
+    seen = set()
+    models_to_try = [m for m in models_to_try if not (m in seen or seen.add(m))]
+
+    payload = {
+        "contents": [{"parts": [{"text": text}]}],
+        "generationConfig": {
+            "responseModalities": ["AUDIO"],
+            "speechConfig": {
+                "voiceConfig": {
+                    "prebuiltVoiceConfig": {
+                        "voiceName": voice_name
+                    }
+                }
+            },
+        },
+    }
+    body = json.dumps(payload).encode("utf-8")
+
+    last_err = None
+    for m in models_to_try:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={key}"
+        for attempt in range(3):
+            req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
+            try:
+                with urllib.request.urlopen(req, timeout=60) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                part = data["candidates"][0]["content"]["parts"][0]
+                raw = base64.b64decode(part["inlineData"]["data"])
+                mime = part["inlineData"].get("mimeType", "")
+                raw_path = out_wav.with_suffix(".raw")
+                raw_path.write_bytes(raw)
+                # Normalize any returned WAV/PCM to 44.1kHz mono WAV
+                if "wav" in mime.lower() or raw[:4] == b"RIFF":
+                    subprocess.check_call(
+                        ["ffmpeg", "-v", "error", "-y", "-i", str(raw_path), "-ar", "44100", "-ac", "1", str(out_wav)]
+                    )
+                else:
+                    subprocess.check_call(
+                        ["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", "24000", "-ac", "1", "-i", str(raw_path), "-ar", "44100", "-ac", "1", str(out_wav)]
+                    )
+                raw_path.unlink(missing_ok=True)
+                return m
+            except urllib.error.HTTPError as e:
+                msg = e.read().decode("utf-8", errors="ignore")[:300]
+                last_err = f"{m} HTTP {e.code}: {msg}"
+                if e.code in (429, 500, 502, 503, 504):
+                    time.sleep(2.5 * (attempt + 1))
+                    continue
+                break
+            except Exception as e:
+                last_err = f"{m} {type(e).__name__}: {e}"
+                time.sleep(2.0 * (attempt + 1))
+    raise RuntimeError(f"Gemini TTS failed for beat: {last_err}")
+
+
+async def synth_edge_beats(beats, voice: str, rate: str, tmp_dir: Path):
     import edge_tts
 
     segs = []
     for idx, (shot, text) in enumerate(beats):
         mp3 = tmp_dir / f"seg_{idx:02d}_{shot}.mp3"
+        wav = tmp_dir / f"seg_{idx:02d}_{shot}.wav"
         comm = edge_tts.Communicate(text, voice=voice, rate=rate)
         await comm.save(str(mp3))
-        dur = ffprobe_dur(str(mp3))
-        segs.append((shot, mp3, dur))
+        subprocess.check_call(["ffmpeg", "-v", "error", "-y", "-i", str(mp3), "-ar", "44100", "-ac", "1", str(wav)])
+        segs.append((shot, wav, ffprobe_dur(str(wav))))
     return segs
 
 
@@ -69,10 +123,19 @@ def main():
         print(f"[auto_voice] No script.txt for {vid}; skipping auto voice.")
         return
 
-    meta = {"voice": "en-US-AndrewNeural", "rate": "+0%", "pitch": 1.36, "speed": 1.25, "bedMood": "night"}
+    meta = {
+        "engine": "gemini",
+        "model": "gemini-3.8-flash-tts",
+        "voice": "Charon",
+        "rate": "+0%",
+        "pitch": 1.0,
+        "speed": 1.0,
+        "bedMood": "night",
+        "pauseSec": 0.24,
+    }
     meta_path = root / "voice_meta.json"
     if meta_path.exists():
-        meta.update(json.loads(meta_path.read_text()))
+        meta.update(json.loads(meta_path.read_text(encoding="utf-8")))
 
     cap_beats = parse_beats(scr_path.read_text(encoding="utf-8"))
     tts_path = root / "voice_text.txt"
@@ -86,56 +149,81 @@ def main():
     tmp_dir = pub_dir / "_tmp"
     tmp_dir.mkdir(parents=True, exist_ok=True)
 
-    print(f"[auto_voice] Synthesizing {len(tts_beats)} beats with {meta['voice']}...")
-    segs = asyncio.run(synth_beats(tts_beats, meta["voice"], meta["rate"], tmp_dir))
+    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    use_gemini = meta.get("engine", "gemini") == "gemini" and bool(gemini_key)
 
-    # Build concat list with tiny 0.22s pause between beats for punchy pacing
+    segs = []
+    if use_gemini:
+        model = meta.get("model", "gemini-3.8-flash-tts")
+        voice = meta.get("voice", "Charon")
+        print(f"[auto_voice] Synthesizing {len(tts_beats)} beats with Gemini TTS ({model} / {voice})...")
+        for idx, (shot, text) in enumerate(tts_beats):
+            wav = tmp_dir / f"seg_{idx:02d}_{shot}.wav"
+            used = synth_gemini_beat(text, gemini_key, model, voice, wav)
+            d = ffprobe_dur(str(wav))
+            print(f"  [{idx+1}/{len(tts_beats)}] {shot}: {d:.2f}s ({used})")
+            segs.append((shot, wav, d))
+            time.sleep(0.35)
+    else:
+        voice = meta.get("edgeVoice", "ta-IN-ValluvarNeural")
+        print(f"[auto_voice] GEMINI_API_KEY not set or engine!=gemini; falling back to edge-tts ({voice})...")
+        segs = asyncio.run(synth_edge_beats(tts_beats, voice, meta.get("rate", "+0%"), tmp_dir))
+
+    # Build concat list with natural pause between beats
+    pause_sec = float(meta.get("pauseSec", 0.24))
     pause_wav = tmp_dir / "pause.wav"
     subprocess.check_call(
-        ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", "0.22", str(pause_wav)]
+        ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", str(pause_sec), str(pause_wav)]
     )
     list_file = tmp_dir / "concat.txt"
     lines = []
     beat_raw_spans = []
     cursor = 0.0
-    for idx, (shot, mp3, dur) in enumerate(segs):
-        wav = tmp_dir / f"seg_{idx:02d}_{shot}.wav"
-        subprocess.check_call(["ffmpeg", "-v", "error", "-y", "-i", str(mp3), "-ar", "44100", "-ac", "1", str(wav)])
-        d = ffprobe_dur(str(wav))
+    for idx, (shot, wav, d) in enumerate(segs):
         beat_raw_spans.append((shot, cursor, cursor + d))
         lines.append(f"file '{wav.resolve()}'\n")
         cursor += d
         if idx < len(segs) - 1:
             lines.append(f"file '{pause_wav.resolve()}'\n")
-            cursor += 0.22
+            cursor += pause_sec
     list_file.write_text("".join(lines), encoding="utf-8")
 
     raw_wav = tmp_dir / "raw_full.wav"
     subprocess.check_call(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(list_file), str(raw_wav)])
 
-    # Apply Roblox pitch/speed trick + loudnorm -> voice.mp3
-    pitch = float(meta["pitch"])
-    speed = float(meta["speed"])
-    voice_wav = tmp_dir / "voice_fx.wav"
-    subprocess.check_call(
-        ["bash", "src/engine/tools/voice_roblox.sh", str(raw_wav), str(voice_wav), str(pitch), str(speed)]
-    )
+    pitch = float(meta.get("pitch", 1.0))
+    speed = float(meta.get("speed", 1.0))
     voice_mp3 = pub_dir / "voice.mp3"
-    subprocess.check_call(
-        ["ffmpeg", "-v", "error", "-y", "-i", str(voice_wav), "-c:a", "libmp3lame", "-b:a", "160k", str(voice_mp3)]
-    )
+
+    # Zero pitch-warp for natural Gemini Tamil voices (pitch==1.0); clean broadcast loudnorm only!
+    if abs(pitch - 1.0) < 0.005:
+        af = "loudnorm=I=-15:TP=-1.5:LRA=11"
+        if abs(speed - 1.0) >= 0.005:
+            af = f"atempo={speed:.4f},{af}"
+        subprocess.check_call(
+            ["ffmpeg", "-v", "error", "-y", "-i", str(raw_wav), "-af", af, "-ar", "44100", "-c:a", "libmp3lame", "-b:a", "192k", str(voice_mp3)]
+        )
+    else:
+        voice_wav = tmp_dir / "voice_fx.wav"
+        subprocess.check_call(
+            ["bash", "src/engine/tools/voice_roblox.sh", str(raw_wav), str(voice_wav), str(pitch), str(speed)]
+        )
+        subprocess.check_call(
+            ["ffmpeg", "-v", "error", "-y", "-i", str(voice_wav), "-c:a", "libmp3lame", "-b:a", "192k", str(voice_mp3)]
+        )
+
     final_dur = ffprobe_dur(str(voice_mp3))
     scale = final_dur / max(0.01, cursor)
 
-    # Synthesize subtle horror/night ambient bed (-14 dB under voice, zero annoying bells/beeps)
+    # Subtle horror/night ambient bed (-14 dB under voice, zero jarring bells/beeps)
     bed_dur = final_dur + 1.8
     bed_mp3 = pub_dir / "bed.mp3"
     mood = meta.get("bedMood", "night")
     if mood == "horror":
         filt = (
-            f"sine=f=52:d={bed_dur:.2f},volume=0.14[a];"
-            f"sine=f=78.5:d={bed_dur:.2f},volume=0.07[b];"
-            f"anoisesrc=c=pink:r=44100:d={bed_dur:.2f},lowpass=f=380,highpass=f=90,volume=0.11[c];"
+            f"sine=f=50:d={bed_dur:.2f},volume=0.14[a];"
+            f"sine=f=75.5:d={bed_dur:.2f},volume=0.07[b];"
+            f"anoisesrc=c=pink:r=44100:d={bed_dur:.2f},lowpass=f=360,highpass=f=85,volume=0.10[c];"
             f"[a][b][c]amix=inputs=3:normalize=0,afade=t=in:d=1.2,afade=t=out:st={max(0.1, bed_dur - 1.5):.2f}:d=1.5"
         )
     else:
@@ -148,10 +236,10 @@ def main():
         ["ffmpeg", "-v", "error", "-y", "-filter_complex", filt, "-c:a", "libmp3lame", "-b:a", "128k", str(bed_mp3)]
     )
 
-    # Build lip-sync mouth.ts from final voice
+    # Real frame-by-frame lip sync
     subprocess.check_call(["python3", "src/engine/tools/mouth.py", str(voice_mp3), str(root / "mouth.ts")])
 
-    # Build exact timeline.ts from Romanized Tanglish captions scaled to real beat durations
+    # Exact timeline.ts aligned to real Gemini beat durations
     words = []
     shot_real = {}
     for (shot, cap_text), (_, s0, s1) in zip(cap_beats, beat_raw_spans):
@@ -177,7 +265,7 @@ def main():
 
     end_real = round(final_dur + 1.5, 2)
     J = json.dumps
-    tl_src = f"""// AUTO-GENERATED by engine/tools/auto_voice.py from real neural TTS voice.
+    tl_src = f"""// AUTO-GENERATED by engine/tools/auto_voice.py from real TTS voice.
 export const FPS = 30;
 export const TOTAL_FRAMES = {round(end_real * 30)};
 export const OLD_TOTAL = TOTAL_FRAMES;
@@ -193,14 +281,12 @@ export const warp = (t: number) => t;
 """
     (root / "timeline.ts").write_text(tl_src, encoding="utf-8")
 
-    # Point audio.ts to real generated files
     (root / "audio.ts").write_text(
         f"// Auto-populated by engine/tools/auto_voice.py\n"
         f"export const AUDIO: {{voice: string | null; bed: string | null}} = {{voice: '{vid}/voice.mp3', bed: '{vid}/bed.mp3'}};\n",
         encoding="utf-8",
     )
 
-    # Clean up temporary intermediate segments
     for f in tmp_dir.glob("*"):
         try:
             f.unlink()
@@ -211,7 +297,7 @@ export const warp = (t: number) => t;
     except OSError:
         pass
 
-    print(f"[auto_voice] Done {vid}: {len(shot_real)} shots, {len(words)} words, voice={final_dur:.2f}s, total={end_real:.2f}s")
+    print(f"[auto_voice] Done {vid}: engine={'gemini' if use_gemini else 'edge-tts'}, {len(shot_real)} shots, {len(words)} words, voice={final_dur:.2f}s, total={end_real:.2f}s")
 
 
 if __name__ == "__main__":

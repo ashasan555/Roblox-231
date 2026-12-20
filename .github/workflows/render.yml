@@ -117,6 +117,7 @@ jobs:
         env:
           VIDEO: ${{ steps.pick.outputs.video }}
           N: ${{ steps.pick.outputs.n }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           if [ -f "src/videos/$VIDEO/script.txt" ]; then
             python3 src/engine/tools/auto_voice.py "$VIDEO"

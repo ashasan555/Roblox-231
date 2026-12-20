@@ -9,7 +9,7 @@ export const TAKES: Take[] = [
   {name: 'hook',     why: 'rule hook: current cut, never open door', keys: [K(R.hook,     ['pos:-0.3,0.95,7.8,2.2'], 'MS', 22, 8, 40, {push: 1.08})]},
   {name: 'price',    why: 'faceless voice-thief lurks outside',    keys: [K(R.price,    ['pos:1.5,1.15,10.6,1.1'], 'CU', 170, 6, 40, {push: 1.12})]},
   {name: 'world1',   why: 'ceiling fan slowing down indoors',       keys: [K(R.world1,   ['pos:0.0,1.25,9.2,0.48'], 'MS', -10, 10, 50, {push: 1.05})]},
-  {name: 'world2',   why: 'uncle slippers left on porch',            keys: [K(R.world2,   ['pos:-1.6,0.95,8.3,1.6'], 'MS', 35, 10, 40, {push: 1.06})]},
+  {name: 'world2',   why: 'kids walk up and point at uncle slippers', keys: [K(R.world2,   ['pos:-1.25,0.65,7.9,1.2'], 'MS', 26, 14, 42, {push: 1.12})]},
   {name: 'world3',   why: 'direct wooden door knock warning',        keys: [K(R.world3,   ['pos:0.52,1.12,7.3,0.50'], 'MS', -10, 4, 48, {push: 1.08})]},
   {name: 'rule',     why: 'warning note taped beside door',          keys: [K(R.rule,     ['pos:0.52,1.32,7.15,0.36'], 'CU', -8, 2, 48, {push: 1.10})]},
   {name: 'me',       why: 'weak hero checking floor with torch',     keys: [K(R.me,       ['pos:-0.1,0.92,9.15,0.55'], 'CU', 16, 6, 48, {push: 1.06})]},

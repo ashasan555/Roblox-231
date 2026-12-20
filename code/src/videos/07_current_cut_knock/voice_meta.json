@@ -1,7 +1,9 @@
 {
-  "voice": "ta-IN-ValluvarNeural",
-  "rate": "+0%",
-  "pitch": 1.12,
-  "speed": 1.18,
+  "engine": "gemini",
+  "model": "gemini-3.8-flash-tts",
+  "voice": "Charon",
+  "pitch": 1.0,
+  "speed": 1.0,
+  "pauseSec": 0.22,
   "bedMood": "horror"
 }

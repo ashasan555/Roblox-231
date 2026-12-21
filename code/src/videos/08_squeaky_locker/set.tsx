@@ -175,13 +175,13 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
   const silenceTex = useMemo(() => makeTex(512, 320, (g, w, h) => {
     g.fillStyle = '#1d4430'; g.fillRect(0, 0, w, h);
     g.strokeStyle = '#d7e6dc'; g.lineWidth = 6; g.strokeRect(14, 14, w - 28, h - 28);
-    g.fillStyle = '#e02424'; g.beginPath(); g.arc(256, 86, 48, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = '#fff'; g.lineWidth = 12; g.lineCap = 'round';
-    g.beginPath(); g.moveTo(232, 62); g.lineTo(280, 110); g.moveTo(280, 62); g.lineTo(232, 110); g.stroke();
-    g.fillStyle = '#fffdf2'; g.font = '900 66px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText('SILENCE!', 256, 192);
-    g.fillStyle = '#ffe57f'; g.font = '800 40px sans-serif';
-    g.fillText('12:00 = NO SOUND', 256, 260);
+    g.fillStyle = '#e02424'; g.beginPath(); g.arc(256, 86, 42, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#fff'; g.lineWidth = 10; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(236, 66); g.lineTo(276, 106); g.moveTo(276, 66); g.lineTo(236, 106); g.stroke();
+    g.fillStyle = '#fffdf2'; g.font = '900 48px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('SILENCE!', 256, 182);
+    g.fillStyle = '#ffe57f'; g.font = '800 28px sans-serif';
+    g.fillText('12:00 = NO SOUND', 256, 244);
   }), []);
 
   const missingTex = useMemo(() => makeTex(512, 320, (g, w, h) => {

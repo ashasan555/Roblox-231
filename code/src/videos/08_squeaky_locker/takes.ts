@@ -26,7 +26,7 @@ export const TAKES: Take[] = [
 
   // PRICE — tall dark shadow creeps -> chalkboard trap ECU -> shadow void head CU (y=1.70, r=0.64!)
   {name: 'price_walk',  why: 'dark shadow monitor gliding down hall',     keys: [K(T('price_walk'),  ['pos:0.45,1.25,5.95,0.92'], 'MS',   8,  2, 52, {push: 1.22, settle: [0.08, 0.22]})]},
-  {name: 'price_board', why: 'chalkboard warning SILENCE ECU (full fit)',   keys: [K(T('price_board'), ['pos:2.56,1.48,8.40,0.92'], 'MS', -90,  1, 50, {push: 1.18, settle: [0.10, 0.18]})]},
+  {name: 'price_board', why: 'chalkboard warning SILENCE (safe center)',  keys: [K(T('price_board'), ['pos:2.56,1.48,8.40,0.56'], 'CU', -90,  1, 56, {push: 1.08, settle: [0.10, 0.18]})]},
   {name: 'price_cu',    why: 'shadow void-black head CU (headroom safe)',  keys: [K(T('price_cu'),    ['pos:0.45,1.72,5.85,0.64'], 'CU',   8, -4, 40, {push: 1.38, settle: [0.12, 0.16], roll: -3.2})]},
 
   // WORLD 1 — fluorescent tube flicker -> wall clock flips 12:00 -> bell rings wildly
@@ -45,7 +45,7 @@ export const TAKES: Take[] = [
   {name: 'world3_kid',  why: 'hero front CU covering mouth terrified',     keys: [K(T('world3_kid'),  ['pos:-0.15,1.04,8.85,0.48'],'CU',  14, -2, 36, {push: 1.30, settle: [0.10, 0.16]})]},
 
   // RULE — readable chalkboard SILENCE sign -> hero shaking head NO
-  {name: 'rule_board', why: 'SILENCE 12:00 NO SOUND chalkboard (full fit)', keys: [K(T('rule_board'), ['pos:2.56,1.48,8.40,0.92'], 'MS', -90,  0, 50, {push: 1.18, settle: [0.10, 0.18]})]},
+  {name: 'rule_board', why: 'SILENCE 12:00 NO SOUND board (safe center)', keys: [K(T('rule_board'), ['pos:2.56,1.48,8.40,0.56'], 'CU', -90,  0, 56, {push: 1.08, settle: [0.10, 0.18]})]},
   {name: 'rule_kid',   why: 'hero front CU shaking head NO',               keys: [K(T('rule_kid'),   ['pos:0.0,1.04,8.65,0.52'],  'CU',  12, -2, 36, {push: 1.26, settle: [0.08, 0.20]})]},
 
   // ME — sheepish hero -> neon-yellow squeaky shoes ECU -> classmates laughing mocking

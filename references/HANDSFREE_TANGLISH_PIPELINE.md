@@ -1,6 +1,8 @@
-# Hands-Free Vernacular Tamil Roblox Shorts Pipeline
+# Hands-Free Vernacular Tamil Roblox Shorts Pipeline — **LOCKED `v6` BASELINE**
 
-Zero-interruption workflow: **the user only picks the script**. Every other step (writing, voice, timing, lip sync, 3D staging, animation, gates, 20-chunk parallel rendering, verification, stitching, and visual QA) runs autonomously.
+> **Approved by user (2026-12-21):** **`07_current_cut_knock` (`v6` FULL `1080×1920`, `52` cuts, `anim.ts`, 3D props, dark `shadow`, `62`-cue loud SFX)** is the **LOCKED production baseline** for every future Roblox Tanglish short (`08`, `09`, ...). Build every new video strictly from this spec and continuously improve from here.
+
+Zero-interruption workflow: **the user only picks the script**. Every other step (writing, voice, SFX, timing, lip sync, 3D staging, authored keyframe animation, gates, parallel rendering, verification, stitching, 9-aspect defect audit, and selective scene-patching) runs autonomously.
 
 ---
 
@@ -38,9 +40,10 @@ Every single line must chain curiosity loops:
   - Set turn-level **`speechMetadata.style`** per beat via `voice_meta.json` `"styles"` (e.g., `"Terrified, breathless whisper"`, `"Urgent warning"`, `"Relieved, laughing softly"`, `"Creeping dread"`). `auto_voice.py` automatically falls back to plain text if an older model rejects it.
   - Inject inline angle-bracket vocal cues inside `voice_text.txt` where natural: `<whisper>`, `<gasp>`, `<sigh>`, `<whimper>`, `<breath>`, `<short pause>`. (Tags are auto-stripped from captions!)
 - **Fast Shorts pacing:** `speed: 1.18–1.25`, `pauseSec: 0.08–0.12`, **`pitch: 1.0`** (**ZERO `asetrate` pitch-shifting**, which causes metallic warping!).
-- **Timed procedural SFX (`voice_meta.json` `"sfx"`):** Synced directly to exact beat `SHOT_REAL` timestamps and mixed into `bed.mp3` with pure `ffmpeg` (`alimiter=limit=0.95`):
-  - `thunder`, `rain`, `knock` (3 hollow wooden hits), `boom` (twist sub-drop), `creak` (door opening), `fan_stop` (hum winding down).
-- **Ambient bed:** Subtle `ffmpeg` horror/night drone + filtered pink noise mixed quietly under the voice (`volume=0.35`, zero bells/beeps/chirps).
+- **Loud, Action-Complete SFX (LOCKED `v6` Standard — `mean bed ≈ -16.4 dB`, `final mix ≈ -13.0 dB`, peak `-0.1 dB`):**
+  - Old `-25 dB` beds are **too quiet** — SFX MUST punch clearly without drowning out Tamil narration!
+  - Layer real studio WAVs (`click`, `snap`, `hit`, `drop`, `pop`, `whoosh-1/2/3`) + procedural `ffmpeg` horror sounds using `amix=normalize=0,volume=0.42,alimiter=limit=0.90`.
+  - **Every important visible action gets its own synced sound:** `whoosh` on crash zooms, `tv_off` + `click` on TV snap-blank, `fan_stop` on ceiling fan slowing/stopping, dry `click` on dead doorbell, `knock` on **every exact spoken knock word**, `handle_rattle` on brass handle jiggle, `latch_slide` + metallic `snap` + `click` on bolt unlock/lever turn, `creak` + storm `rain` + air gust on door open, `click` on flashlight switch, heavy `power_cut` thunk on blackout, `mud_squish` on wet slippers/trail, `heartbeat` in pitch dark, `riser` + `boom_heavy` + `hit` + `thunder` on horror reveal & callback.
 - **Lip sync:** Auto-generated per frame via `mouth.py`.
 
 ---
@@ -78,10 +81,14 @@ Every single line must chain curiosity loops:
    - Twist/callback point lights: `intensity 2.6..3.2` (prevents white uniform bloom blowout).
    - Porch mat spotlights (e.g., `world2`): cap at `2.2..2.6` (prevents striped shirt bloom).
    - Torch `pointLight`: cap at `2.4..2.8` pushed `0.45 m` ahead of hands (prevents chest hotspot).
-5. **Framing checks learned from v4 17-scene audit:**
-   - Ceiling-fan shots (`world1`): aim higher (`y=1.55`, slightly wider `fov`) so the fan is actually visible in frame.
-   - Close-up hero shots (`me`): keep slight top headroom (`r=0.58`) so hair isn't clipped.
-   - Two-person jump/twist shots (`oneday`, `twist`): stand characters tighter together or shift anchor slightly left (`x=0.28`, `r=0.64`, `fov=54..56`) so neither brother clips off the edges.
+5. **Framing & macro-ECU checks learned from `v4` + `v6` 52-cut audits (hit 52/52 on first try!):**
+   - Ceiling-fan shots (`world1_fan`, `oneday_fan`): aim higher (`y=2.42..2.45, r=0.58..0.68, fov=48..58`) so blades are cleanly overhead.
+   - Close-up hero shots (`me_cu`): keep slight top headroom (`r=0.52..0.58`) so hair isn't clipped.
+   - Two-person jump/twist shots (`oneday_jump`, `twist_reveal`): pull slightly wider & shift left (`x=0.22, r=0.74, fov=56`) so BOTH brothers + full dark `shadow` monster fit cleanly inside frame.
+   - **Tall `shadow` monster head close-ups (`price_cu`, `twist_face`):** NEVER aim at chest height (`y=1.52, r=0.42` hits the torso!) — always aim at **`y=1.62..1.75, r=0.62..0.68, fov=42`** with a subtle cool rim light behind the void-black head.
+   - **Macro latch / prop ECU (`argue_latch`, `open_latch`):** NEVER park the character directly between camera and the latch (hair/head blocks the prop!) — position the character **aside (`x=+1.05, z=7.75`)** reaching sideways in so **100% of the sliding brass bolt + handle + hand** fills the frame.
+   - **Exterior street establishing (`world1_street`):** keep `az=0` centered clear of foreground trees/bushes.
+   - **Side-profile two-shots (`argue_two`):** check angle mathematically (`az=+90..102°` or door-side `az=162°`) so BOTH faces show — never settle for a shoulder/back.
 
 ---
 
@@ -94,9 +101,22 @@ Every single line must chain curiosity loops:
 
 ---
 
-## 6. Final Delivery QA Gate (Mandatory before reporting "done")
-1. Download the final MP4 + contact sheet.
-2. Run `ffprobe` confirming `1080×1920`, `30 fps`, exact frame count, and AAC audio track.
-3. **Listen** to the generated voice track to verify natural Tamil pronunciation & pacing.
-4. Extract and **visually inspect every scene** (all-scenes sheet + key twist/door/reveal frames) via `read_file`.
-5. If anything is clipped, blown out, flickering, stiff, or wrong — fix, bump `VERSION`, and re-render automatically.
+## 6. Final Delivery QA Gate — 9-Aspect Defect Audit & Selective Scene Patching
+Before reporting "done", audit **every scene** across all **9 aspects**:
+1. **Framing & headroom:** No clipped heads, no cropped brothers on edges, key props fully inside frame.
+2. **Face visibility (NO backs):** Characters show front / 3/4 / side-profile faces (never stuck behind a hoodie/head).
+3. **Animation & liveliness:** Crisp snap-eased poses (`anim.ts`), wobble loops, zero frozen/stiff statues.
+4. **Props & visual storytelling (Sound-OFF):** Readable signs, 3D held props (torch + cone), macro ECUs for spoken objects (latch, handle, TV, fan, doorbell, slippers, footprint trail).
+5. **Lighting & bloom:** Zero blown-out white chests/shirts, dark charcoal `shadow` monster, morning = golden daylight / night = moody blue.
+6. **Camera pacing & zooms:** ~1.5–2.2 s/shot, real crash zoom-ins/outs (`push: 0.78–1.46`), organic kicks on impacts, Dutch tilt `≤ 5°` (never twice in a row).
+7. **Background & geometry integrity:** Zero z-fighting, zero blue wallpaper behind open doors, zero floating/sinking feet, cameras strictly inside room bounds.
+8. **Audio & action SFX:** Snappy natural Tamil voice (`pitch: 1.0`, `1.18–1.25×`) + **loud, audible SFX (`mean ≈ -18..-16 dB`)** on **every important action** (latch slide/snap, handle rattle, TV off, fan stop, doorbell dead click, torch click, footsteps/mud, exact knocks, door creak, rain, thunder, twist riser/boom, heartbeat).
+9. **Continuity & technical integrity:** `ffprobe` confirms `1080×1920`, `30 fps`, exact frame count, valid AAC track, smooth cuts.
+
+### Fast Selective Scene-Patching (DO NOT re-render the whole video for small fixes!)
+When **only a few scenes** fail the 9-aspect audit (instead of re-rendering all 45–60 min):
+1. Note the exact defective frame range(s) from `cuts.ts` (`startFrame = Math.round(t0 * 30)`, `endFrame = Math.round(t1 * 30) - 1`).
+2. Render **ONLY** those defective frame range(s) (`--frames=START-END`, typically 1–3 min each on GitHub Actions!).
+3. Splice each patched clip cleanly right back into the existing master MP4 at exact frame boundaries using `code/src/engine/tools/patch_video.sh` (`ffmpeg` trim + concat + audio re-mux, keeping untouched segments untouched!).
+4. Re-inspect ONLY the patched scenes + transition boundaries before delivering.
+*(Reserve full re-renders strictly for major whole-video rebuilds, like upgrading 17 shots → 52 cuts.)*

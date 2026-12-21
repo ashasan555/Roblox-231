@@ -1,0 +1,18 @@
+[hook] Intha idathula, midnight kitchen-la idli paathiram saththam kettaa, light poda koodaadhu.
+[price] Light pottaa, gas stove pinnadi nikkuradhu... mugame illaama un pakkam thirumbum.
+[world1] 12 mani aanaale fridge hum aagum, steel paathiram aadum, gas burner thaanaa on aagum.
+[world2] Pakkathu room anna oru naal light pottaan. Next morning, kitchen table-la verum empty chutney bowl mattum irundhuchu.
+[world3] Amma wall-la note otti vachurukkaanga: midnight saththam kettaa... light switch thodaadha!
+[me] Naanaa? Night-la pasichaale en vayarula alarm adikkum. Oru spoon oorugai edukkalaamnu... kitchen ulla poiten.
+[planted] Amma munnaadiye sonnaanga: "Dai, light podaatha... smell vandhaa odane odiru!"
+[oneday] Oru Friday night, 12:00. Room full-aa dark. Dheedeernu kitchen-la... dhang! dhang!
+[creep] Naan moochu adakki tiptoe pannen. Fridge light konjamaa glow aachu.
+[sound] Gas stove-la irundhu... sssss! Choodaa yedho cook aagura smell!
+[shadow] Dark corner-la oru tall karuppu uruvam ninnuchu. Kaila yedho sharp-aa minnichu!
+[panic] En kaal nadunguchu! Odi poga thirumbinaa... ennoda elbow... wall light switch-la pattuchu!
+[click] Click! Tube light bright-aa on aachu! Naan kanna mooditten!
+[twist] Aanaa adhu kathi illa... dosa karandi! Andha tall shadow white apron pottu... crispy dosa-vai azhagaa flip pannuchu!
+[note] Counter mela oru note slide aachu: "SAAPTTU PO DA." Pakkathula chutney, oorugai, hot dosa #3!
+[question] Neenga irundhaa enna pannuveenga? Odiruveengala... illa oru crispy dosa saapttu paappeengala?
+[share] Unga veetlaiyum 12 mani-kku fridge thorakkura oruthan iruppaan... avan peru ippo nyabagam vandhuduchaa?
+[cta] Aanaa adhu 3rd dosa-nu yaarukku theriyum? Naalai raathiri... 12 mani biriyani smell vandhaa enna aagum?

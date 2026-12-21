@@ -1,0 +1,36 @@
+{
+  "engine": "gemini",
+  "model": "gemini-3.8-flash-tts",
+  "voice": "Charon",
+  "pitch": 1.0,
+  "speed": 1.20,
+  "pauseSec": 0.08,
+  "bedMood": "horror",
+  "defaultStyle": "Deep creepy Tamil horror storyteller building real suspense, then flipping cleanly into hilarious warm comedic relief, snappy pace",
+  "styles": {
+    "hook": "Urgent, hushed horror warning to grab attention instantly",
+    "price": "Low chilling whisper building dread",
+    "world1": "Tense mysterious storytelling cadence",
+    "world2": "Uneasy shocked storyteller lowering voice",
+    "world3": "Firm eerie rule reminder",
+    "me": "Relatable sneaky young kid confessing midnight hunger",
+    "planted": "Serious protective mother warning urgently",
+    "oneday": "Sudden rising dread as metallic kitchen pots clang in the dark",
+    "creep": "Breathless terrified tiptoe whisper",
+    "sound": "Curiosity mixed with creeping fear as stove sizzles",
+    "shadow": "Peak horror whisper spotting a tall dark figure holding metal",
+    "panic": "Fast breathless panic right before the switch snaps",
+    "click": "Shocked gasp cut off by bright sudden silence",
+    "twist": "Hilarious relieved flip into cheerful disbelief, warm smile in voice",
+    "note": "Funny affectionate punchline reading the ghost note",
+    "question": "Playful energetic friend asking the viewer directly",
+    "share": "Cheeky laughing relatable nudge to tag a friend",
+    "cta": "Fast warm confident teaser inviting comments and follows"
+  },
+  "sfx": {
+    "oneday": [{"sfx": "knock", "offset": 2.4, "vol": 0.85}],
+    "shadow": [{"sfx": "boom", "offset": 1.2, "vol": 0.85, "dur": 1.8}],
+    "click": [{"sfx": "boom", "offset": 0.6, "vol": 0.60, "dur": 1.2}],
+    "twist": [{"sfx": "boom", "offset": 0.2, "vol": 0.45, "dur": 1.2}]
+  }
+}

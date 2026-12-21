@@ -1,0 +1,18 @@
+[hook] இந்த இடத்துல, <short pause> midnight kitchen-ல இட்லி பாத்திரம் சத்தம் கேட்டா, light போடவே கூடாது.
+[price] light போட்டா, gas stove பின்னாடி நிக்கறது... <short pause> <whisper> முகமே இல்லாம உன் பக்கம் திரும்பும். </whisper>
+[world1] பன்னிரண்டு மணி ஆனாலே fridge hum ஆகும், steel பாத்திரம் ஆடும், <short pause> gas burner தானா on ஆகும்.
+[world2] பக்கத்து room அண்ணா ஒரு நாள் light போட்டான். next morning, <whisper> kitchen table-ல வெறும் empty chutney bowl மட்டும் இருந்துச்சு. </whisper>
+[world3] அம்மா wall-ல note ஒட்டி வச்சிருக்காங்க: <short pause> midnight சத்தம் கேட்டா... light switch தொடாத!
+[me] நானா? night-ல பசிச்சாலே என் வயிறுல alarm அடிக்கும். <short pause> ஒரு spoon ஊறுகாய் எடுக்கலாம்னு... kitchen உள்ள போயிட்டேன்.
+[planted] அம்மா முன்னாடியே சொன்னாங்க: <short pause> டேய், light போடாத... <whisper> smell வந்தா உடனே ஓடிரு! </whisper>
+[oneday] ஒரு Friday night, twelve o'clock. <short pause> room full-ஆ dark. <gasp> திடீர்னு kitchen-ல... டங்! டங்!
+[creep] நான் மூச்சு அடக்கி tiptoe பண்ணேன். <short pause> <whisper> fridge light கொஞ்சமா glow ஆச்சு. </whisper>
+[sound] gas stove-ல இருந்து... sssss! <short pause> சூடா ஏதோ cook ஆகுற smell!
+[shadow] dark corner-ல <whisper> ஒரு tall கருப்பு உருவம் நின்னுச்சு. </whisper> <gasp> கையில ஏதோ sharp-ஆ மின்னுச்சு!
+[panic] என் கால் நடுங்குச்சு! ஓடி போக திரும்பினா... <gasp> என்னோட elbow... wall light switch-ல பட்டுச்சு!
+[click] click! tube light bright-ஆ on ஆச்சு! <gasp> நான் கண்ண மூடிட்டேன்!
+[twist] <sigh> ஆனா அது கத்தி இல்ல... தோசை கரண்டி! <short pause> அந்த tall shadow white apron போட்டு... crispy தோசையை அழகா flip பண்ணுச்சு!
+[note] counter மேல ஒரு note slide ஆச்சு: <whisper> சாப்பிட்டு போ டா. </whisper> பக்கத்துல சட்னி, ஊறுகாய், hot dosa number three!
+[question] நீங்க இருந்தா என்ன பண்ணுவீங்க? ஓடிருவீங்களா... இல்ல ஒரு crispy தோசை சாப்பிட்டு பார்ப்பீங்களா?
+[share] உங்க வீட்டுலயும் பன்னிரண்டு மணிக்கு fridge திறக்குற ஒருத்தன் இருப்பான்... அவன் பேரு இப்போ ஞாபகம் வந்துடுச்சா?
+[cta] <whisper> ஆனா அது மூணாவது தோசை-னு யாருக்கு தெரியும்? </whisper> நாளை ராத்திரி... பன்னிரண்டு மணி பிரியாணி smell வந்தா என்ன ஆகும்?

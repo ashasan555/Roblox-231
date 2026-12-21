@@ -87,12 +87,12 @@ const BrassPadlock: React.FC<{p: [number, number, number]; locked: number; lockT
       {/* Shackle */}
       <mesh position={[0, shackleY, 0]} rotation={[0, Math.PI / 2, 0]}>
         <torusGeometry args={[0.036, 0.011, 10, 20, Math.PI]} />
-        <meshStandardMaterial color="#d4dce6" metalness={0.85} roughness={0.22} />
+        <meshStandardMaterial color="#b8c4d4" metalness={0.55} roughness={0.48} />
       </mesh>
-      {/* Emerald LOCKED badge tag when snapped shut! */}
+      {/* Emerald LOCKED badge tag proudly 7mm ahead of lock face (half-width 0.055) — zero z-fighting! */}
       {locked > 0.65 && lockTex && (
-        <mesh position={[0.028, -0.005, 0]} rotation={[0, Math.PI / 2, 0]}>
-          <planeGeometry args={[0.13, 0.056]} />
+        <mesh position={[0.062, -0.005, 0]} rotation={[0, Math.PI / 2, 0]}>
+          <planeGeometry args={[0.135, 0.058]} />
           <meshBasicMaterial map={lockTex} />
         </mesh>
       )}
@@ -295,8 +295,8 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
       </mesh>
       {/* Back Double Doors */}
       <mesh position={[0, 1.05, 3.24]}><boxGeometry args={[1.4, 2.10, 0.06]} /><meshStandardMaterial color="#3c2f26" roughness={0.68} /></mesh>
-      {/* Front closing wall (behind camera) */}
-      <mesh position={[0, 1.58, 14.3]}><boxGeometry args={[5.4, 3.16, 0.12]} /><meshStandardMaterial color={isMorning ? '#ccd6e2' : '#151c29'} /></mesh>
+      {/* Front closing wall pushed far back so zoom-out WS cameras NEVER clip behind it! */}
+      <mesh position={[0, 1.58, 20.0]}><boxGeometry args={[5.4, 3.16, 0.12]} /><meshStandardMaterial color={isMorning ? '#ccd6e2' : '#151c29'} /></mesh>
 
       {/* Ceiling Fluorescent Tube Fixtures */}
       {[5.0, 8.2, 11.4].map((fz, i) => (
@@ -406,17 +406,18 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
     <hemisphereLight args={[isMorning ? '#ffffff' : '#6f92cc', isMorning ? '#b8c0cc' : '#1b2233', isMorning ? 0.72 : 0.35]} />
     {isMorning && <directionalLight position={[1.5, 4.5, 6.0]} intensity={1.1} color="#fff2d2" />}
 
-    {/* Focused macro key light for brass padlock / Locker #12 ECUs */}
+    {/* Focused macro key light for brass padlock / Locker #12 ECUs (softened to zero hotspot!) */}
     {(n === 'trap_latch' || n === 'trap_locked' || n === 'cb_locker' || n === 'twist_bang' || n === 'idea_locker') && (
-      <pointLight position={[-1.25, 1.25, 7.65]} intensity={2.8} distance={3.4} decay={1.6} color="#ffe0a6" />
+      <pointLight position={[-1.25, 1.18, 7.65]} intensity={1.45} distance={3.2} decay={1.7} color="#ffe0a6" />
     )}
-    {/* Cool rim behind tall void-black 'shadow' head */}
-    {(n === 'price_cu' || n === 'price_walk' || n === 'monitor_step' || n === 'monitor_head' || n === 'panic_turn') && (
-      <pointLight position={[n === 'price_cu' || n === 'price_walk' ? 0.45 : 1.05, 1.98, 4.65]} intensity={3.1} distance={4.2} decay={1.6} color={isRed ? '#ff4433' : '#78a4ff'} />
-    )}
-    {/* Chalkboard readability key light */}
+    {/* Cool rim behind tall void-black 'shadow' head + crisp doorway spill on monitor shots */}
+    {(n === 'price_cu' || n === 'price_walk' || n === 'monitor_door' || n === 'monitor_step' || n === 'monitor_head' || n === 'panic_turn') && (<>
+      <pointLight position={[n === 'price_cu' || n === 'price_walk' ? 0.45 : 1.05, 1.98, 4.65]} intensity={3.2} distance={4.8} decay={1.5} color={isRed ? '#ff5544' : '#8ab6ff'} />
+      <pointLight position={[1.45, 1.45, 6.25]} intensity={2.2} distance={5.0} decay={1.6} color="#9bc0ff" />
+    </>)}
+    {/* Chalkboard readability key light (wider even wash for full frame!) */}
     {(n === 'price_board' || n === 'rule_board' || n === 'world2_bag') && (
-      <pointLight position={[1.55, 1.65, 8.40]} intensity={2.2} distance={3.6} decay={1.6} color="#fff6df" />
+      <pointLight position={[1.35, 1.55, 8.40]} intensity={2.0} distance={4.2} decay={1.6} color="#fff6df" />
     )}
     <FaceKey n={n} cam={cam} i={isRed ? 2.0 : 2.3} c={isRed ? '#ff9d94' : '#ffe4c4'} />
   </>);

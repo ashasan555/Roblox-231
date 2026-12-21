@@ -1,0 +1,69 @@
+name: Patch specific frame ranges
+
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        description: 'Video folder (e.g. 08_squeaky_locker)'
+        required: true
+      ranges:
+        description: 'JSON array of frame ranges, e.g. ["44-87","243-329"]'
+        required: true
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        range: ${{ fromJson(inputs.ranges) }}
+    defaults:
+      run:
+        working-directory: code
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install ffmpeg & deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          npm install --no-audit --no-fund
+
+      - name: Restore real voice timeline & mouth sync if present
+        env:
+          VIDEO: ${{ inputs.video }}
+        run: |
+          if [ -f "public/$VIDEO/timeline.ts" ]; then cp "public/$VIDEO/timeline.ts" "src/videos/$VIDEO/timeline.ts"; fi
+          if [ -f "public/$VIDEO/mouth.ts" ]; then cp "public/$VIDEO/mouth.ts" "src/videos/$VIDEO/mouth.ts"; fi
+          if [ -f "public/$VIDEO/audio.ts" ]; then cp "public/$VIDEO/audio.ts" "src/videos/$VIDEO/audio.ts"; fi
+
+      - name: Render patch range ${{ matrix.range }}
+        env:
+          VIDEO: ${{ inputs.video }}
+          RANGE: ${{ matrix.range }}
+        run: |
+          mkdir -p out
+          START=${RANGE%-*}
+          END=${RANGE#*-}
+          EXPECTED=$((END - START + 1))
+          OUT="out/patch_${START}_${END}.mp4"
+          echo "Patch rendering $VIDEO frames $RANGE ($EXPECTED frames)..."
+          VIDEO="$VIDEO" npx remotion render src/index.ts Video "$OUT" \
+            --muted --frames="$RANGE" --codec=h264 --crf=18 --concurrency=2 --gl=angle --angle=swiftshader
+          ACTUAL=$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "$OUT" | tr -d '[:space:]')
+          echo "Verified patch $RANGE: frames=${ACTUAL}/${EXPECTED}"
+          test "$ACTUAL" -eq "$EXPECTED"
+
+      - name: Upload patch clip
+        uses: actions/upload-artifact@v4
+        with:
+          name: patch-${{ inputs.video }}-${{ matrix.range }}-${{ github.run_id }}
+          path: code/out/patch_*.mp4
+          if-no-files-found: error

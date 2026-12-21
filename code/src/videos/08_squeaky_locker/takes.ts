@@ -21,31 +21,31 @@ const T = (id: string) => {
 export const TAKES: Take[] = [
   // HOOK — corridor wide -> red 12:00 bell/clock -> scared hero front CU
   {name: 'hook_wide', why: 'moody midnight school corridor establishing', keys: [K(T('hook_wide'), ['pos:0.0,1.25,6.8,1.35'],  'WS',   6,  4, 62, {push: 1.24, settle: [0.10, 0.24]})]},
-  {name: 'hook_bell', why: 'red 12:00 clock and ringing brass bell ECU', keys: [K(T('hook_bell'), ['pos:0.32,2.42,3.34,0.48'], 'CU',   4, -4, 38, {push: 1.34, settle: [0.12, 0.16], roll: 3.0})]},
+  {name: 'hook_bell', why: 'red 12:00 clock and ringing brass bell ECU', keys: [K(T('hook_bell'), ['pos:0.24,2.42,3.34,0.62'], 'CU',   4, -4, 46, {push: 1.28, settle: [0.12, 0.16], roll: 3.0})]},
   {name: 'hook_kid',  why: 'hero front CU shhh warning',                 keys: [K(T('hook_kid'),  ['pos:0.0,1.04,8.65,0.52'],  'CU',  12, -2, 36, {push: 1.28, settle: [0.10, 0.18]})]},
 
   // PRICE — tall dark shadow creeps -> chalkboard trap ECU -> shadow void head CU (y=1.70, r=0.64!)
   {name: 'price_walk',  why: 'dark shadow monitor gliding down hall',     keys: [K(T('price_walk'),  ['pos:0.45,1.25,5.95,0.92'], 'MS',   8,  2, 52, {push: 1.22, settle: [0.08, 0.22]})]},
-  {name: 'price_board', why: 'chalkboard warning SILENCE ECU',             keys: [K(T('price_board'), ['pos:2.56,1.48,8.40,0.52'], 'CU', -88,  2, 42, {push: 1.30, settle: [0.10, 0.18]})]},
+  {name: 'price_board', why: 'chalkboard warning SILENCE ECU (full fit)',   keys: [K(T('price_board'), ['pos:2.56,1.48,8.40,0.92'], 'MS', -90,  1, 50, {push: 1.18, settle: [0.10, 0.18]})]},
   {name: 'price_cu',    why: 'shadow void-black head CU (headroom safe)',  keys: [K(T('price_cu'),    ['pos:0.45,1.72,5.85,0.64'], 'CU',   8, -4, 40, {push: 1.38, settle: [0.12, 0.16], roll: -3.2})]},
 
   // WORLD 1 — fluorescent tube flicker -> wall clock flips 12:00 -> bell rings wildly
-  {name: 'world1_hall',  why: 'tubes flicker down corridor zoom-out',      keys: [K(T('world1_hall'),  ['pos:0.0,1.55,6.8,1.35'],  'WS',   4, -4, 62, {push: 0.80, settle: [0.08, 0.22]})]},
+  {name: 'world1_hall',  why: 'tubes flicker down corridor wide (inside)',  keys: [K(T('world1_hall'),  ['pos:0.0,1.45,6.8,0.92'],  'MS',   4, -4, 62, {push: 1.08, settle: [0.08, 0.22]})]},
   {name: 'world1_clock', why: 'digital wall clock flips 12:00 red ECU',   keys: [K(T('world1_clock'), ['pos:0.0,2.48,3.32,0.36'], 'CU',   0, -4, 36, {push: 1.34, settle: [0.10, 0.16]})]},
   {name: 'world1_bell',  why: 'brass school bell vibrating ECU',           keys: [K(T('world1_bell'),  ['pos:0.62,2.38,3.35,0.28'], 'ECU',  4, -2, 34, {push: 1.36, settle: [0.12, 0.14], roll: 3.2})]},
 
   // WORLD 2 — BRIGHT GOLDEN MORNING! corridor -> classmates shocked -> Kavi's bag behind chalkboard
-  {name: 'world2_morn', why: 'bright morning school corridor wide',        keys: [K(T('world2_morn'), ['pos:-0.15,1.20,7.6,1.25'], 'WS',   8,  6, 62, {push: 0.84, settle: [0.08, 0.22]})]},
+  {name: 'world2_morn', why: 'bright morning school corridor wide (inside)', keys: [K(T('world2_morn'), ['pos:-0.15,1.18,7.6,0.88'], 'MS',   8,  5, 62, {push: 1.06, settle: [0.08, 0.22]})]},
   {name: 'world2_kids', why: 'maya and sam front shocked two-shot',        keys: [K(T('world2_kids'), ['pos:-0.45,1.04,8.65,0.68'],'MS',  16,  2, 48, {push: 1.24, settle: [0.08, 0.18]})]},
   {name: 'world2_bag',  why: 'MISSING KAVI chalkboard + bag ECU',          keys: [K(T('world2_bag'),  ['pos:2.42,1.20,8.40,0.62'], 'CU', -88,  4, 46, {push: 1.32, settle: [0.12, 0.16]})]},
 
   // WORLD 3 — silent corridor -> locker metal vents -> hero covering mouth shhh
-  {name: 'world3_hall', why: 'pin-drop silence corridor pull-back',        keys: [K(T('world3_hall'), ['pos:0.0,1.25,7.2,1.35'],   'WS',   0,  4, 62, {push: 0.78, settle: [0.08, 0.22]})]},
+  {name: 'world3_hall', why: 'pin-drop silence corridor (inside)',          keys: [K(T('world3_hall'), ['pos:0.0,1.25,7.2,0.90'],   'MS',   0,  4, 62, {push: 1.06, settle: [0.08, 0.22]})]},
   {name: 'world3_vent', why: 'steel locker #12 louver vents macro ECU',   keys: [K(T('world3_vent'), ['pos:-2.04,1.62,7.45,0.34'],'CU',  90,  0, 36, {push: 1.28, settle: [0.08, 0.18]})]},
   {name: 'world3_kid',  why: 'hero front CU covering mouth terrified',     keys: [K(T('world3_kid'),  ['pos:-0.15,1.04,8.85,0.48'],'CU',  14, -2, 36, {push: 1.30, settle: [0.10, 0.16]})]},
 
   // RULE — readable chalkboard SILENCE sign -> hero shaking head NO
-  {name: 'rule_board', why: 'SILENCE 12:00 NO SOUND chalkboard ECU',       keys: [K(T('rule_board'), ['pos:2.56,1.48,8.40,0.48'], 'CU', -90,  0, 40, {push: 1.32, settle: [0.10, 0.18]})]},
+  {name: 'rule_board', why: 'SILENCE 12:00 NO SOUND chalkboard (full fit)', keys: [K(T('rule_board'), ['pos:2.56,1.48,8.40,0.92'], 'MS', -90,  0, 50, {push: 1.18, settle: [0.10, 0.18]})]},
   {name: 'rule_kid',   why: 'hero front CU shaking head NO',               keys: [K(T('rule_kid'),   ['pos:0.0,1.04,8.65,0.52'],  'CU',  12, -2, 36, {push: 1.26, settle: [0.08, 0.20]})]},
 
   // ME — sheepish hero -> neon-yellow squeaky shoes ECU -> classmates laughing mocking
@@ -73,8 +73,8 @@ export const TAKES: Take[] = [
   {name: 'step_gasp',   why: 'SQUEAK burst hero horrified gasp CU',        keys: [K(T('step_gasp'),   ['pos:-0.35,1.04,8.25,0.48'], 'CU',  16, -2, 36, {push: 1.38, settle: [0.14, 0.12], roll: -3.4})]},
 
   // MONITOR — door cracks open dark -> tall shadow steps out -> void head CU (y=1.72, r=0.64!)
-  {name: 'monitor_door', why: 'classroom door cracking open into black',   keys: [K(T('monitor_door'), ['pos:2.55,1.15,5.45,0.58'], 'MS', -82,  2, 46, {push: 1.28, settle: [0.10, 0.18]})]},
-  {name: 'monitor_step', why: 'dark towering shadow steps into hallway',   keys: [K(T('monitor_step'), ['pos:1.35,1.25,5.55,0.90'], 'MS',  16,  0, 52, {push: 1.28, settle: [0.12, 0.16], roll: 3.5})]},
+  {name: 'monitor_door', why: 'classroom door cracking open (clear spill)', keys: [K(T('monitor_door'), ['pos:2.35,1.15,5.45,0.82'], 'MS', -76,  2, 54, {push: 1.24, settle: [0.10, 0.18]})]},
+  {name: 'monitor_step', why: 'dark towering shadow stepping into rim',     keys: [K(T('monitor_step'), ['pos:1.15,1.22,5.85,0.88'], 'MS',   8,  0, 56, {push: 1.24, settle: [0.12, 0.16], roll: 3.5})]},
   {name: 'monitor_head', why: 'shadow void-black head ECU (cool rim)',     keys: [K(T('monitor_head'), ['pos:1.05,1.72,5.65,0.64'], 'CU',  14, -4, 40, {push: 1.44, settle: [0.14, 0.12]})]},
 
   // PANIC — brothers frozen statue -> shadow snaps toward shoes -> shoe shudder ECU
@@ -96,11 +96,11 @@ export const TAKES: Take[] = [
   // Hero positioned ASIDE at z=8.45 so camera has 100% unobstructed view of brass padlock!
   {name: 'trap_chase',  why: 'shadow lunging straight inside Locker #12',  keys: [K(T('trap_chase'),  ['pos:-1.20,1.22,7.40,0.86'],'MS',  58,  2, 54, {push: 1.36, settle: [0.12, 0.14], roll: -3.2})]},
   {name: 'trap_slam',   why: 'hero aside slamming Locker #12 steel door',  keys: [K(T('trap_slam'),   ['pos:-1.75,1.10,7.75,0.74'],'MS',  68,  2, 50, {push: 1.40, settle: [0.14, 0.10]})]},
-  {name: 'trap_latch',  why: 'MACRO ECU hand snapping brass padlock shut', keys: [K(T('trap_latch'),  ['pos:-1.98,1.06,7.70,0.28'],'ECU', 90,  2, 35, {push: 1.40, settle: [0.12, 0.14]})]},
-  {name: 'trap_locked', why: 'MACRO ECU gleaming padlock LOCKED badge',    keys: [K(T('trap_locked'), ['pos:-1.98,1.06,7.70,0.24'],'ECU', 86,  2, 34, {push: 1.38, settle: [0.12, 0.12], roll: 2.8})]},
+  {name: 'trap_latch',  why: 'MACRO ECU hand snapping brass padlock shut', keys: [K(T('trap_latch'),  ['pos:-1.98,1.06,7.70,0.34'],'CU',  90,  2, 38, {push: 1.30, settle: [0.12, 0.14]})]},
+  {name: 'trap_locked', why: 'MACRO ECU gleaming padlock LOCKED badge',    keys: [K(T('trap_locked'), ['pos:-1.98,1.06,7.70,0.30'],'CU',  86,  2, 36, {push: 1.28, settle: [0.12, 0.12], roll: 2.8})]},
 
   // TWIST — dead silence wide -> Locker 12 bangs violently -> leo stunned -> hero smirk + SQUEAK!
-  {name: 'twist_wide',  why: 'dead silence corridor zoom-out relief',      keys: [K(T('twist_wide'),  ['pos:-0.35,1.12,7.80,1.20'],'WS',  14,  4, 60, {push: 0.80, settle: [0.08, 0.22]})]},
+  {name: 'twist_wide',  why: 'dead silence corridor relief (inside)',      keys: [K(T('twist_wide'),  ['pos:-0.35,1.12,7.80,0.88'],'MS',  14,  4, 60, {push: 1.08, settle: [0.08, 0.22]})]},
   {name: 'twist_bang',  why: 'Locker #12 rattling wildly from inside!',    keys: [K(T('twist_bang'),  ['pos:-2.02,1.15,7.45,0.56'],'MS',  86,  2, 46, {push: 1.38, settle: [0.14, 0.12], roll: -3.6})]},
   {name: 'twist_leo',   why: 'leo FRONT jaw-drop hands on head CU',        keys: [K(T('twist_leo'),   ['pos:0.75,1.14,8.65,0.52'], 'CU', -16, -2, 38, {push: 1.28, settle: [0.10, 0.16]})]},
   {name: 'twist_smirk', why: 'hero triumphant smirk holding other shoe',   keys: [K(T('twist_smirk'), ['pos:-0.55,1.02,8.45,0.52'],'CU',  18, -2, 36, {push: 1.34, settle: [0.12, 0.14]})]},

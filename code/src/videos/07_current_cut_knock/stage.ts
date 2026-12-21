@@ -178,18 +178,17 @@ export function ROBLOX(f: number): RobloxP[] {
     return P;
   }
 
-  // ARGUE — side-profile two-shot (BOTH faces clearly visible!) + MACRO hand reaching latch!
+  // ARGUE — door-side 3/4 two-shot (BOTH faces clearly visible!) + clean brass latch ECU!
   if (n === 'argue_two') {
-    // Leo stands right/forward reaching toward door (-z), kid left/back grabbing his arm begging!
-    P.push(animChar({who: 'leo', p: [0.42, 0, lerp(8.75, 8.45, u)], ry: Math.PI + 0.35, walk: u * 1.8, stepLen: 0.28, stride: 0.65, expr: 'grin', t, blink: true},
+    P.push(animChar({who: 'leo', p: [0.42, 0, lerp(8.72, 8.48, u)], ry: Math.PI + 0.34, walk: u * 1.8, stepLen: 0.28, stride: 0.65, expr: 'grin', t, blink: true},
       t, [{at: c.t0, pose: 'grab_latch', ease: 'quick'}]));
-    P.push(animChar({who: 'kid', p: [0.18, 0, 9.12], ry: Math.PI - 0.35, expr: 'scared', t, blink: false},
+    P.push(animChar({who: 'kid', p: [-0.24, 0, 8.95], ry: Math.PI - 0.26, expr: 'scared', t, blink: false},
       t, [{at: c.t0, pose: 'beg_grab', ease: 'snap', loop: 'tremble'}]));
     return P;
   }
   if (n === 'argue_latch') {
-    // Leo's hand slides straight in toward the brass latch (right side of frame!)
-    P.push(animChar({who: 'leo', p: [0.68, 0, lerp(7.85, 7.56, sm(0, 0.85, u))], ry: Math.PI, expr: 'grin', t, blink: true},
+    // Leo stays LEFT of the latch line so his outstretched arm reaches cleanly to the brass bolt (ZERO head block!)
+    P.push(animChar({who: 'leo', p: [lerp(0.10, 0.20, sm(0, 0.85, u)), 0, 7.62], ry: Math.PI * 0.56, expr: 'grin', t, blink: true},
       t, [{at: c.t0, pose: 'grab_latch', ease: 'quick', loop: 'jitter'}]));
     return P;
   }
@@ -201,8 +200,8 @@ export function ROBLOX(f: number): RobloxP[] {
 
   // OPEN — MACRO ECU latch sliding open -> swinging door -> kid FRONT recoil!
   if (n === 'open_latch') {
-    // Hand grips & twists the latch bolt right beside the ECU camera!
-    P.push(animChar({who: 'leo', p: [0.68, 0, 7.58], ry: Math.PI, expr: 'smile', t, blink: true},
+    // Leo stays LEFT so the sliding brass bolt + twisting lever handle remain 100% unobstructed in ECU!
+    P.push(animChar({who: 'leo', p: [0.18, 0, 7.64], ry: Math.PI * 0.58, expr: 'smile', t, blink: true},
       t, [{at: c.t0, pose: 'grab_latch', ease: 'snap'}]));
     return P;
   }
@@ -250,16 +249,16 @@ export function ROBLOX(f: number): RobloxP[] {
   }
   if (n === 'twist_reveal') {
     const step = sm(0, 0.9, u);
-    P.push(animChar({who: 'kid', p: [-0.36, 0, 8.68], ry: 0.38, expr: 'scared', held: 'torch_red', t, blink: false},
+    P.push(animChar({who: 'kid', p: [-0.22, 0, 8.70], ry: 0.32, expr: 'scared', held: 'torch_red', t, blink: false},
       t, [{at: c.t0, pose: 'recoil', ease: 'snap', loop: 'tremble'}]));
-    P.push(animChar({who: 'leo', p: [0.22, 0, 8.52], ry: -0.18, expr: 'wow', t, blink: false},
+    P.push(animChar({who: 'leo', p: [0.22, 0, 8.58], ry: -0.18, expr: 'wow', t, blink: false},
       t, [{at: c.t0, pose: 'shock', ease: 'snap'}]));
-    P.push(animChar({who: 'shadow', p: [lerp(1.18, 0.88, step), 0, lerp(8.18, 7.98, step)], ry: -0.35, expr: 'blank', t},
+    P.push(animChar({who: 'shadow', p: [lerp(1.16, 0.95, step), 0, lerp(8.18, 8.05, step)], ry: -0.35, expr: 'blank', t},
       t, [{at: c.t0, pose: 'loom_shadow', ease: 'snap', loop: 'creep_sway'}]));
     return P;
   }
   if (n === 'twist_face') {
-    P.push(animChar({who: 'shadow', p: [0.88, 0, 8.05], ry: -0.12, expr: 'blank', t},
+    P.push(animChar({who: 'shadow', p: [0.95, 0, 8.05], ry: -0.12, expr: 'blank', t},
       t, [{at: c.t0, pose: 'loom_shadow', ease: 'snap', loop: 'creep_sway'}]));
     return P;
   }

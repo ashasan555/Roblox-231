@@ -268,7 +268,14 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
           <pointLight position={[0, 1.3, 0.5]} intensity={1.8} distance={3.8} decay={1.6} color="#fff3d1" />
         </group>
       )}
-      <FaceKey n={n} cam={cam} i={isMorning ? 1.8 : n.startsWith('price') ? 1.9 : 2.5} c={n.startsWith('price') ? '#9bb8ff' : '#ffe2c4'} />
+      <FaceKey n={n} cam={cam} i={isMorning ? 1.8 : n.startsWith('price') ? 2.6 : 2.5} c={n.startsWith('price') ? '#8fb6ff' : '#ffe2c4'} />
+      {n === 'price_cu' && (
+        <>
+          {/* Strong cool blue rim + slight side fill so shadow's blank head & collar read sharply! */}
+          <pointLight position={[1.45, 2.35, 10.75]} intensity={5.2} distance={4.0} decay={1.5} color="#7ea8ff" />
+          <pointLight position={[0.75, 1.95, 9.65]} intensity={2.4} distance={3.5} decay={1.6} color="#9bc0ff" />
+        </>
+      )}
     </>);
   }
 
@@ -342,7 +349,10 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
     )}
     {/* Subtle cool rim behind dark charcoal 'shadow' silhouette (ZERO white blowout!) */}
     {(n === 'twist_reveal' || n === 'twist_face' || n === 'cb_shadow') && (
-      <pointLight position={[rx + 1.15, 1.95, rz - 1.3]} intensity={3.2} distance={3.8} decay={1.6} color={flashRed ? '#ff4433' : '#7ba4ff'} />
+      <>
+        <pointLight position={[rx + 1.15, 2.15, rz - 1.35]} intensity={4.8} distance={4.2} decay={1.5} color={flashRed ? '#ff4433' : '#7ba4ff'} />
+        {n === 'twist_face' && <pointLight position={[rx + 0.35, 1.95, rz - 0.55]} intensity={2.4} distance={3.2} decay={1.6} color="#9fc2ff" />}
+      </>
     )}
     {/* Torch beam pool */}
     {torchOn && (

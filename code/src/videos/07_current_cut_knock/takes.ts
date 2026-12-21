@@ -31,10 +31,10 @@ export const TAKES: Take[] = [
 
   // PRICE (3.57 - 6.64): dark faceless shadow creeps low -> blank head ECU
   {name: 'price_walk', why: 'dark shadow creeping under lamp',    keys: [K(T('price_walk'),    ['pos:1.45,1.15,10.5,1.05'],  'MS', 172, -6, 46, {push: 1.26, settle: [0.08, 0.22]})]},
-  {name: 'price_cu',   why: 'faceless void head crash zoom',      keys: [K(T('price_cu'),      ['pos:1.45,1.52,10.1,0.42'],  'CU', 178, -6, 34, {push: 1.40, settle: [0.12, 0.18], roll: -3.0})]},
+  {name: 'price_cu',   why: 'faceless void head + collar CU',    keys: [K(T('price_cu'),      ['pos:1.45,1.88,10.1,0.68'],  'CU', 172, -2, 40, {push: 1.24, settle: [0.10, 0.18], roll: -2.6})]},
 
   // WORLD 1 (6.64 - 11.13): street lights dim -> TV snaps blank -> ceiling fan slows UP
-  {name: 'world1_street', why: 'streetlights snap off zoom-out',  keys: [K(T('world1_street'), ['pos:0.0,1.4,8.6,2.4'],      'WS',   8,  6, 62, {push: 0.80, settle: [0.08, 0.22]})]},
+  {name: 'world1_street', why: 'streetlights snap off clean wide', keys: [K(T('world1_street'), ['pos:-0.2,1.15,7.8,2.2'],    'WS',  14,  8, 60, {push: 1.08, settle: [0.08, 0.22]})]},
   {name: 'world1_tv',     why: 'TV screen turns pitch blank ECU', keys: [K(T('world1_tv'),     ['pos:-1.62,0.92,8.75,0.42'], 'CU',  88,  2, 38, {push: 1.28, settle: [0.10, 0.18]})]},
   {name: 'world1_fan',    why: 'ceiling fan slowing overhead',    keys: [K(T('world1_fan'),    ['pos:0.0,2.42,9.15,0.68'],   'MS',   0, -14, 58, {push: 1.24, settle: [0.08, 0.20]})]},
 
@@ -80,13 +80,13 @@ export const TAKES: Take[] = [
   {name: 'dad_leo',   why: 'leo FRONT walking smiling (no back!)',  keys: [K(T('dad_leo'),   ['pos:0.35,1.12,9.85,0.38'],      'CU', 165, -2, 38, {push: 1.26, settle: [0.08, 0.18]})]},
   {name: 'dad_kid',   why: 'kid FRONT reaching out terrified',      keys: [K(T('dad_kid'),   ['pos:-0.35,0.98,9.85,0.38'],     'CU', 162, -2, 38, {push: 1.30, settle: [0.10, 0.16]})]},
 
-  // ARGUE (53.23 - 58.43): side-profile two-shot (BOTH FACES!) -> hand reaching latch ECU -> kid pleading CU
-  {name: 'argue_two',   why: 'side-profile two-shot both faces',    keys: [K(T('argue_two'),   ['pos:0.35,1.02,8.75,0.46'],    'MS', -68,  2, 56, {push: 1.18, settle: [0.08, 0.18]})]},
-  {name: 'argue_latch', why: 'TIGHT ECU hand reaching brass latch', keys: [K(T('argue_latch'), ['pos:0.80,0.98,7.14,0.26'],    'CU', -42,  2, 35, {push: 1.42, settle: [0.12, 0.14]})]},
+  // ARGUE (53.23 - 58.43): front-3/4 two-shot (BOTH FACES!) -> clean brass latch ECU -> kid pleading CU
+  {name: 'argue_two',   why: 'front-3/4 two-shot both faces',     keys: [K(T('argue_two'),   ['pos:0.08,1.02,8.72,0.68'],    'MS', 168,  2, 56, {push: 1.14, settle: [0.08, 0.18]})]},
+  {name: 'argue_latch', why: 'clean brass latch + reaching hand',   keys: [K(T('argue_latch'), ['pos:0.81,1.01,7.10,0.34'],    'CU',  22,  2, 38, {push: 1.24, settle: [0.10, 0.16]})]},
   {name: 'argue_kid',   why: 'kid FRONT shouting warning CU',       keys: [K(T('argue_kid'),   ['pos:-0.25,0.98,9.75,0.36'],   'CU', 172, -2, 38, {push: 1.34, settle: [0.10, 0.15]})]},
 
   // OPEN (58.43 - 62.76): MACRO ECU latch sliding open -> door swinging into rain -> kid FRONT recoil!
-  {name: 'open_latch', why: 'MACRO ECU latch bolt sliding open!',   keys: [K(T('open_latch'), ['pos:0.82,0.98,7.12,0.22'],     'ECU', -12,  2, 34, {push: 1.42, settle: [0.12, 0.14]})]},
+  {name: 'open_latch', why: 'MACRO ECU latch bolt sliding open!',   keys: [K(T('open_latch'), ['pos:0.81,1.01,7.10,0.30'],     'ECU', 20,  2, 36, {push: 1.26, settle: [0.10, 0.16]})]},
   {name: 'open_swing', why: 'door swinging open stormy rain',       keys: [K(T('open_swing'), ['pos:0.52,1.15,7.32,0.58'],     'MS',  -18,  4, 50, {push: 1.24, settle: [0.10, 0.18]})]},
   {name: 'open_kid',   why: 'kid FRONT recoiling in panic CU',      keys: [K(T('open_kid'),   ['pos:-0.32,0.98,9.85,0.38'],    'CU', 172, -2, 38, {push: 1.34, settle: [0.12, 0.14], roll: -3.2})]},
 
@@ -103,8 +103,8 @@ export const TAKES: Take[] = [
   {name: 'twist_slippers', why: 'wet muddy slippers facing INWARD', keys: [K(T('twist_slippers'), ['pos:0.52,0.10,7.52,0.38'], 'CU',  -6, 32, 36, {push: 1.40, settle: [0.12, 0.16]})]},
   {name: 'twist_trail',    why: 'wet footprints leading behind leo', keys: [K(T('twist_trail'),    ['pos:0.52,0.14,8.25,0.58'], 'MS', -16, 26, 48, {push: 1.24, settle: [0.08, 0.18]})]},
   {name: 'twist_faces',    why: 'brothers FRONT horror gasp CU',     keys: [K(T('twist_faces'),    ['pos:0.0,1.06,8.75,0.56'],  'MS',  -6, -2, 48, {push: 1.32, settle: [0.12, 0.14]})]},
-  {name: 'twist_reveal',   why: 'dark towering shadow Dutch tilt!',  keys: [K(T('twist_reveal'),   ['pos:0.52,1.25,8.25,0.62'], 'MS', -14, -8, 52, {push: 1.36, settle: [0.14, 0.12], roll: 4.5})]},
-  {name: 'twist_face',     why: 'shadow void-black blank head ECU',  keys: [K(T('twist_face'),     ['pos:0.88,1.58,8.05,0.34'], 'ECU', -10, -8, 34, {push: 1.46, settle: [0.14, 0.12], roll: -3.5})]},
+  {name: 'twist_reveal',   why: 'all 3 + towering shadow clean!',    keys: [K(T('twist_reveal'),   ['pos:0.28,1.24,8.25,0.78'], 'MS',  -6, -3, 56, {push: 1.18, settle: [0.12, 0.14], roll: 3.4})]},
+  {name: 'twist_face',     why: 'shadow void-black blank head ECU',  keys: [K(T('twist_face'),     ['pos:0.95,1.88,8.05,0.62'], 'CU', -10, -2, 40, {push: 1.24, settle: [0.12, 0.14], roll: -2.8})]},
 
   // CALLBACK (83.49 - 88.58): tight CU kid terrified whisper -> slam zoom past shoulder to looming shadow!
   {name: 'cb_kid',    why: 'kid FRONT terrified whisper ECU',       keys: [K(T('cb_kid'),    ['pos:-0.25,1.00,8.95,0.38'],     'CU',  12, -2, 35, {push: 1.30, settle: [0.10, 0.16]})]},

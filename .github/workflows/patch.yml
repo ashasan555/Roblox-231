@@ -30,21 +30,23 @@ jobs:
         with:
           node-version: 20
 
-      - name: Install ffmpeg & deps
+      - name: Install system deps (ffmpeg + Chrome libs)
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
-          npm install --no-audit --no-fund
+          sudo apt-get install -y -qq ffmpeg \
+            libnss3 libatk1.0-0t64 libatk-bridge2.0-0t64 libcups2t64 libdrm2 \
+            libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 \
+            libpango-1.0-0 libcairo2 libasound2t64 libxshmfence1 libxfixes3 \
+            libx11-xcb1 libxcb-dri3-0 || \
+          sudo apt-get install -y -qq ffmpeg libnss3 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libpango-1.0-0 libcairo2 libasound2 libxshmfence1
 
-      - name: Restore real voice timeline & mouth sync if present
-        env:
-          VIDEO: ${{ inputs.video }}
-        run: |
-          if [ -f "public/$VIDEO/timeline.ts" ]; then cp "public/$VIDEO/timeline.ts" "src/videos/$VIDEO/timeline.ts"; fi
-          if [ -f "public/$VIDEO/mouth.ts" ]; then cp "public/$VIDEO/mouth.ts" "src/videos/$VIDEO/mouth.ts"; fi
-          if [ -f "public/$VIDEO/audio.ts" ]; then cp "public/$VIDEO/audio.ts" "src/videos/$VIDEO/audio.ts"; fi
+      - name: Install project deps
+        run: npm install --no-audit --no-fund
 
-      - name: Render patch range ${{ matrix.range }}
+      - name: Install Remotion browser
+        run: npx remotion browser ensure
+
+      - name: Render & verify patch range ${{ matrix.range }}
         env:
           VIDEO: ${{ inputs.video }}
           RANGE: ${{ matrix.range }}
@@ -55,10 +57,12 @@ jobs:
           EXPECTED=$((END - START + 1))
           OUT="out/patch_${START}_${END}.mp4"
           echo "Patch rendering $VIDEO frames $RANGE ($EXPECTED frames)..."
-          VIDEO="$VIDEO" npx remotion render src/index.ts Video "$OUT" \
-            --muted --frames="$RANGE" --codec=h264 --crf=18 --concurrency=2 --gl=angle --angle=swiftshader
+          npx remotion render src/index.ts Video "$OUT" \
+            --frames="$RANGE" --muted --codec h264 --crf 18 --timeout=240000 --concurrency=2
           ACTUAL=$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "$OUT" | tr -d '[:space:]')
-          echo "Verified patch $RANGE: frames=${ACTUAL}/${EXPECTED}"
+          SIZE_BYTES=$(stat -c%s "$OUT")
+          echo "Verified patch $RANGE: frames=${ACTUAL}/${EXPECTED} bytes=${SIZE_BYTES}"
+          test "$SIZE_BYTES" -gt 10240
           test "$ACTUAL" -eq "$EXPECTED"
 
       - name: Upload patch clip

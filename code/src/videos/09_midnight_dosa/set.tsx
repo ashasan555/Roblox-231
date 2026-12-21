@@ -71,6 +71,45 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
     g.fillText('DO NOT LOOK', 256, 240);
   }), []);
 
+  const dosaTex = useMemo(() => makeTex(512, 512, (g, w, h) => {
+    const cx = w / 2, cy = h / 2;
+    // Radial roasted golden gradient: creamy batter inside -> crispy caramelized rim outside!
+    const gr = g.createRadialGradient(cx, cy, 18, cx, cy, 248);
+    gr.addColorStop(0.0, '#f3d997');
+    gr.addColorStop(0.38, '#df9f44');
+    gr.addColorStop(0.72, '#b96518');
+    gr.addColorStop(0.92, '#7d370a');
+    gr.addColorStop(1.0, '#4f2005');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    // Concentric ladle-spread batter swirls!
+    g.strokeStyle = 'rgba(130, 62, 12, 0.38)';
+    for (let r = 28; r < 235; r += 22) {
+      g.lineWidth = 4 + (r % 3);
+      g.beginPath();
+      for (let a = 0; a <= Math.PI * 2 + 0.1; a += 0.25) {
+        const rr = r + Math.sin(a * 5 + r * 0.1) * 3.5;
+        const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+        if (a === 0) g.moveTo(x, y); else g.lineTo(x, y);
+      }
+      g.stroke();
+    }
+    // Crispy golden-brown toasted bubbles & lacy spots (deterministic pseudo-random!)
+    let seed = 1337;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    for (let i = 0; i < 160; i++) {
+      const ang = rnd() * Math.PI * 2;
+      const rad = Math.sqrt(rnd()) * 232;
+      const x = cx + Math.cos(ang) * rad, y = cy + Math.sin(ang) * rad;
+      const sz = 2 + rnd() * 7;
+      g.fillStyle = rad > 155 ? 'rgba(92, 36, 6, 0.58)' : 'rgba(166, 86, 18, 0.42)';
+      g.beginPath(); g.arc(x, y, sz, 0, Math.PI * 2); g.fill();
+      if (rnd() > 0.65) {
+        g.fillStyle = 'rgba(255, 232, 168, 0.48)';
+        g.beginPath(); g.arc(x - 1, y - 1, sz * 0.45, 0, Math.PI * 2); g.fill();
+      }
+    }
+  }), []);
+
   const dosaNoteTex = useMemo(() => makeTex(512, 260, (g, w, h) => {
     g.fillStyle = '#fffdf0'; g.fillRect(0, 0, w, h);
     g.strokeStyle = '#16a34a'; g.lineWidth = 12; g.strokeRect(10, 10, w - 20, h - 20);
@@ -217,14 +256,21 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
           <cylinderGeometry args={[0.24, 0.22, 0.025, 24]} />
           <meshStandardMaterial color="#16191e" roughness={0.55} metalness={0.45} />
         </mesh>
-        {/* Golden Crispy Dosa (animated flip in twist_flip!) */}
+        {/* Crispy Realistic Golden Roast Dosa (swirl batter + toasted bubbles + thin lacy rim!) */}
         <mesh
-          position={[0, 0.115 + flipPhase * 0.42, 0]}
+          position={[0, 0.112 + flipPhase * 0.42, 0]}
           rotation={[flipPhase * Math.PI, 0, 0]}
           castShadow
         >
-          <cylinderGeometry args={[0.19, 0.19, 0.014, 24]} />
-          <meshStandardMaterial color="#d99326" emissive="#8f5400" emissiveIntensity={0.20} roughness={0.62} />
+          <cylinderGeometry args={[0.215, 0.212, 0.008, 32]} />
+          <meshStandardMaterial
+            map={dosaTex}
+            color="#fff4de"
+            emissive="#6e3505"
+            emissiveIntensity={0.14}
+            roughness={0.52}
+            metalness={0.05}
+          />
         </mesh>
       </group>
 
@@ -270,8 +316,19 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
         ))}
       </group>
 
-      {/* White Pickle Jar (OORUGAI) + Chutney Bowls + Serving Plate */}
+      {/* White Pickle Jar (OORUGAI) + Chutney Bowls + Steel Plate w/ Crispy Rolled Roast Dosa! */}
       <group position={[0.48, 0.91, 4.76]}>
+        {/* Shiny stainless steel tiffin plate with rolled golden roast dosa */}
+        {(n === 'note_dosa' || n === 'q_dosa' || n === 'note_clue' || n === 'share_clue') && (
+          <group position={[-0.26, 0.015, 0.06]}>
+            <mesh><cylinderGeometry args={[0.18, 0.15, 0.018, 24]} /><meshStandardMaterial color="#cbd5e1" metalness={0.82} roughness={0.22} /></mesh>
+            {/* Crispy golden rolled dosa resting on plate! */}
+            <mesh position={[0, 0.042, 0]} rotation={[0, 0.35, Math.PI / 2]} castShadow>
+              <cylinderGeometry args={[0.024, 0.048, 0.29, 20]} />
+              <meshStandardMaterial map={dosaTex} color="#fff2d6" roughness={0.48} metalness={0.06} />
+            </mesh>
+          </group>
+        )}
         {/* Red chutney bowl */}
         <mesh position={[-0.08, 0.04, 0]}><cylinderGeometry args={[0.09, 0.07, 0.07, 16]} /><meshStandardMaterial color="#e2e8f0" /></mesh>
         <mesh position={[-0.08, 0.078, 0]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[0.078, 16]} /><meshBasicMaterial color="#dc2626" /></mesh>

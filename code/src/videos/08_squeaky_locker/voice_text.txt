@@ -1,0 +1,18 @@
+[hook] இந்த உலகத்துல, <short pause> பன்னிரண்டு மணி school bell அடிச்சா, ஒரு sound-உம் போடாத.
+[price] ஒரு சின்ன sound போட்டாலும், <short pause> அந்த tall monitor உன்ன <whisper> chalkboard பின்னாடி lock பண்ணிடும். </whisper>
+[world1] twelve o'clock ஆனாலே tube light flicker ஆகும், <short pause> wall clock red ஆகும், brass bell ring ஆகும்.
+[world2] Kavi-ங்கற bully ஒரு நாள் cough பண்ணான். <short pause> next morning, <whisper> அவன் bag மட்டும் chalkboard பின்னாடி இருந்துச்சு. </whisper>
+[world3] அந்த நேரத்துல corridor full-ஆ pin-drop silence. <short pause> <whisper> ஒரு மூச்சு கூட கேட்க கூடாது. </whisper>
+[rule] ஒரே ஒரு rule தான்: twelve o'clock bell அடிச்சா, zero sound.
+[me] நானா? எனக்கு பழைய yellow shoes இருக்கு. <short pause> ஒரு step எடுத்தாலே... squeak! squeak!
+[planted] watchman uncle ஒரு நாள் சொன்னாரு: <short pause> தம்பி, அந்த monitor-க்கு கண்ணு இல்ல... <whisper> sound மட்டும் தான் கேட்கும்! </whisper>
+[oneday] ஒரு Friday night, project late ஆகிடுச்சு. <short pause> wall clock eleven fifty-nine... <gasp> திடீர்னு twelve! bell அடிச்சுச்சு!
+[bullies] அண்ணா சிரிச்சுட்டு whisper பண்ணான்: <whisper> டேய், உன் squeaky shoe-ஐ கழட்டு! இப்போ மாட்டிக்குவோம்! </whisper>
+[step] நான் மூச்சு அடக்கி tiptoe பண்ணேன். <short pause> ஆனா ஒரு heel floor-ல பட்டுச்சு... <gasp> squeak!
+[monitor] classroom door crack ஆச்சு. <short pause> உள்ள இருந்து... <whisper> முகமே இல்லாத ஒரு tall shadow வெளிய வந்துச்சு! </whisper>
+[panic] நாங்க ரெண்டு பேரும் statue மாதிரி freeze ஆனோம். <short pause> <gasp> அந்த shadow head எங்க shoe பக்கம் திரும்புச்சு!
+[idea] எனக்கு watchman uncle சொன்னது ஞாபகம் வந்துச்சு. <short pause> பக்கத்துல காலியா locker twelve door open-ஆ இருந்துச்சு!
+[kick] நான் டக்குனு ஒரு yellow shoe-ஐ கழட்டி... <short pause> locker twelve உள்ள kick பண்ணேன்! squeak! clang!
+[trap] அந்த shadow sound-ஐ chase பண்ணி straight-ஆ locker உள்ள பாய்ஞ்சுச்சு! <short pause> நான் door-ஐ slam பண்ணி... <gasp> padlock lock பண்ணேன்!
+[twist] corridor dead silence. locker twelve உள்ள இருந்து bang bang அடிச்சுச்சு. <sigh> நான் என் இன்னொரு shoe-ஐ தூக்கி... <whisper> squeak. </whisper>
+[callback] <whisper> இந்த உலகத்துல, பன்னிரண்டு மணி bell அடிச்சா, பயந்து ஒளியாத... உன் weak point-ஐயே trap-ஆ மாத்து. </whisper>

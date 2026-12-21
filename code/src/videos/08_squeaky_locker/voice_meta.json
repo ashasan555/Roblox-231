@@ -1,0 +1,53 @@
+{
+  "engine": "gemini",
+  "model": "gemini-3.8-flash-tts",
+  "voice": "Charon",
+  "pitch": 1.0,
+  "speed": 1.18,
+  "pauseSec": 0.10,
+  "bedMood": "horror",
+  "defaultStyle": "Tense, gripping young Tamil horror storyteller, snappy pace, shifting from dread to clever triumph, never flat",
+  "styles": {
+    "hook": "Urgent, hushed warning to hook the listener immediately",
+    "price": "Eerie, quiet dread building fear",
+    "world1": "Low suspenseful tone, describing the school shifting at midnight",
+    "world2": "Shocked, uneasy storyteller lowering voice",
+    "world3": "Breathless pin-drop silence, barely above a whisper",
+    "rule": "Firm, sharp warning",
+    "me": "Self-deprecating, slightly nervous young kid confessing his embarrassing squeaky shoes",
+    "planted": "Wise, urgent older watchman warning in a low voice",
+    "oneday": "Sudden tension rising as midnight clock hits 12 and bell slams",
+    "bullies": "Panicked whispered teasing from older brother",
+    "step": "Holding breath, creeping tension ending in a sudden sharp gasp",
+    "monitor": "Slow, chilling dread as the faceless shadow monitor steps out",
+    "panic": "Frozen terror, fast hushed heartbeat energy",
+    "idea": "Sudden spark of clever realization",
+    "kick": "Explosive energetic action, fast and decisive",
+    "trap": "High-stakes sprint and victorious slam climax",
+    "twist": "Dead calm relief flipping into a confident playful smirk",
+    "callback": "Cold, cool triumphant final rule callback"
+  },
+  "sfx": {
+    "world1": [{"sfx": "creak", "offset": 0.6, "vol": 0.65}],
+    "world2": [{"sfx": "boom", "offset": 2.4, "vol": 0.55, "dur": 1.6}],
+    "oneday": [
+      {"sfx": "thunder", "offset": 0.2, "vol": 0.70, "dur": 2.4},
+      {"sfx": "boom", "offset": 2.4, "vol": 0.85, "dur": 1.8}
+    ],
+    "step": [{"sfx": "creak", "offset": 2.8, "vol": 0.65}],
+    "monitor": [
+      {"sfx": "creak", "offset": 0.4, "vol": 0.85},
+      {"sfx": "boom", "offset": 2.2, "vol": 0.90, "dur": 2.2}
+    ],
+    "kick": [{"sfx": "knock", "offset": 2.2, "vol": 0.90}],
+    "trap": [
+      {"sfx": "boom", "offset": 1.9, "vol": 0.95, "dur": 2.0},
+      {"sfx": "knock", "offset": 2.8, "vol": 0.85}
+    ],
+    "twist": [
+      {"sfx": "knock", "offset": 1.0, "vol": 0.95},
+      {"sfx": "boom", "offset": 3.4, "vol": 0.70, "dur": 1.8}
+    ],
+    "callback": [{"sfx": "boom", "offset": 0.2, "vol": 0.60, "dur": 1.6}]
+  }
+}

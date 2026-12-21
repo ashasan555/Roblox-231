@@ -1,0 +1,18 @@
+[hook] Intha ulagathula, 12 mani school bell adichaa, oru sound-um podaadha.
+[price] Oru chinna sound pottaalum, andha tall monitor unna chalkboard pinnadi lock pannidum.
+[world1] 12:00 aanaale tube light flicker aagum, wall clock red aagum, brass bell ring aagum.
+[world2] Kavi-ndra bully oru naal cough pannaan. Next morning, avan bag mattum chalkboard pinnadi irundhuchu.
+[world3] Andha nerathula corridor full-aa pin-drop silence. Oru moochu kooda kekka koodaadhu.
+[rule] Ore oru rule thaan: 12 mani bell adichaa, zero sound.
+[me] Naanaa? Enakku pazhaya yellow shoes irukku. Oru step eduthaale... squeak! squeak!
+[planted] Watchman uncle oru naal sonnaaru: "Thambi, andha monitor-kku kannu illa... sound mattum thaan kekkum!"
+[oneday] Oru Friday night, project late aagiduchu. Wall clock 11:59... dheedeernu 12:00! Bell adichuchu!
+[bullies] Anna sirichittu whisper pannaan: "Dai, un squeaky shoe-ai kalattu! Ippo maattikkuvom!"
+[step] Naan moochu adakki tiptoe pannen. Aanaa oru heel floor-la pattuchu... squeak!
+[monitor] Classroom door crack aachu. Ulla irundhu... mugame illaadha oru tall shadow veliya vandhuchu!
+[panic] Naanga rendu perum statue maadhiri freeze aanom. Andha shadow head enga shoe pakkam thirumbuchu!
+[idea] Enakku Watchman uncle sonnadhu nyabagam vandhuchu. Pakkathula kaaliyaa Locker 12 door open-aa irundhuchu!
+[kick] Naan takkunu oru yellow shoe-ai kalatti... Locker 12 ulla kick pannen! Squeak! Clang!
+[trap] Andha shadow sound-ai chase panni straight-aa locker ulla paanjuchu! Naan door-ai slam panni... padlock LOCK pannen!
+[twist] Corridor dead silence. Locker 12 ulla irundhu bang bang adichuchu. Naan en innoru shoe-ai thookki... squeak.
+[callback] Intha ulagathula, 12 mani bell adichaa, bayandhu olaiyaadha... un weak point-aiye trap-aa maathu.

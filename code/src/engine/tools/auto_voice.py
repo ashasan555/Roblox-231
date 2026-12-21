@@ -45,8 +45,8 @@ def ffprobe_dur(path: str) -> float:
     return float(out)
 
 
-def synth_gemini_beat(text: str, key: str, model: str, voice_name: str, style: str, out_wav: Path):
-    models_to_try = [model, "gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts"]
+def synth_gemini_beat(text: str, key: str, model: str, voice_name: str, style: str, out_wav: Path, preferred=None):
+    models_to_try = ([preferred[0]] if preferred else []) + [model, "gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts"]
     seen = set()
     models_to_try = [m for m in models_to_try if not (m in seen or seen.add(m))]
 
@@ -55,7 +55,12 @@ def synth_gemini_beat(text: str, key: str, model: str, voice_name: str, style: s
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={key}"
         # Prefer emotional speechMetadata.style on 3.8+; automatically fall back to plain text if rejected
         attempts_cfg = [True, False] if style else [False]
+        if preferred and preferred[0] == m and preferred[1] is False:
+            attempts_cfg = [False]
+        model_exhausted = False
         for use_style in attempts_cfg:
+            if model_exhausted:
+                break
             part_obj = {"text": text if use_style else strip_tts_tags(text)}
             if use_style and style:
                 part_obj["speechMetadata"] = {"style": style}
@@ -68,10 +73,10 @@ def synth_gemini_beat(text: str, key: str, model: str, voice_name: str, style: s
                 },
             }
             body = json.dumps(payload).encode("utf-8")
-            for attempt in range(3):
+            for attempt in range(2):
                 req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
                 try:
-                    with urllib.request.urlopen(req, timeout=60) as resp:
+                    with urllib.request.urlopen(req, timeout=35) as resp:
                         data = json.loads(resp.read().decode("utf-8"))
                     part = data["candidates"][0]["content"]["parts"][0]
                     raw = base64.b64decode(part["inlineData"]["data"])
@@ -87,18 +92,28 @@ def synth_gemini_beat(text: str, key: str, model: str, voice_name: str, style: s
                             ["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", "24000", "-ac", "1", "-i", str(raw_path), "-ar", "44100", "-ac", "1", str(out_wav)]
                         )
                     raw_path.unlink(missing_ok=True)
-                    return f"{m}{'+style' if use_style else ''}"
+                    return f"{m}{'+style' if use_style else ''}", (m, use_style)
                 except urllib.error.HTTPError as e:
                     msg = e.read().decode("utf-8", errors="ignore")[:300]
                     last_err = f"{m} HTTP {e.code}: {msg}"
-                    if e.code in (429, 500, 502, 503, 504):
-                        wait = (18 * (attempt + 1)) if e.code == 429 else (3.0 * (attempt + 1))
-                        time.sleep(wait)
+                    print(f"    ! {last_err}", flush=True)
+                    if e.code == 429:
+                        if "PerDay" in msg or "RESOURCE_EXHAUSTED" in msg and "retryDelay" not in msg:
+                            model_exhausted = True
+                            break
+                        if attempt == 0:
+                            time.sleep(6.0)
+                            continue
+                        model_exhausted = True
+                        break
+                    if e.code in (500, 502, 503, 504):
+                        time.sleep(2.0 * (attempt + 1))
                         continue
-                    break  # e.g. 400 -> fall back to plain text / next model
+                    break  # e.g. 400/404 -> fall back to plain text / next model
                 except Exception as e:
                     last_err = f"{m} {type(e).__name__}: {e}"
-                    time.sleep(2.0 * (attempt + 1))
+                    print(f"    ! {last_err}", flush=True)
+                    time.sleep(1.5)
     raise RuntimeError(f"Gemini TTS failed for beat: {last_err}")
 
 
@@ -249,24 +264,34 @@ def main():
     if use_gemini:
         model = meta.get("model", "gemini-3.8-flash-tts")
         voice = meta.get("voice", "Charon")
-        print(f"[auto_voice] Synthesizing {len(tts_beats)} beats with Gemini TTS ({model} / {voice})...")
+        print(f"[auto_voice] Synthesizing {len(tts_beats)} beats with Gemini TTS ({model} / {voice})...", flush=True)
+        preferred = None
+        gemini_failed = False
         for idx, (shot, text) in enumerate(tts_beats):
             wav = tmp_dir / f"seg_{idx:02d}_{shot}.wav"
             if wav.exists() and wav.stat().st_size > 8192:
                 d = ffprobe_dur(str(wav))
-                print(f"  [{idx+1}/{len(tts_beats)}] {shot}: {d:.2f}s (cached)")
+                print(f"  [{idx+1}/{len(tts_beats)}] {shot}: {d:.2f}s (cached)", flush=True)
                 segs.append((shot, wav, d))
                 continue
             style = styles_map.get(shot, default_style)
-            used = synth_gemini_beat(text, gemini_key, model, voice, style, wav)
-            d = ffprobe_dur(str(wav))
-            print(f"  [{idx+1}/{len(tts_beats)}] {shot}: {d:.2f}s ({used})")
-            segs.append((shot, wav, d))
-            time.sleep(3.5)
+            try:
+                used, preferred = synth_gemini_beat(text, gemini_key, model, voice, style, wav, preferred=preferred)
+                d = ffprobe_dur(str(wav))
+                print(f"  [{idx+1}/{len(tts_beats)}] {shot}: {d:.2f}s ({used})", flush=True)
+                segs.append((shot, wav, d))
+                time.sleep(1.5)
+            except Exception as err:
+                print(f"  [auto_voice] Gemini unavailable ({err}); switching to edge-tts fallback!", flush=True)
+                gemini_failed = True
+                break
+        if gemini_failed:
+            voice = meta.get("edgeVoice", "ta-IN-ValluvarNeural")
+            segs = asyncio.run(synth_edge_beats(tts_beats, voice, meta.get("rate", "+10%"), tmp_dir))
     else:
         voice = meta.get("edgeVoice", "ta-IN-ValluvarNeural")
-        print(f"[auto_voice] GEMINI_API_KEY not set or engine!=gemini; falling back to edge-tts ({voice})...")
-        segs = asyncio.run(synth_edge_beats(tts_beats, voice, meta.get("rate", "+0%"), tmp_dir))
+        print(f"[auto_voice] GEMINI_API_KEY not set or engine!=gemini; falling back to edge-tts ({voice})...", flush=True)
+        segs = asyncio.run(synth_edge_beats(tts_beats, voice, meta.get("rate", "+10%"), tmp_dir))
 
     pause_sec = float(meta.get("pauseSec", 0.10))
     pause_wav = tmp_dir / "pause.wav"

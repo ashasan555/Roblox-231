@@ -180,9 +180,9 @@ export function ROBLOX(f: number): RobloxP[] {
 
   // ARGUE — door-side 3/4 two-shot (BOTH faces clearly visible!) + clean brass latch ECU!
   if (n === 'argue_two') {
-    P.push(animChar({who: 'leo', p: [0.42, 0, lerp(8.72, 8.48, u)], ry: Math.PI + 0.34, walk: u * 1.8, stepLen: 0.28, stride: 0.65, expr: 'grin', t, blink: true},
+    P.push(animChar({who: 'leo', p: [0.36, 0, lerp(9.35, 9.15, u)], ry: Math.PI + 0.30, walk: u * 1.8, stepLen: 0.28, stride: 0.65, expr: 'grin', t, blink: true},
       t, [{at: c.t0, pose: 'grab_latch', ease: 'quick'}]));
-    P.push(animChar({who: 'kid', p: [-0.24, 0, 8.95], ry: Math.PI - 0.26, expr: 'scared', t, blink: false},
+    P.push(animChar({who: 'kid', p: [-0.26, 0, 9.52], ry: Math.PI - 0.24, expr: 'scared', t, blink: false},
       t, [{at: c.t0, pose: 'beg_grab', ease: 'snap', loop: 'tremble'}]));
     return P;
   }

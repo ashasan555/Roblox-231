@@ -81,7 +81,7 @@ export const TAKES: Take[] = [
   {name: 'dad_kid',   why: 'kid FRONT reaching out terrified',      keys: [K(T('dad_kid'),   ['pos:-0.35,0.98,9.85,0.38'],     'CU', 162, -2, 38, {push: 1.30, settle: [0.10, 0.16]})]},
 
   // ARGUE (53.23 - 58.43): front-3/4 two-shot (BOTH FACES!) -> clean brass latch ECU -> kid pleading CU
-  {name: 'argue_two',   why: 'front-3/4 two-shot both faces',     keys: [K(T('argue_two'),   ['pos:0.08,1.02,8.72,0.68'],    'MS', 168,  2, 56, {push: 1.14, settle: [0.08, 0.18]})]},
+  {name: 'argue_two',   why: 'front-3/4 two-shot both faces',     keys: [K(T('argue_two'),   ['pos:0.08,1.02,9.40,0.44'],    'CU', 166,  2, 58, {push: 1.14, settle: [0.08, 0.18]})]},
   {name: 'argue_latch', why: 'clean brass latch + reaching hand',   keys: [K(T('argue_latch'), ['pos:0.81,1.01,7.10,0.34'],    'CU',  22,  2, 38, {push: 1.24, settle: [0.10, 0.16]})]},
   {name: 'argue_kid',   why: 'kid FRONT shouting warning CU',       keys: [K(T('argue_kid'),   ['pos:-0.25,0.98,9.75,0.36'],   'CU', 172, -2, 38, {push: 1.34, settle: [0.10, 0.15]})]},
 

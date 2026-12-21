@@ -228,31 +228,35 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
         </mesh>
       </group>
 
-      {/* Tall Dark Shadow's 3D White Kitchen Apron + Stainless Dosa Karandi (Spatula)! */}
+      {/* Tall Dark Shadow's 3D White Kitchen Apron (proud at z=0.42 so ZERO dark chest clips through!) */}
       {showApron && (
         <group position={[-0.25, 0, 4.10]}>
-          {/* Crisp white front apron strapped over dark chest */}
-          <mesh position={[0, 1.04, 0.24]} castShadow>
-            <boxGeometry args={[0.64, 0.78, 0.04]} />
-            <meshStandardMaterial color="#f8fafc" roughness={0.72} />
+          {/* Crisp white front apron cleanly ahead of dark torso */}
+          <mesh position={[0, 1.04, 0.42]} castShadow>
+            <boxGeometry args={[0.72, 0.86, 0.04]} />
+            <meshStandardMaterial color="#f8fafc" roughness={0.68} />
           </mesh>
-          <mesh position={[0, 0.90, 0.265]}>
-            <boxGeometry args={[0.32, 0.18, 0.02]} />
-            <meshStandardMaterial color="#e2e8f0" roughness={0.75} />
+          {/* Left/right shoulder straps */}
+          <mesh position={[-0.24, 1.54, 0.41]}><boxGeometry args={[0.07, 0.24, 0.035]} /><meshStandardMaterial color="#f1f5f9" /></mesh>
+          <mesh position={[0.24, 1.54, 0.41]}><boxGeometry args={[0.07, 0.24, 0.035]} /><meshStandardMaterial color="#f1f5f9" /></mesh>
+          {/* Front apron pocket */}
+          <mesh position={[0, 0.90, 0.448]}>
+            <boxGeometry args={[0.36, 0.20, 0.022]} />
+            <meshStandardMaterial color="#e2e8f0" roughness={0.72} />
           </mesh>
-          {/* Red chef ribbon stripe */}
-          <mesh position={[0, 1.24, 0.265]}>
-            <boxGeometry args={[0.62, 0.045, 0.02]} />
+          {/* Bright red chef waistband ribbon */}
+          <mesh position={[0, 1.26, 0.448]}>
+            <boxGeometry args={[0.70, 0.055, 0.022]} />
             <meshBasicMaterial color="#dc2626" />
           </mesh>
         </group>
       )}
 
-      {/* Gleaming Metal Dosa Karandi (Spatula) held right by shadow's hand! */}
+      {/* Gleaming Metal Dosa Karandi (Spatula) cleanly visible beside dosa! */}
       {(n === 'shadow_blade' || n === 'twist_karandi' || n === 'twist_apron' || n === 'twist_flip' || n === 'q_chef') && (
-        <group position={[0.18, 1.20 + flipPhase * 0.18, 4.54]} rotation={[0.4 - flipPhase * 0.8, 0, -0.35]}>
-          <mesh><boxGeometry args={[0.025, 0.36, 0.014]} /><meshStandardMaterial color="#cbd5e1" metalness={0.8} roughness={0.25} /></mesh>
-          <mesh position={[0, 0.20, 0]}><boxGeometry args={[0.14, 0.10, 0.012]} /><meshStandardMaterial color="#e2e8f0" metalness={0.82} roughness={0.22} /></mesh>
+        <group position={[0.16, 1.22 + flipPhase * 0.16, 4.72]} rotation={[0.35 - flipPhase * 0.75, 0, -0.32]}>
+          <mesh><boxGeometry args={[0.032, 0.42, 0.018]} /><meshStandardMaterial color="#e2e8f0" metalness={0.78} roughness={0.22} /></mesh>
+          <mesh position={[0, 0.22, 0]}><boxGeometry args={[0.16, 0.12, 0.016]} /><meshStandardMaterial color="#f8fafc" metalness={0.72} roughness={0.20} /></mesh>
         </group>
       )}
 
@@ -279,10 +283,10 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
         <mesh position={[0.30, 0.23, -0.10]}><cylinderGeometry args={[0.078, 0.078, 0.04, 16]} /><meshStandardMaterial color="#dc2626" /></mesh>
       </group>
 
-      {/* SAAPTTU PO DA note sliding cleanly across counter in twist/note beats! */}
+      {/* SAAPTTU PO DA note raised proudly above counter edge so 100% of text is readable! */}
       {(n === 'note_slide' || n === 'note_dosa' || n === 'q_dosa') && (
-        <mesh position={[-0.25, 0.935, noteZ]} rotation={[-Math.PI / 2 + 0.35, 0, 0]}>
-          <planeGeometry args={[0.56, 0.28]} />
+        <mesh position={[-0.25, 1.12, noteZ + 0.08]} rotation={[-0.42, 0, 0]}>
+          <planeGeometry args={[0.64, 0.34]} />
           <meshBasicMaterial map={dosaNoteTex} />
         </mesh>
       )}

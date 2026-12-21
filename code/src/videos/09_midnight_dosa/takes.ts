@@ -77,7 +77,7 @@ export const TAKES: Take[] = [
   // shadow — horror peak!
   {name: 'shadow_loom',  why: 'tall dark figure behind stove MS',       keys: [K(T('shadow_loom'),  ['pos:-0.25,1.30,4.15,0.88'],'MS',  12, -2, 54, {push: 1.28, settle: [0.12, 0.16], roll: 3.4})]},
   {name: 'shadow_head',  why: 'faceless void head rim CU (safe)',       keys: [K(T('shadow_head'),  ['pos:-0.25,1.72,4.10,0.64'],'CU',   6, -4, 40, {push: 1.44, settle: [0.14, 0.12]})]},
-  {name: 'shadow_blade', why: 'gleaming metal mystery blade glint ECU', keys: [K(T('shadow_blade'), ['pos:0.18,1.22,4.52,0.36'], 'CU',  18,  2, 38, {push: 1.40, settle: [0.12, 0.12], roll: -3.2})]},
+  {name: 'shadow_blade', why: 'gleaming metal mystery blade glint ECU', keys: [K(T('shadow_blade'), ['pos:0.16,1.26,4.72,0.52'], 'CU',  14,  2, 44, {push: 1.28, settle: [0.12, 0.12], roll: -3.2})]},
 
   // panic
   {name: 'panic_legs',  why: 'hero trembling legs shaking CU',          keys: [K(T('panic_legs'),  ['pos:-1.25,0.28,7.65,0.52'], 'CU',  22, 16, 42, {push: 1.28, settle: [0.10, 0.14]})]},
@@ -90,13 +90,13 @@ export const TAKES: Take[] = [
   {name: 'click_eyes',   why: 'hero squeezing eyes shut hands up CU',   keys: [K(T('click_eyes'),   ['pos:-1.25,1.06,7.65,0.50'],'CU',  48, -2, 36, {push: 1.36, settle: [0.12, 0.14]})]},
 
   // twist — HILARIOUS COMEDY FLIP!!
-  {name: 'twist_karandi', why: 'reveal its a stainless DOSA KARANDI!',  keys: [K(T('twist_karandi'), ['pos:0.18,1.20,4.52,0.40'],'CU',  16,  2, 40, {push: 1.28, settle: [0.10, 0.18]})]},
-  {name: 'twist_apron',   why: 'shadow wearing bright white apron MS',  keys: [K(T('twist_apron'),   ['pos:-0.25,1.26,4.10,0.86'],'MS',   8,  2, 52, {push: 1.18, settle: [0.08, 0.20]})]},
-  {name: 'twist_flip',    why: 'golden crispy dosa flipping mid-air!',  keys: [K(T('twist_flip'),    ['pos:-0.25,1.16,4.65,0.48'],'CU',  10, 12, 42, {push: 1.32, settle: [0.12, 0.16], roll: -2.8})]},
+  {name: 'twist_karandi', why: 'reveal its a stainless DOSA KARANDI!',  keys: [K(T('twist_karandi'), ['pos:0.16,1.24,4.72,0.50'],'CU',  12,  2, 44, {push: 1.24, settle: [0.10, 0.18]})]},
+  {name: 'twist_apron',   why: 'shadow wearing bright white apron MS',  keys: [K(T('twist_apron'),   ['pos:-0.25,1.22,4.50,0.88'],'MS',   6,  2, 54, {push: 1.16, settle: [0.08, 0.20]})]},
+  {name: 'twist_flip',    why: 'golden crispy dosa flipping mid-air!',  keys: [K(T('twist_flip'),    ['pos:-0.25,1.22,4.68,0.62'],'MS',   8,  6, 48, {push: 1.22, settle: [0.12, 0.16], roll: -2.8})]},
   {name: 'twist_kid',     why: 'hero jaw-drop amazed smile front CU',   keys: [K(T('twist_kid'),     ['pos:-0.25,1.04,7.40,0.50'],'CU',  16, -2, 36, {push: 1.28, settle: [0.10, 0.18]})]},
 
   // note
-  {name: 'note_slide', why: 'SAAPTTU PO DA note safe 9:16 ECU',         keys: [K(T('note_slide'), ['pos:-0.25,1.02,5.02,0.46'], 'CU',   0, 26, 46, {push: 1.18, settle: [0.10, 0.18]})]},
+  {name: 'note_slide', why: 'SAAPTTU PO DA note safe 9:16 ECU',         keys: [K(T('note_slide'), ['pos:-0.25,1.14,5.08,0.52'], 'CU',   0,  8, 48, {push: 1.14, settle: [0.10, 0.18]})]},
   {name: 'note_dosa',  why: 'plate with hot dosa and chutneys ECU',     keys: [K(T('note_dosa'),  ['pos:0.42,0.98,4.78,0.46'],  'CU',  10, 24, 42, {push: 1.28, settle: [0.10, 0.16]})]},
   {name: 'note_clue',  why: 'hidden secret DOSA #3 clue tag ECU',       keys: [K(T('note_clue'),  ['pos:0.86,0.98,4.88,0.34'],  'CU',   0, 24, 44, {push: 1.22, settle: [0.10, 0.16]})]},
 

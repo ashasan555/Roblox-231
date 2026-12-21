@@ -213,7 +213,10 @@ function frameAt(s: Setup, rt: number, u: number, lt: number, shot: string) {
   const e = easeF(s.ease, u);
   const az = s.az + (s.arc ?? (s.pan ? 0 : ARC_DRIFT * (Math.round(s.at * 7) % 2 ? 1 : -1))) * e, el = s.el + (s.crane ?? 0) * e, fov = s.fov + ((s.fov1 ?? s.fov) - s.fov) * e;
   const st = s.settle ?? [0.06, 0.45], ks = 1 - st[0] * (1 - easeF('out', lt / Math.max(0.01, st[1])));
-  const k = (1 + Math.min(0.2, ((s.push ?? 1.05) - 1) * (s.sub[0].startsWith('arms:') ? 1 : CREEP)) * e) * ks;   // gesture framings keep their padding
+  const rawPush = (s.push ?? 1.05) - 1;
+  const useDirect = rawPush >= 0.16 || rawPush <= -0.05;
+  const mult = (s.sub[0].startsWith('arms:') || useDirect) ? 1 : CREEP;
+  const k = (1 + Math.max(-0.42, Math.min(0.55, rawPush * mult)) * e) * ks;   // v8: fast crash zoom-ins & zoom-outs unlocked
   const B = basis(az, el);
   const smp0 = sampleAt(s.sub, s.size, oldF(rt), V(0, 0, 0)), guess0 = smp0.pts.length ? smp0.anchor : null;
   const smp = smoothed(s, rt, shot, guess0 ? guess0.clone().addScaledVector(B.fwd, -3) : V(0, 1, 12));
@@ -292,7 +295,7 @@ export function camAt(rt: number): Cam {
 /** apply to a three camera (used by the Rig and by the framing checker, so both see the same image) */
 export function applyCam(camera: THREE.PerspectiveCamera, c: Cam) {
   camera.position.copy(c.p); camera.up.set(0, 1, 0); camera.lookAt(c.l); camera.rotateZ(c.roll); camera.rotateY(c.yaw); camera.rotateX(c.pitch);
-  camera.fov = c.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
+  camera.near = 0.12; camera.fov = c.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
 }
 export {TOTAL};
 /** legacy view (tools): take name -> keys */

@@ -10,12 +10,13 @@ import React, {useMemo} from 'react';
 import {useCurrentFrame} from 'remotion';
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three-stdlib';
+import type {AnimFrame} from './anim';
 
 // v5 (2026-11-29): character DATABASE — 9 characters (leo, kid, maya, sam, nina, dad, ollie, mom, mrsgreen) + 5 base expressions for everyone
 // (neutral, smile, scared, angry, sad). kid / dad / mom unchanged apart from the laugh/grin mouth outline fix.
-export type RWho = 'kid' | 'dad' | 'mom' | 'leo' | 'maya' | 'sam' | 'nina' | 'ollie' | 'mrsgreen' | 'icecream';
+export type RWho = 'kid' | 'dad' | 'mom' | 'leo' | 'maya' | 'sam' | 'nina' | 'ollie' | 'mrsgreen' | 'icecream' | 'shadow';
 export type RExpr = 'laugh' | 'smile' | 'grin' | 'wow' | 'neutral' | 'scared' | 'angry' | 'sad' | 'sleep' | 'blank' | 'worried' | 'trance';   // blank = no face (2026-11-29)   // sleep (2026-11-29): closed eyes
-export const RWHO: RWho[] = ['leo', 'kid', 'maya', 'sam', 'nina', 'dad', 'ollie', 'mom', 'mrsgreen', 'icecream'];
+export const RWHO: RWho[] = ['leo', 'kid', 'maya', 'sam', 'nina', 'dad', 'ollie', 'mom', 'mrsgreen', 'icecream', 'shadow'];
 export const REXPR_BASE: RExpr[] = ['neutral', 'smile', 'scared', 'angry', 'sad'];
 export type RobloxP = {ikWalk?: boolean; who: RWho; p: [number, number, number]; ry: number;
   talk?: number;   // v7 (2026-11-30) lip sync: mouth opening 0..1 this frame (0 closed .. 1 wide); eyes + brows keep the expression
@@ -42,6 +43,8 @@ export type RobloxP = {ikWalk?: boolean; who: RWho; p: [number, number, number];
   tilt?: number;       // head roll (rad, + = toward the character's left shoulder)
   legacyWalk?: boolean; // v4 straight-leg walk (feet skate) kept for old shots
   sitFix?: boolean;    // v6: metric-correct sitting drop (hip joint lands at sitHeight()). Off = v5 drop (studs used as metres: sits ~0.5 m too low)
+  anim?: AnimFrame;    // v8: authored keyframe animation (from chars/anim.ts — snap overshoot, loops, sequences, rise/drop/tilt)
+  held?: 'torch' | 'torch_red' | null; // v8: 3D prop mounted directly inside right hand grip
 };
 type V3 = [number, number, number];
 /** a hand target: a point (hand centre goes there), 'ear' (own ear on that side, palm on the head), or a point with options:
@@ -649,6 +652,23 @@ const SPECS: Record<RWho, Spec> = {
       dressLimbs(b, {sleeve: white, cuff: fab('#e8e5dc', 'cotton', 1, 0.01), cuffH: 0.16, pants: white,
         shoe: fab('#1e1b1a', 'leather', 1, 0.008), sole: '#141212', shoeToe: '#2a2624', laces: '#141212'});
     }},
+  // v8 horror silhouette: tall dark slate-charcoal figure with void-black faceless head (ZERO white bloom!)
+  shadow: {stud: 0.365, legH: 2.30, torsoH: 2.35, torsoW: 2.08, depth: 1.02, arm: 0.94, headW: 1.24, headD: 1.18, headH: 1.38, lowH: 0.32, hipSway: 0.25,
+    skin: '#090b10', stepLen: 0.62, face: {brow: '#090b10'},
+    hair: {color: '#07090d', front: 0.65, side: 0.45, back: -0.35, thick: 0.04, clumps: 18, clumpAmp: 0.03, lift: 0.06},
+    build: (b) => {
+      const {chest, hips, s} = b, W = s.torsoW, D = s.depth, upH = s.torsoH - s.lowH;
+      const coat = fab('#141720', 'tweed', 2, 0.02, 0.88), collar = mat('#0d1018', 0.92), trim = mat('#222736', 0.72);
+      chest.add(mesh(rb(W, upH + 0.12, D, 0.12), coat, 0, upH / 2 - 0.05, 0));
+      // Tall turned-up horror coat collar framing the blank void head
+      for (const sx of [-1, 1]) chest.add(mesh(rb(0.18, 0.46, D * 0.85, 0.05), collar, sx * (W * 0.36), upH + 0.12, -0.06, 0, 0, sx * -0.18));
+      chest.add(mesh(rb(W * 0.78, 0.42, 0.14, 0.04), collar, 0, upH + 0.12, -D * 0.44));
+      chest.add(mesh(rb(W * 0.14, upH * 0.88, 0.04, 0.015), trim, 0, upH * 0.46, D / 2 + 0.012));
+      hips.add(mesh(rb(W * 1.02, s.lowH + 0.08, D * 1.02, 0.06), coat, 0, s.lowH / 2 - 0.02, 0));
+      hips.add(mesh(rb(W * 1.04, 1.35, D * 0.92, 0.05), coat, 0, s.lowH - 0.65, -0.06));
+      dressLimbs(b, {sleeve: coat, cuff: collar, cuffH: 0.16, pants: coat,
+        shoe: fab('#080a0e', 'leather', 1, 0.008, 0.55), sole: '#050608', shoeToe: '#0c0e14', laces: '#050608'});
+    }},
   mrsgreen: {stud: 0.31, legH: 1.72, torsoH: 1.86, torsoW: 1.92, depth: 1.02, arm: 0.9, headW: 1.26, headD: 1.16, headH: 1.3, lowH: 0.3, hipSway: 1.0,
     skin: '#f0cdb4', stepLen: 0.42, face: {lashes: true, blush: true, wrinkles: true, brow: '#a29c94', lip: '#b8576a'},
     hair: {color: '#d6d3ce', front: 0.48, side: -0.2, back: -0.5, thick: 0.15, clumps: 16, clumpAmp: 0.07, lift: 0.1, part: -0.5},
@@ -726,8 +746,19 @@ export function buildRoblox(who: RWho, expr: RExpr) {
   for (const [n, d] of [['earL', 1], ['earR', -1]] as [string, number][]) { const o = new THREE.Object3D(); o.name = n; o.position.set(d * (s.headW / 2 + 0.04), -0.06 * s.headH, -0.04); head.add(o); }
   for (let i = 0; i < 2; i++) { const d = sx[i], g = new THREE.Object3D(); g.name = 'grip'; g.position.set(0, -L.handL / 2 + 0.05, 0); hand[i].add(g);
     const pm = new THREE.Object3D(); pm.name = 'palm'; pm.position.set(-d * (s.arm * 0.33 + 0.02), -L.handL / 2 + 0.05, 0); hand[i].add(pm); }
+  // v8: built-in 3D flashlight / torch prop mounted right inside hand[1] grip (aims along hand -y = +z forward when arm flex ≈ 90°)
+  const torchG = new THREE.Group(); torchG.name = 'heldTorch'; torchG.visible = false;
+  torchG.position.set(0, -L.handL / 2 - 0.08, 0.08);
+  const tBody = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.12, 0.95, 14), mat('#242934', 0.38)); tBody.castShadow = true; torchG.add(tBody);
+  const tRing = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.17, 0.24, 14), mat('#f2c12e', 0.32)); tRing.position.set(0, -0.52, 0); torchG.add(tRing);
+  const tLensM = new THREE.MeshBasicMaterial({color: '#fff2b0'});
+  const tLens = new THREE.Mesh(new THREE.CircleGeometry(0.21, 14), tLensM); tLens.rotation.x = Math.PI / 2; tLens.position.set(0, -0.645, 0); tLens.name = 'torchLens'; torchG.add(tLens);
+  const tConeM = new THREE.MeshBasicMaterial({color: '#ffe494', transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide});
+  const tCone = new THREE.Mesh(new THREE.ConeGeometry(1.45, 5.2, 20, 1, true), tConeM);
+  tCone.position.set(0, -3.22, 0); tCone.name = 'torchCone'; torchG.add(tCone);
+  hand[1].add(torchG);
   const base = {neck: neck.position.y, up: up.map((o) => o.position.clone()), fore: fore.map((o) => o.position.clone()), hand: hand.map((o) => o.position.clone())};
-  return {root, body, hips, chest, neck, head, up, fore, hand, thigh, shin, foot, L, s, base, face, who, expr, blinkM: null as THREE.Material | null, openM: null as THREE.Material | null, talkM: [] as THREE.Material[], height: (s.legH + s.torsoH + s.headH + 0.2) * k};
+  return {root, body, hips, chest, neck, head, up, fore, hand, thigh, shin, foot, L, s, base, face, who, expr, blinkM: null as THREE.Material | null, openM: null as THREE.Material | null, talkM: [] as THREE.Material[], height: (s.legH + s.torsoH + s.headH + 0.2) * k, torchG, tLensM, tConeM};
 }
 
 // ---------------------------------------------------------------- pose (v6 motion, 2026-11-29)
@@ -790,7 +821,7 @@ const GS: Gait = {duty: 0.7, heelEnd: 0.2, heelOff: 0.62, a0: 0.1, b1: 0.25, lif
   comp: 0, air: 0, lean: -0.05, yaw: 0.06, chestYaw: 0.05, roll: 0.035, sway: 0.13, armAmp: 0.05, armFwd: 0, elbow0: 0.3, elbowAmp: 0, abd: 0.15, toeOut: 0.12, bob: 0.02, lag: 0.12};
 const mixGait = (run: number, slp: number) => { const o = {} as Gait; for (const key of Object.keys(GW) as (keyof Gait)[]) o[key] = lerpN(lerpN(GW[key], GR[key], run), GS[key], slp); return o; };
 /** idle seeds per character so a group does not breathe in sync */
-const SEED: Record<string, number> = {kid: 0.1, dad: 0.55, mom: 0.3, leo: 0.8, maya: 0.45, sam: 0.67, nina: 0.22, ollie: 0.9, mrsgreen: 0.37, icecream: 0.61};
+const SEED: Record<string, number> = {kid: 0.1, dad: 0.55, mom: 0.3, leo: 0.8, maya: 0.45, sam: 0.67, nina: 0.22, ollie: 0.9, mrsgreen: 0.37, icecream: 0.61, shadow: 0.77};
 
 /** poses a rig from RobloxP fields (pure function of the props → deterministic per frame) */
 export function poseRoblox(rig: Rig, c: RobloxP) {
@@ -915,6 +946,50 @@ export function poseRoblox(rig: Rig, c: RobloxP) {
   }
   // ---- IK hands
   if (c.hands) solveHands(rig, c);
+  // ---- v8 authored keyframe poses (roblox-shorts-v3.8 anim framework: snap overshoot, loops, sequences, rise/drop/tilt)
+  if (c.anim && c.anim.k > 0) {
+    const A = c.anim, q = clamp(A.k, 0, 1);
+    if (A.torso) {
+      rig.chest.rotation.x = lerpN(rig.chest.rotation.x, A.torso[0], q);
+      rig.chest.rotation.y = lerpN(rig.chest.rotation.y, A.torso[1], q);
+      rig.chest.rotation.z = lerpN(rig.chest.rotation.z, A.torso[2], q);
+    }
+    if (A.head) {
+      rig.head.rotation.x = lerpN(rig.head.rotation.x, A.head[0] + (c.nod ?? 0), q);
+      rig.head.rotation.y = lerpN(rig.head.rotation.y, A.head[1] + (c.look ?? 0) * 0.4, q);
+      rig.head.rotation.z = lerpN(rig.head.rotation.z, A.head[2] + (c.tilt ?? 0), q);
+    }
+    for (let i = 0; i < 2; i++) {
+      const a = i === 0 ? A.armL : A.armR;
+      const d = i === 0 ? 1 : -1;
+      if (a) {
+        E.set(-a[0], 0, 0); const qf = new THREE.Quaternion().setFromEuler(E);
+        E.set(0, 0, d * a[1]); Q.setFromEuler(E);
+        rig.up[i].quaternion.slerp(Q.multiply(qf), q);
+        rig.fore[i].rotation.set(-lerpN(-rig.fore[i].rotation.x, a[2], q), 0, 0);
+      }
+      if (!A.keepLegs) {
+        const lg = i === 0 ? A.legL : A.legR;
+        if (lg && (lg[0] !== 0 || lg[1] !== 0)) {
+          rig.thigh[i].rotation.set(-lg[0], 0, d * lg[1]);
+        }
+      }
+    }
+    rig.body.position.y += (A.rise - A.drop) * k * q;
+    rig.body.rotation.x = lerpN(rig.body.rotation.x, A.tilt[0], q);
+    rig.body.rotation.z = lerpN(rig.body.rotation.z, A.tilt[1], q);
+  }
+  // ---- v8 held 3D torch prop
+  if ((rig as any).torchG) {
+    const on = c.held === 'torch' || c.held === 'torch_red';
+    (rig as any).torchG.visible = on;
+    if (on) {
+      const red = c.held === 'torch_red';
+      (rig as any).tLensM.color.set(red ? '#ff7060' : '#fff4b8');
+      (rig as any).tConeM.color.set(red ? '#ff3328' : '#ffe28a');
+      (rig as any).tConeM.opacity = red ? 0.24 : 0.16;
+    }
+  }
   // ---- blink
   const f = rig.face as THREE.Mesh, ex = (c.expr ?? 'smile') as RExpr;
   if (c.blink && ex !== 'blank' && ex !== 'sleep') {

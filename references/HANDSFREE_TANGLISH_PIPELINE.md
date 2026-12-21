@@ -45,26 +45,28 @@ Every single line must chain curiosity loops:
 
 ---
 
-## 4. Camera Pacing & Camera Movement (Extracted ONLY from `roblox-shorts-v3.8`)
-*(Only camera pacing and camera movement rules are adopted here — nothing else from that kit.)*
+## 4. Animation, Camera Pacing & Visual Storytelling (Extracted from `roblox-shorts-v3.8`)
 
-### A. Shot Pacing & Cutting Rhythm
-- **One beat per shot — cut ~once per second (~1 shot per 3–5 words, min `0.6 s`).**
-- **Genre hold + scare:** Horror holds tense/calm beats slightly longer (`hold`), then snaps hard into a sudden **`scare`** cut (threat or reaction close-up).
-- **Cause → Result → Reaction:** Split interactions into separate shots — action shot, result/insert shot, then a dedicated reaction close-up held `0.8–1.5 s`. Never cram action + reaction into one shot.
-- **No-face inserts (~50% of shots):** Film the object/event itself (latch, warning note, stopping fan, clock, wet slippers) — not always a face with action happening far behind.
-- **New place = map first:** Open every new location on a wide establishing shot before cutting close.
-- **One take for continuous action:** Chases, rushes, or crossings stay in one unbroken tracking shot; short cuts for everything else.
-- **Callback camera reuse:** Reuse the exact camera angle of an early planted shot on the final twist/callback.
+### A. Authored Keyframe Animation Framework (`engine/chars/anim.ts`)
+- **NEVER stiff or floating:** Every shot gives characters a crisp authored key pose via `evalAnim()` + `applySlide()`, landed right on the stressed word/cut.
+- **Mood-driven easing:** `snap` (`0.10 s` + **10% overshoot** for fear/shock/anger/joy), `quick` (`0.20 s`), `smooth` (`0.45 s`), `cut` (`0 s`).
+- **35+ crisp gestures:** `shock`, `recoil`, `cover_ears`, `hands_on_head`, `head_grab_point`, `tremble_cower`, `point_door`, `stop_both`, `beg_grab`, `grab_latch`, `shine_torch`, `shine_down`, `laugh_mock`, `shrug`, `creep_monster`, `loom_shadow`, etc.
+- **Loops on held poses:** `tremble`, `tremble_torch`, `shake`, `no_head`, `laugh`, `nod`, `breathe_panic`, `creep_sway`, `jitter`, `wave`.
+- **Whole-body keys & sequences:** `rise`, `drop`, `slide`, `tilt`, `spin`, `jump`, `knocked_back`, `flinch_step`, `turn_around`, `look_back`, `sneak`.
 
-### B. Lens, Angles & Movement
-- **Lens FOV by shot size:** `CU = 35°`, `MS = 48°`, `WS = 62°` *(never use `70°` on a close-up — distorts blocky heads)*.
-- **Close-up framing:** Slightly below eyes looking up a touch (`height = -0.35`), head filling `50–70%` frame width (`CU`) / `30–40%` (`MCU`).
-- **Always moving (no dead-still lens):** Apply a slow push-in by default (~40%+ prominent push-ins), stopping before any subject or prop leaves frame.
-- **Angle choices:** `front`, `left`, `right`, `profile-left`/`profile-right` (reaches, hand-overs, slaps between two people), `low` (power/menace), `top` (**maps ONLY — never action shots**), `wide`, `two`, `over` (over-the-shoulder POV).
-- **Organic decaying shake:** Multi-frequency sinusoidal shake (`amt = 1` for running/tension, `amt = 2–3` for knocks/impacts/jumpscares, decaying over shot time).
-- **Dutch tilt roll:** `≤ 5°` on hits/falls/scares — **never two shots in a row**.
-- **Depth precision:** Prefer `camera.near = 0.3` (instead of `0.05`) for 3× depth-buffer precision to eliminate z-fighting shimmer.
+### B. Shot Pacing, Fast Zooms & ZERO Backs-to-Camera
+- **One beat per shot — target `~1.5–2.2 s/shot` (~40–55 cuts per 88 s short), NOT 17 long shots!**
+- **Fast crash zoom-ins & zoom-outs:** `camera.ts` now supports direct `push: 1.24–1.46` (crash zoom-in) and `push: 0.72–0.86` (snap zoom-out), paired with punchy `settle: [0.10–0.14, 0.12–0.20]`.
+- **ZERO backs-to-camera:** Every character shot MUST show the character's face (front, 3/4 front, or side-profile two-shot). When a character reacts to a door/wall, place the camera on the **door side** looking back at their faces (`az ≈ 162–178°` with subject at `z = 9.75–10.05, r = 0.36–0.38`).
+- **Tight Macro ECU on every spoken object/action:** Saying *"latch open"* → **macro ECU right on the brass slide-bolt latch & handle turning**; saying *"TV blank"* → **ECU TV screen snapping black**; saying *"doorbell dead"* → **ECU doorbell with red X**; saying *"slippers"* → **ECU oversized slippers**; saying *"torch"* → **3D flashlight + volumetric cone mounted directly inside the hand**.
+- **Sound-OFF Visual Storytelling:** A viewer who knows **zero Tamil** must still understand every beat:
+  - Generate custom 3D props & readable canvas textures (`DO NOT OPEN! / KNOCK × 3 = NO`, brass latch, TV, doorbell, volumetric torch, heel+sole footprint trail).
+  - Match lighting to the story (`Next morning` = bright golden daylight!).
+  - Use dark charcoal `shadow` monster (NOT bright white `icecream`) so horror reveals never blow out white.
+  - **Cause → Result → Reaction:** split interactions into separate action/ECU/reaction shots.
+  - **Lens FOV:** `ECU/CU = 34–38°`, `MS = 46–56°`, `WS = 60–64°`.
+  - **Organic decaying shake + Dutch tilt `≤ 5°` on scares (never two shots in a row).**
+  - **Depth precision:** `camera.near = 0.12` (sharp precision without clipping macro latch ECUs).
 
 ---
 

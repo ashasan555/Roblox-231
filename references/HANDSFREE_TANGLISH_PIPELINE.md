@@ -7,9 +7,10 @@ Zero-interruption workflow: **the user only picks the script**. Every other step
 ---
 
 ## 1. Script & Story Pitching
-When asked for ideas, pitch **exactly 5 concepts**, each with a **different emotion**, one-line premise each:
+When asked for ideas, pitch **exactly 5 concepts**, each with a **different emotion or genre** (e.g., comedy, wholesome, crush/relatable, mystery, horror, or weird town rule), one-line premise each:
 - **Opening phrase:** Natural spoken Tamil (`"Intha oorula..."`, `"Intha ulagathula..."`, `"Intha idathula..."` — NEVER `"in this oorla"`).
-- **Rule (≤ 12 words)** + **price of breaking it** + **weak hero** (wins/flips the twist because of that weakness) + **one-picture twist**.
+- **Rule (≤ 12 words)** + **price/catch** + **relatable/weak hero** (**`Krishnan`** for purple hoodie `kid`, **`Kulla Kadhir`** for small `leo`, plus fresh supporting characters!) + **one-picture late twist**.
+- **Ghost & antagonist variety (NO repeating the exact same faceless figure every horror short!):** Design a distinct entity per horror/mystery story (e.g., glowing key-ring shadow, floating sari/kurta silhouette, grinning cracked mask, tall raincoat figure, backwards-shadow reflection, or a wholesome/comedy misdirect).
 - **Language:** Everyday **vernacular / colloquial spoken Tamil** (NEVER bookish *thūya* Tamil). Captions/`script.txt` use **Romanized Tanglish** keeping common English words in English (`table`, `chair`, `fan`, `door`, `torch`, `slippers`, `current cut`). Voiceover uses `voice_text.txt` (Tamil script + English loanwords). All user chat/explanations stay in **English**.
 
 ---
@@ -76,7 +77,10 @@ Every single line must chain curiosity loops:
 ## 5. 3D Staging, Lighting & Anti-Bug Rules (from `07_current_cut_knock` v1–v4 Audit)
 1. **Active motion in EVERY shot:** Never leave characters standing stiff — include `walk`, `wave`, `look`, `armBend`, `hands` IK pointing/torch-sweeping/latch-reaching, knock flinches, recoils, breathing/sway, and creeping silhouettes.
 2. **Interior 9:16 camera bounds:** `pos:x,y,z,r` treats `r` as a bounding-box radius in `solveFit` (`ASPECT = 9/16`). Keep interior `r` between `0.36..0.64` so cameras stay strictly inside `ROOM` (`x in [-2.6, 2.6], z in [6.8, 12.8]`). Verify mathematically before pushing.
-3. **Real open doorway & zero z-fighting:** Never mount doors/notes flush on `Bedroom`'s solid back wall (`z = -2.20`, skirting `-2.18`). Mount proud (`z = -2.02` local), place raised note/text planes ≥ `0.008 m` apart, and put an **opaque dark stormy night portal + animated rain streaks + floor moonlight spill** behind the door leaf so opening the door never exposes blue wallpaper.
+3. **Real open doorway, continuity & fresh street staging:**
+   - **Real 3D space behind every open door:** Never leave a blank panel behind an opened door — build the connecting hallway, staircase, backyard, or furnished room with real depth and lighting.
+   - **Weather & climate continuity:** Match rain, sky, sunlight, wind, and wet ground cleanly across interior, window, open-door, and exterior cuts.
+   - **Fresh streets & angles:** Vary camera azimuth/elevation on reused streets, move characters onto sidewalks, porches, alleys, and corners (NOT dead-center street every time), and pull free/permissive online 3D/texture references when fresh looks help.
 4. **Lighting & bloom caps:**
    - Twist/callback point lights: `intensity 2.6..3.2` (prevents white uniform bloom blowout).
    - Porch mat spotlights (e.g., `world2`): cap at `2.2..2.6` (prevents striped shirt bloom).
@@ -92,12 +96,13 @@ Every single line must chain curiosity loops:
 
 ---
 
-## 5. Cloud Render Pipeline (`.github/workflows/render.yml`)
+## 5B. Cloud Render Pipeline (`.github/workflows/render.yml`)
 1. **`prepare`:** Runs `auto_voice.py` (Gemini TTS + horror bed + `mouth.py` + `timeline.ts` + `audio.ts`), runs `gates.ts` (`hard=0`), computes `TOTAL` frames, uploads `prepared` bundle.
-2. **`render` (20 parallel chunks for `full`, 4 for `preview`):** Uses `npm install --no-audit --no-fund` + `npx remotion render --muted --frames="$RANGE"`. Each chunk has `timeout-minutes: 60` and runs an **automated `ffprobe` check** verifying exact frame count & non-zero size before upload.
+2. **`render` (8 parallel chunks for `full`):** Uses `npm install --no-audit --no-fund` + `npx remotion render --muted --frames="$RANGE"`. Each chunk has `timeout-minutes: 60` and runs an **automated `ffprobe` check** verifying exact frame count & non-zero size before upload.
 3. **`stitch`:** Verifies all `N` chunks exist, concatenates with `ffmpeg -c copy`, mixes `voice.mp3` + `bed.mp3` cleanly into AAC `192 kbps`, verifies `FINAL_FRAMES == TOTAL`, builds `sheet.jpg`, and uploads artifacts.
-4. **Trigger command:** `gh workflow run render.yml --ref main -f video=<VIDEO_ID> -f size=full -f look=lite -f chunks=20` *(throttle to `4–6` chunks on free private repos to avoid GitHub anti-abuse flags)*.
-5. **Always skip previews (User preference, 2026-12-20):** Never build or render 10-second or `540×960` preview renders unless the user explicitly asks — go straight from `gates.ts` to the direct **full `1080×1920`** render.
+4. **Trigger command:** `gh workflow run render.yml --ref main -f video=<VIDEO_ID> -f size=full -f look=lite -f chunks=8`.
+5. **Always skip previews:** Never build or render 10-second or `540×960` preview renders unless explicitly requested — go straight from `gates.ts` to the direct **full `1080×1920`** render.
+6. **Quota-efficient chat workflow:** Start a fresh chat per new video (or run `/compact`), check Antigravity usage in `Settings > Models & Usage` or `/usage`, keep Gemini Hydrogen on `Low`/`Medium` for routine checks, or plug in a free Google AI Studio BYOK key under `Settings > Models > API Keys` (personal accounts only).
 
 ---
 

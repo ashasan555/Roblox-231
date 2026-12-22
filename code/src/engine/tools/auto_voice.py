@@ -117,6 +117,62 @@ def synth_gemini_beat(text: str, key: str, model: str, voice_name: str, style: s
     raise RuntimeError(f"Gemini TTS failed for beat: {last_err}")
 
 
+def synth_fish_beat(text: str, key: str, model: str, reference_id: str | None, out_wav: Path, latency: str = "balanced", prosody: dict | None = None):
+    """Synthesize one beat via Fish Audio TTS API (https://api.fish.audio/v1/tts)."""
+    url = "https://api.fish.audio/v1/tts"
+    payload = {
+        "text": strip_tts_tags(text),
+        "format": "mp3",
+        "latency": latency,
+        "normalize": True,
+    }
+    if reference_id:
+        payload["reference_id"] = reference_id
+    if prosody:
+        payload["prosody"] = prosody
+    body = json.dumps(payload).encode("utf-8")
+    last_err = None
+    for attempt in range(3):
+        req = urllib.request.Request(
+            url,
+            data=body,
+            headers={
+                "Authorization": f"Bearer {key}",
+                "Content-Type": "application/json",
+                "model": model,
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                audio = resp.read()
+            if not audio or len(audio) < 256:
+                raise RuntimeError("Fish TTS returned empty audio")
+            raw = out_wav.with_suffix(".mp3")
+            raw.write_bytes(audio)
+            subprocess.check_call(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-ar", "44100", "-ac", "1", str(out_wav)])
+            raw.unlink(missing_ok=True)
+            return model
+        except urllib.error.HTTPError as e:
+            msg = e.read().decode("utf-8", errors="ignore")[:300]
+            last_err = f"fish HTTP {e.code}: {msg}"
+            print(f"    ! {last_err}", flush=True)
+            if e.code == 429 and attempt < 2:
+                time.sleep(4.0 * (attempt + 1))
+                continue
+            if e.code in (500, 502, 503, 504) and attempt < 2:
+                time.sleep(2.0 * (attempt + 1))
+                continue
+            raise RuntimeError(f"Fish TTS failed: {last_err}")
+        except Exception as e:
+            last_err = f"fish {type(e).__name__}: {e}"
+            print(f"    ! {last_err}", flush=True)
+            if attempt < 2:
+                time.sleep(1.5)
+                continue
+            raise RuntimeError(f"Fish TTS failed: {last_err}")
+    raise RuntimeError(f"Fish TTS failed: {last_err}")
+
+
 def render_sfx_wav(kind: str, out_wav: Path, dur: float = 2.5):
     """Synthesize timed horror/story SFX with pure ffmpeg (zero external downloads)."""
     if kind == "knock":
@@ -256,12 +312,42 @@ def main():
     tmp_dir.mkdir(parents=True, exist_ok=True)
 
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    use_gemini = meta.get("engine", "gemini") == "gemini" and bool(gemini_key)
+    fish_key = os.environ.get("FISH_API_KEY", "").strip()
+    engine = str(meta.get("engine", "gemini")).lower()
+    use_fish = engine == "fish" and bool(fish_key)
+    use_gemini = engine == "gemini" and bool(gemini_key)
     styles_map = meta.get("styles") or {}
     default_style = meta.get("defaultStyle", "")
 
     segs = []
-    if use_gemini:
+    if use_fish:
+        model = meta.get("fishModel", meta.get("model", "s3-pro"))
+        reference_id = meta.get("fishReferenceId") or meta.get("reference_id")
+        latency = meta.get("fishLatency", "balanced")
+        prosody = meta.get("fishProsody") or {"speed": float(meta.get("speed", 1.0))}
+        print(f"[auto_voice] Synthesizing {len(tts_beats)} beats with Fish Audio TTS ({model})...", flush=True)
+        fish_failed = False
+        for idx, (shot, text) in enumerate(tts_beats):
+            wav = tmp_dir / f"seg_{idx:02d}_{shot}.wav"
+            if wav.exists() and wav.stat().st_size > 8192:
+                d = ffprobe_dur(str(wav))
+                print(f"  [{idx+1}/{len(tts_beats)}] {shot}: {d:.2f}s (cached)", flush=True)
+                segs.append((shot, wav, d))
+                continue
+            try:
+                used = synth_fish_beat(text, fish_key, model, reference_id, wav, latency=latency, prosody=prosody)
+                d = ffprobe_dur(str(wav))
+                print(f"  [{idx+1}/{len(tts_beats)}] {shot}: {d:.2f}s ({used})", flush=True)
+                segs.append((shot, wav, d))
+                time.sleep(0.8)
+            except Exception as err:
+                print(f"  [auto_voice] Fish unavailable ({err}); switching to edge-tts fallback!", flush=True)
+                fish_failed = True
+                break
+        if fish_failed:
+            voice = meta.get("edgeVoice", "ta-IN-ValluvarNeural")
+            segs = asyncio.run(synth_edge_beats(tts_beats, voice, meta.get("rate", "+10%"), tmp_dir))
+    elif use_gemini:
         model = meta.get("model", "gemini-3.8-flash-tts")
         voice = meta.get("voice", "Charon")
         print(f"[auto_voice] Synthesizing {len(tts_beats)} beats with Gemini TTS ({model} / {voice})...", flush=True)
@@ -290,7 +376,12 @@ def main():
             segs = asyncio.run(synth_edge_beats(tts_beats, voice, meta.get("rate", "+10%"), tmp_dir))
     else:
         voice = meta.get("edgeVoice", "ta-IN-ValluvarNeural")
-        print(f"[auto_voice] GEMINI_API_KEY not set or engine!=gemini; falling back to edge-tts ({voice})...", flush=True)
+        if engine == "fish" and not fish_key:
+            print("[auto_voice] FISH_API_KEY not set; falling back to edge-tts...", flush=True)
+        elif engine == "gemini" and not gemini_key:
+            print("[auto_voice] GEMINI_API_KEY not set; falling back to edge-tts...", flush=True)
+        else:
+            print(f"[auto_voice] engine={engine}; falling back to edge-tts ({voice})...", flush=True)
         segs = asyncio.run(synth_edge_beats(tts_beats, voice, meta.get("rate", "+10%"), tmp_dir))
 
     pause_sec = float(meta.get("pauseSec", 0.10))
@@ -435,7 +526,8 @@ export const warp = (t: number) => t;
     except OSError:
         pass
 
-    print(f"[auto_voice] Done {vid}: engine={'gemini' if use_gemini else 'edge-tts'}, {len(shot_real)} shots, {len(words)} words, sfx={len(sfx_events)}, voice={final_dur:.2f}s, total={end_real:.2f}s")
+    used_engine = 'fish' if use_fish else ('gemini' if use_gemini else 'edge-tts')
+    print(f"[auto_voice] Done {vid}: engine={used_engine}, {len(shot_real)} shots, {len(words)} words, sfx={len(sfx_events)}, voice={final_dur:.2f}s, total={end_real:.2f}s")
 
 
 if __name__ == "__main__":

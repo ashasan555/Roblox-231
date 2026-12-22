@@ -119,6 +119,7 @@ jobs:
           VIDEO: ${{ steps.pick.outputs.video }}
           N: ${{ steps.pick.outputs.n }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
         run: |
           if [ -s "public/$VIDEO/voice.mp3" ] && [ -s "public/$VIDEO/bed.mp3" ]; then
             echo "Pre-built voice.mp3 + bed.mp3 found for $VIDEO; skipping TTS API."

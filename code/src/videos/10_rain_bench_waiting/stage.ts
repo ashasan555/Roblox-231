@@ -36,7 +36,7 @@ export function ROBLOX(f: number): RobloxP[] {
   if (n === 'world') {
     P.push(animChar({who:'mom', p:[-1.6,0,8.9], ry:0.2, expr:'worried', t, blink:true}, t, [{at:c.t0, pose:'rest', ease:'smooth', loop:'breathe_panic'}]));
     P.push(animChar({who:'nina', p:[1.7,0,9.0], ry:-0.2, expr:'worried', t, blink:true}, t, [{at:c.t0, pose:'rest', ease:'smooth', loop:'shake'}]));
-    P.push(animChar({who:'kid', p:[-0.4,0,9.1], ry:0.1, expr:'tired', t, blink:true}, t, [{at:c.t0, pose:'rest', ease:'smooth', loop:'breathe_panic'}]));
+    P.push(animChar({who:'kid', p:[-0.4,0,9.1], ry:0.1, expr:'sad', t, blink:true}, t, [{at:c.t0, pose:'rest', ease:'smooth', loop:'breathe_panic'}]));
     P.push(animChar({who:'leo', p:[0.5,0,9.25], ry:-0.1, expr:'neutral', t, blink:true}, t, [{at:c.t0, pose:'rest', ease:'quick', loop:'nod'}]));
     return P;
   }

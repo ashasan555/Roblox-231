@@ -1,6 +1,6 @@
 {
   "engine": "fish",
-  "fishModel": "s3-pro",
+  "fishModel": "s3-pro-free",
   "fishReferenceId": "60e06e19e5264b58bf6c19b0a107a6b9",
   "fishLatency": "balanced",
   "fishProsody": { "speed": 1.2 },

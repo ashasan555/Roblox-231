@@ -321,7 +321,7 @@ def main():
 
     segs = []
     if use_fish:
-        model = meta.get("fishModel", meta.get("model", "s3-pro"))
+        model = meta.get("fishModel", meta.get("model", "s3-pro-free"))
         reference_id = meta.get("fishReferenceId") or meta.get("reference_id")
         latency = meta.get("fishLatency", "balanced")
         prosody = meta.get("fishProsody") or {"speed": float(meta.get("speed", 1.0))}

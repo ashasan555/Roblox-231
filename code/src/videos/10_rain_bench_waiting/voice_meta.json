@@ -24,7 +24,7 @@
     "escalate": [{"sfx":"rain","at":0.0,"vol":0.5,"dur":4.0}],
     "stop": [{"sfx":"thunder","at":0.1,"vol":0.7,"dur":3.0}],
     "storm": [{"sfx":"thunder","at":0.0,"vol":0.8,"dur":3.5},{"sfx":"rain","at":0.0,"vol":0.55,"dur":5.0}],
-    "escape": [{"sfx":"whoosh","at":0.0,"vol":0.6,"dur":0.8},{"sfx":"boom","at":0.2,"vol":0.45,"dur":2.0}],
+    "escape": [{"sfx":"boom","at":0.0,"vol":0.55,"dur":1.5},{"sfx":"thunder","at":0.2,"vol":0.35,"dur":2.0}],
     "twist": [{"sfx":"boom","at":0.5,"vol":0.8,"dur":2.5},{"sfx":"rain","at":0.0,"vol":0.3,"dur":5.0}]
   },
   "rate": "+0%",

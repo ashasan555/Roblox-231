@@ -24,7 +24,7 @@ on:
           - lite
           - full
       chunks:
-        description: 'Parallel render chunks (auto if empty: 20 for full, 4 for preview)'
+        description: 'Parallel render chunks (auto if empty: 6 for full, 4 for preview)'
         required: false
         default: ''
   push:
@@ -105,7 +105,7 @@ jobs:
           LOOK="$INPUT_LOOK"; [ -z "$LOOK" ] && LOOK="lite"
           N="$INPUT_CHUNKS"
           if [ -z "$N" ]; then
-            if [ "$SIZE" = "full" ]; then N=20; else N=4; fi
+            if [ "$SIZE" = "full" ]; then N=6; else N=4; fi
           fi
           echo "video=$VIDEO" >> "$GITHUB_OUTPUT"
           echo "size=$SIZE" >> "$GITHUB_OUTPUT"

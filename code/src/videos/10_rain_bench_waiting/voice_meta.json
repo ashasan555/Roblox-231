@@ -1,0 +1,35 @@
+{
+  "engine": "gemini",
+  "model": "gemini-3.8-flash-tts",
+  "voice": "Charon",
+  "defaultStyle": "Dark, tense vernacular Tamil storyteller, clear and gripping, never flat.",
+  "styles": {
+    "hook": "Ominous warning, slow and creepy",
+    "price": "Cold scary warning",
+    "world": "Calm uneasy explanation",
+    "me": "Tired but relatable, slight worry",
+    "trigger": "Nervous tension rising",
+    "refuse": "Firm urgent warning",
+    "escalate": "Tense panic building",
+    "stop": "Loud desperate shout",
+    "storm": "Fearful whispering dread",
+    "escape": "Breathless urgent shouting",
+    "empty": "Relieved but uneasy",
+    "twist": "Shocked whisper, horrifying realization",
+    "callback": "Quiet chilling final line"
+  },
+  "sfx": {
+    "hook": [{"sfx":"rain","at":0.0,"vol":0.45,"dur":4.0},{"sfx":"thunder","at":0.2,"vol":0.35,"dur":3.0}],
+    "trigger": [{"sfx":"rain","at":0.0,"vol":0.35,"dur":4.0}],
+    "escalate": [{"sfx":"rain","at":0.0,"vol":0.5,"dur":4.0}],
+    "stop": [{"sfx":"thunder","at":0.1,"vol":0.7,"dur":3.0}],
+    "storm": [{"sfx":"thunder","at":0.0,"vol":0.8,"dur":3.5},{"sfx":"rain","at":0.0,"vol":0.55,"dur":5.0}],
+    "escape": [{"sfx":"whoosh","at":0.0,"vol":0.6,"dur":0.8},{"sfx":"boom","at":0.2,"vol":0.45,"dur":2.0}],
+    "twist": [{"sfx":"boom","at":0.5,"vol":0.8,"dur":2.5},{"sfx":"rain","at":0.0,"vol":0.3,"dur":5.0}]
+  },
+  "rate": "+0%",
+  "pitch": 1.0,
+  "speed": 1.2,
+  "bedMood": "rain_horror",
+  "pauseSec": 0.1
+}

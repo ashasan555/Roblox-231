@@ -1,0 +1,13 @@
+[hook] Intha oorula, rain peiyum pothu, bus stop bench-la ukkara koodaadhu.
+[price] Ukkandhaa, andha bench un face-a keezha vachidum.
+[world] Ellarum rule follow pannuvaanga. Rain-la ninnupaanga. Aana yaarum ukkara maattaanga.
+[me] Me? Naan Krishnan. Tuition mudinju romba tired. En friend Kulla Kadhir. Avanukku wait panna porumai illa.
+[trigger] Kaal valikkudhu. Aana Krishnan bench pakkam kooda pogala. Kadhir sonnaan, "dei oru second ukkaralam da."
+[refuse] Krishnan pull pannaan. "Venam. Ukkaraadha."
+[escalate] Rain strong-aa. Bus late-aa. Kadhir marupadiyum bench kita ponen. "Just one second da!" Avan kai bench mela almost touch.
+[stop] Krishnan kai pudichi izhuthaan. "Illaaa! Bench-a touch pannadha!"
+[storm] Thunder. Street light flicker. Bench mela water drop... drop... drop.
+[escape] Bus headlight. Last second. Krishnan kathinaan: "Vaa! Odi vaa!" Rendu perum bus-la yeritaanga. Kadhir safe. Krishnan safe.
+[empty] Krishnan thirumbi paathaan. Empty bus stop. Empty wet bench.
+[twist] Aana bench mela... oru wet face mark. Kulla Kadhir oda mugam. Water-la stick aagi.
+[callback] Kadhir bus seat-la dhaan irukaan. Bench la avan ukkave illa. Aana bench-ku theriyala.

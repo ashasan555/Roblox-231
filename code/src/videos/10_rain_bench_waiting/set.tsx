@@ -1,12 +1,14 @@
 // 10 RAIN BENCH WAITING — vernacular Tamil "In this town" horror.
-// Rule: Intha oorula, rain peiyum pothu, bus stop bench-la ukkara koodaadhu.
-// Unique prop: wet bus-stop bench that "keeps" a face mark in rainwater.
+// Rule: Intha oorula, mazha peiyum pothu, bus stop bench-la ukkara koodaadhu.
+// All 3D props/models here are self-authored (no external / paid assets): shelter, bench,
+// timetable, bin, bus, bus-interior vignette, rain, ripples, and the pro-face-pack wet imprint.
 import React, {useMemo} from 'react';
 import * as THREE from 'three';
 import type {Tod} from '../../engine/look/look';
 import {useMats, type Mats} from '../../engine/kits/grocery/store';
 import {Suburb} from '../../engine/kits/suburb/suburb';
 import {Roblox} from '../../engine/chars/roblox';
+import {drawFacePack, facePackReady} from '../../engine/chars/facepack';
 import {AUDIO} from './audio';
 import {MOUTH} from './mouth';
 import {ROOM_P} from './solids';
@@ -31,113 +33,242 @@ const FaceKey: React.FC<{n: string; cam: THREE.Vector3; i?: number; side?: numbe
   return <pointLight position={[s.x + d.x * 1.15, s.y + 0.55, s.z + d.z * 1.15]} intensity={i} distance={3.8} decay={1.7} color={c} />;
 };
 
+/** Wet face imprint: Kulla Kadhir's actual pro-face-pack eyes + mouth, dissolved into rainwater on the bench. */
 function makeFaceMarkTex() {
   if (typeof document === 'undefined') return null;
-  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
   const g = c.getContext('2d')!;
-  g.clearRect(0,0,256,256);
-  g.fillStyle = 'rgba(80,120,170,0.18)'; g.fillRect(0,0,256,256);
-  g.strokeStyle = 'rgba(180,220,255,0.75)'; g.lineWidth = 10; g.lineCap='round';
-  // blurry face-like mark
-  g.beginPath(); g.ellipse(128,128,70,86,0,0,Math.PI*2); g.stroke();
-  g.beginPath(); g.arc(100,110,10,0,Math.PI*2); g.arc(156,110,10,0,Math.PI*2); g.fillStyle='rgba(170,210,255,0.35)'; g.fill();
-  g.beginPath(); g.arc(128,160,24,0,Math.PI,false); g.stroke();
-  // drip
-  g.strokeStyle='rgba(160,200,255,0.35)'; g.lineWidth=6;
-  g.beginPath(); g.moveTo(92,190); g.lineTo(86,235); g.moveTo(160,196); g.lineTo(168,238); g.stroke();
+  g.clearRect(0, 0, 512, 512);
+  // puddle silhouette
+  const gr = g.createRadialGradient(256, 256, 40, 256, 256, 230);
+  gr.addColorStop(0, 'rgba(140,195,245,0.58)'); gr.addColorStop(0.65, 'rgba(90,145,205,0.34)'); gr.addColorStop(1, 'rgba(60,110,170,0)');
+  g.fillStyle = gr; g.beginPath(); g.ellipse(256, 256, 205, 190, 0.06, 0, Math.PI * 2); g.fill();
+  // face from the pro pack (the exact face Kadhir wears when he leans toward the bench)
+  if (facePackReady('cute:shock')) {
+    g.save(); g.translate(256, 256); g.scale(1.05, 1.05); g.translate(-256, -256);
+    g.globalAlpha = 0.92;
+    drawFacePack(g, 'cute:shock', {});
+    g.restore();
+  } else {
+    g.strokeStyle = 'rgba(190,225,255,0.7)'; g.lineWidth = 9;
+    g.beginPath(); g.ellipse(256, 250, 92, 112, 0, 0, Math.PI * 2); g.stroke();
+  }
+  // water tint + ripples + drips so it reads as a wet impression, not a sticker
+  g.globalCompositeOperation = 'source-atop';
+  g.fillStyle = 'rgba(70,135,205,0.42)'; g.fillRect(0, 0, 512, 512);
+  g.globalCompositeOperation = 'source-over';
+  g.strokeStyle = 'rgba(215,240,255,0.42)'; g.lineWidth = 3;
+  for (let i = 0; i < 3; i++) { g.beginPath(); g.ellipse(256, 256, 120 + i * 34, 112 + i * 30, 0, 0.3, 2.6); g.stroke(); }
+  g.strokeStyle = 'rgba(170,215,255,0.45)'; g.lineWidth = 6; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(190, 350); g.lineTo(182, 430); g.moveTo(322, 354); g.lineTo(332, 434); g.stroke();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
-const Rain: React.FC<{count?: number; area?: [number,number,number]; t:number}> = ({count=180, area=[8,4,8], t}) => {
+function makeSignTex() {
+  if (typeof document === 'undefined') return null;
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#1554a8'; g.fillRect(0, 0, 512, 256);
+  g.strokeStyle = '#dbeaff'; g.lineWidth = 8; g.strokeRect(12, 12, 488, 232);
+  g.fillStyle = '#f2f8ff'; g.font = 'bold 62px sans-serif'; g.textAlign = 'center';
+  g.fillText('BUS STOP', 256, 104);
+  g.font = 'bold 34px sans-serif'; g.fillStyle = '#bfe0ff';
+  g.fillText('நிறுத்தம்  ·  ROUTE 42', 256, 176);
+  g.fillStyle = '#ffdf6b'; g.font = 'bold 26px sans-serif';
+  g.fillText('WET BENCH — DO NOT SIT', 256, 222);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+function makeTimetableTex() {
+  if (typeof document === 'undefined') return null;
+  const c = document.createElement('canvas'); c.width = 256; c.height = 384;
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#e8eff5'; g.fillRect(0, 0, 256, 384);
+  g.fillStyle = '#1e4e88'; g.fillRect(0, 0, 256, 56);
+  g.fillStyle = '#ffffff'; g.font = 'bold 30px sans-serif'; g.textAlign = 'center';
+  g.fillText('TIMINGS', 128, 40);
+  g.fillStyle = '#263645'; g.font = 'bold 24px monospace'; g.textAlign = 'left';
+  ['06:15  TOWN', '06:50  DEPOT', '07:30  SCHOOL', '08:05  MARKET', '', 'LAST BUS', '09:12  DELAYED'].forEach((s, i) => {
+    g.fillStyle = i === 6 ? '#c62828' : '#263645'; g.fillText(s, 20, 96 + i * 38);
+  });
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+const Rain: React.FC<{count?: number; area?: [number,number,number]; t:number; heavy?:boolean}> = ({count=240, area=[9,5,8], t, heavy=false}) => {
   const drops = useMemo(() => Array.from({length:count}, () => [ (Math.random()-0.5)*area[0], Math.random()*area[1], (Math.random()-0.5)*area[2], Math.random() ]), [count, area]);
-  return <group position={[0,2.2,8.5]}>
+  const speed = heavy ? 5.4 : 3.4;
+  return <group position={[0,2.4,8.6]}>
     {drops.map((d,i)=>{
-      const y = ((d[1] - ((t*3.2 + d[3]*4)%area[1])) + area[1]) % area[1];
-      return <mesh key={i} position={[d[0], y-area[1]/2, d[2]]} rotation={[0,0,0.12]}>
-        <boxGeometry args={[0.01,0.22,0.01]} />
-        <meshBasicMaterial color="#a9cfff" transparent opacity={0.45} />
+      const y = ((d[1] - ((t*speed + d[3]*4)%area[1])) + area[1]) % area[1];
+      return <mesh key={i} position={[d[0], y-area[1]/2, d[2]]} rotation={[0,0,0.14]}>
+        <boxGeometry args={[0.012, heavy?0.30:0.22, 0.012]} />
+        <meshBasicMaterial color="#b9d9ff" transparent opacity={heavy?0.55:0.42} />
       </mesh>;
     })}
   </group>;
 };
 
-const BusStop: React.FC<{wet?:boolean}> = ({wet=true}) => (
+/** Rain splashes / expanding ripples on the wet ground and bench puddle. */
+const Ripples: React.FC<{t:number; heavy?:boolean}> = ({t, heavy=false}) => {
+  const spots = useMemo(() => Array.from({length:14}, () => [(Math.random()-0.5)*4.2, 8.0 + Math.random()*2.0, Math.random()]), []);
+  return <>{spots.map((s,i) => {
+    const phase = ((t * (heavy?1.5:1.0) + s[2]) % 1);
+    const r = 0.03 + phase * (heavy?0.24:0.16);
+    return <mesh key={i} position={[s[0], 0.035, s[1]]} rotation={[-Math.PI/2,0,0]}>
+      <ringGeometry args={[r*0.82, r, 16]} />
+      <meshBasicMaterial color="#cde8ff" transparent opacity={(1-phase)*0.38} depthWrite={false} />
+    </mesh>;
+  })}</>;
+};
+
+const BusStop: React.FC<{flicker:number; signTex:THREE.CanvasTexture|null; tableTex:THREE.CanvasTexture|null}> = ({flicker, signTex, tableTex}) => (
   <group position={[0,0,8.3]}>
-    {/* ground pad */}
-    <mesh rotation={[-Math.PI/2,0,0]} position={[0,0.01,0.2]} receiveShadow><planeGeometry args={[6.2,3.2]} /><meshStandardMaterial color={wet? '#5a636c':'#7a828a'} roughness={0.45} metalness={0.1} /></mesh>
-    {/* shelter roof */}
-    <mesh position={[0,2.2,-0.5]} castShadow><boxGeometry args={[4.8,0.12,2.2]} /><meshStandardMaterial color="#3a4654" roughness={0.5} metalness={0.3} /></mesh>
-    <mesh position={[0,1.1,-1.45]} castShadow><boxGeometry args={[4.8,2.2,0.12]} /><meshStandardMaterial color="#7fb2d8" transparent opacity={0.25} roughness={0.1} metalness={0.2} /></mesh>
-    {/* poles */}
-    {[-2.2,2.2].map((x,i)=>(<mesh key={i} position={[x,1.1,0.45]} castShadow><boxGeometry args={[0.12,2.2,0.12]} /><meshStandardMaterial color="#6b7785" roughness={0.4} metalness={0.5} /></mesh>))}
-    {/* sign */}
-    <mesh position={[2.0,1.75,0.8]} castShadow><boxGeometry args={[0.1,1.6,0.1]} /><meshStandardMaterial color="#555d66" metalness={0.5} roughness={0.4} /></mesh>
-    <mesh position={[2.0,2.35,0.8]} castShadow><boxGeometry args={[0.7,0.45,0.08]} /><meshStandardMaterial color="#1d6fd6" roughness={0.4} /></mesh>
-  </group>
-);
-
-const Bench: React.FC<{face?:number; glow?:number; tex: THREE.CanvasTexture | null}> = ({face=0, glow=0, tex}) => (
-  <group position={[0,0,8.25]}>
-    {/* legs */}
-    {[-0.8,0.8].map((x,i)=>(<group key={i}>
-      <mesh position={[x,0.25,-0.18]} castShadow><boxGeometry args={[0.08,0.5,0.08]} /><meshStandardMaterial color="#46515c" metalness={0.6} roughness={0.35} /></mesh>
-      <mesh position={[x,0.25,0.18]} castShadow><boxGeometry args={[0.08,0.5,0.08]} /><meshStandardMaterial color="#46515c" metalness={0.6} roughness={0.35} /></mesh>
+    {/* wet concrete pad + kerb */}
+    <mesh rotation={[-Math.PI/2,0,0]} position={[0,0.01,0.2]} receiveShadow><planeGeometry args={[6.2,3.2]} /><meshStandardMaterial color="#4f5b68" roughness={0.28} metalness={0.18} /></mesh>
+    <mesh position={[0,0.08,1.55]} castShadow receiveShadow><boxGeometry args={[6.2,0.16,0.24]} /><meshStandardMaterial color="#7c8790" roughness={0.55} /></mesh>
+    {/* shelter roof with dripping eaves */}
+    <mesh position={[0,2.2,-0.5]} castShadow><boxGeometry args={[4.8,0.12,2.2]} /><meshStandardMaterial color="#354353" roughness={0.45} metalness={0.35} /></mesh>
+    <mesh position={[0,2.09,0.62]} castShadow><boxGeometry args={[4.8,0.08,0.14]} /><meshStandardMaterial color="#56677a" roughness={0.35} metalness={0.5} /></mesh>
+    {/* glass back + mullions */}
+    <mesh position={[0,1.1,-1.45]} castShadow><boxGeometry args={[4.8,2.2,0.10]} /><meshStandardMaterial color="#7fb2d8" transparent opacity={0.22} roughness={0.08} metalness={0.2} /></mesh>
+    {[-1.6,0,1.6].map((x,i)=>(<mesh key={i} position={[x,1.1,-1.38]}><boxGeometry args={[0.06,2.2,0.08]} /><meshStandardMaterial color="#5b6a79" metalness={0.6} roughness={0.3} /></mesh>))}
+    {/* posts */}
+    {[-2.2,2.2].map((x,i)=>(<group key={i}>
+      <mesh position={[x,1.1,0.45]} castShadow><boxGeometry args={[0.12,2.2,0.12]} /><meshStandardMaterial color="#677584" roughness={0.35} metalness={0.6} /></mesh>
+      <mesh position={[x,0.08,0.45]}><boxGeometry args={[0.22,0.16,0.22]} /><meshStandardMaterial color="#4a5663" metalness={0.5} /></mesh>
     </group>))}
-    {/* seat slats */}
-    {[-0.18,0,0.18].map((z,i)=>(<mesh key={i} position={[0,0.52,z]} castShadow receiveShadow><boxGeometry args={[1.9,0.08,0.16]} /><meshStandardMaterial color={wetColor('#7a4f2c', true)} roughness={0.35} metalness={0.08} /></mesh>))}
-    {/* back slats */}
-    { [0.78,0.98,1.18].map((y,i)=>(<mesh key={i} position={[0,y,-0.28]} castShadow><boxGeometry args={[1.9,0.14,0.06]} /><meshStandardMaterial color={wetColor('#7a4f2c', true)} roughness={0.35} metalness={0.08} /></mesh>)) }
-    {/* wet puddle/face mark */}
-    <mesh position={[0.05,0.575,0]} rotation={[-Math.PI/2,0,0]}>
-      <planeGeometry args={[0.9,0.45]} />
-      <meshBasicMaterial map={tex ?? undefined} color={tex? '#ffffff':'#8fc0ff'} transparent opacity={0.15 + face*0.75} />
-    </mesh>
-    {glow>0.01 && <pointLight position={[0,0.8,0.2]} intensity={1.2*glow} distance={2.2} color="#9fd0ff" />}
+    {/* flickering fluorescent tube */}
+    <mesh position={[0,2.06,-0.35]}><boxGeometry args={[1.8,0.05,0.12]} /><meshBasicMaterial color={flicker>0.4?'#e8f6ff':'#496077'} /></mesh>
+    {/* route sign pole + sign board */}
+    <mesh position={[2.0,1.75,0.8]} castShadow><boxGeometry args={[0.10,1.6,0.10]} /><meshStandardMaterial color="#555d66" metalness={0.6} roughness={0.35} /></mesh>
+    <mesh position={[2.0,2.35,0.8]} castShadow><boxGeometry args={[0.92,0.52,0.07]} /><meshStandardMaterial color="#ffffff" map={signTex ?? undefined} roughness={0.35} /></mesh>
+    {/* timetable board on shelter wall */}
+    <mesh position={[-1.55,1.25,-1.30]}><boxGeometry args={[0.62,0.92,0.04]} /><meshStandardMaterial color="#e8eff5" map={tableTex ?? undefined} roughness={0.45} /></mesh>
+    {/* metal bin */}
+    <group position={[-2.55,0,0.55]}>
+      <mesh position={[0,0.38,0]} castShadow><cylinderGeometry args={[0.22,0.19,0.76,12]} /><meshStandardMaterial color="#526271" metalness={0.55} roughness={0.4} /></mesh>
+      <mesh position={[0,0.78,0]}><cylinderGeometry args={[0.24,0.24,0.05,12]} /><meshStandardMaterial color="#384553" metalness={0.6} /></mesh>
+    </group>
   </group>
 );
 
-function wetColor(hex:string, wet:boolean){ return wet ? hex : hex; }
+const Bench: React.FC<{face?:number; glow?:number; tex: THREE.CanvasTexture | null; t:number}> = ({face=0, glow=0, tex, t}) => (
+  <group position={[0,0,8.25]}>
+    {/* cast-iron legs + armrests */}
+    {[-0.82,0.82].map((x,i)=>(<group key={i}>
+      <mesh position={[x,0.25,-0.18]} castShadow><boxGeometry args={[0.09,0.5,0.09]} /><meshStandardMaterial color="#3d4854" metalness={0.65} roughness={0.32} /></mesh>
+      <mesh position={[x,0.25,0.18]} castShadow><boxGeometry args={[0.09,0.5,0.09]} /><meshStandardMaterial color="#3d4854" metalness={0.65} roughness={0.32} /></mesh>
+      <mesh position={[x,0.70,-0.05]} castShadow><boxGeometry args={[0.07,0.06,0.52]} /><meshStandardMaterial color="#46535f" metalness={0.65} roughness={0.3} /></mesh>
+      <mesh position={[x,0.52,-0.05]}><boxGeometry args={[0.07,0.36,0.07]} /><meshStandardMaterial color="#46535f" metalness={0.65} roughness={0.3} /></mesh>
+    </group>))}
+    {/* wet seat slats + bolt heads */}
+    {[-0.18,0,0.18].map((z,i)=>(<group key={i}>
+      <mesh position={[0,0.52,z]} castShadow receiveShadow><boxGeometry args={[1.9,0.08,0.16]} /><meshStandardMaterial color="#6b4426" roughness={0.22} metalness={0.12} /></mesh>
+      {[-0.78,0.78].map((x,j)=>(<mesh key={j} position={[x,0.568,z]}><cylinderGeometry args={[0.018,0.018,0.01,8]} /><meshStandardMaterial color="#2e3740" metalness={0.8} /></mesh>))}
+    </group>))}
+    {/* slatted back */}
+    {[0.78,0.98,1.18].map((y,i)=>(<mesh key={i} position={[0,y,-0.28]} castShadow><boxGeometry args={[1.9,0.14,0.06]} /><meshStandardMaterial color="#6b4426" roughness={0.24} metalness={0.1} /></mesh>))}
+    {/* puddle on the seat with the wet face mark */}
+    <mesh position={[0.05,0.574,0]} rotation={[-Math.PI/2,0,0]}>
+      <planeGeometry args={[0.95,0.48]} />
+      <meshBasicMaterial map={tex ?? undefined} color={tex? '#ffffff':'#8fc0ff'} transparent opacity={0.12 + face*0.85} depthWrite={false} />
+    </mesh>
+    {/* pulsing water rings at the reveal */}
+    {face>0.15 && [0,1,2].map((i)=>{
+      const ph = (t*0.8+i/3)%1;
+      return <mesh key={i} position={[0.05,0.578,0]} rotation={[-Math.PI/2,0,0]}>
+        <ringGeometry args={[0.07+ph*0.18,0.09+ph*0.18,24]} />
+        <meshBasicMaterial color="#c8e8ff" transparent opacity={(1-ph)*0.35*face} depthWrite={false} />
+      </mesh>;
+    })}
+    {glow>0.01 && <pointLight position={[0,0.8,0.2]} intensity={1.3*glow} distance={2.2} color="#9fd0ff" />}
+  </group>
+);
 
 const Bus: React.FC<{x:number; lights?:number}> = ({x, lights=1}) => (
   <group position={[x,0,12.2]} rotation={[0,Math.PI/2,0]}>
-    <mesh position={[0,1.1,0]} castShadow><boxGeometry args={[4.8,2.0,1.8]} /><meshStandardMaterial color="#2f7d4f" roughness={0.5} /></mesh>
-    <mesh position={[0,1.3,0.92]}><boxGeometry args={[4.2,0.8,0.02]} /><meshStandardMaterial color="#b9ddff" emissive="#8fc7ff" emissiveIntensity={0.2} transparent opacity={0.7} /></mesh>
-    <mesh position={[1.9,0.7,0.92]}><boxGeometry args={[0.7,1.1,0.03]} /><meshStandardMaterial color="#cfe8ff" transparent opacity={0.35} /></mesh>
-    {[-0.7,0.7].map((z,i)=>(<mesh key={i} position={[2.45,0.65,z]}><circleGeometry args={[0.16,16]} /><meshBasicMaterial color="#fff6b0" transparent opacity={0.9*lights} /></mesh>))}
-    {lights>0.1 && <spotLight position={[2.7,0.8,0]} angle={0.5} penumbra={0.8} intensity={6*lights} distance={10} color="#fff2c8" />}
+    <mesh position={[0,1.1,0]} castShadow><boxGeometry args={[4.8,2.0,1.8]} /><meshStandardMaterial color="#2b6f47" roughness={0.42} metalness={0.15} /></mesh>
+    <mesh position={[0,1.95,0]}><boxGeometry args={[4.85,0.18,1.85]} /><meshStandardMaterial color="#1f5235" roughness={0.5} /></mesh>
+    <mesh position={[0,1.32,0.92]}><boxGeometry args={[4.2,0.82,0.02]} /><meshStandardMaterial color="#b9ddff" emissive="#8fc7ff" emissiveIntensity={0.18} transparent opacity={0.65} /></mesh>
+    {/* window mullions + wipers */}
+    {[-1.4,-0.45,0.5,1.45].map((wx,i)=>(<mesh key={i} position={[wx,1.32,0.94]}><boxGeometry args={[0.05,0.84,0.04]} /><meshStandardMaterial color="#1c2a22" /></mesh>))}
+    <mesh position={[1.35,1.18,0.95]} rotation={[0,0,0.45]}><boxGeometry args={[0.55,0.03,0.03]} /><meshStandardMaterial color="#1b2320" /></mesh>
+    {/* folding door */}
+    <mesh position={[1.85,0.85,0.92]}><boxGeometry args={[0.72,1.5,0.03]} /><meshStandardMaterial color="#cfe8ff" transparent opacity={0.32} roughness={0.1} /></mesh>
+    {/* headlights + bonnet */}
+    <mesh position={[2.42,0.62,0]}><boxGeometry args={[0.12,0.75,1.65]} /><meshStandardMaterial color="#245c3b" roughness={0.45} /></mesh>
+    {[-0.65,0.65].map((z,i)=>(<mesh key={i} position={[2.49,0.65,z]}><circleGeometry args={[0.17,16]} /><meshBasicMaterial color="#fff7bc" transparent opacity={0.95*lights} /></mesh>))}
+    {/* wheels */}
+    {[-1.5,1.5].map((wx,i)=>[-0.9,0.9].map((wz,j)=>(<mesh key={`${i}${j}`} position={[wx,0.34,wz]} rotation={[0,0,Math.PI/2]}>
+      <cylinderGeometry args={[0.34,0.34,0.18,14]} /><meshStandardMaterial color="#1a1f22" roughness={0.8} />
+    </mesh>)))}
+    {lights>0.1 && <spotLight position={[2.7,0.8,0]} angle={0.55} penumbra={0.8} intensity={7*lights} distance={12} color="#fff2c8" />}
+  </group>
+);
+
+/** Self-authored bus-seat vignette for the callback beat (Krishnan + Kadhir safely inside). */
+const BusInterior: React.FC = () => (
+  <group position={[0,0,9.0]}>
+    {/* seat cushion + backrest */}
+    <mesh position={[0,0.46,-0.05]} castShadow><boxGeometry args={[2.1,0.14,0.68]} /><meshStandardMaterial color="#264a78" roughness={0.85} /></mesh>
+    <mesh position={[0,0.9,-0.42]} castShadow><boxGeometry args={[2.1,0.86,0.12]} /><meshStandardMaterial color="#1f3f68" roughness={0.85} /></mesh>
+    {/* window frame behind them, glass showing the rainy world outside */}
+    <mesh position={[0,1.75,-0.46]}><boxGeometry args={[2.3,0.08,0.08]} /><meshStandardMaterial color="#8c9aa8" metalness={0.7} /></mesh>
+    {[-1.15,1.15].map((x,i)=>(<mesh key={i} position={[x,1.35,-0.44]}><boxGeometry args={[0.08,1.0,0.08]} /><meshStandardMaterial color="#8c9aa8" metalness={0.7} /></mesh>))}
+    {/* grab poles */}
+    {[-1.25,1.25].map((x,i)=>(<mesh key={i} position={[x,1.05,0.35]}><cylinderGeometry args={[0.035,0.035,2.1,10]} /><meshStandardMaterial color="#b6c3d0" metalness={0.85} roughness={0.2} /></mesh>))}
+    <mesh position={[0,2.08,0.35]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[0.03,0.03,2.55,10]} /><meshStandardMaterial color="#b6c3d0" metalness={0.85} roughness={0.2} /></mesh>
   </group>
 );
 
 export const SetBefore: React.FC<P> = ({f, cam, tod}) => {
   const t = f/30;
   const c = cutAt(t);
-  const face = c.name==='twist' ? Math.min(1, Math.max(0,(c.u-0.1)/0.5)) : (c.name==='callback' ? 1 : (c.name==='empty' ? 0.25 : 0));
-  const busX = c.name==='escape' ? THREE.MathUtils.lerp(6, -2, c.u) : 8;
+  const isCallback = c.name === 'callback';
+  const face = c.name==='twist' ? Math.min(1, Math.max(0,(c.u-0.1)/0.5)) : (isCallback ? 1 : (c.name==='empty' ? 0.22 : 0));
+  const busX = c.name==='escape' ? THREE.MathUtils.lerp(7, -3.2, Math.min(1, c.u*1.1)) : (['empty','twist','callback'].includes(c.name) ? -3.2 : 8);
+  const flicker = c.name==='storm' ? (Math.sin(t*47)>0.1 ? 1 : 0.05) : (Math.sin(t*9)>0.97 ? 0.2 : 1);
   const faceTex = useMemo(()=>makeFaceMarkTex(), []);
+  const signTex = useMemo(()=>makeSignTex(), []);
+  const tableTex = useMemo(()=>makeTimetableTex(), []);
+  const heavy = c.name==='escalate' || c.name==='storm';
   return <>
     <Suburb />
-    <BusStop wet />
-    <Bench face={face} glow={c.name==='twist'?face:0} tex={faceTex} />
-    <Bus x={busX} lights={c.name==='escape'?1:0.2} />
-    <Rain t={t} />
-    {/* puddles */}
-    <mesh rotation={[-Math.PI/2,0,0]} position={[0.2,0.015,9.1]}><circleGeometry args={[0.8,24]} /><meshStandardMaterial color="#4a6a84" roughness={0.1} metalness={0.2} transparent opacity={0.45} /></mesh>
-    <mesh rotation={[-Math.PI/2,0,0]} position={[-1.2,0.015,9.6]}><circleGeometry args={[0.55,24]} /><meshStandardMaterial color="#4a6a84" roughness={0.1} metalness={0.2} transparent opacity={0.35} /></mesh>
-    {/* bus stop light */}
-    <pointLight position={[0,2.0,8.0]} intensity={c.name==='storm'?0.6:2.2} distance={7} color="#b9d8ff" />
-    <spotLight position={[0,2.4,8.2]} angle={0.9} penumbra={0.8} intensity={c.name==='storm'?0.8:2.5} distance={8} color="#cfe6ff" />
-    {/* thunder flicker */}
+    <BusStop flicker={flicker} signTex={signTex} tableTex={tableTex} />
+    {isCallback ? <BusInterior /> : null}
+    <Bench face={face} glow={c.name==='twist'||isCallback ? face : 0} tex={faceTex} t={t} />
+    <Bus x={busX} lights={c.name==='escape'?1:0.25} />
+    <Rain t={t} heavy={heavy} />
+    <Ripples t={t} heavy={heavy} />
+    {/* puddles on the wet road */}
+    <mesh rotation={[-Math.PI/2,0,0]} position={[0.2,0.015,9.1]}><circleGeometry args={[0.8,24]} /><meshStandardMaterial color="#4a6a84" roughness={0.08} metalness={0.25} transparent opacity={0.48} /></mesh>
+    <mesh rotation={[-Math.PI/2,0,0]} position={[-1.2,0.015,9.6]}><circleGeometry args={[0.55,24]} /><meshStandardMaterial color="#4a6a84" roughness={0.08} metalness={0.25} transparent opacity={0.38} /></mesh>
+    {/* shelter light + thunder flicker */}
+    <pointLight position={[0,2.0,8.0]} intensity={c.name==='storm' || c.name==='twist' ? 0.7 : 2.2} distance={7} color="#b9d8ff" />
+    <spotLight position={[0,2.4,8.2]} angle={0.9} penumbra={0.8} intensity={c.name==='storm'||c.name==='twist' ? 0.8 : 2.5} distance={8} color="#cfe6ff" />
     {c.name==='storm' && <pointLight position={[0,3.5,9]} intensity={2.5 + Math.sin(t*40)*1.5} distance={12} color="#d6ecff" />}
     <FaceKey n={c.name} cam={cam} i={2.0} side={1} c="#d7e8ff" />
   </>;
 };
 
+/** Characters speak only on their own quoted words, driven by the real voice loudness (MOUTH). */
+const talkAt = (who: string, t: number) => {
+  const m = MOUTH[Math.round(t*30)] ?? 0;
+  if (m <= 0.02) return 0;
+  const win = (a: number, b: number) => t >= a && t <= b ? m : 0;
+  if (who === 'kid') return Math.max(
+    win(R.me, R.me+1.4), win(R.refuse, R.refuse+2.6), win(R.stop, R.stop+4.2),
+    win(R.escape+2.5, R.escape+6.0), win(R.callback, R.callback+1.0));
+  if (who === 'leo') return Math.max(
+    win(R.trigger+6.0, R.trigger+11.0), win(R.escalate+5.0, R.escalate+8.5),
+    win(R.me+3.5, R.me+6.0));
+  return 0;
+};
+
 export const SetAfter: React.FC<P> = ({f}) => {
   const chars = ROBLOX(f);
   const t = f/30;
-  const talkKid = t < R.me + 1.5 ? 0.6 : (t > R.refuse && t < R.refuse+2 ? 0.8 : (t > R.stop && t < R.stop+2 ? 1 : (t > R.escape && t < R.escape+3 ? 0.9 : 0.2)));
-  const talkLeo = t > R.trigger && t < R.trigger+2 ? 0.9 : (t > R.escalate && t < R.escalate+2 ? 0.8 : 0.1);
   return <>
-    {chars.map((c,i)=> <Roblox key={i} c={{...c, talk: c.who==='kid'?talkKid: c.who==='leo'?talkLeo:0}} />)}
+    {chars.map((c,i)=> <Roblox key={i} c={{...c, talk: talkAt(c.who, t)}} />)}
   </>;
 };

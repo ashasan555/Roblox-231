@@ -1,30 +1,137 @@
+// Pro-pack camera grammar (from library/pro-pack/DIRECTING.md + lib/blocky/camera.js):
+//  ~1 shot per 3-5 words (min 0.6 s), close & low, LENS cu35 / ms48 / ws62,
+//  push-in ~40% of shots + ~6% settle ease-in on every cut, arc/crane/roll/shake,
+//  cause -> result -> reaction -> insert storyboard, zero backs-to-camera.
 import {K, type Take, type Kick, type Whip, type Flash, type Props} from '../../engine/camera/takes_api';
-import {CUTS} from './cuts';
+import {span} from '../../engine/core/clock';
+
 export const PROPS: Props = {};
-const T = (id: string) => { const row = CUTS.find((c) => c[1] === id); if (!row) throw new Error('missing cut ' + id); return row[0]; };
 
-// Bench is centered around [0,0,8.3], shelter at z~6.5, road/bus around z~16
+const D = (beat: string) => Math.max(1, span(beat)[1] - span(beat)[0]);
+const A = (beat: string, f: number) => span(beat)[0] + D(beat) * f;
+const S = (name: string, beat: string, f: number, sub: string, size: 'ECU'|'CU'|'MCU'|'MS'|'FS'|'WS',
+  az: number, el: number, fov: number, o: Parameters<typeof K>[6] = {}): Take =>
+  ({name, why: `${beat} @${f}: ${name}`, keys: [K(A(beat, f), [sub], size, az, el, fov,
+    {ease: 'ref', settle: [0.06, 0.28], push: 1.02, ...o})]});
+
+const P = {
+  bench:      'pos:0.0,0.57,8.25,0.14',
+  mark:       'pos:0.05,0.58,8.25,0.13',
+  benchWide:  'pos:0.0,0.72,8.25,0.55',
+  benchLow:   'pos:0.0,0.55,8.28,0.30',
+  shelter:    'pos:0.0,1.15,8.5,1.5',
+  stopWide:   'pos:0.0,1.0,8.8,1.5',
+  sign:       'pos:2.0,2.2,9.1,0.22',
+  lamp:       'pos:0.0,2.05,8.05,0.22',
+  hand:       'pos:0.28,0.62,8.38,0.13',
+  krishHead:  'pos:-0.45,1.32,8.9,0.19',
+  krishBody:  'pos:-0.45,0.85,8.9,0.45',
+  kadhirHead: 'pos:0.45,0.95,9.0,0.18',
+  kadhirBody: 'pos:0.45,0.65,9.0,0.40',
+  pair:       'pos:0.0,1.0,8.95,0.62',
+  pairBus:    'pos:0.0,0.95,9.0,0.62',
+  crowd:      'pos:0.0,0.9,9.0,1.45',
+  feet:       'pos:0.2,0.3,9.0,0.22',
+  bus:        'pos:0.0,1.1,12.2,1.55',
+  busRun:     'pos:-1.0,0.9,9.8,0.75',
+  busDoor:    'pos:-1.8,1.05,11.6,0.95',
+};
+
 export const TAKES: Take[] = [
-  {name:'hook',     why:'rainy bus stop rule on bench ECU', keys:[K(T('hook'),     ['pos:0.0,0.55,8.2,0.42'],'CU',  10, 18, 38, {push:1.28, settle:[0.1,0.18]})]},
-  {name:'price',    why:'wet bench surface threat macro',   keys:[K(T('price'),    ['pos:0.0,0.30,8.25,0.35'],'CU',  0, 28, 36, {push:1.30, settle:[0.1,0.16]})]},
-  {name:'world',    why:'people standing in rain wide',     keys:[K(T('world'),    ['pos:0.0,1.2,8.8,1.9'],  'WS',  8,  6, 60, {push:1.10, settle:[0.1,0.2]})]},
-  {name:'me',       why:'Krishnan tired front CU',          keys:[K(T('me'),       ['pos:-0.45,1.0,8.8,0.42'],'CU', 18, -2, 36, {push:1.24, settle:[0.1,0.18]})]},
-  {name:'trigger',  why:'Kadhir points to bench two-shot',  keys:[K(T('trigger'),  ['pos:0.0,1.0,8.9,0.62'], 'MS', 12,  0, 50, {push:1.14, settle:[0.08,0.2]})]},
-  {name:'refuse',   why:'Krishnan pulls back warning CU',   keys:[K(T('refuse'),   ['pos:-0.35,1.0,8.75,0.38'],'CU', 20, -2, 36, {push:1.28, settle:[0.1,0.14]})]},
-  {name:'escalate', why:'Kadhir hand almost touches bench', keys:[K(T('escalate'), ['pos:0.35,0.75,8.35,0.42'],'CU', -18, 8, 40, {push:1.32, settle:[0.1,0.14]})]},
-  {name:'stop',     why:'Krishnan grabs Kadhir hand CU',    keys:[K(T('stop'),     ['pos:0.10,0.95,8.55,0.45'],'CU', 10,  0, 42, {push:1.34, settle:[0.12,0.12]})]},
-  {name:'storm',    why:'thunder flicker bench drops ECU',  keys:[K(T('storm'),    ['pos:0.0,0.45,8.2,0.34'],'CU',  0, 20, 36, {push:1.30, settle:[0.12,0.12]})]},
-  {name:'escape',   why:'bus headlight run wide',           keys:[K(T('escape'),   ['pos:0.0,1.2,10.5,2.2'], 'WS',  0,  8, 62, {push:1.18, settle:[0.1,0.2]})]},
-  {name:'empty',    why:'empty wet bench zoom out',         keys:[K(T('empty'),    ['pos:0.0,0.9,8.8,1.2'],  'MS',  8, 10, 54, {push:0.84, settle:[0.1,0.22]})]},
-  {name:'twist',    why:'wet face mark on bench ECU',       keys:[K(T('twist'),    ['pos:0.0,0.32,8.25,0.28'],'ECU', 0, 30, 34, {push:1.42, settle:[0.12,0.14]})]},
-  {name:'callback', why:'Krishnan shocked on bus CU',       keys:[K(T('callback'), ['pos:-0.25,1.0,9.2,0.40'],'CU', 14, -2, 36, {push:1.26, settle:[0.1,0.18]})]},
+  // ---- hook: establish the place, then the wet bench rule ----
+  S('hook_1','hook',0.00, P.shelter,   'WS',  12,  8, 62, {arc: 6, push: 1.07}),
+  S('hook_2','hook',0.28, P.mark,      'ECU', -8, 18, 35, {push: 1.20, arc: -6}),
+  S('hook_3','hook',0.54, P.sign,      'CU',  22, -4, 35, {push: 1.12, arc: -8}),
+  S('hook_4','hook',0.78, P.benchWide, 'MS', -14,  6, 48, {push: 1.18, roll: 3}),
+
+  // ---- price: what happens if you sit (macro inserts) ----
+  S('price_1','price',0.00, P.mark,      'ECU',  4, 22, 35, {push: 1.22, arc: 5}),
+  S('price_2','price',0.36, P.bench,     'ECU', -20, 26, 35, {push: 1.14, roll: -3}),
+  S('price_3','price',0.70, P.benchLow,  'MCU', 16, -8, 40, {push: 1.20, arc: 8}),
+
+  // ---- world: everyone obeys the rule ----
+  S('world_1','world',0.00, P.crowd,     'WS',   6,  6, 62, {arc: 8, push: 1.06}),
+  S('world_2','world',0.36, P.kadhirBody,'MS', -18, -4, 48, {crane: -6, push: 1.10}),
+  S('world_3','world',0.70, P.krishHead, 'CU',  14, -4, 35, {push: 1.16, arc: -5}),
+
+  // ---- me: introduce Krishnan and Kulla Kadhir ----
+  S('me_1','me',0.00, P.krishHead,  'CU',  10, -6, 35, {push: 1.18, settle: [0.08,0.3]}),
+  S('me_2','me',0.24, P.krishBody,  'MS',  18, -8, 48, {arc: 10, push: 1.06}),
+  S('me_3','me',0.48, P.kadhirHead, 'CU', -12, -6, 35, {push: 1.14, arc: 6}),
+  S('me_4','me',0.72, P.pair,       'MCU',  4, -4, 40, {push: 1.12, arc: -8}),
+  S('me_5','me',0.88, P.kadhirBody, 'CU', -16,  4, 35, {push: 1.10}),
+
+  // ---- trigger: Kadhir tempts, Krishnan refuses to look ----
+  S('trigger_1','trigger',0.00, P.feet,       'CU', -14, 10, 35, {push: 1.12}),
+  S('trigger_2','trigger',0.22, P.krishBody,  'MS',  20, -4, 48, {pan: true, push: 1.06}),
+  S('trigger_3','trigger',0.44, P.kadhirBody, 'MS', -20, -6, 48, {arc: 12, push: 1.16}),
+  S('trigger_4','trigger',0.68, P.kadhirHead, 'CU', -10, -6, 35, {push: 1.20, arc: -5}),
+  S('trigger_5','trigger',0.86, P.bench,      'ECU', 8, 18, 35, {push: 1.16}),
+
+  // ---- refuse: sharp pull-back ----
+  S('refuse_1','refuse',0.00, P.krishHead,  'CU',  14, -8, 35, {push: 1.22, settle: [0.10,0.2]}),
+  S('refuse_2','refuse',0.46, P.pair,       'MCU', -12, -6, 40, {push: 1.18, roll: 3}),
+  S('refuse_3','refuse',0.78, P.kadhirHead, 'CU', -18, -4, 35, {push: 1.14}),
+
+  // ---- escalate: rain + late bus + hand almost touches ----
+  S('escalate_1','escalate',0.00, P.stopWide,  'WS', -10,  8, 62, {arc: -8, push: 1.08}),
+  S('escalate_2','escalate',0.18, P.sign,      'CU',  26,  2, 35, {push: 1.12}),
+  S('escalate_3','escalate',0.34, P.kadhirBody,'MS', -22, -8, 48, {crane: -6, push: 1.16}),
+  S('escalate_4','escalate',0.52, P.kadhirHead,'CU', -12, -8, 35, {push: 1.20, arc: 6}),
+  S('escalate_5','escalate',0.72, P.hand,      'ECU', -18, 16, 35, {push: 1.28, roll: 4}),
+  S('escalate_6','escalate',0.90, P.mark,      'ECU',  10, 24, 35, {push: 1.20}),
+
+  // ---- stop: grabbed hand, scream ----
+  S('stop_1','stop',0.00, P.krishHead, 'CU',  12, -10, 35, {push: 1.26, settle: [0.12,0.18]}),
+  S('stop_2','stop',0.36, P.benchLow,  'MCU',-26,  -6, 40, {push: 1.22, roll: -5}),
+  S('stop_3','stop',0.72, P.kadhirHead,'CU',  -8,  -8, 35, {push: 1.22, arc: 5}),
+
+  // ---- storm: lightning, flicker, three drops ----
+  S('storm_1','storm',0.00, P.stopWide, 'WS', -14, 14, 62, {arc: -6, push: 1.08}),
+  S('storm_2','storm',0.30, P.lamp,     'CU',  16, 18, 35, {push: 1.12, roll: 3}),
+  S('storm_3','storm',0.58, P.mark,     'ECU',  6, 24, 35, {push: 1.22}),
+  S('storm_4','storm',0.82, P.bench,    'ECU',-12, 30, 35, {push: 1.18}),
+
+  // ---- escape: headlights, sprint, safe aboard ----
+  S('escape_1','escape',0.00, P.bus,      'WS',   8,  4, 62, {push: 1.10, arc: -6}),
+  S('escape_2','escape',0.20, P.krishHead,'CU',  16, -8, 35, {push: 1.22, arc: 5}),
+  S('escape_3','escape',0.42, P.busRun,   'MS',  22, -6, 48, {push: 1.12, arc: 10}),
+  S('escape_4','escape',0.64, P.busDoor,  'WS', -12,  4, 62, {push: 1.14, roll: 4}),
+  S('escape_5','escape',0.84, P.pairBus,  'MCU', 18, -4, 40, {push: 1.12}),
+
+  // ---- empty: look back through the bus window ----
+  S('empty_1','empty',0.00, P.krishHead, 'CU',  14, -6, 35, {push: 1.14}),
+  S('empty_2','empty',0.36, P.stopWide,  'WS',   4,  8, 62, {push: 0.86, arc: -6}),
+  S('empty_3','empty',0.70, P.benchWide, 'MS', -12, 12, 48, {push: 1.10}),
+
+  // ---- twist: the wet face mark on the bench ----
+  S('twist_1','twist',0.00, P.mark,      'ECU',  0, 26, 35, {push: 1.18}),
+  S('twist_2','twist',0.26, P.mark,      'ECU', -6, 22, 35, {push: 1.26, roll: 3}),
+  S('twist_3','twist',0.54, P.bench,     'ECU',  6, 18, 35, {push: 1.22, arc: -5}),
+  S('twist_4','twist',0.80, P.benchWide, 'MCU', 12, 14, 40, {push: 1.16}),
+
+  // ---- callback: Kadhir alive on the seat, the bench still keeps his face ----
+  S('callback_1','callback',0.00, P.pairBus,     'MCU',  6, -4, 40, {push: 1.12}),
+  S('callback_2','callback',0.30, P.kadhirHead,  'CU', -12, -6, 35, {push: 1.16, arc: 5}),
+  S('callback_3','callback',0.56, P.krishHead,   'CU',  14, -8, 35, {push: 1.20, roll: -3}),
+  S('callback_4','callback',0.80, P.mark,        'ECU',  4, 24, 35, {push: 1.24}),
 ];
 
+const T = (id: string) => { const row = TAKES.find((tk) => tk.name === id); if (!row) throw new Error('missing take ' + id); return row.keys[0].at; };
 export const KICKS: Kick[] = [
-  {t:T('stop')+0.05, a:0.10, z:0.12},
-  {t:T('storm')+0.05, a:0.12, z:0.14},
-  {t:T('escape')+0.1, a:0.08, z:0.10},
-  {t:T('twist')+0.08, a:0.14, z:0.16},
+  {t:T('stop_1')+0.04, a:0.10, z:0.12},
+  {t:T('storm_1')+0.02, a:0.14, z:0.15},
+  {t:T('escape_1')+0.08, a:0.08, z:0.10},
+  {t:T('twist_2')+0.04, a:0.12, z:0.14},
 ];
-export const WHIPS: Whip[] = [];
-export const FLASHES: Flash[] = [];
+export const WHIPS: Whip[] = [
+  {t:T('stop_1'), s:1},
+  {t:T('escape_1'), s:-1},
+  {t:T('twist_2'), s:1},
+];
+export const FLASHES: Flash[] = [
+  {t:T('storm_1'), a:0.55},
+  {t:T('storm_1')+0.35, a:0.25},
+  {t:T('escape_1'), a:0.45},
+  {t:T('twist_2'), a:0.25},
+];

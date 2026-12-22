@@ -18,6 +18,7 @@ import {logic} from './check_logic';
 import {GATE_WAIVERS} from '@story/solids';
 import * as StageMod from '@story/stage';
 import {RWHO} from '../chars/roblox';
+import {resolveFace} from '../chars/facepack';
 
 const HARD = ['LOGIC', 'FLOOR', 'CAMIN', 'CAMFACE', 'CROP', 'OCCL', 'FGBLOCK', 'ROBLOX'];
 type G = {kind: string; key: string; f: number; msg: string};
@@ -51,6 +52,7 @@ if (roblox) {
       if (!RWHO.includes(c.who)) out.push({kind: 'ROBLOX', key: 'spec', f: fr, msg: `unknown who=${c.who}`});
       if (c.expr !== undefined && !REXPR.has(c.expr)) out.push({kind: 'ROBLOX', key: 'spec', f: fr, msg: `unknown expr=${c.expr}`});
       if (c.talk !== undefined && typeof c.talk !== 'number') out.push({kind: 'ROBLOX', key: 'spec', f: fr, msg: `talk must be a number, got ${typeof c.talk}`});
+      if (c.face !== undefined && !resolveFace(c.face)) out.push({kind: 'ROBLOX', key: 'spec', f: fr, msg: `unknown pro face=${c.face}`});
     }
   }
 }

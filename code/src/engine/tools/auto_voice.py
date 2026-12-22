@@ -216,6 +216,33 @@ def render_sfx_wav(kind: str, out_wav: Path, dur: float = 2.5):
             "highpass=f=450,lowpass=f=3200,volume=0.22,"
             f"afade=t=in:d=0.6,afade=t=out:st={max(0.1, dur - 0.8):.2f}:d=0.8"
         )
+    elif kind == "gasp":
+        # Sharp involuntary inhale: rising filtered noise with a short cut
+        flt = (
+            f"anoisesrc=c=white:r=44100:d=0.42,bandpass=f=1250:w=650,"
+            "volume='0.45*(t/0.42)*exp(-3.5*(t-0.34)*(t-0.34))':eval=frame,"
+            "afade=t=in:d=0.03,afade=t=out:st=0.32:d=0.1"
+        )
+    elif kind == "drip":
+        # Single water drop plink on a wet bench
+        flt = (
+            "aevalsrc=0.6*sin(2*PI*(1250*exp(-9*t)+420)*t)*exp(-14*t):d=0.28:s=44100,"
+            "lowpass=f=2600,adelay=0|0"
+        )
+    elif kind == "whoosh":
+        # Bus headlight / passing vehicle rush
+        flt = (
+            f"anoisesrc=c=brown:r=44100:d={dur:.2f},"
+            "bandpass=f=420:w=380,volume='0.75*sin(PI*t/%.2f)':eval=frame,"
+            "afade=t=in:d=0.12" % dur
+        )
+    elif kind == "heartbeat":
+        # Double low thump (dread)
+        flt = (
+            "aevalsrc=0.75*sin(2*PI*(72*exp(-7*t)+38)*t)*exp(-9*t):d=0.28:s=44100[h1];"
+            "[h1]asplit=2[a][b];[b]adelay=260|260[d];"
+            "[a][d]amix=inputs=2:normalize=0,lowpass=f=180,volume=0.9"
+        )
     else:
         raise ValueError(f"Unknown SFX kind: {kind}")
 
@@ -251,17 +278,149 @@ def mix_bed_and_sfx(base_bed: Path, sfx_events: list, out_mp3: Path, tmp_dir: Pa
     )
 
 
-async def synth_edge_beats(beats, voice: str, rate: str, tmp_dir: Path):
+# Free expressive prosody for the always-free edge-tts fallback. Per-beat emotion is
+# modulated again per clause (shouts, whispers, quoted dialogue, ALL-CAPS, pauses, gasps)
+# so the voice acts the beat instead of reading a flat narration.
+EDGE_PROSODY = {
+    "hook":     ("-10%", "-14Hz", "+12%"),
+    "price":    ("-6%",  "-12Hz",  "+6%"),
+    "world":    ("+0%",  "-8Hz",   "+0%"),
+    "me":       ("+4%",  "-4Hz",   "+0%"),
+    "trigger":  ("+10%", "+4Hz",   "+8%"),
+    "refuse":   ("+16%", "+12Hz",  "+25%"),
+    "escalate": ("+14%", "+8Hz",   "+16%"),
+    "stop":     ("+28%", "+28Hz",  "+55%"),
+    "storm":    ("-14%", "-16Hz",  "-30%"),
+    "escape":   ("+26%", "+20Hz",  "+42%"),
+    "empty":    ("-8%",  "-10Hz",  "-10%"),
+    "twist":    ("-12%", "-16Hz",  "-28%"),
+    "callback": ("-10%", "-14Hz",  "-18%"),
+}
+DEFAULT_PROSODY = ("+0%", "+0Hz", "+0%")
+
+
+def _mod_pct(val: str, delta: int, lo: int = -60, hi: int = 80) -> str:
+    m = re.match(r"([+-]?\d+)%", val or "+0%")
+    v = max(lo, min(hi, (int(m.group(1)) if m else 0) + delta))
+    return f"{'+' if v >= 0 else ''}{v}%"
+
+
+def _mod_hz(val: str, delta: int, lo: int = -60, hi: int = 60) -> str:
+    m = re.match(r"([+-]?\d+)Hz", val or "+0Hz")
+    v = max(lo, min(hi, (int(m.group(1)) if m else 0) + delta))
+    return f"{'+' if v >= 0 else ''}{v}Hz"
+
+
+def split_clauses(text: str):
+    """Split a beat into performable clauses carrying inline vocal tags.
+    Keeps punctuation on its clause; <whisper>/<gasp>/<short pause> become cues."""
+    tag_re = r"(<whisper>|</whisper>|<gasp>|<short pause>)"
+    chunks = re.split(tag_re, text.strip())
+    out, whisper, pending_pause, pending_gasp, pending_quote = [], False, 0.0, False, False
+    for ch in chunks:
+        ch = ch.strip()
+        if not ch:
+            continue
+        if ch == "<whisper>":
+            whisper = True
+            continue
+        if ch == "</whisper>":
+            whisper = False
+            continue
+        if ch == "<gasp>":
+            pending_gasp = True
+            continue
+        if ch == "<short pause>":
+            pending_pause += 0.34
+            continue
+        # Split on sentence ends and commas, keeping punctuation and quotation marks attached
+        for piece in re.findall(r'["“\']?[^,.!?;:]+[,.;:!?]*["”\']*', ch):
+            piece = piece.strip()
+            if not piece:
+                continue
+            if piece in ('"', "'", '“', '”'):
+                # stray dialogue quote around a tag -> boost the next spoken clause, never synthesize a lone quote
+                pending_quote = True
+                continue
+            quoted = pending_quote or any(q in piece for q in ('"', "'", '“', '”'))
+            out.append({"text": piece, "whisper": whisper, "gasp": pending_gasp,
+                        "pause": pending_pause, "quoted": quoted})
+            pending_gasp, pending_pause, pending_quote = False, 0.0, False
+    if pending_gasp or pending_pause:
+        out.append({"text": "", "whisper": whisper, "gasp": pending_gasp,
+                    "pause": pending_pause, "quoted": pending_quote})
+    return out
+
+
+async def synth_edge_beats(beats, voice: str, rate: str, tmp_dir: Path, styles=None, meta=None):
+    """Expressive per-clause edge-tts synthesis: every clause gets its own rate/pitch/volume
+    based on the beat's emotion plus inline acting cues, then clauses are stitched into one
+    wav per beat so downstream word/sub-shot timing stays exact."""
     import edge_tts
 
+    prof = meta.get("edgeProsody") or {} if meta else {}
     segs = []
     for idx, (shot, text) in enumerate(beats):
-        clean = strip_tts_tags(text)
-        mp3 = tmp_dir / f"seg_{idx:02d}_{shot}.mp3"
+        base = tuple(prof.get(shot, EDGE_PROSODY.get(shot, DEFAULT_PROSODY)))
+        brate, bpitch, bvol = base[0], base[1], base[2]
+        if shot not in prof and rate and rate != "+0%":
+            brate = rate
+        clauses = split_clauses(text)
+        parts, cursors = [], []
+        cursor = 0.0
+        for ci, cl in enumerate(clauses):
+            if cl["gasp"]:
+                gwav = tmp_dir / f"gasp_{idx:02d}_{ci}.wav"
+                render_sfx_wav("gasp", gwav)
+                parts.append(("wav", gwav, 0.35))
+                cursor += ffprobe_dur(str(gwav))
+            if cl["pause"] > 0:
+                pwav = tmp_dir / f"pause_{idx:02d}_{ci}.wav"
+                subprocess.check_call(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i",
+                                       "anullsrc=r=44100:cl=mono", "-t", f"{cl['pause']:.3f}", str(pwav)])
+                parts.append(("wav", pwav, cl["pause"]))
+                cursor += cl["pause"]
+            clean = strip_tts_tags(cl["text"])
+            if not clean:
+                continue
+            rate_c, pitch_c, vol_c = brate, bpitch, bvol
+            if cl["whisper"]:
+                rate_c = _mod_pct(rate_c, -12)
+                pitch_c = _mod_hz(pitch_c, -6)
+                vol_c = _mod_pct(vol_c, -45, -80, 80)
+            if re.search(r"[A-Z]{3,}", clean):
+                rate_c = _mod_pct(rate_c, 10)
+                pitch_c = _mod_hz(pitch_c, 12)
+                vol_c = _mod_pct(vol_c, 28, -80, 120)
+            if cl["quoted"] or '"' in clean or "“" in clean or "'" in clean:
+                rate_c = _mod_pct(rate_c, 4)
+                pitch_c = _mod_hz(pitch_c, 6)
+                vol_c = _mod_pct(vol_c, 10, -80, 120)
+            if "..." in clean or "…" in clean:
+                rate_c = _mod_pct(rate_c, -8)
+            if ci > 0:
+                # Small clause-to-clause contrast so no two phrases land on the same melody
+                rate_c = _mod_pct(rate_c, 3 if ci % 2 else -3)
+                pitch_c = _mod_hz(pitch_c, 3 if ci % 2 else -3)
+            mp3 = tmp_dir / f"seg_{idx:02d}_{shot}_{ci:02d}.mp3"
+            wav = tmp_dir / f"seg_{idx:02d}_{shot}_{ci:02d}.wav"
+            await edge_tts.Communicate(clean, voice=voice, rate=rate_c, pitch=pitch_c, volume=vol_c).save(str(mp3))
+            subprocess.check_call(["ffmpeg", "-v", "error", "-y", "-i", str(mp3), "-ar", "44100", "-ac", "1", str(wav)])
+            parts.append(("wav", wav, ffprobe_dur(str(wav))))
+            cursor += parts[-1][2]
+            if cl["text"].endswith(("...", "…")):
+                pw = tmp_dir / f"beatgap_{idx:02d}_{ci}.wav"
+                subprocess.check_call(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i",
+                                       "anullsrc=r=44100:cl=mono", "-t", "0.22", str(pw)])
+                parts.append(("wav", pw, 0.22))
+                cursor += 0.22
+        if not parts:
+            raise RuntimeError(f"Empty edge-tts synthesis for beat {shot}")
+        lst = tmp_dir / f"concat_{idx:02d}_{shot}.txt"
+        lst.write_text("".join(f"file '{p[1].resolve()}'\n" for p in parts), encoding="utf-8")
         wav = tmp_dir / f"seg_{idx:02d}_{shot}.wav"
-        comm = edge_tts.Communicate(clean, voice=voice, rate=rate)
-        await comm.save(str(mp3))
-        subprocess.check_call(["ffmpeg", "-v", "error", "-y", "-i", str(mp3), "-ar", "44100", "-ac", "1", str(wav)])
+        subprocess.check_call(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), str(wav)])
+        print(f"  [{idx+1}/{len(beats)}] {shot}: {cursor:.2f}s ({len(clauses)} acting clauses)", flush=True)
         segs.append((shot, wav, ffprobe_dur(str(wav))))
     return segs
 
@@ -346,7 +505,7 @@ def main():
                 break
         if fish_failed:
             voice = meta.get("edgeVoice", "ta-IN-ValluvarNeural")
-            segs = asyncio.run(synth_edge_beats(tts_beats, voice, meta.get("rate", "+10%"), tmp_dir))
+            segs = asyncio.run(synth_edge_beats(tts_beats, voice, meta.get("rate", "+10%"), tmp_dir, styles=styles_map, meta=meta))
     elif use_gemini:
         model = meta.get("model", "gemini-3.8-flash-tts")
         voice = meta.get("voice", "Charon")
@@ -373,7 +532,7 @@ def main():
                 break
         if gemini_failed:
             voice = meta.get("edgeVoice", "ta-IN-ValluvarNeural")
-            segs = asyncio.run(synth_edge_beats(tts_beats, voice, meta.get("rate", "+10%"), tmp_dir))
+            segs = asyncio.run(synth_edge_beats(tts_beats, voice, meta.get("rate", "+10%"), tmp_dir, styles=styles_map, meta=meta))
     else:
         voice = meta.get("edgeVoice", "ta-IN-ValluvarNeural")
         if engine == "fish" and not fish_key:
@@ -382,7 +541,7 @@ def main():
             print("[auto_voice] GEMINI_API_KEY not set; falling back to edge-tts...", flush=True)
         else:
             print(f"[auto_voice] engine={engine}; falling back to edge-tts ({voice})...", flush=True)
-        segs = asyncio.run(synth_edge_beats(tts_beats, voice, meta.get("rate", "+10%"), tmp_dir))
+        segs = asyncio.run(synth_edge_beats(tts_beats, voice, meta.get("rate", "+10%"), tmp_dir, styles=styles_map, meta=meta))
 
     pause_sec = float(meta.get("pauseSec", 0.10))
     pause_wav = tmp_dir / "pause.wav"
@@ -479,7 +638,7 @@ def main():
         base_t = shot_real[shot]
         for cue in (cues if isinstance(cues, list) else [cues]):
             ev = {"sfx": cue} if isinstance(cue, str) else dict(cue)
-            ev["at"] = max(0.0, base_t + float(ev.get("offset", 0.0)))
+            ev["at"] = max(0.0, base_t + float(ev.get("offset", 0.0))) if "at" not in ev or not ev.get("absolute") else float(ev["at"])
             sfx_events.append(ev)
     mix_bed_and_sfx(base_bed, sfx_events, bed_mp3, tmp_dir)
 

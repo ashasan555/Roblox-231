@@ -26,6 +26,7 @@ export type RobloxP = {ikWalk?: boolean; who: RWho; p: [number, number, number];
   waveT?: number;  // seconds (drives the wave wiggle)
   look?: number;   // head yaw (rad) relative to the body (the chest takes a share of it)
   expr?: RExpr;
+  face?: string;   // pro face pack spec: "classic:shock", "sharp:angry_big+Angry", "Scared+Oooh+TearDrop"
   stepLen?: number; // metres per step used to turn `walk` into foot travel (defaults to spec value; must match the story divisor)
   armBend?: number; // extra elbow bend (rad) added to both arms (e.g. carrying, gesturing)
   sit?: number;    // 0..1 sitting (2026-11-29)
@@ -98,11 +99,20 @@ function fab(base: string, kind: Weave, rep = 1, bump = 0.012, rough?: number) {
 }
 
 // ---------------------------------------------------------------- faces
+import {drawFacePack, facePackReady} from './facepack';
 type FaceO = {lashes?: boolean; mustache?: string; blush?: boolean; freckles?: boolean; brow?: string; lip?: string; skin?: string;
   beard?: string; wrinkles?: boolean; browW?: number; eyeK?: number; closed?: boolean; mouth?: number};
 /** canvas (pre-transform) point -> head-local position on the face decal (used to place glasses etc.) */
 const FACE_T = (px: number, py: number) => [256 + (px - 256) * 1.22, 250 + (py - 262) * 1.22];
-function faceTex(expr: RExpr, o: FaceO) {
+function faceTex(expr: RExpr, o: FaceO, spec?: string) {
+  if (spec && facePackReady(spec)) {
+    const key = 'face6' + expr + spec + JSON.stringify(o);
+    if (TEX.has(key)) return TEX.get(key)!;
+    const c = document.createElement('canvas'); c.width = 512; c.height = 512; const g = c.getContext('2d')!;
+    g.lineCap = 'round'; g.lineJoin = 'round'; g.translate(256, 250); g.scale(1.22, 1.22); g.translate(-256, -262);
+    drawFacePack(g, spec, {closed: o.closed, mouthLevel: o.mouth ? Math.min(3, o.mouth + (o.mouth > 1 ? 1 : 0)) : 0});
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; TEX.set(key, t); return t;
+  }
   return canvasTex('face5' + expr + JSON.stringify(o), 512, 512, (g) => {
     const ink = '#1a1210'; g.lineCap = 'round'; g.lineJoin = 'round'; g.translate(256, 250); g.scale(1.22, 1.22); g.translate(-256, -262);
     const ex = [256 - 74, 256 + 74], ey = 236, my = 336, ek = o.eyeK ?? 1;
@@ -705,7 +715,7 @@ const SPECS: Record<RWho, Spec> = {
 
 export type Rig = ReturnType<typeof buildRoblox>;
 /** builds a fresh rig in metres (feet at y = 0, facing +z) */
-export function buildRoblox(who: RWho, expr: RExpr) {
+export function buildRoblox(who: RWho, expr: RExpr, faceSpec?: string) {
   const s = SPECS[who], k = s.stud, root = new THREE.Group(), body = new THREE.Group(); root.add(body); body.scale.setScalar(k);
   const ankle = s.ankle ?? 0.27, hipDrop = 0.18, legLen = s.legH - hipDrop - ankle;
   const armLen = s.torsoH * 0.98, handL = s.torsoH * 0.24;
@@ -731,7 +741,7 @@ export function buildRoblox(who: RWho, expr: RExpr) {
   const hs = mesh(cached('head' + who, () => loft(capsRings(s.headW / 2, s.headD / 2, s.headH, 0.2, 0.3), 2.7, 72)), skin); hs.name = 'skin'; head.add(hs);
   const faceG = cached('face' + who, () => loft(capsRings(s.headW / 2 + 0.006, s.headD / 2 + 0.006, s.headH + 0.004, 0.2, 0.3).slice(2, -2), 2.7, 48,
     {th0: -1.25, th1: 1.25, planar: [s.headW * 1.02, s.headH * 1.02, -0.02]}));
-  const face = new THREE.Mesh(faceG, new THREE.MeshStandardMaterial({map: faceTex(expr, s.face), transparent: true, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false}));
+  const face = new THREE.Mesh(faceG, new THREE.MeshStandardMaterial({map: faceTex(expr, s.face, faceSpec), transparent: true, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false}));
   face.name = 'face'; head.add(face);
   const hairM = fab(s.hair.color, 'hair', 3, 0.03, 0.5);
   const hm = hairMesh(s.hair, s.headW, s.headD, s.headH); hm.name = 'hair'; head.add(hm);
@@ -758,7 +768,7 @@ export function buildRoblox(who: RWho, expr: RExpr) {
   tCone.position.set(0, -3.22, 0); tCone.name = 'torchCone'; torchG.add(tCone);
   hand[1].add(torchG);
   const base = {neck: neck.position.y, up: up.map((o) => o.position.clone()), fore: fore.map((o) => o.position.clone()), hand: hand.map((o) => o.position.clone())};
-  return {root, body, hips, chest, neck, head, up, fore, hand, thigh, shin, foot, L, s, base, face, who, expr, blinkM: null as THREE.Material | null, openM: null as THREE.Material | null, talkM: [] as THREE.Material[], height: (s.legH + s.torsoH + s.headH + 0.2) * k, torchG, tLensM, tConeM};
+  return {root, body, hips, chest, neck, head, up, fore, hand, thigh, shin, foot, L, s, base, face, who, expr, faceSpec, faceM: new Map<string, THREE.Material>(), blinkM: null as THREE.Material | null, openM: null as THREE.Material | null, talkM: [] as THREE.Material[], height: (s.legH + s.torsoH + s.headH + 0.2) * k, torchG, tLensM, tConeM};
 }
 
 // ---------------------------------------------------------------- pose (v6 motion, 2026-11-29)
@@ -990,21 +1000,24 @@ export function poseRoblox(rig: Rig, c: RobloxP) {
       (rig as any).tConeM.opacity = red ? 0.24 : 0.16;
     }
   }
-  // ---- blink
+  // ---- blink + talk: pro face pack when c.face / rig.faceSpec is set, else the classic 5-expression face
   const f = rig.face as THREE.Mesh, ex = (c.expr ?? 'smile') as RExpr;
+  const fspec = c.face ?? rig.faceSpec;
+  const faceMat = (closed: boolean, mouth: number) => {
+    const key = `${fspec ?? ''}|${closed ? 1 : 0}|${mouth}`;
+    let m = rig.faceM.get(key);
+    if (!m) { m = new THREE.MeshStandardMaterial({map: faceTex(ex, {...s.face, closed, mouth: mouth || undefined}, fspec), transparent: true, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false}); rig.faceM.set(key, m); }
+    return m;
+  };
+  let closed = false, mouth = 0;
   if (c.blink && ex !== 'blank' && ex !== 'sleep') {
-    if (!rig.blinkM) rig.blinkM = new THREE.MeshStandardMaterial({map: faceTex(ex, {...s.face, closed: true}), transparent: true, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false});
-    if (!rig.openM) rig.openM = f.material as THREE.Material;
     const n = Math.floor(time / 2.9 + sd * 3), tb = time - (n - sd * 3) * 2.9, at = 0.6 + frac(Math.sin(n * 91.7 + sd * 13) * 437.1) * 1.9;
-    f.material = tb > at && tb < at + 0.12 ? rig.blinkM : rig.openM;
-  } else if (rig.openM) f.material = rig.openM;
-  // ---- talk (v7): swap in a face with an open mouth; a blink still wins
-  if (c.talk !== undefined && ex !== 'blank' && f.material !== rig.blinkM) {
-    if (!rig.openM) rig.openM = f.material as THREE.Material;
-    const lv = c.talk < 0.3 ? 0 : c.talk < 0.68 ? 1 : 2;
-    if (lv && !rig.talkM[lv]) rig.talkM[lv] = new THREE.MeshStandardMaterial({map: faceTex(ex, {...s.face, mouth: lv}), transparent: true, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false});
-    f.material = lv ? rig.talkM[lv] : rig.openM;
+    closed = tb > at && tb < at + 0.12;
   }
+  if (!closed && c.talk !== undefined && (ex !== 'blank' || fspec)) mouth = c.talk < 0.3 ? 0 : c.talk < 0.68 ? 1 : 2;
+  const matKey = `${fspec ?? ''}|${closed ? 1 : 0}|${mouth}`;
+  if (rig.faceM.has(matKey)) f.material = rig.faceM.get(matKey)!;
+  else { const m = faceMat(closed, mouth); if (f.material !== m) f.material = m; }
 }
 
 /** world-space (or character-local) direction/point helpers for hand targets */
@@ -1170,7 +1183,7 @@ function poseLegacy(rig: Rig, c: RobloxP) {
 
 /** one animated character */
 export const Roblox: React.FC<{c: RobloxP}> = ({c}) => {
-  const rig = useMemo(() => buildRoblox(c.who, c.expr ?? 'smile'), [c.who, c.expr]);
+  const rig = useMemo(() => buildRoblox(c.who, c.expr ?? 'smile', c.face), [c.who, c.expr, c.face]);
   let fr = 0; try { fr = useCurrentFrame(); } catch { fr = 0; }
   poseRoblox(rig, c.t === undefined ? {...c, t: fr / 30} : c);
   return <primitive object={rig.root} position={c.p} rotation={[0, c.ry, 0]} />;

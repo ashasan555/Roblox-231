@@ -1,7 +1,9 @@
 {
-  "engine": "gemini",
-  "model": "gemini-3.8-flash-tts",
-  "voice": "Charon",
+  "engine": "fish",
+  "fishModel": "s3-pro",
+  "fishReferenceId": "60e06e19e5264b58bf6c19b0a107a6b9",
+  "fishLatency": "balanced",
+  "fishProsody": { "speed": 1.2 },
   "defaultStyle": "Dark, tense vernacular Tamil storyteller, clear and gripping, never flat.",
   "styles": {
     "hook": "Ominous warning, slow and creepy",

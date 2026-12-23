@@ -1,0 +1,48 @@
+{
+  "title": "Rain Bench — 45s tight cut",
+  "hook": "Indha oorla mazhai peiyum podhu, bus stop bench-la ukkara koodadhu.",
+  "rule": "Sit on or even touch the wet bench during rain and your face gets imprinted and stuck on the bench forever.",
+  "pov": "100% first-person narration by Krishnan ('Naan ...') in every beat. No third-person narrator verbs for Krishnan.",
+  "targetDurationSec": [42, 48],
+  "characters": {
+    "krishnan": "Narrator. Purple hoodie, dark-haired teen, tired/serious/protective. Pro face pack: sleepy:sad -> sharp:worried -> sharp:angry_big (grab) -> sharp:shock_big (run) -> sharp:calm (seated) -> sharp:angry (uneasy final).",
+    "kadhir": "Kulla Kadhir. Shorter, yellow rocket tee, red shorts, impatient/reckless. Faces: cute:sad -> wide:smug -> cute:happy -> cute:shock (grabbed) -> cute:shock_big (running) -> cute:calm (seated) -> wide:worried -> wide:shock_big+TearDrop (final, NO blush/smile)."
+  },
+  "beats": [
+    {"beat": "hook", "voice": "<whisper> creek-slow, calm/eerie", "sfx": ["rain bed", "drips on bench"],
+     "camera": ["WS shelter (arc+push)", "MS empty bench", "MCU WET BENCH sign", "MCU seat rain hits"],
+     "lighting": "Blue night, shelter tube steady, wet sheen on bench. NO face mark visible (opacity 0)."},
+    {"beat": "price", "voice": "<whisper> cold warning", "sfx": ["rain", "drip", "heartbeat faint"],
+     "camera": ["ECU puddle (faint 0.18 only)", "ECU bench slats roll", "MS bench wide"],
+     "lighting": "Cold blue, mark only a faint wet sheen — twist not spoiled."},
+    {"beat": "tired", "voice": "tired, relatable first-person intro", "sfx": ["rain soft"],
+     "camera": ["CU Krishnan low angle", "FS wide intro", "CU Kadhir", "MCU pair"],
+     "lighting": "Shelter tube + FaceKey fill; tired slouch vs restless Kadhir (hands-on-hips)."},
+    {"beat": "reach", "voice": "pleading quote -> urgent shout", "sfx": ["rain up", "gasp + THUNDER crack at the grab", "lamp flicker buzz"],
+     "camera": ["CU feet step", "MS Kadhir leans/reaches", "MCU pair grab (whip + kick + flash)", "CU Krishnan alarm reaction"],
+     "lighting": "Thunder flash whites out once at the grab, then back to blue night."},
+    {"beat": "bus_arrive", "voice": "breathless urgent", "sfx": ["HORN", "AIR-BRAKE hiss", "whoosh", "running"],
+     "camera": ["WS approach (beam enters frame)", "MS sprint", "MCU at open sliding door", "MCU boarding"],
+     "lighting": "Warm headlight cones + aimed SpotLights sweep the wet road; door slides open (u 0.55-0.8)."},
+    {"beat": "inside", "voice": "relieved, quieter", "sfx": ["rain muffled", "drip on glass"],
+     "camera": ["MCU high wide seated pair", "CU Krishnan looks out", "CU Kadhir settles"],
+     "lighting": "Dim warm ceiling strip light; foggy rain-streaked window behind seats."},
+    {"beat": "twist", "voice": "gasp -> horrified whisper", "sfx": ["BASS DROP boom", "rain through glass"],
+     "camera": ["MCU mark through wet glass (push 1.30)", "ECU glowing mark tight", "MS empty shelter pull-back"],
+     "lighting": "POV from inside the bus through foggy glass; mark glow ramps 0->1 with pulse rings; seat back dropped for sightline."},
+    {"beat": "callback", "voice": "slowest chilling whisper, final line held", "sfx": ["rain faint"],
+     "camera": ["MCU pair seated", "CU Kadhir confused (no smile/blush)", "CU Krishnan uneasy stare", "MCU pair hold"],
+     "lighting": "Interior strip light dims 55% across the beat; final line on Kadhir's unsettled face."}
+  ],
+  "qaChecklist": [
+    "First-person narration only — grep script for third-person Krishnan verbs (sonnaan/ezhuthaan/odhinaan) = 0 hits for the narrator.",
+    "Hook first 4s: bench/rain/sign only, mark opacity 0 (frame check at 1-3s).",
+    "Duration 42-48s and <55s (ffprobe); 1080x1920, 30fps, exact frame count.",
+    "Bus boarding: door visibly opens; both boys seated inside after (never standing in shelter post-arrival).",
+    "Twist: mark clearly glowing through glass; callback Kadhir confused (no cute/blush face), lights dim, 1.5s hold on final line.",
+    "No camera inside bus/geometry (gates CAMIN + frame audit of escape shots vs bus travel path).",
+    "No blackdetect/freeze intervals; per-beat frames audited (faces lit, no backs-to-camera, no cropped heads).",
+    "Captions: WORDS rebuilt from real speech segments; 2-4 word caption chunks; lower-middle safe zone.",
+    "Rain: thin angled streaks + seat splashes; no blown-out highlights on sign/bench back."
+  ]
+}

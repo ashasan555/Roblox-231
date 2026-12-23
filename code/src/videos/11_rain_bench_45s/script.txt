@@ -1,0 +1,8 @@
+[hook] Indha oorla mazhai peiyum podhu... bus stop bench-la ukkara koodadhu.
+[price] Ukkandha, un face andha wet bench-la stick aayidum... eppavum.
+[tired] Naan Krishnan. Tuition mudinju semma tired. En pakkathula kulla Kadhir... wait panna porumaiye illa.
+[reach] Avan sonnaan, "Oru minute dhaan da... ukkaralaam." Naan avan kaiya pudichu izhudhen. "Veenaam da. Thodaadha!"
+[bus_arrive] Appodhaan bus headlight vandhuchu. Horn adichu, brake hissoda ninnuchu. Naan kathinen, "Vaa! Odi vaa!"
+[inside] Bus ulla rendu seat-la ukkandhom. Window vazhiya mazhaiya paathen.
+[twist] Aana bench mela... oru wet face mark. Kadhir oda mugam.
+[callback] Kadhir ippo enakku pakkathula dhaan irukaan. Aana bench-ku... adhu therila.

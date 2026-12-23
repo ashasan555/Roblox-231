@@ -1,0 +1,43 @@
+{
+  "engine": "fish",
+  "fishModel": "s3-pro-free",
+  "fishReferenceId": "60e06e19e5264b58bf6c19b0a107a6b9",
+  "fishLatency": "balanced",
+  "fishProsody": { "speed": 1.2 },
+  "defaultStyle": "Dark, tense vernacular Tamil storyteller, clear and gripping, never flat.",
+  "styles": {
+    "hook": "Ominous whisper, slow and creepy",
+    "price": "Cold scary whisper",
+    "tired": "Tired, relatable, slight worry",
+    "reach": "Nervous pleading rising to a desperate grab and shout",
+    "bus_arrive": "Breathless urgent shouting over bus arrival",
+    "inside": "Relieved but uneasy, quieter",
+    "twist": "Shocked gasp into horrified whisper",
+    "callback": "Slowest chilling whisper, final line held"
+  },
+  "edgeProsody": {
+    "hook":       ["-14%", "-18Hz",  "+6%"],
+    "price":      ["-10%", "-14Hz",  "+2%"],
+    "tired":      ["+2%",  "-2Hz",   "+0%"],
+    "reach":      ["+16%", "+16Hz",  "+30%"],
+    "bus_arrive": ["+24%", "+20Hz",  "+44%"],
+    "inside":     ["-6%",  "-8Hz",   "-8%"],
+    "twist":      ["-14%", "-18Hz",  "-26%"],
+    "callback":   ["-16%", "-20Hz",  "-34%"]
+  },
+  "sfx": {
+    "hook": [{"sfx":"rain","offset":0.0,"vol":0.45,"dur":5.0},{"sfx":"drip","offset":1.2,"vol":0.4},{"sfx":"drip","offset":2.6,"vol":0.35}],
+    "price": [{"sfx":"rain","offset":0.0,"vol":0.4,"dur":4.5},{"sfx":"drip","offset":1.0,"vol":0.45},{"sfx":"heartbeat","offset":2.2,"vol":0.3}],
+    "tired": [{"sfx":"rain","offset":0.0,"vol":0.3,"dur":6.0}],
+    "reach": [{"sfx":"rain","offset":0.0,"vol":0.4,"dur":5.0},{"sfx":"thunder","offset":4.6,"vol":0.8,"dur":3.0},{"sfx":"gasp","offset":4.2,"vol":0.5}],
+    "bus_arrive": [{"sfx":"horn","offset":0.8,"vol":0.7,"dur":1.2},{"sfx":"brake","offset":1.6,"vol":0.6,"dur":1.8},{"sfx":"whoosh","offset":3.4,"vol":0.5,"dur":2.0}],
+    "inside": [{"sfx":"rain","offset":0.0,"vol":0.22,"dur":5.0},{"sfx":"drip","offset":2.0,"vol":0.3}],
+    "twist": [{"sfx":"boom","offset":0.6,"vol":0.85,"dur":2.5},{"sfx":"rain","offset":0.0,"vol":0.3,"dur":5.0}],
+    "callback": [{"sfx":"rain","offset":0.0,"vol":0.18,"dur":6.0}]
+  },
+  "rate": "+0%",
+  "pitch": 1.0,
+  "speed": 1.2,
+  "bedMood": "rain_horror",
+  "pauseSec": 0.1
+}

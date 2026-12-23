@@ -243,6 +243,19 @@ def render_sfx_wav(kind: str, out_wav: Path, dur: float = 2.5):
             "[h1]asplit=2[a][b];[b]adelay=260|260[d];"
             "[a][d]amix=inputs=2:normalize=0,lowpass=f=180,volume=0.9"
         )
+    elif kind == "horn":
+        # Bus horn: dual-tone blast (370 + 440 Hz) with fast attack and clean release
+        flt = (
+            f"aevalsrc=0.55*sin(2*PI*370*t)+0.45*sin(2*PI*440*t)+0.18*sin(2*PI*740*t):d={dur:.2f}:s=44100,"
+            "lowpass=f=1800,volume='0.9*(t<0.06?t/0.06:exp(-1.1*(t-0.06)))':eval=frame,alimiter=limit=0.95"
+        )
+    elif kind == "brake":
+        # Air-brake hiss: noise band sweeping down as pressure releases
+        flt = (
+            f"anoisesrc=c=white:r=44100:d={dur:.2f},"
+            "bandpass=f='2400*exp(-1.6*t)+700':w=900,volume='0.85*exp(-2.2*t)':eval=frame,"
+            "afade=t=in:d=0.08,alimiter=limit=0.95"
+        )
     else:
         raise ValueError(f"Unknown SFX kind: {kind}")
 

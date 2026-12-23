@@ -68,7 +68,7 @@ export const TAKES: Take[] = [
   S('bus_1','bus_arrive',0.00, P.busApproach,'WS',  6,  3, 62, {push: 1.06, arc: -6}),
   S('bus_2','bus_arrive',0.26, P.busRun,     'MS', 22, -6, 48, {push: 1.12, arc: 10}),
   S('bus_3','bus_arrive',0.54, P.runEnd2,    'MCU', 30, -2, 40, {push: 1.12, roll: 3}),
-  S('bus_4','bus_arrive',0.80, P.runEnd2,    'MCU',-42, -2, 40, {push: 1.10}),
+  S('bus_4','bus_arrive',0.80, P.pairBus,    'MCU', -6, -4, 40, {push: 1.10}),
 
   // ---- inside: seated in the moving bus, foggy window, strip light ----
   S('in_1','inside',0.00, P.pairBus,   'MCU',  6, 10, 40, {push: 1.10, arc: 5}),

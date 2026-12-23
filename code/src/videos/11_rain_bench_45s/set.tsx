@@ -141,7 +141,7 @@ const BusStop: React.FC<{flicker:number; signTex:THREE.CanvasTexture|null; table
     {/* flickering fluorescent tube */}
     <mesh position={[0,2.06,-0.35]}><boxGeometry args={[1.8,0.05,0.12]} /><meshBasicMaterial color={flicker>0.4?'#e8f6ff':'#496077'} /></mesh>
     {/* route sign pole + sign board */}
-    <mesh position={[2.0,1.75,0.8]} castShadow><boxGeometry args={[0.10,1.6,0.10]} /><meshStandardMaterial color="#555d66" metalness={0.6} roughness={0.35} /></mesh>
+    <mesh position={[2.0,1.75,0.93]} castShadow><boxGeometry args={[0.10,1.6,0.10]} /><meshStandardMaterial color="#555d66" metalness={0.6} roughness={0.35} /></mesh>
     <mesh position={[2.0,2.35,0.8]} castShadow><boxGeometry args={[0.92,0.52,0.07]} /><meshStandardMaterial color="#ffffff" map={signTex ?? undefined} roughness={0.35} /></mesh>
     {/* timetable board on shelter wall */}
     <mesh position={[-1.55,1.25,-1.30]}><boxGeometry args={[0.62,0.92,0.04]} /><meshStandardMaterial color="#e8eff5" map={tableTex ?? undefined} roughness={0.45} /></mesh>

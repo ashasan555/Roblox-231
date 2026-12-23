@@ -24,9 +24,9 @@ const P = {
   sign:       'pos:2.0,2.2,9.1,0.36',
   lamp:       'pos:0.0,2.05,8.05,0.22',
   hand:       'pos:0.28,0.62,8.38,0.13',
-  krishHead:  'pos:-0.45,1.27,8.9,0.28',
+  krishHead:  'pos:-0.45,1.27,8.9,0.34',
   krishBody:  'pos:-0.45,0.95,8.9,0.55',
-  kadhirHead: 'pos:0.45,0.92,9.0,0.24',
+  kadhirHead: 'pos:0.45,0.92,9.0,0.30',
   kadhirBody: 'pos:0.45,0.75,9.0,0.50',
   kadhirWalk: 'pos:0.40,0.92,8.62,0.27',
   krishStop:  'pos:-0.08,1.27,8.7,0.30',
@@ -58,27 +58,27 @@ export const TAKES: Take[] = [
   S('price_3','price',0.70, P.benchLow,  'MCU', 16, 16, 40, {push: 1.20, arc: 8}),
 
   // ---- world: everyone obeys the rule ----
-  S('world_1','world',0.00, P.crowd,     'WS',   6,  6, 62, {arc: 8, push: 1.06}),
+  S('world_1','world',0.00, P.crowd,     'WS',   6, 14, 62, {arc: 8, push: 1.06}),
   S('world_2','world',0.36, P.kadhirBody,'MS', -18, -4, 48, {crane: -6, push: 1.10}),
   S('world_3','world',0.70, P.krishHead, 'CU',  14, -4, 35, {push: 1.16, arc: -5}),
 
   // ---- me: introduce Krishnan and Kulla Kadhir ----
   S('me_1','me',0.00, P.krishHead,  'CU',  10, -6, 35, {push: 1.18, settle: [0.08,0.3]}),
-  S('me_2','me',0.24, P.krishBody,  'MS',  18, -8, 48, {arc: 10, push: 1.06}),
+  S('me_2','me',0.24, P.krishBody,  'FS',  18, 14, 62, {arc: 10, push: 1.06}),
   S('me_3','me',0.48, P.kadhirHead, 'CU', -12, -6, 35, {push: 1.14, arc: 6}),
   S('me_4','me',0.72, P.pair,       'MCU',  4, -4, 40, {push: 1.12, arc: -8}),
   S('me_5','me',0.88, P.kadhirBody, 'CU', -16,  4, 35, {push: 1.10}),
 
   // ---- trigger: Kadhir tempts, Krishnan refuses to look ----
   S('trigger_1','trigger',0.00, P.feet,       'CU', -14, 10, 35, {push: 1.12}),
-  S('trigger_2','trigger',0.22, P.krishBody,  'MS',  20, -4, 48, {pan: true, push: 1.06}),
+  S('trigger_2','trigger',0.22, P.krishBody,  'MS',  20, 12, 48, {pan: true, push: 1.06}),
   S('trigger_3','trigger',0.44, P.kadhirBody, 'MS', -20, -6, 48, {arc: 12, push: 1.16}),
   S('trigger_4','trigger',0.68, P.kadhirHead, 'CU', -10, -6, 35, {push: 1.20, arc: -5}),
   S('trigger_5','trigger',0.86, P.bench,      'ECU', 8, 34, 35, {push: 1.16}),
 
   // ---- refuse: sharp pull-back ----
   S('refuse_1','refuse',0.00, P.krishHead,  'CU',  14, -8, 35, {push: 1.22, settle: [0.10,0.2]}),
-  S('refuse_2','refuse',0.46, P.pair,       'MCU', -12, -6, 40, {push: 1.18, roll: 3}),
+  S('refuse_2','refuse',0.46, P.pair,       'WS', -12, 10, 62, {push: 1.10, roll: 3}),
   S('refuse_3','refuse',0.78, P.kadhirHead, 'CU', -18, -4, 35, {push: 1.14}),
 
   // ---- escalate: rain + late bus + hand almost touches ----
@@ -119,7 +119,7 @@ export const TAKES: Take[] = [
   S('twist_4','twist',0.80, P.benchWide, 'MCU', 12, 14, 40, {push: 1.16}),
 
   // ---- callback: Kadhir alive on the seat, the bench still keeps his face ----
-  S('callback_1','callback',0.00, P.pairBus,     'MCU',  6, -4, 40, {push: 1.12}),
+  S('callback_1','callback',0.00, P.pairBus,     'MCU',  6, 10, 40, {push: 1.12}),
   S('callback_2','callback',0.30, P.kadhirSit,   'CU', -12, -6, 35, {push: 1.16, arc: 5}),
   S('callback_3','callback',0.56, P.krishSit,    'CU',  14, -8, 35, {push: 1.20, roll: -3}),
   S('callback_4','callback',0.80, P.mark,        'ECU',  4, 24, 35, {push: 1.24}),

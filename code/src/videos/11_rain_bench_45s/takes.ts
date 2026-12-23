@@ -35,6 +35,8 @@ const P = {
   busRun:     'pos:-1.0,0.9,9.8,0.75',
   runEnd2:    'pos:-1.25,0.9,9.7,0.55',
   pairSit:    'pos:0.0,0.95,9.0,0.42',
+  pairSitS:   'pos:0.0,0.95,9.0,0.30',
+  runEnd3:    'pos:-1.2,0.85,9.55,0.34',
 };
 
 export const TAKES: Take[] = [
@@ -64,8 +66,8 @@ export const TAKES: Take[] = [
   // ---- bus_arrive: headlights, horn, brake — sprint to the open door ----
   S('bus_1','bus_arrive',0.00, P.busApproach,'WS',  6,  3, 62, {push: 1.06, arc: -6}),
   S('bus_2','bus_arrive',0.26, P.busRun,     'MS', 22, -6, 48, {push: 1.12, arc: 10}),
-  S('bus_3','bus_arrive',0.54, P.runEnd2,    'MCU',30, -2, 40, {push: 1.12, roll: 3}),
-  S('bus_4','bus_arrive',0.80, P.runEnd2,    'MCU',30, -2, 40, {push: 1.10}),
+  S('bus_3','bus_arrive',0.54, P.runEnd3,    'MCU',-55, -2, 40, {push: 1.12, roll: 3}),
+  S('bus_4','bus_arrive',0.80, P.runEnd3,    'MCU',-55, -2, 40, {push: 1.10}),
 
   // ---- inside: seated in the moving bus, foggy window, strip light ----
   S('in_1','inside',0.00, P.pairBus,   'MCU',  6, 10, 40, {push: 1.10, arc: 5}),
@@ -78,10 +80,10 @@ export const TAKES: Take[] = [
   S('twist_3','twist',0.72, P.benchWide,'MS',  12, 16, 48, {push: 1.12, arc: -6}),
 
   // ---- callback: beside me, confused — light dims, final line held ----
-  S('cb_1','callback',0.00, P.pairSit,   'MCU',-38, -6, 40, {push: 1.12}),
+  S('cb_1','callback',0.00, P.pairSitS,  'MCU',-30, -6, 40, {push: 1.12}),
   S('cb_2','callback',0.30, P.kadhirSit, 'CU', -12, -6, 35, {push: 1.14, arc: 5}),
   S('cb_3','callback',0.56, P.krishSit,  'CU',  14, -8, 35, {push: 1.18, roll: -3}),
-  S('cb_4','callback',0.82, P.pairSit,   'MCU', 38, -4, 40, {push: 1.08}),
+  S('cb_4','callback',0.82, P.pairSitS,  'MCU', 30, -4, 40, {push: 1.08}),
 ];
 
 const T = (id: string) => { const row = TAKES.find((tk) => tk.name === id); if (!row) throw new Error('missing take ' + id); return row.keys[0].at; };

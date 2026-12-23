@@ -74,7 +74,7 @@ function makeSignTex() {
   g.fillStyle = '#f2f8ff'; g.font = 'bold 62px sans-serif'; g.textAlign = 'center';
   g.fillText('BUS STOP', 256, 104);
   g.font = 'bold 34px sans-serif'; g.fillStyle = '#bfe0ff';
-  g.fillText('நிறுத்தம்  ·  ROUTE 42', 256, 176);
+  g.fillText('ROUTE 42  ·  CITY BUS', 256, 176);
   g.fillStyle = '#ffdf6b'; g.font = 'bold 26px sans-serif';
   g.fillText('WET BENCH — DO NOT SIT', 256, 222);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;

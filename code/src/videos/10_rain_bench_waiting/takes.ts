@@ -83,7 +83,7 @@ export const TAKES: Take[] = [
   S('escalate_1','escalate',0.00, P.stopWide,  'WS', -10,  8, 62, {arc: -8, push: 1.08}),
   S('escalate_2','escalate',0.18, P.sign,      'MCU', 26,  2, 40, {push: 1.12}),
   S('escalate_3','escalate',0.34, P.kadhirBody,'MS', -22, -8, 48, {crane: -6, push: 1.16}),
-  S('escalate_4','escalate',0.52, P.kadhirWalk,'MCU', -12, -8, 40, {push: 1.16, arc: 6}),
+  S('escalate_4','escalate',0.52, P.pair,     'MCU', -6, -6, 40, {push: 1.12, arc: 6}),
   S('escalate_5','escalate',0.72, P.benchLow,  'MCU', -20, 10, 40, {push: 1.24, roll: 4}),
   S('escalate_6','escalate',0.90, P.mark,      'ECU',  10, 24, 35, {push: 1.20}),
 

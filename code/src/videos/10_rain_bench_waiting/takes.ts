@@ -58,7 +58,7 @@ export const TAKES: Take[] = [
   // ---- price: what happens if you sit (macro inserts) ----
   S('price_1','price',0.00, P.mark,      'ECU',  4, 34, 35, {push: 1.22, arc: 5}),
   S('price_2','price',0.36, P.bench,     'ECU', -20, 36, 35, {push: 1.14, roll: -3}),
-  S('price_3','price',0.70, P.krishHead, 'CU',  10, -12, 35, {push: 1.20, arc: 8}),
+  S('price_3','price',0.70, P.benchWide, 'MS',  16, 18, 48, {push: 1.14, arc: 8}),
 
   // ---- world: everyone obeys the rule ----
   S('world_1','world',0.00, P.crowd,     'WS',   6, 14, 62, {arc: 8, push: 1.06}),
@@ -99,14 +99,14 @@ export const TAKES: Take[] = [
 
   // ---- storm: lightning, flicker, three drops ----
   S('storm_1','storm',0.00, P.stopWide, 'WS', -10, 4, 62, {arc: -6, push: 1.08}),
-  S('storm_2','storm',0.30, P.lamp,     'MCU', 12, -10, 40, {push: 1.12, roll: 3}),
+  S('storm_2','storm',0.30, P.benchWide,'MS', -20, 12, 48, {push: 1.10, roll: 3}),
   S('storm_3','storm',0.58, P.mark,     'ECU',  6, 24, 35, {push: 1.22}),
   S('storm_4','storm',0.82, P.bench,    'ECU',-12, 30, 35, {push: 1.18}),
 
   // ---- escape: headlights, sprint, safe aboard ----
   S('escape_1','escape',0.00, P.busApproach,'WS', 6,  3, 62, {push: 1.06, arc: -6}),
   S('escape_2','escape',0.20, P.busRun,   'MS',  22, -6, 48, {push: 1.18, arc: 5}),
-  S('escape_3','escape',0.42, P.runZone2, 'MS',  38, -6, 48, {push: 1.12, arc: 10}),
+  S('escape_3','escape',0.42, P.busRun,   'MS',  52, -6, 48, {push: 1.12, arc: 10}),
   S('escape_4','escape',0.64, P.runEnd2,  'MCU', 30, -2, 40, {push: 1.12, roll: 4}),
   S('escape_5','escape',0.84, P.runEnd2,  'MCU', 30, -2, 40, {push: 1.10}),
 
@@ -125,7 +125,7 @@ export const TAKES: Take[] = [
   S('callback_1','callback',0.00, P.pairBus,     'MCU',  6, 10, 40, {push: 1.12}),
   S('callback_2','callback',0.30, P.kadhirSit,   'CU', -12, -6, 35, {push: 1.16, arc: 5}),
   S('callback_3','callback',0.56, P.krishSit,    'CU',  14, -8, 35, {push: 1.20, roll: -3}),
-  S('callback_4','callback',0.80, P.markR,       'MCU', 10, 32, 40, {push: 1.12}),
+  S('callback_4','callback',0.80, P.pairBus,     'MCU', -6, -6, 40, {push: 1.12}),
 ];
 
 const T = (id: string) => { const row = TAKES.find((tk) => tk.name === id); if (!row) throw new Error('missing take ' + id); return row.keys[0].at; };

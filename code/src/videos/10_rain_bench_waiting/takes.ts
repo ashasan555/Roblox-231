@@ -32,6 +32,7 @@ const P = {
   krishStop:  'pos:-0.08,1.27,8.7,0.30',
   kadhirStop: 'pos:0.28,0.92,8.55,0.26',
   runEnd:     'pos:-1.2,0.95,10.1,0.70',
+  handZone:   'pos:0.30,0.62,8.45,0.34',
   krishSit:   'pos:-0.45,1.12,9.0,0.34',
   kadhirSit:  'pos:0.45,0.85,9.05,0.24',
   pair:       'pos:0.0,1.0,8.95,0.62',
@@ -84,7 +85,7 @@ export const TAKES: Take[] = [
   S('escalate_2','escalate',0.18, P.sign,      'MCU', 26,  2, 40, {push: 1.12}),
   S('escalate_3','escalate',0.34, P.kadhirBody,'MS', -22, -8, 48, {crane: -6, push: 1.16}),
   S('escalate_4','escalate',0.52, P.pair,     'MCU', -6, -6, 40, {push: 1.12, arc: 6}),
-  S('escalate_5','escalate',0.72, P.benchLow,  'MCU', -20, 10, 40, {push: 1.24, roll: 4}),
+  S('escalate_5','escalate',0.72, P.handZone,  'MCU', -10, 8, 40, {push: 1.18, roll: 3}),
   S('escalate_6','escalate',0.90, P.mark,      'ECU',  10, 24, 35, {push: 1.20}),
 
   // ---- stop: grabbed hand, scream ----

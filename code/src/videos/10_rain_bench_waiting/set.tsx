@@ -279,7 +279,7 @@ export const SetBefore: React.FC<P> = ({f, cam, tod}) => {
   const t = f/30;
   const c = cutAt(t);
   const isCallback = c.name === 'callback';
-  const face = c.name==='twist' ? Math.min(1, Math.max(0,(c.u-0.1)/0.5)) : (isCallback ? 1 : (c.name==='empty' ? 0.22 : 0));
+  const face = c.name==='twist' ? Math.min(1, Math.max(0,(c.u-0.1)/0.5)) : (isCallback ? 1 : (c.name==='empty' ? 0.22 : (c.name==='price' ? 0.45 : 0)));
   const busX = c.name==='escape' ? THREE.MathUtils.lerp(7, -3.2, Math.min(1, c.u*1.1)) : (['empty','twist','callback'].includes(c.name) ? -3.2 : 8);
   const flicker = c.name==='storm' ? (Math.sin(t*47)>0.1 ? 1 : 0.05) : (Math.sin(t*9)>0.97 ? 0.2 : 1);
   const faceTex = useMemo(()=>makeFaceMarkTex(), []);

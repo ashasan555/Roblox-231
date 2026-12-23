@@ -53,7 +53,7 @@ export function ROBLOX(f: number): RobloxP[] {
     // Everyone stands clear of the bench, 3/4 toward camera, anxious in the rain.
     P.push(animChar({who:'mom', p:[-1.65,0,8.95], ry:0.24, expr:'worried', face:'brow:worried', t, blink:true}, t, [{at:c.t0, pose:'arms_crossed', ease:'smooth', loop:'breathe_panic'}]));
     P.push(animChar({who:'nina', p:[1.65,0,9.05], ry:-0.24, expr:'worried', face:'wide:worried', t, blink:true}, t, [{at:c.t0, pose:'rest', ease:'smooth', loop:'tremble'}]));
-    P.push(animChar({who:'kid', p:[-0.45,0,8.9], ry:0.16, expr:'worried', face:'sharp:worried', t, blink:true}, t, [{at:c.t0, pose:'slump', ease:'smooth', loop:'breathe_panic'}]));
+    P.push(animChar({who:'kid', p:[-0.45,0,8.9], ry:0.16, expr:'worried', face:'sharp:worried', t, blink:true}, t, [{at:c.t0, pose:'rest', ease:'smooth', loop:'breathe_panic'}]));
     P.push(animChar({who:'leo', p:[0.55,0,9.05], ry:-0.20, expr:'neutral', face:'cute:sad', t, blink:true}, t, [{at:c.t0, pose:'shrug', ease:'quick', loop:'sway'}]));
     return P;
   }
@@ -63,7 +63,7 @@ export function ROBLOX(f: number): RobloxP[] {
     const kface = faceAt(u, [[0.34,'sleepy:sad'],[0.62,'sharp:worried']], 'sleepy:sad');
     const lface = faceAt(u, [[0.48,'cute:happy'],[0.78,'wide:smug']], 'cute:happy');
     P.push(animChar({who:'kid', p:[-0.45,0,8.9], ry:0.18, expr:exprOf(kface), face:kface, t, blink:true}, t, [
-      {at:c.t0, pose:'slump', ease:'smooth', loop:'breathe_panic'},
+      {at:c.t0, pose:'rest', ease:'smooth', loop:'breathe_panic'},
       {at:c.t0+(c.t1-c.t0)*0.62, pose:'arms_crossed', ease:'quick'}]));
     P.push(animChar({who:'leo', p:[0.55,0,9.1], ry:-0.32, expr:exprOf(lface), face:lface, t, blink:true, wave:u<0.55?0.7:0, waveT:t}, t, [
       {at:c.t0, pose:'wave', ease:'quick', loop:'sway'},

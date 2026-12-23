@@ -48,19 +48,19 @@ const P = {
 export const TAKES: Take[] = [
   // ---- hook: establish the place, then the wet bench rule ----
   S('hook_1','hook',0.00, P.shelter,   'WS',  12,  8, 62, {arc: 6, push: 1.07}),
-  S('hook_2','hook',0.28, P.mark,      'ECU', -8, 18, 35, {push: 1.20, arc: -6}),
+  S('hook_2','hook',0.28, P.mark,      'ECU', -8, 34, 35, {push: 1.20, arc: -6}),
   S('hook_3','hook',0.54, P.sign,      'MCU', 22, -4, 40, {push: 1.12, arc: -8}),
   S('hook_4','hook',0.78, P.benchWide, 'MS', -14,  6, 48, {push: 1.18, roll: 3}),
 
   // ---- price: what happens if you sit (macro inserts) ----
-  S('price_1','price',0.00, P.mark,      'ECU',  4, 22, 35, {push: 1.22, arc: 5}),
-  S('price_2','price',0.36, P.bench,     'ECU', -20, 26, 35, {push: 1.14, roll: -3}),
+  S('price_1','price',0.00, P.mark,      'ECU',  4, 34, 35, {push: 1.22, arc: 5}),
+  S('price_2','price',0.36, P.bench,     'ECU', -20, 36, 35, {push: 1.14, roll: -3}),
   S('price_3','price',0.70, P.benchLow,  'MCU', 16, 16, 40, {push: 1.20, arc: 8}),
 
   // ---- world: everyone obeys the rule ----
   S('world_1','world',0.00, P.crowd,     'WS',   6, 14, 62, {arc: 8, push: 1.06}),
   S('world_2','world',0.36, P.kadhirBody,'MS', -18, -4, 48, {crane: -6, push: 1.10}),
-  S('world_3','world',0.70, P.krishHead, 'CU',  14, -4, 35, {push: 1.16, arc: -5}),
+  S('world_3','world',0.70, P.krishHead, 'CU',   6, -10, 35, {push: 1.16, arc: -5}),
 
   // ---- me: introduce Krishnan and Kulla Kadhir ----
   S('me_1','me',0.00, P.krishHead,  'CU',  10, -6, 35, {push: 1.18, settle: [0.08,0.3]}),
@@ -86,26 +86,26 @@ export const TAKES: Take[] = [
   S('escalate_2','escalate',0.18, P.sign,      'MCU', 26,  2, 40, {push: 1.12}),
   S('escalate_3','escalate',0.34, P.kadhirBody,'MS', -22, -8, 48, {crane: -6, push: 1.16}),
   S('escalate_4','escalate',0.52, P.pair,     'MCU', -6, -6, 40, {push: 1.12, arc: 6}),
-  S('escalate_5','escalate',0.72, P.benchWide, 'MS', -24, 16, 48, {push: 1.14, roll: 3}),
+  S('escalate_5','escalate',0.72, P.pair,     'MCU', 22, 2, 40, {push: 1.18, roll: 3}),
   S('escalate_6','escalate',0.90, P.mark,      'ECU',  10, 24, 35, {push: 1.20}),
 
   // ---- stop: grabbed hand, scream ----
   S('stop_1','stop',0.00, P.krishStop, 'CU',  12, -10, 35, {push: 1.22, settle: [0.12,0.18]}),
-  S('stop_2','stop',0.36, P.pair,      'MCU',-18,  -6, 40, {push: 1.22, roll: -5}),
-  S('stop_3','stop',0.72, P.kadhirStop,'CU',  -8,  -8, 35, {push: 1.18, arc: 5}),
+  S('stop_2','stop',0.36, P.pair,      'MCU', 30,  -4, 40, {push: 1.15, roll: -4}),
+  S('stop_3','stop',0.72, P.pair,      'MCU',-38,  -8, 40, {push: 1.14, arc: 5}),
 
   // ---- storm: lightning, flicker, three drops ----
-  S('storm_1','storm',0.00, P.stopWide, 'WS', -14, 14, 62, {arc: -6, push: 1.08}),
-  S('storm_2','storm',0.30, P.lamp,     'CU',  16, 18, 35, {push: 1.12, roll: 3}),
+  S('storm_1','storm',0.00, P.stopWide, 'WS', -10, 4, 62, {arc: -6, push: 1.08}),
+  S('storm_2','storm',0.30, P.lamp,     'CU',  10, -14, 35, {push: 1.12, roll: 3}),
   S('storm_3','storm',0.58, P.mark,     'ECU',  6, 24, 35, {push: 1.22}),
   S('storm_4','storm',0.82, P.bench,    'ECU',-12, 30, 35, {push: 1.18}),
 
   // ---- escape: headlights, sprint, safe aboard ----
   S('escape_1','escape',0.00, P.busApproach,'WS', 6,  3, 62, {push: 1.06, arc: -6}),
   S('escape_2','escape',0.20, P.busRun,   'MS',  22, -6, 48, {push: 1.18, arc: 5}),
-  S('escape_3','escape',0.42, P.busRun,   'MS',  22, -6, 48, {push: 1.12, arc: 10}),
-  S('escape_4','escape',0.64, P.runEnd,   'MCU', 10, -4, 40, {push: 1.12, roll: 4}),
-  S('escape_5','escape',0.84, P.runEnd,   'MCU', 10, -4, 40, {push: 1.10}),
+  S('escape_3','escape',0.42, P.busRun,   'MS',  52, -6, 48, {push: 1.12, arc: 10}),
+  S('escape_4','escape',0.64, P.runEnd,   'MCU', 62, -2, 40, {push: 1.12, roll: 4}),
+  S('escape_5','escape',0.84, P.runEnd,   'MCU', 62, -2, 40, {push: 1.10}),
 
   // ---- empty: look back through the bus window ----
   S('empty_1','empty',0.00, P.krishHead, 'CU',  14, -6, 35, {push: 1.14}),
@@ -122,7 +122,7 @@ export const TAKES: Take[] = [
   S('callback_1','callback',0.00, P.pairBus,     'MCU',  6, 10, 40, {push: 1.12}),
   S('callback_2','callback',0.30, P.kadhirSit,   'CU', -12, -6, 35, {push: 1.16, arc: 5}),
   S('callback_3','callback',0.56, P.krishSit,    'CU',  14, -8, 35, {push: 1.20, roll: -3}),
-  S('callback_4','callback',0.80, P.mark,        'ECU',  4, 24, 35, {push: 1.24}),
+  S('callback_4','callback',0.80, P.benchWide,   'MCU', 12, 14, 40, {push: 1.12}),
 ];
 
 const T = (id: string) => { const row = TAKES.find((tk) => tk.name === id); if (!row) throw new Error('missing take ' + id); return row.keys[0].at; };

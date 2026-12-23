@@ -38,7 +38,7 @@ on:
 jobs:
   prepare:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     outputs:
       video: ${{ steps.pick.outputs.video }}
       size: ${{ steps.pick.outputs.size }}

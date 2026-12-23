@@ -252,17 +252,19 @@ export const SetBefore: React.FC<P> = ({f, cam, tod}) => {
   </>;
 };
 
-/** Characters speak only on their own quoted words, driven by the real voice loudness (MOUTH). */
+/** Characters speak only on their own quoted words, driven by the real voice loudness (MOUTH).
+ *  Windows are beat fractions (u) so they follow any voice's per-beat durations. */
 const talkAt = (who: string, t: number) => {
   const m = MOUTH[Math.round(t*30)] ?? 0;
   if (m <= 0.02) return 0;
-  const win = (a: number, b: number) => t >= a && t <= b ? m : 0;
+  const cc = cutAt(t);
+  const win = (name: string, a: number, b: number) => cc.name === name && cc.u >= a && cc.u <= b ? m : 0;
   if (who === 'kid') return Math.max(
-    win(R.me, R.me+1.4), win(R.refuse, R.refuse+2.6), win(R.stop, R.stop+4.2),
-    win(R.escape+2.5, R.escape+6.0), win(R.callback, R.callback+1.0));
+    win('me', 0, 0.35), win('refuse', 0.4, 1), win('stop', 0.35, 1),
+    win('escape', 0.25, 0.65), win('callback', 0, 0.35));
   if (who === 'leo') return Math.max(
-    win(R.trigger+6.0, R.trigger+11.0), win(R.escalate+5.0, R.escalate+8.5),
-    win(R.me+3.5, R.me+6.0));
+    win('trigger', 0.6, 1), win('escalate', 0.45, 0.8),
+    win('me', 0.5, 0.95));
   return 0;
 };
 

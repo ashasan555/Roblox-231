@@ -21,15 +21,17 @@ const P = {
   benchLow:   'pos:0.0,0.55,8.28,0.30',
   shelter:    'pos:0.0,1.15,8.5,1.5',
   stopWide:   'pos:0.0,1.0,8.8,1.5',
-  sign:       'pos:2.0,2.2,9.1,0.22',
+  sign:       'pos:2.0,2.2,9.1,0.36',
   lamp:       'pos:0.0,2.05,8.05,0.22',
   hand:       'pos:0.28,0.62,8.38,0.13',
-  krishHead:  'pos:-0.45,1.32,8.9,0.19',
-  krishBody:  'pos:-0.45,0.85,8.9,0.45',
-  kadhirHead: 'pos:0.45,0.95,9.0,0.18',
-  kadhirBody: 'pos:0.45,0.65,9.0,0.40',
+  krishHead:  'pos:-0.45,1.27,8.9,0.28',
+  krishBody:  'pos:-0.45,0.85,8.9,0.55',
+  kadhirHead: 'pos:0.45,0.92,9.0,0.24',
+  kadhirBody: 'pos:0.45,0.65,9.0,0.50',
+  krishSit:   'pos:-0.45,1.12,9.0,0.28',
+  kadhirSit:  'pos:0.45,0.85,9.05,0.24',
   pair:       'pos:0.0,1.0,8.95,0.62',
-  pairBus:    'pos:0.0,0.95,9.0,0.62',
+  pairBus:    'pos:0.0,0.90,9.0,0.70',
   crowd:      'pos:0.0,0.9,9.0,1.45',
   feet:       'pos:0.2,0.3,9.0,0.22',
   bus:        'pos:0.0,1.1,12.2,1.55',
@@ -41,13 +43,13 @@ export const TAKES: Take[] = [
   // ---- hook: establish the place, then the wet bench rule ----
   S('hook_1','hook',0.00, P.shelter,   'WS',  12,  8, 62, {arc: 6, push: 1.07}),
   S('hook_2','hook',0.28, P.mark,      'ECU', -8, 18, 35, {push: 1.20, arc: -6}),
-  S('hook_3','hook',0.54, P.sign,      'CU',  22, -4, 35, {push: 1.12, arc: -8}),
+  S('hook_3','hook',0.54, P.sign,      'MCU', 22, -4, 40, {push: 1.12, arc: -8}),
   S('hook_4','hook',0.78, P.benchWide, 'MS', -14,  6, 48, {push: 1.18, roll: 3}),
 
   // ---- price: what happens if you sit (macro inserts) ----
   S('price_1','price',0.00, P.mark,      'ECU',  4, 22, 35, {push: 1.22, arc: 5}),
   S('price_2','price',0.36, P.bench,     'ECU', -20, 26, 35, {push: 1.14, roll: -3}),
-  S('price_3','price',0.70, P.benchLow,  'MCU', 16, -8, 40, {push: 1.20, arc: 8}),
+  S('price_3','price',0.70, P.benchLow,  'MCU', 16, 16, 40, {push: 1.20, arc: 8}),
 
   // ---- world: everyone obeys the rule ----
   S('world_1','world',0.00, P.crowd,     'WS',   6,  6, 62, {arc: 8, push: 1.06}),
@@ -66,7 +68,7 @@ export const TAKES: Take[] = [
   S('trigger_2','trigger',0.22, P.krishBody,  'MS',  20, -4, 48, {pan: true, push: 1.06}),
   S('trigger_3','trigger',0.44, P.kadhirBody, 'MS', -20, -6, 48, {arc: 12, push: 1.16}),
   S('trigger_4','trigger',0.68, P.kadhirHead, 'CU', -10, -6, 35, {push: 1.20, arc: -5}),
-  S('trigger_5','trigger',0.86, P.bench,      'ECU', 8, 18, 35, {push: 1.16}),
+  S('trigger_5','trigger',0.86, P.bench,      'ECU', 8, 34, 35, {push: 1.16}),
 
   // ---- refuse: sharp pull-back ----
   S('refuse_1','refuse',0.00, P.krishHead,  'CU',  14, -8, 35, {push: 1.22, settle: [0.10,0.2]}),
@@ -75,15 +77,15 @@ export const TAKES: Take[] = [
 
   // ---- escalate: rain + late bus + hand almost touches ----
   S('escalate_1','escalate',0.00, P.stopWide,  'WS', -10,  8, 62, {arc: -8, push: 1.08}),
-  S('escalate_2','escalate',0.18, P.sign,      'CU',  26,  2, 35, {push: 1.12}),
+  S('escalate_2','escalate',0.18, P.sign,      'MCU', 26,  2, 40, {push: 1.12}),
   S('escalate_3','escalate',0.34, P.kadhirBody,'MS', -22, -8, 48, {crane: -6, push: 1.16}),
   S('escalate_4','escalate',0.52, P.kadhirHead,'CU', -12, -8, 35, {push: 1.20, arc: 6}),
-  S('escalate_5','escalate',0.72, P.hand,      'ECU', -18, 16, 35, {push: 1.28, roll: 4}),
+  S('escalate_5','escalate',0.72, P.benchLow,  'MCU', -20, 10, 40, {push: 1.24, roll: 4}),
   S('escalate_6','escalate',0.90, P.mark,      'ECU',  10, 24, 35, {push: 1.20}),
 
   // ---- stop: grabbed hand, scream ----
   S('stop_1','stop',0.00, P.krishHead, 'CU',  12, -10, 35, {push: 1.26, settle: [0.12,0.18]}),
-  S('stop_2','stop',0.36, P.benchLow,  'MCU',-26,  -6, 40, {push: 1.22, roll: -5}),
+  S('stop_2','stop',0.36, P.pair,      'MCU',-18,  -6, 40, {push: 1.22, roll: -5}),
   S('stop_3','stop',0.72, P.kadhirHead,'CU',  -8,  -8, 35, {push: 1.22, arc: 5}),
 
   // ---- storm: lightning, flicker, three drops ----
@@ -94,7 +96,7 @@ export const TAKES: Take[] = [
 
   // ---- escape: headlights, sprint, safe aboard ----
   S('escape_1','escape',0.00, P.bus,      'WS',   8,  4, 62, {push: 1.10, arc: -6}),
-  S('escape_2','escape',0.20, P.krishHead,'CU',  16, -8, 35, {push: 1.22, arc: 5}),
+  S('escape_2','escape',0.20, P.busRun,   'MS',  22, -6, 48, {push: 1.18, arc: 5}),
   S('escape_3','escape',0.42, P.busRun,   'MS',  22, -6, 48, {push: 1.12, arc: 10}),
   S('escape_4','escape',0.64, P.busDoor,  'WS', -12,  4, 62, {push: 1.14, roll: 4}),
   S('escape_5','escape',0.84, P.pairBus,  'MCU', 18, -4, 40, {push: 1.12}),
@@ -112,8 +114,8 @@ export const TAKES: Take[] = [
 
   // ---- callback: Kadhir alive on the seat, the bench still keeps his face ----
   S('callback_1','callback',0.00, P.pairBus,     'MCU',  6, -4, 40, {push: 1.12}),
-  S('callback_2','callback',0.30, P.kadhirHead,  'CU', -12, -6, 35, {push: 1.16, arc: 5}),
-  S('callback_3','callback',0.56, P.krishHead,   'CU',  14, -8, 35, {push: 1.20, roll: -3}),
+  S('callback_2','callback',0.30, P.kadhirSit,   'CU', -12, -6, 35, {push: 1.16, arc: 5}),
+  S('callback_3','callback',0.56, P.krishSit,    'CU',  14, -8, 35, {push: 1.20, roll: -3}),
   S('callback_4','callback',0.80, P.mark,        'ECU',  4, 24, 35, {push: 1.24}),
 ];
 

@@ -16,6 +16,7 @@ import {ROBLOX, type Stage} from './stage';
 import {TAKES} from './takes';
 import {SHOT_REAL as R} from './timeline';
 import {cutAt} from './cuts';
+import {setupAt} from '../../engine/camera/camera';
 
 export {AUDIO};
 export const useSetData = () => useMats();
@@ -30,7 +31,7 @@ const FaceKey: React.FC<{n: string; cam: THREE.Vector3; i?: number; side?: numbe
   const d = new THREE.Vector3(cam.x - s.x, 0, cam.z - s.z);
   if (d.lengthSq() < 1e-6) d.set(0, 0, 1);
   d.normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), side * 0.75);
-  return <pointLight position={[s.x + d.x * 1.15, s.y + 0.55, s.z + d.z * 1.15]} intensity={i} distance={3.8} decay={1.7} color={c} />;
+  return <pointLight position={[s.x + d.x * 1.15, s.y + 0.55, s.z + d.z * 1.15]} intensity={i} distance={5.0} decay={1.6} color={c} />;
 };
 
 /** Wet face imprint: Kulla Kadhir's actual pro-face-pack eyes + mouth, dissolved into rainwater on the bench. */
@@ -244,10 +245,10 @@ export const SetBefore: React.FC<P> = ({f, cam, tod}) => {
     <mesh rotation={[-Math.PI/2,0,0]} position={[0.2,0.015,9.1]}><circleGeometry args={[0.8,24]} /><meshStandardMaterial color="#4a6a84" roughness={0.08} metalness={0.25} transparent opacity={0.48} /></mesh>
     <mesh rotation={[-Math.PI/2,0,0]} position={[-1.2,0.015,9.6]}><circleGeometry args={[0.55,24]} /><meshStandardMaterial color="#4a6a84" roughness={0.08} metalness={0.25} transparent opacity={0.38} /></mesh>
     {/* shelter light + thunder flicker */}
-    <pointLight position={[0,2.0,8.0]} intensity={c.name==='storm' || c.name==='twist' ? 0.7 : 2.2} distance={7} color="#b9d8ff" />
-    <spotLight position={[0,2.4,8.2]} angle={0.9} penumbra={0.8} intensity={c.name==='storm'||c.name==='twist' ? 0.8 : 2.5} distance={8} color="#cfe6ff" />
+    <pointLight position={[0,2.0,8.0]} intensity={c.name==='storm' || c.name==='twist' ? 0.9 : 2.8} distance={7} color="#b9d8ff" />
+    <spotLight position={[0,2.4,8.2]} angle={0.9} penumbra={0.8} intensity={c.name==='storm'||c.name==='twist' ? 1.0 : 3.0} distance={8} color="#cfe6ff" />
     {c.name==='storm' && <pointLight position={[0,3.5,9]} intensity={2.5 + Math.sin(t*40)*1.5} distance={12} color="#d6ecff" />}
-    <FaceKey n={c.name} cam={cam} i={2.0} side={1} c="#d7e8ff" />
+    <FaceKey n={setupAt(t).shot} cam={cam} i={3.4} side={1} c="#d7e8ff" />
   </>;
 };
 

@@ -1,13 +1,13 @@
-[hook] Intha oorula, mazha peiyum pothu, bus stop bench-la ukkara koodaadhu.
-[price] Ukkandhaa, un face andha wet bench-la stick aagidum.
-[world] Ellarukkum rule theriyum. Mazhai-la nenanjaalum, yaarum bench-a thoda maattaanga.
-[me] Me? Naan Krishnan. Tuition mudinju semma tired. En kooda Kulla Kadhir. Avanukku wait panna porumai-eh illa.
-[trigger] Kaal valikkudhu. Aana Krishnan bench pakkam kooda paakala. Kadhir sonnaan, "Dei... one second dhaan da, ukkaralaam."
-[refuse] Krishnan udane izhuthaan. "Venam da. Ukkaraadha."
-[escalate] Mazhai strong aagudhu. Bus late. Kadhir marupadiyum bench kita ponen. "Just one second da!" Avan kai bench mela... almost touch.
-[stop] Krishnan avan kaiya pudichi izhuthaan. "ILLA! BENCH-A TOUCH PANNADHA!"
+[hook] Intha oorula, mazhai peiyum pothu... bus stop bench-la ukkaraave koodaadhu.
+[price] Ukkaandhaa... un face andha wet bench-la stick aayidum.
+[world] Ellarukkum rule theriyum. Mazhai-la nenanjaalum... bench-a yaarum thoda maattaanga.
+[me] Me? Naan Krishnan. Tuition mudinju semma tired. En kooda Kulla Kadhir... wait panna porumaiye illa.
+[trigger] Kaal valikkudhu... Aana Krishnan bench pakkam kooda paakala. Kadhir sonnaan, "Dei... one second dhaan da, ukkaralaam."
+[refuse] Krishnan udane avanai izhuthaan. "Venam da. Ukkaraadha!"
+[escalate] Mazhai strong aagudhu. Bus late. Kadhir marupadiyum bench kita ponen. "Just one second da!" Avan kai... bench mela... almost touch.
+[stop] Krishnan avan kaiya pudichi izhuthaan. "ILLA...! BENCH-A TOUCH PANNADHA!"
 [storm] Thunder. Street light flicker. Bench mela water drop... drop... drop.
-[escape] Bus headlight. Last second. Krishnan kathinaan: "VAA! ODI VAA!" Rendu perum bus-la yeritaanga. Kadhir safe. Krishnan safe.
-[empty] Krishnan window vazhiya thirumbi paathaan. Empty bus stop. Empty wet bench.
+[escape] Bus headlight. Last second. Krishnan kathinaan: "VAA! ODI VAA!" Rendu perum bus-la yeritaanga. Kadhir safe! Krishnan safe!
+[empty] Krishnan window vazhiya thirumbi paathaan. Empty bus stop... Empty wet bench.
 [twist] Aana bench mela... oru wet face mark. Kulla Kadhir oda mugam. Mazhai thanni-la clear-aa stick aagi irundhuchu.
-[callback] Kadhir ippo Krishnan pakkathula, bus seat-la dhaan irukaan. Bench-a avan ukkave illa. Aana bench-ku adhu theriyala.
+[callback] Kadhir ippo Krishnan pakkathula... bus seat-la dhaan irukaan. Bench-la avan ukkave illa. Aana bench-ku... adhu theriyala.

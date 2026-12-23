@@ -322,7 +322,7 @@ export const SetBefore: React.FC<P> = ({f, cam, tod}) => {
   const interior = ['inside','twist','callback'].includes(c.name);
   // Face mark stays hidden until the twist: hook 0, price faint 0.18, twist ramps to full glow.
   const face = c.name==='twist' ? Math.min(1, Math.max(0,(c.u-0.12)/0.45)) : (c.name==='callback' ? 0.9 : (c.name==='inside' ? 0.55 : (c.name==='price' ? 0.18 : 0)));
-  const busX = c.name==='bus_arrive' ? THREE.MathUtils.lerp(6, 0.5, Math.min(1, c.u*1.15)) : (interior ? 0.5 : 8);
+  const busX = c.name==='bus_arrive' ? THREE.MathUtils.lerp(6, -3.2, Math.min(1, c.u*1.15)) : (interior ? -3.2 : 8);
   const du = Math.min(1, Math.max(0, (c.u-0.55)/0.25));
   const door = c.name==='bus_arrive' ? du*du*(3-2*du) : 0;
   const dim = c.name==='callback' ? 1-0.55*c.u : 1;

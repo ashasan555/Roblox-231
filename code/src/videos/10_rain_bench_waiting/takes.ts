@@ -42,6 +42,7 @@ const P = {
   bus:        'pos:0.0,1.1,12.2,1.55',
   busRun:     'pos:-1.0,0.9,9.8,0.75',
   busDoor:    'pos:-1.8,1.05,11.6,0.95',
+  busApproach:'pos:3.0,0.9,11.4,1.7',
 };
 
 export const TAKES: Take[] = [
@@ -100,7 +101,7 @@ export const TAKES: Take[] = [
   S('storm_4','storm',0.82, P.bench,    'ECU',-12, 30, 35, {push: 1.18}),
 
   // ---- escape: headlights, sprint, safe aboard ----
-  S('escape_1','escape',0.00, P.bus,      'WS',   8,  4, 62, {push: 1.10, arc: -6}),
+  S('escape_1','escape',0.00, P.busApproach,'WS', 6,  3, 62, {push: 1.06, arc: -6}),
   S('escape_2','escape',0.20, P.busRun,   'MS',  22, -6, 48, {push: 1.18, arc: 5}),
   S('escape_3','escape',0.42, P.busRun,   'MS',  22, -6, 48, {push: 1.12, arc: 10}),
   S('escape_4','escape',0.64, P.busDoor,  'WS', -12,  4, 62, {push: 1.14, roll: 4}),

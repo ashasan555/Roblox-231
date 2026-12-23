@@ -186,26 +186,79 @@ const Bench: React.FC<{face?:number; glow?:number; tex: THREE.CanvasTexture | nu
   </group>
 );
 
-const Bus: React.FC<{x:number; lights?:number}> = ({x, lights=1}) => (
-  <group position={[x,0,12.2]} rotation={[0,Math.PI/2,0]}>
-    <mesh position={[0,1.1,0]} castShadow><boxGeometry args={[4.8,2.0,1.8]} /><meshStandardMaterial color="#2b6f47" roughness={0.42} metalness={0.15} /></mesh>
-    <mesh position={[0,1.95,0]}><boxGeometry args={[4.85,0.18,1.85]} /><meshStandardMaterial color="#1f5235" roughness={0.5} /></mesh>
-    <mesh position={[0,1.32,0.92]}><boxGeometry args={[4.2,0.82,0.02]} /><meshStandardMaterial color="#b9ddff" emissive="#8fc7ff" emissiveIntensity={0.18} transparent opacity={0.65} /></mesh>
-    {/* window mullions + wipers */}
-    {[-1.4,-0.45,0.5,1.45].map((wx,i)=>(<mesh key={i} position={[wx,1.32,0.94]}><boxGeometry args={[0.05,0.84,0.04]} /><meshStandardMaterial color="#1c2a22" /></mesh>))}
-    <mesh position={[1.35,1.18,0.95]} rotation={[0,0,0.45]}><boxGeometry args={[0.55,0.03,0.03]} /><meshStandardMaterial color="#1b2320" /></mesh>
-    {/* folding door */}
-    <mesh position={[1.85,0.85,0.92]}><boxGeometry args={[0.72,1.5,0.03]} /><meshStandardMaterial color="#cfe8ff" transparent opacity={0.32} roughness={0.1} /></mesh>
-    {/* headlights + bonnet */}
-    <mesh position={[2.42,0.62,0]}><boxGeometry args={[0.12,0.75,1.65]} /><meshStandardMaterial color="#245c3b" roughness={0.45} /></mesh>
-    {[-0.65,0.65].map((z,i)=>(<mesh key={i} position={[2.49,0.65,z]}><circleGeometry args={[0.17,16]} /><meshBasicMaterial color="#fff7bc" transparent opacity={0.95*lights} /></mesh>))}
-    {/* wheels */}
-    {[-1.5,1.5].map((wx,i)=>[-0.9,0.9].map((wz,j)=>(<mesh key={`${i}${j}`} position={[wx,0.34,wz]} rotation={[0,0,Math.PI/2]}>
-      <cylinderGeometry args={[0.34,0.34,0.18,14]} /><meshStandardMaterial color="#1a1f22" roughness={0.8} />
-    </mesh>)))}
-    {lights>0.1 && <spotLight position={[2.7,0.8,0]} angle={0.55} penumbra={0.8} intensity={7*lights} distance={12} color="#fff2c8" />}
+/** Self-generated radial glow sprite texture (headlight halos). */
+function makeGlowTex() {
+  if (typeof document === 'undefined') return null;
+  const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+  const g = c.getContext('2d')!;
+  const gr = g.createRadialGradient(64, 64, 2, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(255,244,190,1)'); gr.addColorStop(0.35, 'rgba(255,230,160,0.55)'); gr.addColorStop(1, 'rgba(255,220,140,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+/** Self-generated destination board texture. */
+function makeDestTex() {
+  if (typeof document === 'undefined') return null;
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#14100a'; g.fillRect(0, 0, 256, 64);
+  g.fillStyle = '#ffb63d'; g.font = 'bold 40px sans-serif'; g.textAlign = 'center';
+  g.fillText('42  CITY', 128, 45);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+/** Self-generated city bus, length along world X, FRONT at -X (direction of travel), door on the shelter (-Z) side.
+ *  Headlights: emissive discs + additive glow sprites + volumetric cones + two aimed SpotLights. */
+const Bus: React.FC<{x:number; lights?:number}> = ({x, lights=1}) => {
+  const glowTex = useMemo(()=>makeGlowTex(), []);
+  const destTex = useMemo(()=>makeDestTex(), []);
+  const spotTarget = useMemo(()=>{ const o = new THREE.Object3D(); o.position.set(-9, 0.1, 0); return o; }, []);
+  return (
+  <group position={[x,0,12.2]}>
+    {/* body, roof, skirt, cream stripe */}
+    <mesh position={[0,1.1,0]} castShadow><boxGeometry args={[4.8,1.9,1.8]} /><meshStandardMaterial color="#2b6f47" roughness={0.42} metalness={0.15} /></mesh>
+    <mesh position={[0,2.08,0]}><boxGeometry args={[4.84,0.16,1.84]} /><meshStandardMaterial color="#1f5235" roughness={0.5} /></mesh>
+    <mesh position={[0,0.32,0]}><boxGeometry args={[4.82,0.4,1.82]} /><meshStandardMaterial color="#22382c" roughness={0.6} /></mesh>
+    {[-0.92,0.92].map((z,i)=>(<mesh key={i} position={[0,0.98,z]}><boxGeometry args={[4.82,0.16,0.03]} /><meshStandardMaterial color="#e8e3c8" roughness={0.5} /></mesh>))}
+    {/* windshield (front, -X) + wipers + destination board */}
+    <mesh position={[-2.41,1.45,0]}><boxGeometry args={[0.04,0.85,1.5]} /><meshStandardMaterial color="#9fc8e8" emissive="#7fb2d8" emissiveIntensity={0.25} transparent opacity={0.7} roughness={0.1} /></mesh>
+    {[-0.38,0.38].map((z,i)=>(<mesh key={i} position={[-2.45,1.3,z]} rotation={[i===0?0.5:-0.5,0,0]}><boxGeometry args={[0.02,0.6,0.045]} /><meshStandardMaterial color="#1b2320" /></mesh>))}
+    <mesh position={[-2.43,2.02,0]} rotation={[0,-Math.PI/2,0]}><planeGeometry args={[1.15,0.3]} /><meshBasicMaterial map={destTex ?? undefined} color={destTex? '#ffffff':'#ffb63d'} /></mesh>
+    {/* warm-lit side windows + mullions (both sides) */}
+    {[-0.92,0.92].map((z,i)=>(<group key={i}>
+      <mesh position={[0.25,1.48,z]}><boxGeometry args={[3.4,0.68,0.03]} /><meshStandardMaterial color="#ffd9a0" emissive="#ffbf78" emissiveIntensity={0.5} transparent opacity={0.55} roughness={0.15} /></mesh>
+      {[-1.2,-0.25,0.7,1.65].map((wx,j)=>(<mesh key={j} position={[wx,1.48,z*1.02]}><boxGeometry args={[0.06,0.7,0.04]} /><meshStandardMaterial color="#1c2a22" /></mesh>))}
+    </group>))}
+    {/* folding door (shelter side, near front) + step */}
+    <mesh position={[-1.7,0.95,-0.92]}><boxGeometry args={[0.9,1.6,0.05]} /><meshStandardMaterial color="#1c2a22" roughness={0.5} /></mesh>
+    <mesh position={[-1.7,1.15,-0.95]}><boxGeometry args={[0.72,1.1,0.03]} /><meshStandardMaterial color="#b9ddff" emissive="#8fc7ff" emissiveIntensity={0.3} transparent opacity={0.45} roughness={0.1} /></mesh>
+    <mesh position={[-1.7,0.18,-1.02]}><boxGeometry args={[0.9,0.12,0.3]} /><meshStandardMaterial color="#39434d" roughness={0.6} /></mesh>
+    {/* mirrors + bumpers */}
+    {[-0.98,0.98].map((z,i)=>(<mesh key={i} position={[-2.5,1.62,z]}><boxGeometry args={[0.05,0.24,0.16]} /><meshStandardMaterial color="#15181a" roughness={0.4} /></mesh>))}
+    <mesh position={[-2.46,0.42,0]}><boxGeometry args={[0.14,0.28,1.7]} /><meshStandardMaterial color="#23282c" roughness={0.55} /></mesh>
+    <mesh position={[2.46,0.42,0]}><boxGeometry args={[0.14,0.28,1.7]} /><meshStandardMaterial color="#23282c" roughness={0.55} /></mesh>
+    {/* headlights: disc + rim + glow sprite + light cone, per lamp */}
+    {[-0.56,0.56].map((z,i)=>(<group key={i}>
+      <mesh position={[-2.44,0.78,z]} rotation={[0,-Math.PI/2,0]}><circleGeometry args={[0.155,20]} /><meshBasicMaterial color="#fff3b0" transparent opacity={Math.max(0.12, lights)} /></mesh>
+      <mesh position={[-2.44,0.78,z]} rotation={[0,-Math.PI/2,0]}><torusGeometry args={[0.17,0.025,8,20]} /><meshStandardMaterial color="#2c3438" metalness={0.6} roughness={0.35} /></mesh>
+      <mesh position={[-2.62,0.78,z]} rotation={[0,-Math.PI/2,0]}><planeGeometry args={[1.0,1.0]} /><meshBasicMaterial map={glowTex ?? undefined} color="#ffe9a8" transparent opacity={0.75*lights} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
+      <mesh position={[-4.18,0.56,z]} rotation={[0,0,-Math.PI/2+0.13]}><coneGeometry args={[0.62,3.4,20,1,true]} /><meshBasicMaterial color="#ffedb5" transparent opacity={0.10*lights} blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} /></mesh>
+    </group>))}
+    {/* tail lights */}
+    {[-0.6,0.6].map((z,i)=>(<mesh key={i} position={[2.42,0.8,z]}><boxGeometry args={[0.04,0.18,0.3]} /><meshBasicMaterial color="#ff4a3d" transparent opacity={0.85} /></mesh>))}
+    {/* wheels + hubs */}
+    {[-1.55,1.55].map((wx,i)=>[-0.85,0.85].map((wz,j)=>(<group key={`${i}${j}`} position={[wx,0.34,wz]}>
+      <mesh rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[0.34,0.34,0.2,16]} /><meshStandardMaterial color="#1a1f22" roughness={0.8} /></mesh>
+      <mesh rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[0.15,0.15,0.22,12]} /><meshStandardMaterial color="#8b959c" metalness={0.6} roughness={0.4} /></mesh>
+    </group>)))}
+    {/* aimed headlight beams */}
+    {lights > 0.05 && <>
+      <primitive object={spotTarget} />
+      {[-0.56,0.56].map((z,i)=>(<spotLight key={i} position={[-2.5,0.8,z]} target={spotTarget} angle={0.48} penumbra={0.9} intensity={30*lights} distance={20} decay={1.3} color="#ffedb5" />))}
+    </>}
   </group>
-);
+  );
+};
 
 /** Self-authored bus-seat vignette for the callback beat (Krishnan + Kadhir safely inside). */
 const BusInterior: React.FC = () => (

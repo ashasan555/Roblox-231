@@ -37,7 +37,7 @@ const P = {
   kadhirSit:  'pos:0.45,0.85,9.05,0.24',
   pair:       'pos:0.0,1.0,8.95,0.62',
   pairBus:    'pos:0.0,0.90,9.0,0.70',
-  crowd:      'pos:0.0,0.9,9.0,1.45',
+  crowd:      'pos:0.0,0.9,9.0,1.15',
   feet:       'pos:0.2,0.3,9.0,0.22',
   bus:        'pos:0.0,1.1,12.2,1.55',
   busRun:     'pos:-1.0,0.9,9.8,0.75',
@@ -59,7 +59,7 @@ export const TAKES: Take[] = [
 
   // ---- world: everyone obeys the rule ----
   S('world_1','world',0.00, P.crowd,     'WS',   6, 14, 62, {arc: 8, push: 1.06}),
-  S('world_2','world',0.36, P.kadhirBody,'MS', -18, -4, 48, {crane: -6, push: 1.10}),
+  S('world_2','world',0.36, P.kadhirBody,'MS', -34, -4, 48, {crane: -6, push: 1.10}),
   S('world_3','world',0.70, P.krishHead, 'CU',   6, -10, 35, {push: 1.16, arc: -5}),
 
   // ---- me: introduce Krishnan and Kulla Kadhir ----
@@ -74,7 +74,7 @@ export const TAKES: Take[] = [
   S('trigger_2','trigger',0.22, P.krishBody,  'MS',  20, 12, 48, {pan: true, push: 1.06}),
   S('trigger_3','trigger',0.44, P.kadhirBody, 'MS', -20, -6, 48, {arc: 12, push: 1.16}),
   S('trigger_4','trigger',0.68, P.kadhirHead, 'CU', -10, -6, 35, {push: 1.20, arc: -5}),
-  S('trigger_5','trigger',0.86, P.bench,      'ECU', 8, 34, 35, {push: 1.16}),
+  S('trigger_5','trigger',0.86, P.benchWide,  'MCU', 8, 20, 40, {push: 1.12}),
 
   // ---- refuse: sharp pull-back ----
   S('refuse_1','refuse',0.00, P.krishHead,  'CU',  14, -8, 35, {push: 1.22, settle: [0.10,0.2]}),
@@ -87,7 +87,7 @@ export const TAKES: Take[] = [
   S('escalate_3','escalate',0.34, P.kadhirBody,'MS', -22, -8, 48, {crane: -6, push: 1.16}),
   S('escalate_4','escalate',0.52, P.pair,     'MCU', -6, -6, 40, {push: 1.12, arc: 6}),
   S('escalate_5','escalate',0.72, P.pair,     'MCU', 22, 2, 40, {push: 1.18, roll: 3}),
-  S('escalate_6','escalate',0.90, P.mark,      'ECU',  10, 24, 35, {push: 1.20}),
+  S('escalate_6','escalate',0.90, P.benchWide, 'MS', -18, 20, 48, {push: 1.10}),
 
   // ---- stop: grabbed hand, scream ----
   S('stop_1','stop',0.00, P.krishStop, 'CU',  12, -10, 35, {push: 1.22, settle: [0.12,0.18]}),
@@ -108,7 +108,7 @@ export const TAKES: Take[] = [
   S('escape_5','escape',0.84, P.runEnd,   'MCU', 62, -2, 40, {push: 1.10}),
 
   // ---- empty: look back through the bus window ----
-  S('empty_1','empty',0.00, P.krishHead, 'CU',  14, -6, 35, {push: 1.14}),
+  S('empty_1','empty',0.00, P.benchWide, 'MS',  14, 6, 48, {push: 1.08}),
   S('empty_2','empty',0.36, P.stopWide,  'WS',   4,  8, 62, {push: 0.86, arc: -6}),
   S('empty_3','empty',0.70, P.benchWide, 'MS', -12, 12, 48, {push: 1.10}),
 

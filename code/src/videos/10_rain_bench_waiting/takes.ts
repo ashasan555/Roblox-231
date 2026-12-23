@@ -64,7 +64,7 @@ export const TAKES: Take[] = [
 
   // ---- me: introduce Krishnan and Kulla Kadhir ----
   S('me_1','me',0.00, P.krishHead,  'CU',  10, -6, 35, {push: 1.18, settle: [0.08,0.3]}),
-  S('me_2','me',0.24, P.krishBody,  'FS',  18, 14, 62, {arc: 10, push: 1.06}),
+  S('me_2','me',0.24, P.krishBody,  'FS',  18, -6, 62, {arc: 10, push: 1.06}),
   S('me_3','me',0.48, P.kadhirHead, 'CU', -12, -6, 35, {push: 1.14, arc: 6}),
   S('me_4','me',0.72, P.pair,       'MCU',  4, -4, 40, {push: 1.12, arc: -8}),
   S('me_5','me',0.88, P.kadhirBody, 'CU', -16,  4, 35, {push: 1.10}),
@@ -86,7 +86,7 @@ export const TAKES: Take[] = [
   S('escalate_2','escalate',0.18, P.sign,      'MCU', 26,  2, 40, {push: 1.12}),
   S('escalate_3','escalate',0.34, P.kadhirBody,'MS', -22, -8, 48, {crane: -6, push: 1.16}),
   S('escalate_4','escalate',0.52, P.pair,     'MCU', -6, -6, 40, {push: 1.12, arc: 6}),
-  S('escalate_5','escalate',0.72, P.handZone,  'MCU', -10, 8, 40, {push: 1.18, roll: 3}),
+  S('escalate_5','escalate',0.72, P.benchWide, 'MS', -24, 16, 48, {push: 1.14, roll: 3}),
   S('escalate_6','escalate',0.90, P.mark,      'ECU',  10, 24, 35, {push: 1.20}),
 
   // ---- stop: grabbed hand, scream ----
@@ -104,7 +104,7 @@ export const TAKES: Take[] = [
   S('escape_1','escape',0.00, P.busApproach,'WS', 6,  3, 62, {push: 1.06, arc: -6}),
   S('escape_2','escape',0.20, P.busRun,   'MS',  22, -6, 48, {push: 1.18, arc: 5}),
   S('escape_3','escape',0.42, P.busRun,   'MS',  22, -6, 48, {push: 1.12, arc: 10}),
-  S('escape_4','escape',0.64, P.busDoor,  'WS', -12,  4, 62, {push: 1.14, roll: 4}),
+  S('escape_4','escape',0.64, P.runEnd,   'MCU', 10, -4, 40, {push: 1.12, roll: 4}),
   S('escape_5','escape',0.84, P.runEnd,   'MCU', 10, -4, 40, {push: 1.10}),
 
   // ---- empty: look back through the bus window ----

@@ -22,7 +22,9 @@ const P = {
   shelter:    'pos:0.0,1.15,8.5,1.5',
   stopWide:   'pos:0.0,1.0,8.8,1.5',
   sign:       'pos:2.0,2.2,9.1,0.36',
-  lamp:       'pos:0.0,2.05,8.05,0.22',
+  lamp:       'pos:0.0,2.05,8.05,0.45',
+  markR:      'pos:0.05,0.58,8.25,0.30',
+  runEnd2:    'pos:-1.25,0.9,9.7,0.55',
   hand:       'pos:0.28,0.62,8.38,0.13',
   krishHead:  'pos:-0.45,1.27,8.9,0.34',
   krishBody:  'pos:-0.45,0.95,8.9,0.55',
@@ -74,7 +76,7 @@ export const TAKES: Take[] = [
   S('trigger_2','trigger',0.22, P.krishBody,  'MS',  20, 12, 48, {pan: true, push: 1.06}),
   S('trigger_3','trigger',0.44, P.kadhirBody, 'MS', -20, -6, 48, {arc: 12, push: 1.16}),
   S('trigger_4','trigger',0.68, P.kadhirHead, 'CU', -10, -6, 35, {push: 1.20, arc: -5}),
-  S('trigger_5','trigger',0.86, P.benchWide,  'MCU', 8, 20, 40, {push: 1.12}),
+  S('trigger_5','trigger',0.86, P.pair,       'MCU', -16, -4, 40, {push: 1.12}),
 
   // ---- refuse: sharp pull-back ----
   S('refuse_1','refuse',0.00, P.krishHead,  'CU',  14, -8, 35, {push: 1.22, settle: [0.10,0.2]}),
@@ -91,21 +93,21 @@ export const TAKES: Take[] = [
 
   // ---- stop: grabbed hand, scream ----
   S('stop_1','stop',0.00, P.krishStop, 'CU',  12, -10, 35, {push: 1.22, settle: [0.12,0.18]}),
-  S('stop_2','stop',0.36, P.pair,      'MCU', 30,  -4, 40, {push: 1.15, roll: -4}),
+  S('stop_2','stop',0.36, P.pair,      'MCU',-14,  -6, 40, {push: 1.15, roll: -4}),
   S('stop_3','stop',0.72, P.pair,      'MCU',-38,  -8, 40, {push: 1.14, arc: 5}),
 
   // ---- storm: lightning, flicker, three drops ----
   S('storm_1','storm',0.00, P.stopWide, 'WS', -10, 4, 62, {arc: -6, push: 1.08}),
-  S('storm_2','storm',0.30, P.lamp,     'CU',  10, -14, 35, {push: 1.12, roll: 3}),
+  S('storm_2','storm',0.30, P.lamp,     'MCU', 12, -10, 40, {push: 1.12, roll: 3}),
   S('storm_3','storm',0.58, P.mark,     'ECU',  6, 24, 35, {push: 1.22}),
   S('storm_4','storm',0.82, P.bench,    'ECU',-12, 30, 35, {push: 1.18}),
 
   // ---- escape: headlights, sprint, safe aboard ----
   S('escape_1','escape',0.00, P.busApproach,'WS', 6,  3, 62, {push: 1.06, arc: -6}),
   S('escape_2','escape',0.20, P.busRun,   'MS',  22, -6, 48, {push: 1.18, arc: 5}),
-  S('escape_3','escape',0.42, P.busRun,   'MS',  52, -6, 48, {push: 1.12, arc: 10}),
-  S('escape_4','escape',0.64, P.runEnd,   'MCU', 62, -2, 40, {push: 1.12, roll: 4}),
-  S('escape_5','escape',0.84, P.runEnd,   'MCU', 62, -2, 40, {push: 1.10}),
+  S('escape_3','escape',0.42, P.busRun,   'MS', -32, -6, 48, {push: 1.12, arc: 10}),
+  S('escape_4','escape',0.64, P.runEnd2,  'MCU', 30, -2, 40, {push: 1.12, roll: 4}),
+  S('escape_5','escape',0.84, P.runEnd2,  'MCU', 30, -2, 40, {push: 1.10}),
 
   // ---- empty: look back through the bus window ----
   S('empty_1','empty',0.00, P.benchWide, 'MS',  14, 6, 48, {push: 1.08}),
@@ -122,7 +124,7 @@ export const TAKES: Take[] = [
   S('callback_1','callback',0.00, P.pairBus,     'MCU',  6, 10, 40, {push: 1.12}),
   S('callback_2','callback',0.30, P.kadhirSit,   'CU', -12, -6, 35, {push: 1.16, arc: 5}),
   S('callback_3','callback',0.56, P.krishSit,    'CU',  14, -8, 35, {push: 1.20, roll: -3}),
-  S('callback_4','callback',0.80, P.benchWide,   'MCU', 12, 14, 40, {push: 1.12}),
+  S('callback_4','callback',0.80, P.markR,       'MCU', 10, 32, 40, {push: 1.12}),
 ];
 
 const T = (id: string) => { const row = TAKES.find((tk) => tk.name === id); if (!row) throw new Error('missing take ' + id); return row.keys[0].at; };

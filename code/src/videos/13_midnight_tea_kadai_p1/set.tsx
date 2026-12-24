@@ -210,12 +210,12 @@ const TeaStall: React.FC<{flicker:number; signTex:THREE.CanvasTexture|null; menu
     </group>
     <mesh position={[-0.88,1.095,1.28]} rotation={[0,0.5,0]}><boxGeometry args={[0.16,0.008,0.025]} /><meshStandardMaterial color="#d8b25e" metalness={0.9} roughness={0.3} /></mesh>
     {/* tall wall shadow (shadow beat reveal): warm halo wash on the wall so the black silhouette reads against it */}
-    {shadowAmt>0.01 && <mesh position={[1.25,1.25,-1.40]}><planeGeometry args={[1.5,2.45]} /><meshBasicMaterial color="#4a3820" transparent opacity={0.55*shadowAmt} depthWrite={false} /></mesh>}
-    {shadowAmt>0.01 && <group position={[1.25,0,-1.37]}>
-      <mesh position={[0,2.02,0]}><circleGeometry args={[0.26,20]} /><meshBasicMaterial color="#04060c" transparent opacity={0.88*shadowAmt} depthWrite={false} /></mesh>
-      <mesh position={[0,1.05,0]}><boxGeometry args={[0.52,1.72,0.02]} /><meshBasicMaterial color="#04060c" transparent opacity={0.85*shadowAmt} depthWrite={false} /></mesh>
-      <mesh position={[-0.38,1.15,0]} rotation={[0,0,0.18]}><boxGeometry args={[0.14,1.35,0.02]} /><meshBasicMaterial color="#04060c" transparent opacity={0.85*shadowAmt} depthWrite={false} /></mesh>
-      <mesh position={[0.38,1.15,0]} rotation={[0,0,-0.18]}><boxGeometry args={[0.14,1.35,0.02]} /><meshBasicMaterial color="#04060c" transparent opacity={0.85*shadowAmt} depthWrite={false} /></mesh>
+    {shadowAmt>0.01 && <mesh position={[1.55,1.30,-1.385]}><planeGeometry args={[1.7,2.6]} /><meshBasicMaterial color="#6b4d26" transparent opacity={0.8*shadowAmt} depthWrite={false} /></mesh>}
+    {shadowAmt>0.01 && <group position={[1.55,0,-1.36]}>
+      <mesh position={[0,2.08,0]}><circleGeometry args={[0.30,20]} /><meshBasicMaterial color="#04060c" transparent opacity={0.95*shadowAmt} depthWrite={false} /></mesh>
+      <mesh position={[0,1.08,0]}><boxGeometry args={[0.60,1.90,0.02]} /><meshBasicMaterial color="#04060c" transparent opacity={0.92*shadowAmt} depthWrite={false} /></mesh>
+      <mesh position={[-0.44,1.18,0]} rotation={[0,0,0.18]}><boxGeometry args={[0.16,1.45,0.02]} /><meshBasicMaterial color="#04060c" transparent opacity={0.92*shadowAmt} depthWrite={false} /></mesh>
+      <mesh position={[0.44,1.18,0]} rotation={[0,0,-0.18]}><boxGeometry args={[0.16,1.45,0.02]} /><meshBasicMaterial color="#04060c" transparent opacity={0.92*shadowAmt} depthWrite={false} /></mesh>
     </group>}
     {/* rain splash rings on the marble counter */}
     {[[-0.9,1.15],[-0.1,1.45],[0.55,1.1]].map((p,i)=>{

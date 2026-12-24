@@ -32,21 +32,24 @@ export function ROBLOX(f: number): RobloxP[] {
   const P: RobloxP[] = [];
 
   if (n === 'beacon') {
-    // Distant silhouette inside the glowing stall.
+    // Distant silhouette inside the glowing stall (upright, barely breathing).
     P.push(animChar({who:'dad', p:[0.3,0,8.85], ry:0.1, expr:'neutral', face:'classic:calm', t, blink:true}, t, [
-      {at:c.t0, pose:'rest', ease:'smooth', loop:'sway'}]));
+      {at:c.t0, pose:'rest', ease:'smooth', loop:'breathe_panic'}]));
     return P;
   }
   if (n === 'pour') {
-    // Mid-pour: arm raised toward the glass, gentle bobbing pour rhythm.
-    P.push(animChar({who:'dad', p:[0.35,0,8.9], ry:0.08, expr:'neutral', face:'classic:calm', t, blink:true}, t, [
-      {at:c.t0, pose:'reach_down', ease:'smooth', loop:'nod'}]));
+    // Mid-pour: arm raised forward holding the tumbler over the glass, head upright.
+    // (reach_down bends the torso 42deg — head filled close frames in v1 audit; custom gentle pose instead.)
+    P.push(animChar({who:'dad', p:[0.15,0,8.9], ry:0.08, expr:'neutral', face:'classic:calm', t, blink:true}, t, [
+      {at:c.t0, pose:{armR:[105,8,25], armL:[10,10,20], torso:[8,0,0], head:[12,0,0]}, ease:'smooth',
+       loop:{ch:'armR', axis:0, amp:4, hz:1.2}}]));
     return P;
   }
   if (n === 'stillness') {
-    // Wiping the counter: arm down, slow sway; settles to rest by the end.
+    // Wiping the counter: gentle forward arm with a slow side-to-side wipe, head upright; rest at the end.
     P.push(animChar({who:'dad', p:[0.1,0,8.95], ry:0.05, expr:'neutral', face:'classic:calm', t, blink:true}, t, [
-      {at:c.t0, pose:'reach_down', ease:'smooth', loop:'sway'},
+      {at:c.t0, pose:{armR:[62,18,12], armL:[10,10,20], torso:[14,0,0], head:[16,0,0]}, ease:'smooth',
+       loop:{ch:'armR', axis:1, amp:10, hz:0.8}},
       {at:c.t0+(c.t1-c.t0)*0.65, pose:'rest', ease:'smooth'}]));
     return P;
   }

@@ -137,8 +137,8 @@ const TeaStall: React.FC<{flicker:number; signTex:THREE.CanvasTexture|null; menu
     <mesh position={[0,2.2,-0.5]} castShadow><boxGeometry args={[4.8,0.12,2.2]} /><meshStandardMaterial color="#46586a" roughness={0.38} metalness={0.55} /></mesh>
     <mesh position={[0,2.09,0.62]} castShadow><boxGeometry args={[4.8,0.08,0.14]} /><meshStandardMaterial color="#5b6d80" roughness={0.3} metalness={0.55} /></mesh>
     {[-2.0,-1.2,-0.4,0.4,1.2,2.0].map((x,i)=>(<mesh key={i} position={[x,1.92,0.62]}><boxGeometry args={[0.014,0.3,0.014]} /><meshBasicMaterial color="#b9d9ff" transparent opacity={0.55} /></mesh>))}
-    {/* glass back + mullions */}
-    <mesh position={[0,1.1,-1.45]} castShadow><boxGeometry args={[4.8,2.2,0.10]} /><meshStandardMaterial color="#7fb2d8" transparent opacity={0.22} roughness={0.08} metalness={0.2} /></mesh>
+    {/* dark back wall + mullions (v1 audit: translucent glass showed the bright suburb house through the stall) */}
+    <mesh position={[0,1.1,-1.45]} castShadow><boxGeometry args={[4.8,2.2,0.10]} /><meshStandardMaterial color="#26332f" transparent opacity={0.92} roughness={0.65} metalness={0.05} /></mesh>
     {[-1.6,0,1.6].map((x,i)=>(<mesh key={i} position={[x,1.1,-1.38]}><boxGeometry args={[0.06,2.2,0.08]} /><meshStandardMaterial color="#5b6a79" metalness={0.6} roughness={0.3} /></mesh>))}
     {/* posts */}
     {[-2.2,2.2].map((x,i)=>(<group key={i}>
@@ -148,7 +148,7 @@ const TeaStall: React.FC<{flicker:number; signTex:THREE.CanvasTexture|null; menu
     {/* hanging tungsten bulb + glow halo (flickers with the tube logic) */}
     <mesh position={[0,2.05,0.55]}><cylinderGeometry args={[0.012,0.012,0.3,6]} /><meshStandardMaterial color="#2c2c2c" /></mesh>
     <mesh position={[0,1.88,0.55]}><sphereGeometry args={[0.075,14,12]} /><meshBasicMaterial color={flicker>0.4?'#ffca7a':'#6b5a44'} transparent opacity={0.95} /></mesh>
-    <mesh position={[0,1.88,0.55]}><planeGeometry args={[0.6,0.6]} /><meshBasicMaterial map={glowTex ?? undefined} color="#ffca7a" transparent opacity={0.55*flicker} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
+    <mesh position={[0,1.88,0.55]}><planeGeometry args={[0.45,0.45]} /><meshBasicMaterial map={glowTex ?? undefined} color="#ffca7a" transparent opacity={0.42*flicker} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
     {/* tea sign pole + board */}
     <mesh position={[2.0,1.75,0.93]} castShadow><boxGeometry args={[0.10,1.6,0.10]} /><meshStandardMaterial color="#555d66" metalness={0.6} roughness={0.35} /></mesh>
     <mesh position={[2.0,2.35,0.8]} castShadow><boxGeometry args={[0.92,0.52,0.07]} /><meshStandardMaterial color="#ffffff" map={signTex ?? undefined} roughness={0.35} /></mesh>
@@ -169,15 +169,15 @@ const TeaStall: React.FC<{flicker:number; signTex:THREE.CanvasTexture|null; menu
     {steamSeeds.map((s,i)=>{
       const ph = (t*0.35 + s[1]) % 1;
       return <mesh key={'b'+i} position={[0.9 + s[0]*0.16 + Math.sin(t*1.3+i)*0.03, 1.95 + ph*0.75, 1.25]}>
-        <sphereGeometry args={[0.05 + ph*0.1, 10, 8]} />
-        <meshBasicMaterial color="#e8f2fa" transparent opacity={(1-ph)*0.32} depthWrite={false} />
+        <sphereGeometry args={[0.04 + ph*0.08, 10, 8]} />
+        <meshBasicMaterial color="#e8f2fa" transparent opacity={(1-ph)*0.16} depthWrite={false} />
       </mesh>;
     })}
     {glassSteam.map((s,i)=>{
       const ph = (t*0.3 + s[1]) % 1;
       return <mesh key={'g'+i} position={[-0.25 + s[0]*0.08, 1.32 + ph*0.4, 1.35]}>
-        <sphereGeometry args={[0.03 + ph*0.05, 10, 8]} />
-        <meshBasicMaterial color="#e8f2fa" transparent opacity={(1-ph)*0.3} depthWrite={false} />
+        <sphereGeometry args={[0.025 + ph*0.04, 10, 8]} />
+        <meshBasicMaterial color="#e8f2fa" transparent opacity={(1-ph)*0.15} depthWrite={false} />
       </mesh>;
     })}
     {/* row of tea glasses + the hero glass with raindrops on its lip */}
@@ -190,12 +190,13 @@ const TeaStall: React.FC<{flicker:number; signTex:THREE.CanvasTexture|null; menu
       <mesh position={[0,0.07,0]}><cylinderGeometry args={[0.052,0.052,0.11,14]} /><meshStandardMaterial color="#b46a1e" emissive="#7a3c08" emissiveIntensity={0.4} /></mesh>
       {[0,1,2,3,4].map((i)=>{ const a = i/5*Math.PI*2; return <mesh key={i} position={[Math.cos(a)*0.06,0.165,Math.sin(a)*0.06]}><sphereGeometry args={[0.012,8,6]} /><meshBasicMaterial color="#d8ecff" transparent opacity={0.9} /></mesh>; })}
     </group>
-    {/* steel tumbler + stretched pour ribbon (pour beat) */}
-    <group position={[0.14,1.62,1.38]} rotation={[0,0,0.55+pourAmt*0.35]}>
+    {/* steel tumbler: rests on the counter, lifts+tilts into the pour (v1 audit: it floated in front of his face all beats,
+        and the ribbon leaned away from the glass). Ribbon now runs tumbler mouth -> hero glass lip. */}
+    <group position={[0.28-0.26*pourAmt, 1.16+0.34*pourAmt, 1.32]} rotation={[0,0,0.85*pourAmt]}>
       <mesh><cylinderGeometry args={[0.055,0.062,0.15,14]} /><meshStandardMaterial color="#c8ccd0" metalness={0.9} roughness={0.25} /></mesh>
     </group>
-    {pourAmt>0.02 && <mesh position={[-0.12,1.36,1.355]} rotation={[0,0,0.5]} scale={[1,Math.max(0.01,pourAmt),1]}>
-      <cylinderGeometry args={[0.011,0.007,0.44,8]} /><meshBasicMaterial color="#e09a35" transparent opacity={0.8*pourAmt} blending={THREE.AdditiveBlending} depthWrite={false} />
+    {pourAmt>0.02 && <mesh position={[-0.145,1.385,1.32]} rotation={[0,0,-0.62]} scale={[1,Math.max(0.01,pourAmt),1]}>
+      <cylinderGeometry args={[0.010,0.006,0.36,8]} /><meshBasicMaterial color="#e09a35" transparent opacity={0.8*pourAmt} blending={THREE.AdditiveBlending} depthWrite={false} />
     </mesh>}
     {/* rain splash rings on the marble counter */}
     {[[-0.9,1.15],[-0.1,1.45],[0.55,1.1]].map((p,i)=>{
@@ -397,7 +398,7 @@ export const SetBefore: React.FC<P> = ({f, cam, tod}) => {
     {/* warm tungsten bulb key + cool streetlamp rim (fade out over the last beat) */}
     <pointLight position={[0,1.95,8.9]} intensity={2.6*fade} distance={6.5} decay={1.8} color="#ffb35c" />
     <spotLight position={[0,2.4,8.2]} angle={0.9} penumbra={0.8} intensity={1.1*fade} distance={8} color="#cfe6ff" />
-    <FaceKey n={setupAt(t).shot} cam={cam} i={3.0*fade} side={1} c="#d7e8ff" />
+    <FaceKey n={setupAt(t).shot} cam={cam} i={1.5*fade} side={1} c="#ffd9a0" />
   </>;
 };
 

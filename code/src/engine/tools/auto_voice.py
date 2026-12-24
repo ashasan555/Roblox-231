@@ -243,6 +243,18 @@ def render_sfx_wav(kind: str, out_wav: Path, dur: float = 2.5):
             "[h1]asplit=2[a][b];[b]adelay=260|260[d];"
             "[a][d]amix=inputs=2:normalize=0,lowpass=f=180,volume=0.9"
         )
+    elif kind == "clink":
+        # Glass clink on marble: bright high ping with a short metallic tail
+        flt = (
+            "aevalsrc=0.5*sin(2*PI*3150*t)*exp(-16*t)+0.28*sin(2*PI*4750*t)*exp(-22*t):d=0.4:s=44100,"
+            "highpass=f=1800,alimiter=limit=0.95"
+        )
+    elif kind == "sizzle":
+        # Ginger-tea sizzle/pour hiss: bright noise burst with slow attack
+        flt = (
+            f"anoisesrc=c=white:r=44100:d={dur:.2f},highpass=f=2600,lowpass=f=7500,"
+            "volume='0.5*(1-exp(-3*t))*exp(-1.2*t)':eval=frame,alimiter=limit=0.95"
+        )
     elif kind == "horn":
         # Bus horn: dual-tone blast (370 + 440 Hz); smooth attack via (1-exp) — no ternary colon (breaks filter parsing)
         flt = (

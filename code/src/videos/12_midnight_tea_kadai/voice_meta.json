@@ -1,0 +1,31 @@
+{
+  "engine": "fish",
+  "fishModel": "s3-pro-free",
+  "fishReferenceId": "60e06e19e5264b58bf6c19b0a107a6b9",
+  "fishLatency": "balanced",
+  "fishProsody": { "speed": 1.0 },
+  "defaultStyle": "Deep, warm, nostalgic South Indian male storyteller, calm midnight pace, never flat.",
+  "styles": {
+    "beacon": "Calm eerie wonder, slow",
+    "pour": "Warm nostalgic, gentle",
+    "stillness": "Quiet stillness, soft and slow",
+    "promise": "Slow nostalgic whisper, tender final line"
+  },
+  "edgeProsody": {
+    "beacon":    ["-12%", "-8Hz",   "+0%"],
+    "pour":      ["-6%",  "-4Hz",   "+6%"],
+    "stillness": ["-14%", "-10Hz",  "-10%"],
+    "promise":   ["-16%", "-14Hz",  "-18%"]
+  },
+  "sfx": {
+    "beacon": [{"sfx":"rain","offset":0.0,"vol":0.5,"dur":8.0},{"sfx":"whoosh","offset":3.0,"vol":0.3,"dur":2.5},{"sfx":"drip","offset":1.4,"vol":0.35}],
+    "pour": [{"sfx":"rain","offset":0.0,"vol":0.4,"dur":8.0},{"sfx":"sizzle","offset":0.6,"vol":0.5,"dur":3.0},{"sfx":"drip","offset":4.2,"vol":0.3}],
+    "stillness": [{"sfx":"rain","offset":0.0,"vol":0.35,"dur":8.0},{"sfx":"clink","offset":1.2,"vol":0.5},{"sfx":"drip","offset":3.0,"vol":0.35},{"sfx":"drip","offset":5.5,"vol":0.3}],
+    "promise": [{"sfx":"rain","offset":0.0,"vol":0.3,"dur":8.0},{"sfx":"drip","offset":2.0,"vol":0.25}]
+  },
+  "rate": "+0%",
+  "pitch": 1.0,
+  "speed": 1.15,
+  "bedMood": "rain_horror",
+  "pauseSec": 0.1
+}

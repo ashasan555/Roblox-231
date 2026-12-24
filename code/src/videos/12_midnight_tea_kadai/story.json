@@ -1,0 +1,36 @@
+{
+  "title": "The Midnight Tea Kadai",
+  "format": "9:16 vertical, 1080x1920, 30fps, 32.0s (4 scenes x 8s, 960 frames)",
+  "source": "User-supplied one-shot Lua camera plan (midnight_tea_kadai.lua) executed in the Remotion engine; each Lua scene = one beat, camera start->end dolly/arc/crane + FOV ramps kept (clamped 24-55), split into 3 sub-shots per scene by takes.ts.",
+  "grade": "Teal-and-amber midnight: warm tungsten bulb 2700K over boiler/glasses vs cool sodium-cyan streetlamp 4800K on wet asphalt; ACEScg->Rec709 engine look (rbxnight).",
+  "tierMapping": {
+    "Tier1 syntax": "gates.ts + tsx compile (PASS hard=0) + python -m py_compile auto_voice.py",
+    "Tier2 nodes": "story subjects exist in set.tsx (TeaStall counter/boiler/bulb/steam/glasses, dad rig = MasterTeaHand, RainEmitter=Rain/Ripples)",
+    "Tier3 camera": "all take FOVs within 24..55; easing via engine settle/push/cubic easings; gates CAMIN/CAMFACE/CROP",
+    "Tier4 timeline": "voice duration-matched to exactly 4x8.0s beats (0/8/16/24), VOICE_END=32.000, 960 frames, zero gaps",
+    "Tier5 export": "ffprobe 1080x1920/30fps/H.264+AAC, caption safe zone (engine lower-middle band), frame audit"
+  },
+  "scenes": [
+    {"beat": "beacon (0-8s)", "tamil": "நடுராத்திரி மழையில... ஊரே தூங்கிப்போனாலும், இந்தத் தேநீர்க் கடை மட்டும் இன்னும் விழித்திருக்கு.",
+     "camera": ["WS stall wide low dolly-in (arc+push)", "MS doorway", "CU hanging bulb low angle"],
+     "lighting": "Bulb warm key, rain streaks, master silhouette inside", "sfx": ["rain bed", "drips", "distant motorcycle whoosh"]},
+    {"beat": "pour (8-16s)", "tamil": "ஆவியெழும் இஞ்சித் தேநீரின் வாசம்... அந்த மஞ்சள் விளக்கு வெளிச்சத்துல, மனசோட எல்லாச் சுமையையும் கரைக்குது.",
+     "camera": ["MS boiler arc orbit", "CU pour ribbon push", "ECU glass steam"],
+     "lighting": "Amber pour ribbon + boiler steam plumes", "sfx": ["rain", "sizzle pour", "drip"]},
+    {"beat": "stillness (16-24s)", "tamil": "ஒவ்வொரு சொட்டு மழைக்கும்... ஒரு கிளாஸ் சூடான டீ. அமைதியான இந்த நொடியில, வேற எதுவுமே தேவை இல்ல.",
+     "camera": ["ECU glass lip raindrops rack focus", "CU wiping hands", "MS counter crane settle"],
+     "lighting": "Macro shallow feel, lamp flicker after mid-beat", "sfx": ["rain soft", "glass clink", "drips"]},
+    {"beat": "promise (24-32s)", "tamil": "விடியறதுக்கு முன்னாடி ஒரு சின்ன ஆறுதல்... இதுதான் எங்க ஊரு நடுராத்திரி டீக் கடை.",
+     "camera": ["MS counter", "WS stall crane pull-back", "WS town wide tilt-up"],
+     "lighting": "Lone warm stall vs sleeping town, wet road reflections; gentle fade (lights dim) final ~1s", "sfx": ["rain soft", "drip"]}
+  ],
+  "qaChecklist": [
+    "Duration exactly 32.0s / 960 frames (ffprobe), 1080x1920, 30fps",
+    "Scene boundaries at 8/16/24s, no gaps/overlaps (timeline SHOT_REAL)",
+    "Hook: stall beacon readable sound-off in first 2s; bulb warm vs cyan rim",
+    "Pour ribbon visible only in pour beat; steam on boiler + glass",
+    "No camera inside geometry (gates CAMIN + frame audit of macro shots)",
+    "Captions synced to real speech segments, 2-4 word chunks, safe zone",
+    "Audio: rain bed under VO, clink/sizzle audible, no clipping (limiter)"
+  ]
+}

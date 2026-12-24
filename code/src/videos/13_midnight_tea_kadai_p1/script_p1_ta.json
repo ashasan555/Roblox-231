@@ -1,0 +1,95 @@
+{
+  "tier": 1,
+  "video": "13_midnight_tea_kadai_p1",
+  "checks": {
+    "utf8_tamil": "PASS (spoken Chennai Tamil, loanwords kept: Thambi, 3:14 AM, wristwatch, streetlight, shutter, counter, tumbler, freeze, wall, slow, late, echo, sudden)",
+    "pacing": "windows hook5/setup20/arrival20/encounter10/whisper7/shadow13 = 75s; word counts sized ~1.9-2.2 words/s spoken Tamil; final exact-window duration-match after v1 render (CI voice timing measured, atempo+-pad per beat)",
+    "subtitles": "romanized captions 1-2 words/line, engine lower-middle safe zone (max 2 lines)"
+  },
+  "beats": {
+    "hook": {
+      "window_s": [
+        0,
+        5
+      ],
+      "tamil": "3 AM சென்னை... காத்து குளிர்ந்தா, இஞ்சி டீ கொதிக்கிற சத்தம் மட்டும் கேட்காதே.",
+      "words_est": 11,
+      "max_caption_line_chars": 28,
+      "max_lines": 2
+    },
+    "setup": {
+      "window_s": [
+        5,
+        25
+      ],
+      "tamil": "மயிலாப்பூர் தெரு ஃபுல்லா வெளிச்சம் இல்ல. நீலப் பனி மூடல், wet road-ல streetlight flicker ஆகுது. கோயில் பக்கத்துல ஒரு பழைய shutter... அது பின்னாடி ஒரு மெல்லிய மஞ்சள் வெளிச்சம் மட்டும். யாரும் இல்ல. ஆனா அந்த வெளிச்சம்... யாருக்காகவோ காத்திருக்கு.",
+      "words_est": 32,
+      "max_caption_line_chars": 28,
+      "max_lines": 2
+    },
+    "arrival": {
+      "window_s": [
+        25,
+        45
+      ],
+      "tamil": "அப்போ... ஒருத்தன் வரான். கிருஷ்ணன். மூச்சு வாங்கிக்கிட்டு, வேர்த்துப் போய். கையைப் பாக்கான்... wristwatch-ல 3:14 AM. காலடி சத்தம் wet stone-ல echo ஆகுது... அப்புறம் sudden-ஆ நின்னுடுது.",
+      "words_est": 22,
+      "max_caption_line_chars": 28,
+      "max_lines": 2
+    },
+    "encounter": {
+      "window_s": [
+        45,
+        55
+      ],
+      "tamil": "Counter பின்னாடி ஒரு நிழலான உருவம்... Brass tumbler-ல இருந்து, அவ்ளோ உயரத்துல டீயை ஊத்துது. ஆவி... அவன் மூஞ்சியை மூடுது.",
+      "words_est": 16,
+      "max_caption_line_chars": 28,
+      "max_lines": 2
+    },
+    "whisper": {
+      "window_s": [
+        55,
+        62
+      ],
+      "tamil": "Late தம்பி... பால் ஒரு மணி நேரம் கொதிச்சது. நீ கூட வந்தவன் தான் slow.",
+      "words_est": 12,
+      "max_caption_line_chars": 28,
+      "max_lines": 2
+    },
+    "shadow": {
+      "window_s": [
+        62,
+        75
+      ],
+      "tamil": "கிருஷ்ணன் freeze ஆகிட்டான். Wall-ல... அவன் பின்னாடியே, அவனை விட உயரமான இன்னொரு நிழலா நிக்குது. அது... கிருஷ்ணனோட இல்லவே இல்ல.",
+      "words_est": 16,
+      "max_caption_line_chars": 28,
+      "max_lines": 2
+    }
+  },
+  "elevenlabs_prep": {
+    "model": "eleven_multilingual_v2",
+    "narrator": {
+      "stability": 0.42,
+      "similarity_boost": 0.78,
+      "style": 0.35,
+      "speaker_boost": true
+    },
+    "teamaster": {
+      "stability": 0.3,
+      "similarity_boost": 0.82,
+      "pitch_shift_semitones": -3,
+      "reverb": "subtle room"
+    },
+    "breaks": "pause before 3:14 AM (arrival) and before shadow reveal",
+    "stems_requested": [
+      "vo_part1_narrator.wav",
+      "vo_part1_teamaster.wav",
+      "sfx_spoon_clink.wav",
+      "sfx_stove_flare.wav",
+      "sfx_wet_footsteps.wav"
+    ],
+    "note": "Rendered here with free expressive TTS (free-only pipeline); user ElevenLabs stems can be dropped in and realigned"
+  }
+}

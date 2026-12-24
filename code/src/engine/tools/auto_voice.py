@@ -255,6 +255,18 @@ def render_sfx_wav(kind: str, out_wav: Path, dur: float = 2.5):
             f"anoisesrc=c=white:r=44100:d={dur:.2f},highpass=f=2600,lowpass=f=7500,"
             "volume='0.5*(1-exp(-3*t))*exp(-1.2*t)':eval=frame,alimiter=limit=0.95"
         )
+    elif kind == "steps":
+        # Wet footsteps on stone: repeating lowpassed noise thuds, 2 steps/sec gated by mod envelope
+        flt = (
+            f"anoisesrc=c=white:r=44100:d={dur:.2f},lowpass=f=750,"
+            "volume='0.85*exp(-11*mod(t,0.5))+0.06':eval=frame,alimiter=limit=0.95"
+        )
+    elif kind == "flare":
+        # Kerosene stove flare: noise whoosh swell + crackle
+        flt = (
+            f"anoisesrc=c=white:r=44100:d={dur:.2f},highpass=f=500,lowpass=f=4500,"
+            "volume='0.65*(exp(-6*(t-0.35)^2)+0.35*exp(-2.2*t))':eval=frame,alimiter=limit=0.95"
+        )
     elif kind == "horn":
         # Bus horn: dual-tone blast (370 + 440 Hz); smooth attack via (1-exp) — no ternary colon (breaks filter parsing)
         flt = (

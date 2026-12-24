@@ -98,16 +98,17 @@ export function ROBLOX(f: number): RobloxP[] {
     return P;
   }
   if (n === 't9') {
-    // Panicked chase: Krishnan sprints to the friend gate, backward glance mid-run.
-    const runRaw = cl01(u / 0.78);
+    // Panicked chase: anticipation crouch, then accelerating sprint to the friend gate, backward glance mid-run.
+    const runRaw = cl01((u - 0.08) / 0.70);
     const runK = Math.pow(runRaw, 1.6);
     const kx = lerp(KRISH_STOP[0], GATE_POS[0], runK);
     const kz = lerp(KRISH_STOP[1], GATE_POS[1], runK);
-    const moving = u < 0.78;
+    const moving = u > 0.08 && u < 0.78;
     P.push(animChar({who:'leo', p:[kx, 0, kz], ry: -Math.PI / 2 - 0.15, expr:'neutral', face:'classic:calm', t, blink:true, stride: moving ? 1.4 : 0}, t, [
-      {at:c.t0, pose:{torso:[14,0,0], head:[6,0,0]}, ease:'quick', loop:'breathe_panic'},
-      {at:c.t0 + dur * 0.45, pose:{torso:[10,-18,0], head:[0,-55,0]}, ease:'quick'},
-      {at:c.t0 + dur * 0.62, pose:{torso:[16,0,0], head:[8,0,0]}, ease:'quick', loop:'breathe_panic'}]));
+      {at:c.t0, pose:{torso:[26,0,0], head:[16,0,0], drop:0.3}, ease:'quick'},
+      {at:c.t0 + dur * 0.14, pose:{torso:[16,0,0], head:[6,0,0]}, ease:'quick', loop:'breathe_panic'},
+      {at:c.t0 + dur * 0.48, pose:{torso:[10,-18,0], head:[0,-55,0]}, ease:'quick'},
+      {at:c.t0 + dur * 0.66, pose:{torso:[16,0,0], head:[8,0,0]}, ease:'quick', loop:'breathe_panic'}]));
     P.push(master(t, c, 'rest', 'breathe_panic'));
     return P;
   }
@@ -118,10 +119,19 @@ export function ROBLOX(f: number): RobloxP[] {
     P.push(master(t, c, 'rest'));
     return P;
   }
-  if (n === 't11' || n === 't12') {
-    // Frozen world: Krishnan crouched at the gate by the key/note. No loops (time stopped).
-    P.push(animChar({who:'leo', p:[GATE_POS[0] + 0.55, 0, GATE_POS[1] - 0.3], ry: -Math.PI / 2 + 0.4, expr:'neutral', face:'classic:calm', t, blink:true}, t, [
-      {at:c.t0, pose:{torso:[22,0,0], head:[26,0,0], armR:[45,-10,30], drop:0.32}, ease:'cut'}]));
+  if (n === 't11') {
+    // Frozen world: head-dip anticipation, reach into the bush, grab the key (key prop hides at u>0.45 in set).
+    P.push(animChar({who:'leo', p:[-4.02, 0, 8.5], ry: -2.1, expr:'neutral', face:'classic:calm', t, blink:true}, t, [
+      {at:c.t0, pose:{torso:[20,0,0], head:[30,0,0], armR:[30,-10,20], drop:0.25}, ease:'cut'},
+      {at:c.t0 + dur * 0.35, pose:{torso:[24,0,0], head:[32,0,0], armR:[72,-15,15]}, ease:'quick'},
+      {at:c.t0 + dur * 0.62, pose:{torso:[16,0,0], head:[20,0,0], armR:[48,-10,50]}, ease:'quick'}]));
+    P.push(master(t, c, 'rest'));
+    return P;
+  }
+  if (n === 't12') {
+    // Frozen world: crouched over the slid-out note as the camera pushes in.
+    P.push(animChar({who:'leo', p:[-4.05, 0, 9.35], ry: -0.85, expr:'neutral', face:'classic:calm', t, blink:true}, t, [
+      {at:c.t0, pose:{torso:[24,0,0], head:[30,0,0], armR:[40,-10,40], drop:0.3}, ease:'cut'}]));
     P.push(master(t, c, 'rest'));
     return P;
   }

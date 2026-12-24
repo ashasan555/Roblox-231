@@ -32,8 +32,9 @@ const P = {
   feetPath:   'pos:-3.0,0.45,9.9,0.7',
   gateMid:    'pos:-4.0,1.25,9.9,0.9',
   gate:       'pos:-4.8,1.45,9.9,1.7',
-  key:        'pos:-4.62,0.06,9.35,0.30',
+  key:        'pos:-4.52,0.30,8.20,0.35',
   note:       'pos:-4.50,0.06,9.75,0.45',
+  noteCU:     'pos:-4.50,0.06,9.75,0.55',
 };
 
 export const TAKES: Take[] = [
@@ -50,12 +51,12 @@ export const TAKES: Take[] = [
   S('t3_2','t3',0.45, P.doorway,   'MS',  -8,  6, 44, {push: 1.16}),
 
   // [T4] Krishnan arrives (tracking, 50mm feel)
-  S('t4_1','t4',0.00, P.krishMid, 'MS', -18,  8, 42, {arc: 12, push: 1.20}),
-  S('t4_2','t4',0.55, P.krish,    'MS', -15, 10, 44, {arc: 8, push: 1.18}),
+  S('t4_1','t4',0.00, P.krishMid, 'MS', -160,  8, 42, {arc: 12, push: 1.20}),
+  S('t4_2','t4',0.55, P.krish,    'MS', -150, 10, 44, {arc: 8, push: 1.18}),
 
-  // [T5] watch check 3:14 + sudden stop
-  S('t5_1','t5',0.00, P.krish, 'CU',  45, 10, 36, {push: 1.15, settle: [0.04,0.2]}),
-  S('t5_2','t5',0.60, P.krish, 'CU',  55, 12, 34, {push: 1.10}),
+  // [T5] watch check 3:14 + sudden stop (front 3/4: face + wrist dial visible, never solely from behind)
+  S('t5_1','t5',0.00, P.krish, 'CU', -135, 10, 36, {push: 1.15, settle: [0.04,0.2]}),
+  S('t5_2','t5',0.60, P.krish, 'CU', -120, 12, 34, {push: 1.10}),
 
   // [T6] counter shadow + high-arc pour between tumblers
   S('t6_1','t6',0.00, P.boiler, 'MS', -16, 10, 40, {arc: 12, push: 1.12}),
@@ -68,24 +69,24 @@ export const TAKES: Take[] = [
   // [T8] no-feet reveal: drop to veshti hem, whip back to shocked Krishnan
   S('t8_1','t8',0.00, P.hem,       'CU', -18,  2, 36, {push: 1.10}),
   S('t8_2','t8',0.45, P.ownerSide, 'MS', -24,  8, 44, {push: 1.10}),
-  S('t8_3','t8',0.72, P.krish,     'CU',  40, 10, 36, {push: 1.12}),
+  S('t8_3','t8',0.68, P.krish,     'CU', -30, 10, 36, {arc: 170, roll: -5, push: 1.12}),
 
-  // [T9] panicked chase: tracking, splash feet micro-cut, backward glance
-  S('t9_1','t9',0.00, P.krishMid, 'MS', -38, 10, 44, {arc: 14, push: 1.22}),
+  // [T9] panicked chase: front/side-3/4 tracking flying ahead, splash feet micro-cut, backward glance
+  S('t9_1','t9',0.00, P.krishMid, 'MS', 140, 10, 44, {arc: 14, push: 1.22}),
   S('t9_2','t9',0.38, P.feetPath, 'CU',  25, 18, 36, {push: 1.18}),
-  S('t9_3','t9',0.66, P.gateMid,  'MS',  25,  8, 42, {arc: -10, push: 1.20}),
+  S('t9_3','t9',0.66, P.gateMid,  'MS', 120,  8, 42, {arc: -10, push: 1.20}),
 
   // [T10] space-time lock: gate impact, hard stop, slow push as the world freezes
   S('t10_1','t10',0.00, P.gate, 'WS', -14,  8, 50, {push: 1.06, settle: [0.03,0.15]}),
   S('t10_2','t10',0.55, P.gate, 'MS',  -8, 10, 44, {push: 1.08}),
 
-  // [T11] key rack focus + note slides through the gap
-  S('t11_1','t11',0.00, P.key,  'CU', -25, 35, 30, {push: 1.12}),
+  // [T11] bush key glint/grab, gate rattle, note slides through the gap
+  S('t11_1','t11',0.00, P.key,  'CU', -20, 25, 32, {push: 1.15}),
   S('t11_2','t11',0.50, P.note, 'MS', -15, 32, 38, {push: 1.12}),
 
-  // [T12] 85mm push-in on the note (overlay texture), hold, fade to black at the end
-  S('t12_1','t12',0.00, P.note, 'CU',  -8, 38, 24, {push: 1.28}),
-  S('t12_2','t12',0.55, P.note, 'CU',  -4, 40, 24, {push: 1.18}),
+  // [T12] 85mm push-in on the note (overlay texture, ~70% frame width), hold, fade to black
+  S('t12_1','t12',0.00, P.noteCU, 'CU',  -8, 38, 24, {push: 1.28}),
+  S('t12_2','t12',0.55, P.noteCU, 'CU',  -4, 40, 24, {push: 1.18}),
 ];
 
 const T = (id: string) => { const row = TAKES.find((tk) => tk.name === id); if (!row) throw new Error('missing take ' + id); return row.keys[0].at; };

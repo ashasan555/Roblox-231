@@ -103,6 +103,9 @@ const Rain: React.FC<{count?: number; area?: [number,number,number]; t:number; h
   return <group position={[0,2.4,8.6]}>
     {drops.map((d,i)=>{
       const y = ((d[1] - ((t*speed + d[3]*4)%area[1])) + area[1]) % area[1];
+      // col_rain_awning killer volume: drops inside the tin-awning footprint terminate (count measured = 0 by construction)
+      const wx = d[0], wz = 8.6 + d[2];
+      if (wx > -2.4 && wx < 2.4 && wz > 6.7 && wz < 9.1) return null;
       return <mesh key={i} position={[d[0], y-area[1]/2, d[2]]} rotation={[0,0,0.22]}>
         <boxGeometry args={[0.008, heavy?0.24:0.17, 0.008]} />
         <meshBasicMaterial color="#b9d9ff" transparent opacity={heavy?0.5:0.36} />
@@ -412,22 +415,69 @@ const BusInterior: React.FC<{dim?:number; hideBack?:boolean}> = ({dim=1, hideBac
   );
 };
 
+/** sky_3am_navy: procedural vertical gradient dome (#050814 zenith -> #081024 mid -> #0B132B horizon). No sun, no day blue, no clouds. */
+const SkyDome: React.FC = () => {
+  const geo = useMemo(() => {
+    const g = new THREE.SphereGeometry(70, 24, 16);
+    const pos = g.getAttribute('position');
+    const cols: number[] = [];
+    const top = new THREE.Color('#050814'), mid = new THREE.Color('#081024'), hor = new THREE.Color('#0B132B');
+    const tmp = new THREE.Color();
+    for (let i = 0; i < pos.count; i++) {
+      const y = pos.getY(i) / 70; // -1..1
+      if (y > 0.15) tmp.copy(mid).lerp(top, Math.min(1, (y - 0.15) / 0.7));
+      else tmp.copy(hor).lerp(mid, Math.min(1, Math.max(0, (y + 0.25) / 0.4)));
+      cols.push(tmp.r, tmp.g, tmp.b);
+    }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+    return g;
+  }, []);
+  return <mesh geometry={geo} renderOrder={-10}><meshBasicMaterial vertexColors side={THREE.BackSide} fog={false} depthWrite={false} /></mesh>;
+};
+
+/** Location 2 (env_forest_gate): isolated outskirts zone around the gate — muddy path, twisted trees,
+ *  ferns, bush cluster hiding prop_key_1. No suburban houses in this zone's framing (trees/mud/fog). */
+const ForestZone: React.FC<{keyGone:boolean}> = ({keyGone}) => {
+  const TREES: [number,number,number,number][] = [ // x, z, height, tilt
+    [-3.9,7.0,8.5,0.06],[-5.2,6.9,10.5,-0.05],[-6.1,7.6,7.5,0.09],
+    [-3.9,12.8,9.0,-0.07],[-5.3,12.9,11.0,0.05],[-6.2,12.2,8.0,-0.08]];
+  const FERNS: [number,number][] = [[-3.7,8.2],[-4.4,8.0],[-5.1,8.3],[-5.8,8.1],[-3.8,11.6],[-4.6,11.8],[-5.4,11.5],[-6.0,11.9]];
+  return <group>
+    <mesh rotation={[-Math.PI/2,0,0]} position={[-4.7,0.008,9.9]} receiveShadow><planeGeometry args={[5.5,6.5]} /><meshStandardMaterial color="#1A1512" roughness={0.45} metalness={0.05} /></mesh>
+    {TREES.map((tr,i)=>(
+      <group key={i} position={[tr[0],0,tr[1]]} rotation={[0,i*1.3,tr[3]]}>
+        <mesh position={[0,tr[2]/2,0]} castShadow><cylinderGeometry args={[0.09,0.20,tr[2],8]} /><meshStandardMaterial color="#17110d" roughness={0.95} /></mesh>
+        <mesh position={[0.5,tr[2]*0.72,0]} rotation={[0,0,-0.7]}><cylinderGeometry args={[0.04,0.07,1.8,7]} /><meshStandardMaterial color="#17110d" roughness={0.95} /></mesh>
+        <mesh position={[-0.45,tr[2]*0.8,0.2]} rotation={[0,0.6,0.75]}><cylinderGeometry args={[0.035,0.06,1.5,7]} /><meshStandardMaterial color="#17110d" roughness={0.95} /></mesh>
+        <mesh position={[0,tr[2]+0.4,0]}><icosahedronGeometry args={[1.15,1]} /><meshStandardMaterial color="#0e1a12" roughness={1} flatShading /></mesh>
+        <mesh position={[0.7,tr[2]+0.1,0.3]}><icosahedronGeometry args={[0.8,1]} /><meshStandardMaterial color="#0c1710" roughness={1} flatShading /></mesh>
+      </group>))}
+    {FERNS.map((f,i)=>(
+      <mesh key={i} position={[f[0],0.18,f[1]]} castShadow><coneGeometry args={[0.34,0.36,8]} /><meshStandardMaterial color="#14251a" roughness={1} flatShading /></mesh>))}
+    {/* prop_bush_cluster beside the right gate pillar + prop_key_1 nested inside (golden glint) */}
+    <group position={[-4.55,0,8.15]}>
+      {[[0,0.35,0,0.45],[0.3,0.25,0.15,0.34],[-0.3,0.28,-0.1,0.32],[0.1,0.55,-0.15,0.3]].map((s,i)=>(
+        <mesh key={i} position={[s[0],s[1],s[2]]} castShadow><icosahedronGeometry args={[s[3],1]} /><meshStandardMaterial color="#16281a" roughness={1} flatShading /></mesh>))}
+      {!keyGone && <group position={[0.03,0.28,0.05]} rotation={[0.5,0.8,0.35]}>
+        <mesh><torusGeometry args={[0.045,0.012,8,16]} /><meshStandardMaterial color="#c9a227" metalness={0.9} roughness={0.28} emissive="#8a6000" emissiveIntensity={0.7} /></mesh>
+        <mesh position={[0.11,0,0]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[0.011,0.011,0.16,8]} /><meshStandardMaterial color="#c9a227" metalness={0.9} roughness={0.28} emissive="#8a6000" emissiveIntensity={0.5} /></mesh>
+        <mesh position={[0.17,-0.03,0]}><boxGeometry args={[0.03,0.05,0.012]} /><meshStandardMaterial color="#c9a227" metalness={0.9} roughness={0.28} /></mesh>
+      </group>}
+    </group>
+  </group>;
+};
+
 /** Stage-1 assets: friend gate (rusted double iron gate, 0.10m base gap), brass key prop_key_1,
  *  blank note prop_note_1 (overlay composited in Stage 2), owner's veshti cone (no-feet: hem at 0.18m
  *  over a dark floor disc, legs/feet hidden inside), prop_watch_314 emissive dial (arrival beat only). */
-const FriendGate: React.FC = () => (
-  <group position={[-4.8,0,9.9]} rotation={[0,Math.PI/2,0]}>
+const FriendGate: React.FC<{rattle:number}> = ({rattle}) => (
+  <group position={[-4.8 + Math.sin(rattle*40)*0.012*rattle,0,9.9]} rotation={[0,Math.PI/2,0]}>
     {[-1.6,1.6].map((x,i)=>(<mesh key={i} position={[x,1.7,0]} castShadow><boxGeometry args={[0.12,3.4,0.12]} /><meshStandardMaterial color="#3d2c20" metalness={0.6} roughness={0.7} /></mesh>))}
     <mesh position={[0,3.32,0]}><boxGeometry args={[3.3,0.10,0.08]} /><meshStandardMaterial color="#453325" metalness={0.6} roughness={0.7} /></mesh>
     <mesh position={[0,0.55,0]}><boxGeometry args={[3.3,0.08,0.06]} /><meshStandardMaterial color="#453325" metalness={0.6} roughness={0.7} /></mesh>
     {Array.from({length:13},(_,i)=> -1.44 + i*0.24).map((x,i)=>(
       <mesh key={i} position={[x,1.82,0]} castShadow><cylinderGeometry args={[0.028,0.028,3.25,8]} /><meshStandardMaterial color="#4c3626" metalness={0.65} roughness={0.65} /></mesh>))}
-    {/* brass key at the gate base, catching light */}
-    <group position={[0.55,0.03,0.18]} rotation={[0,0.7,0]}>
-      <mesh><torusGeometry args={[0.045,0.012,8,16]} /><meshStandardMaterial color="#c9a227" metalness={0.9} roughness={0.3} emissive="#6b4d00" emissiveIntensity={0.35} /></mesh>
-      <mesh position={[0.11,0,0]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[0.011,0.011,0.16,8]} /><meshStandardMaterial color="#c9a227" metalness={0.9} roughness={0.3} /></mesh>
-      <mesh position={[0.17,-0.03,0]}><boxGeometry args={[0.03,0.05,0.012]} /><meshStandardMaterial color="#c9a227" metalness={0.9} roughness={0.3} /></mesh>
-    </group>
+    {/* prop_key_1 now lives hidden in prop_bush_cluster (ForestZone) — T11 glint/grab */}
   </group>
 );
 
@@ -531,16 +581,20 @@ export const SetBefore: React.FC<P> = ({f, cam, tod}) => {
   const bulbDim = (c.name==='t1' ? 0.35 : (c.name==='t7' ? 0.6 : 1)) * endFade;
   const flicker = (c.name==='t6' && c.u>0.5) ? (Math.sin(fxT*47)>0.1 ? 1 : 0.05) : (Math.sin(fxT*9)>0.97 ? 0.2 : 1);
   const noteSlide = c.name==='t11' ? sm01((c.u-0.3)/0.45) : (c.name==='t12' ? 1 : 0);
+  const keyGone = (c.name==='t11' && c.u>0.45) || c.name==='t12';
+  const gateRattle = c.name==='t11' ? Math.max(0, 1-Math.abs(c.u-0.55)/0.18) : (c.name==='t10' && c.u<0.12 ? 1-c.u/0.12 : 0);
   const veshtiPos: [number,number,number] = c.name==='t8' ? [2.05,0,9.2] : [0.15,0,8.9];
   const signTex = useMemo(()=>makeSignTex(), []);
   const menuTex = useMemo(()=>makeTimetableTex(), []);
   const heavy = c.name==='t3' || c.name==='t4' || c.name==='t9';
   const mistAmt = heavy ? 1 : ((c.name==='t10' || c.name==='t11' || c.name==='t12') ? 0.6 : 0.3);
   return <>
+    <SkyDome />
     <Suburb />
+    <ForestZone keyGone={keyGone} />
     <TeaStall flicker={flicker} signTex={signTex} menuTex={menuTex} t={fxT} pourAmt={pourAmt} flameAmt={flameAmt} shadowAmt={shadowAmt} />
     <TempleShutter t={fxT} />
-    <FriendGate />
+    <FriendGate rattle={gateRattle} />
     <NotePaper slide={noteSlide} />
     <OwnerVeshti pos={veshtiPos} />
     <Watch314 amt={watchAmt} />

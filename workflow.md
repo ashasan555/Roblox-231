@@ -24,6 +24,12 @@ After the Stage 1 QA sheet: STOP and ask the user to upload
 `audio/vo_tamil.mp3` + timestamps `[T1]..[Tn]`.
 Do NOT proceed to Stage 2 until the audio file is present.
 
+## Captions, style & continuity (locked 2026-12-24 studio revision)
+- Captions: **Tanglish only**, Montserrat ExtraBold (bundled in assets/fonts/), white, dark outline, safe zone ~72-78%, 2-4 words/beat, zero consecutive dupes (measured at generation). Tamil script is reserved for the physical note overlay (Noto Sans Tamil Bold PNG).
+- Style: slightly realistic layered PBR materials; Disney's 12 principles in staging (anticipation, follow-through 2-4f lag, slow-in/out arcs, squash on impacts, secondary breathing/blink).
+- Continuity: 4 refs in assets/midnight_tea_kadai/env_refs/ (lane, stall interior, forest gate, characters) — check them before building new shots; forest gate zone has NO suburban houses/picket fences in framing.
+- worldTimeScale: single FX clock; set to 0 at the T10 space-time lock (rain/mist/steam/pour/idle freeze).
+
 ## Stage 2 — Audio-first render & QA
 - `sequence_duration = len(vo_tamil.mp3) + 2.0s` (ffprobe-measured).
 - Camera near clip 0.03m; exposure locked EV -1.2 (engine grade equivalent).

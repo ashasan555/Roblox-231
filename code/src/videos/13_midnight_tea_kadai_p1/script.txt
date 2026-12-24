@@ -1,12 +1,12 @@
-[t1] விடியற்காலை 3 மணிக்கு
-[t2] இஞ்சி டீ கொதிக்கிற சத்தம் கேட்டா திரும்பி பார்க்காதே
-[t3] மயிலாப்பூர் தெரு ஃபுல்லா நீல பனி ஈரமான ரோட்ல தெருவிளக்கு விட்டுவிட்டு எரியுது கோவில் பக்கத்துல ஒரு பழைய ஷட்டர் உள்ள ஒரு சின்ன மஞ்சள் வெளிச்சம் யாருக்காகவோ காத்திருக்கு
-[t4] அப்போ ஒருத்தன் ஓடி வரான் மூச்சு வாங்கிட்டு வேர்த்து போய் வாட்சை பாக்கான் மணி 3:14
-[t5] அவனோட காலடி சத்தம் அப்புறம் திடீர்னு நின்னு
-[t6] கவுண்டர் பின்னாடி ஒரு நிழல் பித்தளை டம்ளரில் இருந்து அவ்வளவு உயரமா டீய ஊத்துது
-[t7] லேட் ஆயிடுச்சு தம்பி பால் ஒரு மணி நேரமா கொதிக்குது
-[t8] அப்பதான் கிருஷ்ணன் கீழே பாக்கான் அந்த ஆளுக்குக் காலே இல்லை
-[t9] கிருஷ்ணன் பதறிப்போய் ஓடுறான் பின்னாடி திரும்பாம மூச்சு விடாம தெரு முழுக்க ஓடுறான் நேரா ஒரு பெரிய இரும்புக் கேட்ல போய் இடிக்கிறான்
-[t10] அந்த நொடியில மழை நேரமும் இது சாதாரண தெரு இல்ல ஒரு டைம்லாக்
-[t11] கேட் பக்கத்துல ஒரு சாவி அதைப் போட்டுத் திறக்கிறான்
-[t12] உள்ள இருந்து ஒரு சீட்டு வழியா வருது தப்பிக்க இன்னும் இரண்டு சாவி வேணும்
+[t1] Vidiyarkaalai 3 manikku
+[t2] inji tea kothikira satham ketta thirumbi paakkaadhe
+[t3] Mylapore theru fulla neela pani eeramana road-la theruvilakku vittuvittu eriyudhu kovil pakkathula oru pazhaya shutter ulla oru chinna manjal velicham yaarukkagavo kaathirukku
+[t4] appo oruthan odi varaan moochu vaangikittu verththu poi watchai paakkaan mani 3:14
+[t5] avanoda kaaladi satham apram thidirnu ninnu
+[t6] counter pinnadi oru nizhal pithalai tumbler-la irundhu avvalavu uyparama teeya oothudhu
+[t7] Late aayiduchu Thambi paal oru mani nerama kothikkudhu
+[t8] appodhaan Krishnan keezhe paakkaan andha aalukku kaale illai
+[t9] Krishnan patharippoi oduraan pinnadi thirumbaama moochu vidaama theru muzhukka oduraan nera oru periya irumbuk gate-la poi idikkkiraan
+[t10] andha nodiyila mazhai neramum idhu saadharana theru illa oru timelock
+[t11] gate pakkathula oru saavi adhaip pottuth thirakkiraan
+[t12] ulla irundhu oru seettu vazhiya varudhu thappikka innum rendu saavi venum

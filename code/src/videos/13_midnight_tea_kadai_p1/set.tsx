@@ -458,7 +458,7 @@ const ForestZone: React.FC<{keyGone:boolean}> = ({keyGone}) => {
     <group position={[-4.55,0,8.15]}>
       {[[0,0.35,0,0.45],[0.3,0.25,0.15,0.34],[-0.3,0.28,-0.1,0.32],[0.1,0.55,-0.15,0.3]].map((s,i)=>(
         <mesh key={i} position={[s[0],s[1],s[2]]} castShadow><icosahedronGeometry args={[s[3],1]} /><meshStandardMaterial color="#16281a" roughness={1} flatShading /></mesh>))}
-      {!keyGone && <group position={[0.03,0.28,0.05]} rotation={[0.5,0.8,0.35]}>
+      {!keyGone && <group position={[0.38,0.30,0.10]} rotation={[0.5,0.8,0.35]}>
         <mesh><torusGeometry args={[0.045,0.012,8,16]} /><meshStandardMaterial color="#c9a227" metalness={0.9} roughness={0.28} emissive="#8a6000" emissiveIntensity={0.7} /></mesh>
         <mesh position={[0.11,0,0]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[0.011,0.011,0.16,8]} /><meshStandardMaterial color="#c9a227" metalness={0.9} roughness={0.28} emissive="#8a6000" emissiveIntensity={0.5} /></mesh>
         <mesh position={[0.17,-0.03,0]}><boxGeometry args={[0.03,0.05,0.012]} /><meshStandardMaterial color="#c9a227" metalness={0.9} roughness={0.28} /></mesh>

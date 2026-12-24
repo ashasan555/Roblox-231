@@ -5,7 +5,7 @@ Date: 2026-12-24. Engine build: code/src/videos/13_midnight_tea_kadai_p1 (v3 tim
 - ffmpeg/ffprobe: present (/usr/bin)
 - python3: 3.14.10 present
 - Pillow: INSTALLED this run (pillow-13.0.0, built wheel) — verified import OK
-- numpy: install attempted (background log out/qa/pip_numpy.log) — result recorded there; not required for overlay/QA
+- numpy: FAILED to build on this Android py3.14 env (ninja backend error, measured) — not required for overlay/QA/render pipeline
 - Noto Sans Tamil Bold: downloaded to assets/fonts/NotoSansTamil-Bold.ttf (76K, TrueType verified); Tamil glyphs render (overlay visually verified)
 
 ## Assets built (code, gates PASS hard=0)

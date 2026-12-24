@@ -76,5 +76,56 @@
    "vo_end": 69.956,
    "transcript": "உள்ள இருந்து ஒரு சீட்டு வழியா வருது தப்பிக்க இன்னும் இரண்டு சாவி வேணும்"
   }
- }
+ },
+ "user_supplied_windows": {
+  "T1": [
+   0.0,
+   4.5
+  ],
+  "T2": [
+   4.5,
+   9.5
+  ],
+  "T3": [
+   9.5,
+   14.5
+  ],
+  "T4": [
+   14.5,
+   20.0
+  ],
+  "T5": [
+   20.0,
+   24.0
+  ],
+  "T6": [
+   24.0,
+   28.5
+  ],
+  "T7": [
+   28.5,
+   33.0
+  ],
+  "T8": [
+   33.0,
+   37.5
+  ],
+  "T9": [
+   37.5,
+   42.5
+  ],
+  "T10": [
+   42.5,
+   47.5
+  ],
+  "T11": [
+   47.5,
+   54.0
+  ],
+  "T12": [
+   54.0,
+   58.0
+  ]
+ },
+ "check_result": "User windows checked against measured VO (69.956s): they end at 58.0s (11.956s short of file) and their content blocks mismatch narration (no-feet line at ~45.6s falls in user T10, chase at ~47.8-56s falls in user T11/T12). User decision 2026-12-24: CONTENT-ALIGNED derived boundaries retained (shots list above)."
 }

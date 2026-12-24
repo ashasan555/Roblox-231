@@ -25,7 +25,7 @@ const sm01 = (x: number) => { const v = cl01(x); return v * v * (3 - 2 * v); };
 
 // Master behind the counter (present in stall beats); Krishnan arrives in `arrival`, freezes facing him after.
 const MASTER_P: [number, number, number] = [0.15, 0, 8.9];
-const KRISH_STOP: [number, number] = [-0.45, 9.75];
+const KRISH_STOP: [number, number] = [-1.15, 10.05];
 
 export function ROBLOX(f: number): RobloxP[] {
   const t = f / 30;

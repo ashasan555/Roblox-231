@@ -209,7 +209,8 @@ const TeaStall: React.FC<{flicker:number; signTex:THREE.CanvasTexture|null; menu
       <mesh position={[0,0.07,0]}><cylinderGeometry args={[0.055,0.062,0.14,14]} /><meshStandardMaterial color="#c8ccd0" metalness={0.9} roughness={0.25} /></mesh>
     </group>
     <mesh position={[-0.88,1.095,1.28]} rotation={[0,0.5,0]}><boxGeometry args={[0.16,0.008,0.025]} /><meshStandardMaterial color="#d8b25e" metalness={0.9} roughness={0.3} /></mesh>
-    {/* tall wall shadow (shadow beat reveal): elongated silhouette on the back wall, right of the master */}
+    {/* tall wall shadow (shadow beat reveal): warm halo wash on the wall so the black silhouette reads against it */}
+    {shadowAmt>0.01 && <mesh position={[1.25,1.25,-1.40]}><planeGeometry args={[1.5,2.45]} /><meshBasicMaterial color="#4a3820" transparent opacity={0.55*shadowAmt} depthWrite={false} /></mesh>}
     {shadowAmt>0.01 && <group position={[1.25,0,-1.37]}>
       <mesh position={[0,2.02,0]}><circleGeometry args={[0.26,20]} /><meshBasicMaterial color="#04060c" transparent opacity={0.88*shadowAmt} depthWrite={false} /></mesh>
       <mesh position={[0,1.05,0]}><boxGeometry args={[0.52,1.72,0.02]} /><meshBasicMaterial color="#04060c" transparent opacity={0.85*shadowAmt} depthWrite={false} /></mesh>
@@ -225,7 +226,7 @@ const TeaStall: React.FC<{flicker:number; signTex:THREE.CanvasTexture|null; menu
       </mesh>;
     })}
     {/* metal bin */}
-    <group position={[-2.55,0,0.55]}>
+    <group position={[2.5,0,0.55]}>
       <mesh position={[0,0.38,0]} castShadow><cylinderGeometry args={[0.22,0.19,0.76,12]} /><meshStandardMaterial color="#526271" metalness={0.55} roughness={0.4} /></mesh>
       <mesh position={[0,0.78,0]}><cylinderGeometry args={[0.24,0.24,0.05,12]} /><meshStandardMaterial color="#384553" metalness={0.6} /></mesh>
     </group>
@@ -446,7 +447,7 @@ export const SetBefore: React.FC<P> = ({f, cam, tod}) => {
   const pourAmt = c.name==='encounter' ? sm01((c.u-0.06)/0.18) * (c.u>0.86 ? Math.max(0,(1-c.u)/0.14) : 1) : 0;
   const flameAmt = c.name==='hook' ? (c.u<0.22 ? 0.03 : sm01((c.u-0.22)/0.07)) : 0.55;
   const shadowAmt = c.name==='shadow' ? sm01((c.u-0.16)/0.28) : 0;
-  const bulbDim = c.name==='hook' ? 0.12+0.35*flameAmt : (c.name==='whisper' ? 0.45 : 1);
+  const bulbDim = c.name==='hook' ? 0.12+0.35*flameAmt : (c.name==='whisper' ? 0.6 : 1);
   const flicker = (c.name==='encounter' && c.u>0.5) ? (Math.sin(t*47)>0.1 ? 1 : 0.05) : (Math.sin(t*9)>0.97 ? 0.2 : 1);
   const signTex = useMemo(()=>makeSignTex(), []);
   const menuTex = useMemo(()=>makeTimetableTex(), []);

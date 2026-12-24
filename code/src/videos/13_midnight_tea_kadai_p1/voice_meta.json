@@ -3,7 +3,9 @@
   "fishModel": "s3-pro-free",
   "fishReferenceId": "60e06e19e5264b58bf6c19b0a107a6b9",
   "fishLatency": "balanced",
-  "fishProsody": { "speed": 1.0 },
+  "fishProsody": {
+    "speed": 1.0
+  },
   "defaultStyle": "Deep, weathered Tamil male narrator, calm horror pace, never flat (ElevenLabs eleven_multilingual_v2 prep: stability 0.42, similarity 0.78, style 0.35).",
   "styles": {
     "hook": "Cold dread whisper-hook, slow",
@@ -14,20 +16,146 @@
     "shadow": "Frozen dread close, very slow final line"
   },
   "edgeProsody": {
-    "hook":      ["-14%", "-10Hz", "+0%"],
-    "setup":     ["-10%", "-6Hz",  "-6%"],
-    "arrival":   ["-4%",  "-4Hz",  "+10%"],
-    "encounter": ["-12%", "-8Hz",  "-4%"],
-    "whisper":   ["-20%", "-18Hz", "-22%"],
-    "shadow":    ["-16%", "-12Hz", "-16%"]
+    "hook": [
+      "+8%",
+      "-6Hz",
+      "+0%"
+    ],
+    "setup": [
+      "-10%",
+      "-6Hz",
+      "-6%"
+    ],
+    "arrival": [
+      "-4%",
+      "-4Hz",
+      "+10%"
+    ],
+    "encounter": [
+      "-12%",
+      "-8Hz",
+      "-4%"
+    ],
+    "whisper": [
+      "-20%",
+      "-18Hz",
+      "-22%"
+    ],
+    "shadow": [
+      "-16%",
+      "-12Hz",
+      "-16%"
+    ]
   },
   "sfx": {
-    "hook":      [{"sfx":"clink","offset":0.3,"vol":0.7},{"sfx":"flare","offset":0.9,"vol":0.8,"dur":2.0},{"sfx":"rain","offset":0.0,"vol":0.18,"dur":5.0}],
-    "setup":     [{"sfx":"rain","offset":0.0,"vol":0.4,"dur":20.0},{"sfx":"drip","offset":4.0,"vol":0.3},{"sfx":"drip","offset":11.0,"vol":0.25}],
-    "arrival":   [{"sfx":"rain","offset":0.0,"vol":0.35,"dur":20.0},{"sfx":"steps","offset":0.5,"vol":0.65,"dur":9.0},{"sfx":"clink","offset":13.0,"vol":0.4}],
-    "encounter": [{"sfx":"rain","offset":0.0,"vol":0.2,"dur":10.0},{"sfx":"sizzle","offset":0.8,"vol":0.55,"dur":4.0},{"sfx":"drip","offset":5.0,"vol":0.3}],
-    "whisper":   [{"sfx":"rain","offset":0.0,"vol":0.12,"dur":7.0},{"sfx":"sizzle","offset":1.0,"vol":0.3,"dur":3.0}],
-    "shadow":    [{"sfx":"rain","offset":0.0,"vol":0.25,"dur":13.0},{"sfx":"whoosh","offset":3.5,"vol":0.5,"dur":2.5},{"sfx":"drip","offset":8.0,"vol":0.3}]
+    "hook": [
+      {
+        "sfx": "clink",
+        "offset": 0.3,
+        "vol": 0.7
+      },
+      {
+        "sfx": "flare",
+        "offset": 0.9,
+        "vol": 0.8,
+        "dur": 2.0
+      },
+      {
+        "sfx": "rain",
+        "offset": 0.0,
+        "vol": 0.18,
+        "dur": 5.0
+      }
+    ],
+    "setup": [
+      {
+        "sfx": "rain",
+        "offset": 0.0,
+        "vol": 0.4,
+        "dur": 20.0
+      },
+      {
+        "sfx": "drip",
+        "offset": 4.0,
+        "vol": 0.3
+      },
+      {
+        "sfx": "drip",
+        "offset": 11.0,
+        "vol": 0.25
+      }
+    ],
+    "arrival": [
+      {
+        "sfx": "rain",
+        "offset": 0.0,
+        "vol": 0.35,
+        "dur": 20.0
+      },
+      {
+        "sfx": "steps",
+        "offset": 0.5,
+        "vol": 0.65,
+        "dur": 9.0
+      },
+      {
+        "sfx": "clink",
+        "offset": 13.0,
+        "vol": 0.4
+      }
+    ],
+    "encounter": [
+      {
+        "sfx": "rain",
+        "offset": 0.0,
+        "vol": 0.2,
+        "dur": 10.0
+      },
+      {
+        "sfx": "sizzle",
+        "offset": 0.8,
+        "vol": 0.55,
+        "dur": 4.0
+      },
+      {
+        "sfx": "drip",
+        "offset": 5.0,
+        "vol": 0.3
+      }
+    ],
+    "whisper": [
+      {
+        "sfx": "rain",
+        "offset": 0.0,
+        "vol": 0.12,
+        "dur": 7.0
+      },
+      {
+        "sfx": "sizzle",
+        "offset": 1.0,
+        "vol": 0.3,
+        "dur": 3.0
+      }
+    ],
+    "shadow": [
+      {
+        "sfx": "rain",
+        "offset": 0.0,
+        "vol": 0.25,
+        "dur": 13.0
+      },
+      {
+        "sfx": "whoosh",
+        "offset": 3.5,
+        "vol": 0.5,
+        "dur": 2.5
+      },
+      {
+        "sfx": "drip",
+        "offset": 8.0,
+        "vol": 0.3
+      }
+    ]
   },
   "rate": "+0%",
   "pitch": 1.0,

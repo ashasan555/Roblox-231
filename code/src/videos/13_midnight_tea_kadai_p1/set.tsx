@@ -433,10 +433,17 @@ const FriendGate: React.FC = () => (
 
 /** prop_note_1: paper that slides through the gate gap in T11; Tamil overlay PNG composited as texture (Stage 2). */
 let NOTE_IM: HTMLImageElement | null = null;
+let NOTE_STARTED = false;
+function initNoteImage() {
+  if (NOTE_STARTED || typeof document === 'undefined') return;
+  NOTE_STARTED = true;
+  NOTE_IM = preloadImage(staticFile('13_midnight_tea_kadai_p1/note_tamil_overlay.png'));
+}
+initNoteImage(); // module-level: registers in PRELOADS so Video.tsx waits for it before frame 0 (facepack pattern)
 const NotePaper: React.FC<{slide:number}> = ({slide}) => {
   const tex = useMemo(() => {
     if (typeof document === 'undefined') return null;
-    if (!NOTE_IM) NOTE_IM = preloadImage(staticFile('13_midnight_tea_kadai_p1/note_tamil_overlay.png'));
+    initNoteImage();
     if (!NOTE_IM.complete || !NOTE_IM.naturalWidth) return null;
     const cnv = document.createElement('canvas'); cnv.width = 1024; cnv.height = 700;
     const g = cnv.getContext('2d')!;

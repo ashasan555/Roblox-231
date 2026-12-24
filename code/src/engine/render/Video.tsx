@@ -172,7 +172,9 @@ const Caption: React.FC<{f: number; width: number; height: number}> = ({f, width
 const fontsReady = typeof document !== 'undefined' ? (() => {
   let extra: Promise<unknown> = Promise.resolve();
   try {
-    extra = new FontFace('Noto Sans Tamil', `url(${staticFile('13_midnight_tea_kadai_p1/fonts/NotoSansTamil-Bold.ttf')})`).load().catch(() => null);
+    const ff = new FontFace('Noto Sans Tamil', `url("${staticFile('13_midnight_tea_kadai_p1/fonts/NotoSansTamil-Bold.ttf')}") format("truetype")`);
+    document.fonts.add(ff);
+    extra = ff.load().catch(() => null);
   } catch { extra = Promise.resolve(); }
   return Promise.allSettled([document.fonts.load('400 80px "Archivo Black"'), extra]).then(() => document.fonts.ready);
 })() : Promise.resolve();

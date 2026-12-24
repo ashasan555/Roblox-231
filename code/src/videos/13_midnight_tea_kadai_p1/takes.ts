@@ -29,7 +29,7 @@ const P = {
   krishMid:   'pos:-2.4,1.20,10.0,1.0',
   hem:        'pos:2.05,0.35,9.2,0.55',
   ownerSide:  'pos:2.05,1.20,9.2,1.05',
-  feetPath:   'pos:-3.3,0.30,9.9,0.5',
+  feetPath:   'pos:-3.0,0.45,9.9,0.7',
   gateMid:    'pos:-4.0,1.25,9.9,0.9',
   gate:       'pos:-4.8,1.45,9.9,1.7',
   key:        'pos:-4.62,0.06,9.35,0.30',
@@ -50,8 +50,8 @@ export const TAKES: Take[] = [
   S('t3_2','t3',0.45, P.doorway,   'MS',  -8,  6, 44, {push: 1.16}),
 
   // [T4] Krishnan arrives (tracking, 50mm feel)
-  S('t4_1','t4',0.00, P.krishMid, 'MS', -30,  8, 42, {arc: 12, push: 1.20}),
-  S('t4_2','t4',0.55, P.krish,    'MS', -35, 10, 44, {arc: 8, push: 1.18}),
+  S('t4_1','t4',0.00, P.krishMid, 'MS', -18,  8, 42, {arc: 12, push: 1.20}),
+  S('t4_2','t4',0.55, P.krish,    'MS', -15, 10, 44, {arc: 8, push: 1.18}),
 
   // [T5] watch check 3:14 + sudden stop
   S('t5_1','t5',0.00, P.krish, 'CU',  45, 10, 36, {push: 1.15, settle: [0.04,0.2]}),
@@ -72,7 +72,7 @@ export const TAKES: Take[] = [
 
   // [T9] panicked chase: tracking, splash feet micro-cut, backward glance
   S('t9_1','t9',0.00, P.krishMid, 'MS', -38, 10, 44, {arc: 14, push: 1.22}),
-  S('t9_2','t9',0.38, P.feetPath, 'CU', -55, 22, 36, {push: 1.18}),
+  S('t9_2','t9',0.38, P.feetPath, 'CU',  25, 18, 36, {push: 1.18}),
   S('t9_3','t9',0.66, P.gateMid,  'MS',  25,  8, 42, {arc: -10, push: 1.20}),
 
   // [T10] space-time lock: gate impact, hard stop, slow push as the world freezes

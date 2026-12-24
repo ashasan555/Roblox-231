@@ -124,6 +124,21 @@ const Ripples: React.FC<{t:number; heavy?:boolean}> = ({t, heavy=false}) => {
 
 /** Midnight tea stall: tin-roof shelter (reused frame), hanging tungsten bulb, marble counter,
  *  brass boiler with steam, tea glasses, stretched pour ribbon. All self-generated. */
+/** Stage-1 asset fx_tea_pour: curved quadratic-Bezier ribbon (tumbler mouth -> glass lip) + splash droplets. */
+const PourRibbon: React.FC<{amt:number}> = ({amt}) => {
+  const geo = useMemo(() => {
+    const curve = new THREE.QuadraticBezierCurve3(
+      new THREE.Vector3(-0.03, 1.54, 1.32),
+      new THREE.Vector3(0.03, 1.27, 1.34),
+      new THREE.Vector3(-0.25, 1.27, 1.35));
+    return new THREE.TubeGeometry(curve, 20, 0.011, 8, false);
+  }, []);
+  return <group>
+    <mesh geometry={geo}><meshBasicMaterial color="#e09a35" transparent opacity={0.85*amt} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
+    {[0,1,2,3].map((i)=>{ const a=i/4*Math.PI*2; return <mesh key={i} position={[-0.25+Math.cos(a)*0.05, 1.30, 1.35+Math.sin(a)*0.05]}><sphereGeometry args={[0.014,8,6]} /><meshBasicMaterial color="#f0b95e" transparent opacity={0.8*amt} depthWrite={false} /></mesh>; })}
+  </group>;
+};
+
 const TeaStall: React.FC<{flicker:number; signTex:THREE.CanvasTexture|null; menuTex:THREE.CanvasTexture|null; t:number; pourAmt:number; flameAmt:number; shadowAmt:number}> = ({flicker, signTex, menuTex, t, pourAmt, flameAmt, shadowAmt}) => {
   const glowTex = useMemo(()=>makeGlowTex(), []);
   const steamSeeds = useMemo(()=>Array.from({length:12}, (_,i)=>[(Math.sin(i*12.9898)*43758.5453)%1, (i*0.37)%1]), []);
@@ -195,9 +210,7 @@ const TeaStall: React.FC<{flicker:number; signTex:THREE.CanvasTexture|null; menu
     <group position={[0.28-0.26*pourAmt, 1.16+0.34*pourAmt, 1.32]} rotation={[0,0,0.85*pourAmt]}>
       <mesh><cylinderGeometry args={[0.055,0.062,0.15,14]} /><meshStandardMaterial color="#c8ccd0" metalness={0.9} roughness={0.25} /></mesh>
     </group>
-    {pourAmt>0.02 && <mesh position={[-0.145,1.385,1.32]} rotation={[0,0,-0.62]} scale={[1,Math.max(0.01,pourAmt),1]}>
-      <cylinderGeometry args={[0.010,0.006,0.36,8]} /><meshBasicMaterial color="#e09a35" transparent opacity={0.8*pourAmt} blending={THREE.AdditiveBlending} depthWrite={false} />
-    </mesh>}
+    {pourAmt>0.02 && <PourRibbon amt={pourAmt} />}
     {/* kerosene stove (hook macro) + steel glass + brass spoon clink props on the counter-left */}
     <group position={[-1.35,1.08,1.25]}>
       <mesh position={[0,0.05,0]} castShadow><cylinderGeometry args={[0.17,0.19,0.10,16]} /><meshStandardMaterial color="#6b5322" metalness={0.8} roughness={0.4} /></mesh>
@@ -397,6 +410,42 @@ const BusInterior: React.FC<{dim?:number; hideBack?:boolean}> = ({dim=1, hideBac
   );
 };
 
+/** Stage-1 assets: friend gate (rusted double iron gate, 0.10m base gap), brass key prop_key_1,
+ *  blank note prop_note_1 (overlay composited in Stage 2), owner's veshti cone (no-feet: hem at 0.18m
+ *  over a dark floor disc, legs/feet hidden inside), prop_watch_314 emissive dial (arrival beat only). */
+const FriendGate: React.FC = () => (
+  <group position={[-4.8,0,9.9]} rotation={[0,Math.PI/2,0]}>
+    {[-1.6,1.6].map((x,i)=>(<mesh key={i} position={[x,1.7,0]} castShadow><boxGeometry args={[0.12,3.4,0.12]} /><meshStandardMaterial color="#3d2c20" metalness={0.6} roughness={0.7} /></mesh>))}
+    <mesh position={[0,3.32,0]}><boxGeometry args={[3.3,0.10,0.08]} /><meshStandardMaterial color="#453325" metalness={0.6} roughness={0.7} /></mesh>
+    <mesh position={[0,0.55,0]}><boxGeometry args={[3.3,0.08,0.06]} /><meshStandardMaterial color="#453325" metalness={0.6} roughness={0.7} /></mesh>
+    {Array.from({length:13},(_,i)=> -1.44 + i*0.24).map((x,i)=>(
+      <mesh key={i} position={[x,1.82,0]} castShadow><cylinderGeometry args={[0.028,0.028,3.25,8]} /><meshStandardMaterial color="#4c3626" metalness={0.65} roughness={0.65} /></mesh>))}
+    {/* brass key at the gate base, catching light */}
+    <group position={[0.55,0.03,0.18]} rotation={[0,0.7,0]}>
+      <mesh><torusGeometry args={[0.045,0.012,8,16]} /><meshStandardMaterial color="#c9a227" metalness={0.9} roughness={0.3} emissive="#6b4d00" emissiveIntensity={0.35} /></mesh>
+      <mesh position={[0.11,0,0]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[0.011,0.011,0.16,8]} /><meshStandardMaterial color="#c9a227" metalness={0.9} roughness={0.3} /></mesh>
+      <mesh position={[0.17,-0.03,0]}><boxGeometry args={[0.03,0.05,0.012]} /><meshStandardMaterial color="#c9a227" metalness={0.9} roughness={0.3} /></mesh>
+    </group>
+    {/* blank folded note flat at the base (Stage 2 composites the Tamil overlay onto this UV) */}
+    <mesh position={[0.15,0.015,0.30]} rotation={[-Math.PI/2,0,0.25]} receiveShadow><planeGeometry args={[0.34,0.23]} /><meshStandardMaterial color="#e8e2d0" roughness={0.9} /></mesh>
+  </group>
+);
+
+const OwnerVeshti: React.FC = () => (
+  <group position={[0.15,0,8.9]}>
+    <mesh position={[0,0.56,0]}><cylinderGeometry args={[0.25,0.37,0.78,18,1,true]} /><meshStandardMaterial color="#e0d2ae" roughness={0.85} side={THREE.DoubleSide} /></mesh>
+    <mesh position={[0,0.17,0]}><cylinderGeometry args={[0.37,0.38,0.03,18]} /><meshStandardMaterial color="#3a3226" roughness={0.9} /></mesh>
+    <mesh position={[0,0.012,0]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[0.42,20]} /><meshBasicMaterial color="#05070d" transparent opacity={0.85} depthWrite={false} /></mesh>
+  </group>
+);
+
+const Watch314: React.FC<{amt:number}> = ({amt}) => amt>0.02 ? (
+  <group position={[-0.92,1.16,9.83]} rotation={[0.4,0.9,0]} scale={[amt,amt,amt]}>
+    <mesh><cylinderGeometry args={[0.045,0.045,0.016,18]} /><meshStandardMaterial color="#2c2f36" metalness={0.8} roughness={0.35} /></mesh>
+    <mesh position={[0,0.009,0]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[0.037,18]} /><meshBasicMaterial color="#bfe3ff" /></mesh>
+  </group>
+) : null;
+
 /** Old temple shutter (setup): stone frame + stepped top, half-rolled corrugated shutter,
  *  thin yellow slit of light spilling onto wet asphalt. */
 const TempleShutter: React.FC<{t:number}> = ({t}) => {
@@ -445,6 +494,7 @@ export const SetBefore: React.FC<P> = ({f, cam, tod}) => {
   const c = cutAt(t);
   const sm01 = (x: number) => { const v = Math.min(1, Math.max(0, x)); return v*v*(3-2*v); };
   const pourAmt = c.name==='encounter' ? sm01((c.u-0.06)/0.18) * (c.u>0.86 ? Math.max(0,(1-c.u)/0.14) : 1) : 0;
+  const watchAmt = c.name==='arrival' ? sm01((c.u-0.52)/0.08) * (c.u>0.9 ? Math.max(0,(1-c.u)/0.1) : 1) : 0;
   const flameAmt = c.name==='hook' ? (c.u<0.22 ? 0.03 : sm01((c.u-0.22)/0.07)) : 0.55;
   const shadowAmt = c.name==='shadow' ? sm01((c.u-0.16)/0.28) : 0;
   const bulbDim = c.name==='hook' ? 0.12+0.35*flameAmt : (c.name==='whisper' ? 0.6 : 1);
@@ -457,6 +507,9 @@ export const SetBefore: React.FC<P> = ({f, cam, tod}) => {
     <Suburb />
     <TeaStall flicker={flicker} signTex={signTex} menuTex={menuTex} t={t} pourAmt={pourAmt} flameAmt={flameAmt} shadowAmt={shadowAmt} />
     <TempleShutter t={t} />
+    <FriendGate />
+    <OwnerVeshti />
+    <Watch314 amt={watchAmt} />
     <StreetLamps t={t} />
     <Mist t={t} amt={mistAmt} />
     <Rain t={t} heavy={heavy} />

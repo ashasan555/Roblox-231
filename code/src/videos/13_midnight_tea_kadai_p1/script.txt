@@ -1,6 +1,12 @@
-[hook] 3 AM Chennai... inji tea satham ketta, thirumbi paakadha.
-[setup] Mylapore street fulla velicham illa. Neela panni moodal, wet road-la streetlight flicker aagudhu. Kovil pakkathula oru pazhaya shutter... adhu pinnadi oru thinna manjal velicham mattum. Yaarum illa. Aana andha velicham... yaarukkagavo kaathirukku.
-[arrival] Appo... oruthan varaan. Krishnan. Moochu vaangikittu, verththu poai. Kaiya paakkaan... wristwatch-la 3:14 AM. Kaaladi satham wet stone-la echo aagudhu... apram sudden-a ninnududhu.
-[encounter] Counter pinnadi oru nizhalaana uruvam... Brass tumbler-la irundhu, avlo uyaramla tea-ya oothudhu. Aavi... avan moonjiya moodhudhu.
-[whisper] Late Thambi... Pal oru mani neram kothichadhu. Nee kooda vandhavan dhaan slow.
-[shadow] Krishnan freeze aagitaan. Wall-la... avan pinnadiye, avana vida uyaramana innoru nizhala nikkudhu. Adhu... Krishnan-oda illave illa.
+[t1] விடியற்காலை 3 மணிக்கு
+[t2] இஞ்சி டீ கொதிக்கிற சத்தம் கேட்டா திரும்பி பார்க்காதே
+[t3] மயிலாப்பூர் தெரு ஃபுல்லா நீல பனி ஈரமான ரோட்ல தெருவிளக்கு விட்டுவிட்டு எரியுது கோவில் பக்கத்துல ஒரு பழைய ஷட்டர் உள்ள ஒரு சின்ன மஞ்சள் வெளிச்சம் யாருக்காகவோ காத்திருக்கு
+[t4] அப்போ ஒருத்தன் ஓடி வரான் மூச்சு வாங்கிட்டு வேர்த்து போய் வாட்சை பாக்கான் மணி 3:14
+[t5] அவனோட காலடி சத்தம் அப்புறம் திடீர்னு நின்னு
+[t6] கவுண்டர் பின்னாடி ஒரு நிழல் பித்தளை டம்ளரில் இருந்து அவ்வளவு உயரமா டீய ஊத்துது
+[t7] லேட் ஆயிடுச்சு தம்பி பால் ஒரு மணி நேரமா கொதிக்குது
+[t8] அப்பதான் கிருஷ்ணன் கீழே பாக்கான் அந்த ஆளுக்குக் காலே இல்லை
+[t9] கிருஷ்ணன் பதறிப்போய் ஓடுறான் பின்னாடி திரும்பாம மூச்சு விடாம தெரு முழுக்க ஓடுறான் நேரா ஒரு பெரிய இரும்புக் கேட்ல போய் இடிக்கிறான்
+[t10] அந்த நொடியில மழை நேரமும் இது சாதாரண தெரு இல்ல ஒரு டைம்லாக்
+[t11] கேட் பக்கத்துல ஒரு சாவி அதைப் போட்டுத் திறக்கிறான்
+[t12] உள்ள இருந்து ஒரு சீட்டு வழியா வருது தப்பிக்க இன்னும் இரண்டு சாவி வேணும்

@@ -4,6 +4,8 @@
 // timetable, bin, bus, bus-interior vignette, rain, ripples, and the pro-face-pack wet imprint.
 import React, {useMemo} from 'react';
 import * as THREE from 'three';
+import {staticFile} from 'remotion';
+import {preloadImage} from '../../engine/core/preload';
 import type {Tod} from '../../engine/look/look';
 import {useMats, type Mats} from '../../engine/kits/grocery/store';
 import {Suburb} from '../../engine/kits/suburb/suburb';
@@ -426,13 +428,31 @@ const FriendGate: React.FC = () => (
       <mesh position={[0.11,0,0]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[0.011,0.011,0.16,8]} /><meshStandardMaterial color="#c9a227" metalness={0.9} roughness={0.3} /></mesh>
       <mesh position={[0.17,-0.03,0]}><boxGeometry args={[0.03,0.05,0.012]} /><meshStandardMaterial color="#c9a227" metalness={0.9} roughness={0.3} /></mesh>
     </group>
-    {/* blank folded note flat at the base (Stage 2 composites the Tamil overlay onto this UV) */}
-    <mesh position={[0.15,0.015,0.30]} rotation={[-Math.PI/2,0,0.25]} receiveShadow><planeGeometry args={[0.34,0.23]} /><meshStandardMaterial color="#e8e2d0" roughness={0.9} /></mesh>
   </group>
 );
 
-const OwnerVeshti: React.FC = () => (
-  <group position={[0.15,0,8.9]}>
+/** prop_note_1: paper that slides through the gate gap in T11; Tamil overlay PNG composited as texture (Stage 2). */
+let NOTE_IM: HTMLImageElement | null = null;
+const NotePaper: React.FC<{slide:number}> = ({slide}) => {
+  const tex = useMemo(() => {
+    if (typeof document === 'undefined') return null;
+    if (!NOTE_IM) NOTE_IM = preloadImage(staticFile('13_midnight_tea_kadai_p1/note_tamil_overlay.png'));
+    if (!NOTE_IM.complete || !NOTE_IM.naturalWidth) return null;
+    const cnv = document.createElement('canvas'); cnv.width = 1024; cnv.height = 700;
+    const g = cnv.getContext('2d')!;
+    g.fillStyle = '#e8e2d0'; g.fillRect(0,0,1024,700);
+    g.drawImage(NOTE_IM, 0, 0, 1024, 700);
+    const tx = new THREE.CanvasTexture(cnv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
+    return tx;
+  }, []);
+  const x = -4.95 + 0.55 * slide;
+  return <group position={[x, 0.018, 9.75]} rotation={[0, 0.25 - 0.2*slide, 0]}>
+    <mesh rotation={[-Math.PI/2,0,0]} receiveShadow><planeGeometry args={[0.44,0.30]} /><meshStandardMaterial color="#e8e2d0" map={tex ?? undefined} roughness={0.9} /></mesh>
+  </group>;
+};
+
+const OwnerVeshti: React.FC<{pos:[number,number,number]}> = ({pos}) => (
+  <group position={pos}>
     <mesh position={[0,0.56,0]}><cylinderGeometry args={[0.25,0.37,0.78,18,1,true]} /><meshStandardMaterial color="#e0d2ae" roughness={0.85} side={THREE.DoubleSide} /></mesh>
     <mesh position={[0,0.17,0]}><cylinderGeometry args={[0.37,0.38,0.03,18]} /><meshStandardMaterial color="#3a3226" roughness={0.9} /></mesh>
     <mesh position={[0,0.012,0]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[0.42,20]} /><meshBasicMaterial color="#05070d" transparent opacity={0.85} depthWrite={false} /></mesh>
@@ -493,44 +513,51 @@ export const SetBefore: React.FC<P> = ({f, cam, tod}) => {
   const t = f/30;
   const c = cutAt(t);
   const sm01 = (x: number) => { const v = Math.min(1, Math.max(0, x)); return v*v*(3-2*v); };
-  const pourAmt = c.name==='encounter' ? sm01((c.u-0.06)/0.18) * (c.u>0.86 ? Math.max(0,(1-c.u)/0.14) : 1) : 0;
-  const watchAmt = c.name==='arrival' ? sm01((c.u-0.52)/0.08) * (c.u>0.9 ? Math.max(0,(1-c.u)/0.1) : 1) : 0;
-  const flameAmt = c.name==='hook' ? (c.u<0.22 ? 0.03 : sm01((c.u-0.22)/0.07)) : 0.55;
-  const shadowAmt = c.name==='shadow' ? sm01((c.u-0.16)/0.28) : 0;
-  const bulbDim = c.name==='hook' ? 0.12+0.35*flameAmt : (c.name==='whisper' ? 0.6 : 1);
-  const flicker = (c.name==='encounter' && c.u>0.5) ? (Math.sin(t*47)>0.1 ? 1 : 0.05) : (Math.sin(t*9)>0.97 ? 0.2 : 1);
+  const pourAmt = c.name==='t6' ? sm01((c.u-0.06)/0.18) * (c.u>0.86 ? Math.max(0,(1-c.u)/0.14) : 1) : 0;
+  const watchAmt = c.name==='t5' ? sm01(c.u/0.1) * (c.u>0.8 ? Math.max(0,(1-c.u)/0.2) : 1) : (c.name==='t4' && c.u>0.85 ? sm01((c.u-0.85)/0.1) : 0);
+  const flameAmt = c.name==='t1' ? sm01((c.u-0.3)/0.4) : (c.name==='t2' ? 1 : 0.55);
+  const shadowAmt = 0;
+  // worldTimeScale = 0 from T10: freeze FX clocks (rain/mist/steam/flicker) at the T10 boundary.
+  const FREEZE_T = R['t10'] ?? 56.24;
+  const fxT = t >= FREEZE_T ? FREEZE_T : t;
+  const endFade = c.name==='t12' ? Math.min(1, Math.max(0,(1-c.u)/0.09)) : 1;
+  const bulbDim = (c.name==='t1' ? 0.35 : (c.name==='t7' ? 0.6 : 1)) * endFade;
+  const flicker = (c.name==='t6' && c.u>0.5) ? (Math.sin(fxT*47)>0.1 ? 1 : 0.05) : (Math.sin(fxT*9)>0.97 ? 0.2 : 1);
+  const noteSlide = c.name==='t11' ? sm01((c.u-0.3)/0.45) : (c.name==='t12' ? 1 : 0);
+  const veshtiPos: [number,number,number] = c.name==='t8' ? [2.05,0,9.2] : [0.15,0,8.9];
   const signTex = useMemo(()=>makeSignTex(), []);
   const menuTex = useMemo(()=>makeTimetableTex(), []);
-  const heavy = c.name==='setup' || c.name==='arrival';
-  const mistAmt = (c.name==='setup' || c.name==='arrival') ? 1 : (c.name==='shadow' ? 0.5 : 0.25);
+  const heavy = c.name==='t3' || c.name==='t4' || c.name==='t9';
+  const mistAmt = heavy ? 1 : ((c.name==='t10' || c.name==='t11' || c.name==='t12') ? 0.6 : 0.3);
   return <>
     <Suburb />
-    <TeaStall flicker={flicker} signTex={signTex} menuTex={menuTex} t={t} pourAmt={pourAmt} flameAmt={flameAmt} shadowAmt={shadowAmt} />
-    <TempleShutter t={t} />
+    <TeaStall flicker={flicker} signTex={signTex} menuTex={menuTex} t={fxT} pourAmt={pourAmt} flameAmt={flameAmt} shadowAmt={shadowAmt} />
+    <TempleShutter t={fxT} />
     <FriendGate />
-    <OwnerVeshti />
+    <NotePaper slide={noteSlide} />
+    <OwnerVeshti pos={veshtiPos} />
     <Watch314 amt={watchAmt} />
-    <StreetLamps t={t} />
-    <Mist t={t} amt={mistAmt} />
-    <Rain t={t} heavy={heavy} />
-    <Ripples t={t} heavy={heavy} />
+    <StreetLamps t={fxT} />
+    <Mist t={fxT} amt={mistAmt} />
+    <Rain t={fxT} heavy={heavy} />
+    <Ripples t={fxT} heavy={heavy} />
     {/* puddles on the wet road */}
     <mesh rotation={[-Math.PI/2,0,0]} position={[0.2,0.015,9.1]}><circleGeometry args={[0.8,24]} /><meshStandardMaterial color="#4a6a84" roughness={0.08} metalness={0.25} transparent opacity={0.48} /></mesh>
     <mesh rotation={[-Math.PI/2,0,0]} position={[-1.2,0.015,9.6]}><circleGeometry args={[0.55,24]} /><meshStandardMaterial color="#4a6a84" roughness={0.08} metalness={0.25} transparent opacity={0.38} /></mesh>
     {/* warm bulb key (near-black before the hook flare; shadowy in whisper) + kerosene stove practical */}
     <pointLight position={[0,1.95,8.9]} intensity={2.6*bulbDim} distance={6.5} decay={1.8} color="#ffb35c" />
     <spotLight position={[0,2.4,8.2]} angle={0.9} penumbra={0.8} intensity={1.1*bulbDim} distance={8} color="#cfe6ff" />
-    <pointLight position={[-1.35,1.5,9.55]} intensity={(c.name==='hook' ? 4.5*flameAmt*(0.85+0.3*Math.sin(t*31)) : 1.1*flameAmt)} distance={8} decay={1.8} color="#ffa53d" />
+    <pointLight position={[-1.35,1.5,9.55]} intensity={(c.name==='t2' ? 4.5*flameAmt*(0.85+0.3*Math.sin(fxT*31)) : 1.1*flameAmt*endFade)} distance={8} decay={1.8} color="#ffa53d" />
     <FaceKey n={setupAt(t).shot} cam={cam} i={1.4*bulbDim} side={1} c="#ffd9a0" />
   </>;
 };
 
-/** Narrator is off-screen VO; only the Tea Master speaks on camera, only in the whisper beat. */
+/** Narrator is off-screen VO; only the Tea Master moves his mouth on camera, only in T7 (whisper lines). */
 const talkAt = (who: string, t: number) => {
   const m = MOUTH[Math.round(t*30)] ?? 0;
   if (m <= 0.02) return 0;
   const cc = cutAt(t);
-  if (who === 'dad' && cc.name === 'whisper' && cc.u >= 0.03 && cc.u <= 0.92) return m;
+  if (who === 'dad' && cc.name === 't7' && cc.u >= 0.03 && cc.u <= 0.92) return m;
   return 0;
 };
 

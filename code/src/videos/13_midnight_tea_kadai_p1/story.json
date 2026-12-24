@@ -1,31 +1,21 @@
 {
-  "title": "The Midnight Tea Kadai — Part 1: The 3 AM Brew",
-  "format": "9:16 vertical, 1080x1920, 30fps, ~75s (2250 frames)",
-  "source": "User-supplied Part 1 prompt (06 cues) executed in the Remotion engine; Lua specs saved as MidnightTeaKadai_P1.lua / CameraRig_P1.lua. Tier mapping: T1 script_p1_ta.json, T2 voice/sfx stems (free expressive TTS here, ElevenLabs-ready), T3 set.tsx scene + stage rigs, T4 full render, T5 ffprobe + frame audit.",
-  "grade": "Desaturated midnight indigo + sodium-vapor amber (#FF9F1C practicals), wet asphalt spec, mist banks, MOOD 0.62, ClockTime 3.0 staging clock.",
-  "beats": [
-    {"beat": "hook 0-5s", "camera": "black -> ECU kerosene stove flare -> spoon/steel-glass CU -> dark counter MS", "sfx": ["spoon clink", "stove flare", "rain low"]},
-    {"beat": "setup 5-25s", "camera": "lateral street dolly W->mid, temple shutter slit MS, stall WS", "sfx": ["rain", "drips"], "set": "flickering sodium lamps, mist planes, shutter slit #FFCA6A"},
-    {"beat": "arrival 25-45s", "camera": "WS entrance, follow MS, wristwatch CU (3:14 AM), face CU", "sfx": ["wet footsteps", "watch clink"]},
-    {"beat": "encounter 45-55s", "camera": "low OTS boiler MS -> high-arc pour CU -> master in steam MS", "sfx": ["sizzle pour"]},
-    {"beat": "whisper 55-62s", "camera": "low-angle master face CU -> OTS two-shot; master mouth-sync only here", "sfx": ["sizzle low"]},
-    {"beat": "shadow 62-75s", "camera": "freeze OTS -> Dutch (roll -8) whip to tall wall shadow -> shadow CU", "sfx": ["whoosh whip", "drip"]}
-  ],
-  "tierChecks": {
-    "T1": "script_p1_ta.json (Tamil QA, windows, 28-char captions)",
-    "T2": "voice_meta + new steps/flare SFX kinds (locally rendered OK); free TTS, ElevenLabs stems drop-in ready",
-    "T3": "gates.ts PASS required; nodes: stove, shutter/slit, lamps, mist, counter/boiler, Krishnan rig, master rig, wall shadow",
-    "T4": "full 6-chunk render 1080x1920/30fps",
-    "T5": "ffprobe duration/frames + per-beat frame audit; exact-window duration-match pass after v1 (75.0s)"
-  },
-  "qaChecklist": [
-    "Hook readable sound-off: black -> amber flare in first 2s",
-    "Shutter slit + flicker lamps readable in setup",
-    "Krishnan entrance stops abruptly; wristwatch beat framed",
-    "Pour ribbon high arc into glass; steam",
-    "Whisper CU: master face lit low, mouth moves only here",
-    "Wall shadow taller than Krishnan, revealed after 62s cue, Dutch roll",
-    "No camera inside geometry; subjects not cramped (gates + audit)",
-    "Captions synced, safe zone; audio no clipping"
-  ]
+ "title": "The Midnight Tea Kadai — Part 1: The 3 AM Brew (Stage 2 audio-locked)",
+ "format": "9:16 vertical, 1080x1920, 30fps, sequence = len(vo_tamil.mp3)+2.0s = 71.956s (2159 frames)",
+ "source": "User ElevenLabs upload audio/vo_tamil.mp3 (69.956s). No user timestamps supplied: [T1]-[T12] derived from measured silence pauses + ASR ta-IN transcription (audio/timestamps_T1_T12.json). Built-in TTS NOT used. Captions: Tamil script words from transcript, word timings proportional within measured phrases; caption_dupes measured 0.",
+ "tierMapping": {
+  "T1": "existing script_p1_ta.json + transcript",
+  "T2": "user VO + locally mixed bed (rain freeze at T10, clang/sub55/boom45/buzz/steps/heartbeat cues)",
+  "T3": "assets: lane/shutter/lamps/mist, kadai counter/boiler/stove, Bezier pour, watch314, veshti no-feet, gate/key/note+overlay texture",
+  "T4": "full render",
+  "T5": "ffprobe + frame audit + measured QA printout"
+ },
+ "shots": "T1 lamp reflection dolly | T2 kettle macro | T3 stall wide | T4 arrival run | T5 watch 3:14 | T6 pour | T7 owner creep/whisper mouth | T8 no-feet reveal + shocked jump | T9 chase micro-cuts | T10 gate impact + worldTimeScale=0 freeze | T11 key rack + note slide | T12 note push-in hold + fade black",
+ "qaChecklist": [
+  "duration == len+2.0s (<0.05)",
+  "T8 hem/empty-air framing, no feet",
+  "T10 rain frozen (frame-diff)",
+  "T12 note Tamil legible (overlay texture)",
+  "caption dupes 0, Tamil glyphs not boxes",
+  "gates PASS"
+ ]
 }

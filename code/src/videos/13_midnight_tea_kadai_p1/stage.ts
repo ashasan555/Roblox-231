@@ -23,9 +23,15 @@ const cl01 = (x: number) => Math.min(1, Math.max(0, x));
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const sm01 = (x: number) => { const v = cl01(x); return v * v * (3 - 2 * v); };
 
-// Master behind the counter (present in stall beats); Krishnan arrives in `arrival`, freezes facing him after.
 const MASTER_P: [number, number, number] = [0.15, 0, 8.9];
+const MASTER_SIDE: [number, number, number] = [2.05, 0, 9.2]; // T8 no-feet reveal standing position
 const KRISH_STOP: [number, number] = [-1.15, 10.05];
+const GATE_POS: [number, number] = [-4.35, 9.85];
+
+function master(t: number, c: ReturnType<typeof cutAt>, pose: Parameters<typeof evalAnim>[1][number]['pose'], loop?: string, p: [number, number, number] = MASTER_P, ry = 0.08): RobloxP {
+  return animChar({who:'dad', p, ry, expr:'neutral', face:'classic:calm', t, blink:true}, t, [
+    {at:c.t0, pose, ease:'smooth', ...(loop ? {loop} : {})}]);
+}
 
 export function ROBLOX(f: number): RobloxP[] {
   const t = f / 30;
@@ -33,56 +39,90 @@ export function ROBLOX(f: number): RobloxP[] {
   const n = c.name;
   const u = c.u;
   const P: RobloxP[] = [];
+  const dur = c.t1 - c.t0;
 
-  if (n === 'hook') {
-    // Black + stove flare macro; master is a dim silhouette deep behind the counter.
-    P.push(animChar({who:'dad', p:MASTER_P, ry:0.1, expr:'neutral', face:'classic:calm', t, blink:true}, t, [
-      {at:c.t0, pose:'rest', ease:'smooth', loop:'breathe_panic'}]));
+  if (n === 't1' || n === 't2') {
+    // Opening dolly: streetlight reflection -> kettle. Owner a dim silhouette deep in the stall.
+    P.push(master(t, c, 'rest', 'breathe_panic'));
     return P;
   }
-  if (n === 'setup') {
-    // Deserted street: nobody. Only the stall glow far right (master tiny inside).
-    P.push(animChar({who:'dad', p:MASTER_P, ry:0.1, expr:'neutral', face:'classic:calm', t, blink:true}, t, [
-      {at:c.t0, pose:'rest', ease:'smooth', loop:'breathe_panic'}]));
+  if (n === 't3') {
+    // Stall wide: owner waiting inside, street empty.
+    P.push(master(t, c, 'rest', 'breathe_panic'));
     return P;
   }
-  if (n === 'arrival') {
-    // Krishnan walks in breathless from street-left, stops abruptly (~55%), checks wristwatch (3:14 AM).
-    const walkK = sm01(u / 0.55);
-    const kx = lerp(-3.4, KRISH_STOP[0], walkK);
-    const moving = u < 0.55;
-    P.push(animChar({who:'leo', p:[kx, 0, KRISH_STOP[1]], ry: Math.PI - 0.5, expr:'neutral', face:'classic:calm', t, blink:true, stride: moving ? 0.85 : 0}, t, [
-      {at:c.t0, pose:{torso:[8,0,0], head:[10,0,0]}, ease:'smooth', loop:'breathe_panic'},
-      {at:c.t0 + (c.t1 - c.t0) * 0.58, pose:{armR:[58,-18,78], torso:[10,0,0], head:[26,12,0]}, ease:'quick'},
-      {at:c.t0 + (c.t1 - c.t0) * 0.82, pose:{armR:[40,-10,55], torso:[8,0,0], head:[18,8,0]}, ease:'smooth', loop:'breathe_panic'}]));
-    P.push(animChar({who:'dad', p:MASTER_P, ry:0.1, expr:'neutral', face:'classic:calm', t, blink:true}, t, [
-      {at:c.t0, pose:'rest', ease:'smooth', loop:'breathe_panic'}]));
+  if (n === 't4') {
+    // Krishnan runs in from street-left, breathless, slowing to a stop.
+    const runK = sm01(u / 0.62);
+    const kx = lerp(-3.6, KRISH_STOP[0], runK);
+    const moving = u < 0.62;
+    P.push(animChar({who:'leo', p:[kx, 0, KRISH_STOP[1]], ry: Math.PI - 0.55, expr:'neutral', face:'classic:calm', t, blink:true, stride: moving ? 1.35 : 0}, t, [
+      {at:c.t0, pose:{torso:[10,0,0], head:[12,0,0]}, ease:'smooth', loop:'breathe_panic'}]));
+    P.push(master(t, c, 'rest', 'breathe_panic'));
     return P;
   }
-  if (n === 'encounter') {
-    // Krishnan frozen front-left (back to camera); master pours from a high arc.
+  if (n === 't5') {
+    // Watch check (3:14): bent arm up, head down to the wrist dial, then head snaps up.
+    P.push(animChar({who:'leo', p:[KRISH_STOP[0], 0, KRISH_STOP[1]], ry: Math.PI - 0.5, expr:'neutral', face:'classic:calm', t, blink:true}, t, [
+      {at:c.t0, pose:{armR:[58,-18,78], torso:[10,0,0], head:[26,12,0]}, ease:'quick', loop:'breathe_panic'},
+      {at:c.t0 + dur * 0.72, pose:{armR:[40,-10,55], torso:[6,0,0], head:[10,4,0]}, ease:'smooth', loop:'breathe_panic'}]));
+    P.push(master(t, c, 'rest', 'breathe_panic'));
+    return P;
+  }
+  if (n === 't6') {
+    // Sudden stop -> high-arc pour. Krishnan frozen facing the master.
     P.push(animChar({who:'leo', p:[KRISH_STOP[0], 0, KRISH_STOP[1]], ry: Math.PI - 0.35, expr:'neutral', face:'classic:calm', t, blink:true}, t, [
       {at:c.t0, pose:{armR:[40,-10,55], torso:[8,0,0], head:[14,6,0]}, ease:'smooth'}]));
     P.push(animChar({who:'dad', p:MASTER_P, ry:0.08, expr:'neutral', face:'classic:calm', t, blink:true}, t, [
-      {at:c.t0 + (c.t1 - c.t0) * 0.08, pose:{armR:[128,6,30], armL:[10,10,20], torso:[6,0,0], head:[16,0,0]}, ease:'smooth',
+      {at:c.t0 + dur * 0.08, pose:{armR:[128,6,30], armL:[10,10,20], torso:[6,0,0], head:[16,0,0]}, ease:'smooth',
        loop:{ch:'armR', axis:0, amp:3, hz:0.9}}]));
     return P;
   }
-  if (n === 'whisper') {
-    // Tea Master leans in, raspy whisper (mouth sync here); Krishnan locked still.
+  if (n === 't7') {
+    // Owner lean-in whisper (mouth sync here); Krishnan locked still.
     P.push(animChar({who:'leo', p:[KRISH_STOP[0], 0, KRISH_STOP[1]], ry: Math.PI - 0.35, expr:'neutral', face:'classic:calm', t, blink:true}, t, [
       {at:c.t0, pose:'rest', ease:'smooth'}]));
     P.push(animChar({who:'dad', p:MASTER_P, ry:0.06, expr:'neutral', face:'classic:calm', t, blink:true}, t, [
       {at:c.t0, pose:{armR:[42,10,22], armL:[12,12,20], torso:[17,0,0], head:[20,0,0]}, ease:'smooth', loop:'breathe_panic'}]));
     return P;
   }
-  if (n === 'shadow') {
-    // Freeze. Krishnan recoils a half-step as the taller wall shadow reveals behind him.
-    const rec = sm01((u - 0.3) / 0.3);
-    P.push(animChar({who:'leo', p:[KRISH_STOP[0] - 0.18 * rec, 0, KRISH_STOP[1] + 0.28 * rec], ry: Math.PI - 0.3, expr:'neutral', face:'classic:calm', t, blink:true}, t, [
-      {at:c.t0, pose:{armR:[30,-12,40], torso:[-4,0,0], head:[-8,0,0]}, ease:'quick', loop:'breathe_panic'}]));
-    P.push(animChar({who:'dad', p:MASTER_P, ry:0.08, expr:'neutral', face:'classic:calm', t, blink:true}, t, [
-      {at:c.t0, pose:'rest', ease:'smooth', loop:'breathe_panic'}]));
+  if (n === 't8') {
+    // No-feet reveal: owner stands full-body beside the counter (veshti hem 0.18m, no feet);
+    // Krishnan looks down, then backward-jumps shocked.
+    const jump = sm01((u - 0.42) / 0.12);
+    P.push(animChar({who:'leo', p:[KRISH_STOP[0] - 0.25 * jump, 0, KRISH_STOP[1] + 0.35 * jump], ry: Math.PI - 0.3, expr:'neutral', face:'classic:calm', t, blink:true}, t, [
+      {at:c.t0, pose:{head:[24,8,0], torso:[12,0,0]}, ease:'quick'},
+      {at:c.t0 + dur * 0.42, pose:{armL:[118,42,22], armR:[118,42,22], torso:[-8,0,0], head:[-14,0,0]}, ease:'snap', rise:0.35},
+      {at:c.t0 + dur * 0.62, pose:{armL:[90,35,25], armR:[90,35,25], torso:[-4,0,0], head:[-8,0,0]}, ease:'quick', loop:'breathe_panic'}]));
+    P.push(master(t, c, {torso:[8,0,0], head:[18,0,0], armL:[8,10,18], armR:[8,10,18]}, undefined, MASTER_SIDE, -1.25));
+    return P;
+  }
+  if (n === 't9') {
+    // Panicked chase: Krishnan sprints to the friend gate, backward glance mid-run.
+    const runRaw = cl01(u / 0.78);
+    const runK = Math.pow(runRaw, 1.6);
+    const kx = lerp(KRISH_STOP[0], GATE_POS[0], runK);
+    const kz = lerp(KRISH_STOP[1], GATE_POS[1], runK);
+    const moving = u < 0.78;
+    P.push(animChar({who:'leo', p:[kx, 0, kz], ry: -Math.PI / 2 - 0.15, expr:'neutral', face:'classic:calm', t, blink:true, stride: moving ? 1.4 : 0}, t, [
+      {at:c.t0, pose:{torso:[14,0,0], head:[6,0,0]}, ease:'quick', loop:'breathe_panic'},
+      {at:c.t0 + dur * 0.45, pose:{torso:[10,-18,0], head:[0,-55,0]}, ease:'quick'},
+      {at:c.t0 + dur * 0.62, pose:{torso:[16,0,0], head:[8,0,0]}, ease:'quick', loop:'breathe_panic'}]));
+    P.push(master(t, c, 'rest', 'breathe_panic'));
+    return P;
+  }
+  if (n === 't10') {
+    // Gate impact, 0-frame hard stop: 0.04m recoil, world frozen (no loops).
+    P.push(animChar({who:'leo', p:[GATE_POS[0] + 0.04, 0, GATE_POS[1]], ry: -Math.PI / 2 - 0.15, expr:'neutral', face:'classic:calm', t, blink:true}, t, [
+      {at:c.t0, pose:{armL:[70,30,20], armR:[70,-30,20], torso:[-6,0,0], head:[-10,0,0]}, ease:'cut'}]));
+    P.push(master(t, c, 'rest'));
+    return P;
+  }
+  if (n === 't11' || n === 't12') {
+    // Frozen world: Krishnan crouched at the gate by the key/note. No loops (time stopped).
+    P.push(animChar({who:'leo', p:[GATE_POS[0] + 0.55, 0, GATE_POS[1] - 0.3], ry: -Math.PI / 2 + 0.4, expr:'neutral', face:'classic:calm', t, blink:true}, t, [
+      {at:c.t0, pose:{torso:[22,0,0], head:[26,0,0], armR:[45,-10,30], drop:0.32}, ease:'cut'}]));
+    P.push(master(t, c, 'rest'));
     return P;
   }
   return P;

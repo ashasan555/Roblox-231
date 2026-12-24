@@ -1,7 +1,7 @@
 import {END_REAL, SHOT_REAL} from './timeline';
 
 export type CutDef = [number, string];
-const ORDER = ['hook','setup','arrival','encounter','whisper','shadow'] as const;
+const ORDER = ['t1','t2','t3','t4','t5','t6','t7','t8','t9','t10','t11','t12'] as const;
 export const CUTS: CutDef[] = ORDER.map((name) => [SHOT_REAL[name] ?? 0, name]);
 
 export function cutAt(t: number): {name: string; t0: number; t1: number; u: number; i: number} {

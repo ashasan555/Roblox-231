@@ -163,13 +163,19 @@ const Caption: React.FC<{f: number; width: number; height: number}> = ({f, width
   const k = width / 1080;
   return (
     <div style={{position: 'absolute', left: 0, right: 0, top: height * 0.703, transform: 'translateY(-50%)', textAlign: 'center',
-      fontFamily: '"Archivo Black", Impact, sans-serif', fontSize: 74 * k, lineHeight: 1.1, color: '#fff', letterSpacing: 0.5 * k,
+      fontFamily: '"Archivo Black", "Noto Sans Tamil", Impact, sans-serif', fontSize: 74 * k, lineHeight: 1.1, color: '#fff', letterSpacing: 0.5 * k,
       WebkitTextStroke: `${11 * k}px #000`, paintOrder: 'stroke fill', textShadow: `0 ${4 * k}px 0 rgba(0,0,0,.5)`, padding: `0 ${50 * k}px`}}>{txt}</div>
   );
 };
 
 // ---------- main ----------
-const fontsReady = typeof document !== 'undefined' ? document.fonts.load('400 80px "Archivo Black"').then(() => document.fonts.ready) : Promise.resolve();
+const fontsReady = typeof document !== 'undefined' ? (() => {
+  let extra: Promise<unknown> = Promise.resolve();
+  try {
+    extra = new FontFace('Noto Sans Tamil', `url(${staticFile('13_midnight_tea_kadai_p1/fonts/NotoSansTamil-Bold.ttf')})`).load().catch(() => null);
+  } catch { extra = Promise.resolve(); }
+  return Promise.allSettled([document.fonts.load('400 80px "Archivo Black"'), extra]).then(() => document.fonts.ready);
+})() : Promise.resolve();
 /** the composition every video renders (story = @story) */
 export const Video: React.FC = () => {
   const f = useCurrentFrame(), {width, height} = useVideoConfig();

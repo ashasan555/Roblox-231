@@ -267,6 +267,30 @@ def render_sfx_wav(kind: str, out_wav: Path, dur: float = 2.5):
             f"anoisesrc=c=white:r=44100:d={dur:.2f},highpass=f=500,lowpass=f=4500,"
             "volume='0.65*(exp(-6*(t-0.35)^2)+0.35*exp(-2.2*t))':eval=frame,alimiter=limit=0.95"
         )
+    elif kind == "clang":
+        # Iron gate clang: low metallic partials with long decay
+        flt = (
+            "aevalsrc=0.5*sin(2*PI*182*t)*exp(-3.2*t)+0.3*sin(2*PI*327*t)*exp(-4.5*t)+0.18*sin(2*PI*521*t)*exp(-6*t):d=1.6:s=44100,"
+            "alimiter=limit=0.95"
+        )
+    elif kind == "sub55":
+        # 55 Hz sub-bass drop (T8 reveal)
+        flt = (
+            "aevalsrc=0.9*sin(2*PI*55*t)*exp(-1.4*t):d=2.5:s=44100,"
+            "alimiter=limit=0.95"
+        )
+    elif kind == "boom45":
+        # 45 Hz bass boom (T12 cliffhanger)
+        flt = (
+            "aevalsrc=0.95*sin(2*PI*45*t)*exp(-1.1*t):d=3.0:s=44100,"
+            "alimiter=limit=0.95"
+        )
+    elif kind == "buzz":
+        # Streetlight mains buzz: 120 Hz mains hum + harmonic, steady
+        flt = (
+            "aevalsrc=0.22*sin(2*PI*120*t)+0.1*sin(2*PI*240*t):d=%.2f:s=44100," % dur
+            + "alimiter=limit=0.95"
+        )
     elif kind == "horn":
         # Bus horn: dual-tone blast (370 + 440 Hz); smooth attack via (1-exp) — no ternary colon (breaks filter parsing)
         flt = (

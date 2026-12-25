@@ -8,7 +8,6 @@ import {staticFile} from 'remotion';
 import {preloadImage} from '../../engine/core/preload';
 import type {Tod} from '../../engine/look/look';
 import {useMats, type Mats} from '../../engine/kits/grocery/store';
-import {Suburb} from '../../engine/kits/suburb/suburb';
 import {Roblox} from '../../engine/chars/roblox';
 import {drawFacePack, facePackReady} from '../../engine/chars/facepack';
 import {AUDIO} from './audio';
@@ -165,10 +164,12 @@ const TeaStall: React.FC<{flicker:number; signTex:THREE.CanvasTexture|null; menu
       <mesh position={[x,1.1,0.45]} castShadow><boxGeometry args={[0.12,2.2,0.12]} /><meshStandardMaterial color="#677584" roughness={0.35} metalness={0.6} /></mesh>
       <mesh position={[x,0.08,0.45]}><boxGeometry args={[0.22,0.16,0.22]} /><meshStandardMaterial color="#4a5663" metalness={0.5} /></mesh>
     </group>))}
-    {/* hanging tungsten bulb + glow halo (flickers with the tube logic) */}
-    <mesh position={[0,2.05,0.55]}><cylinderGeometry args={[0.012,0.012,0.3,6]} /><meshStandardMaterial color="#2c2c2c" /></mesh>
-    <mesh position={[0,1.88,0.55]}><sphereGeometry args={[0.075,14,12]} /><meshBasicMaterial color={flicker>0.4?'#ffca7a':'#6b5a44'} transparent opacity={0.95} /></mesh>
-    <mesh position={[0,1.88,0.55]}><planeGeometry args={[0.45,0.45]} /><meshBasicMaterial map={glowTex ?? undefined} color="#ffca7a" transparent opacity={0.42*flicker} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
+    {/* hanging tungsten bulb: cord pivot at roof, ±2.5° pendulum sway bound to worldTimeScale (t = fxT) */}
+    <group position={[0,2.2,0.55]} rotation={[0,0,Math.sin(t*0.85)*0.0435]}>
+      <mesh position={[0,-0.15,0]}><cylinderGeometry args={[0.012,0.012,0.3,6]} /><meshStandardMaterial color="#2c2c2c" /></mesh>
+      <mesh position={[0,-0.32,0]}><sphereGeometry args={[0.075,14,12]} /><meshBasicMaterial color={flicker>0.4?'#ffca7a':'#6b5a44'} transparent opacity={0.95} /></mesh>
+      <mesh position={[0,-0.32,0.02]}><planeGeometry args={[0.45,0.45]} /><meshBasicMaterial map={glowTex ?? undefined} color="#ffca7a" transparent opacity={0.42*flicker} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
+    </group>
     {/* tea sign pole + board */}
     <mesh position={[2.0,1.75,0.93]} castShadow><boxGeometry args={[0.10,1.6,0.10]} /><meshStandardMaterial color="#555d66" metalness={0.6} roughness={0.35} /></mesh>
     <mesh position={[2.0,2.35,0.8]} castShadow><boxGeometry args={[0.92,0.52,0.07]} /><meshStandardMaterial color="#ffffff" map={signTex ?? undefined} roughness={0.35} /></mesh>
@@ -418,13 +419,13 @@ const BusInterior: React.FC<{dim?:number; hideBack?:boolean}> = ({dim=1, hideBac
 /** sky_3am_navy: procedural vertical gradient dome (#050814 zenith -> #081024 mid -> #0B132B horizon). No sun, no day blue, no clouds. */
 const SkyDome: React.FC = () => {
   const geo = useMemo(() => {
-    const g = new THREE.SphereGeometry(70, 24, 16);
+    const g = new THREE.SphereGeometry(38, 24, 16);
     const pos = g.getAttribute('position');
     const cols: number[] = [];
     const top = new THREE.Color('#050814'), mid = new THREE.Color('#081024'), hor = new THREE.Color('#0B132B');
     const tmp = new THREE.Color();
     for (let i = 0; i < pos.count; i++) {
-      const y = pos.getY(i) / 70; // -1..1
+      const y = pos.getY(i) / 38; // -1..1
       if (y > 0.15) tmp.copy(mid).lerp(top, Math.min(1, (y - 0.15) / 0.7));
       else tmp.copy(hor).lerp(mid, Math.min(1, Math.max(0, (y + 0.25) / 0.4)));
       cols.push(tmp.r, tmp.g, tmp.b);
@@ -432,7 +433,7 @@ const SkyDome: React.FC = () => {
     g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
     return g;
   }, []);
-  return <mesh geometry={geo} renderOrder={-10}><meshBasicMaterial vertexColors side={THREE.BackSide} fog={false} depthWrite={false} /></mesh>;
+  return <mesh geometry={geo} renderOrder={2}><meshBasicMaterial vertexColors side={THREE.BackSide} fog={false} depthWrite={true} /></mesh>;
 };
 
 /** Location 2 (env_forest_gate): isolated outskirts zone around the gate — muddy path, twisted trees,
@@ -516,12 +517,42 @@ const OwnerVeshti: React.FC<{pos:[number,number,number]}> = ({pos}) => (
   </group>
 );
 
-const Watch314: React.FC<{amt:number}> = ({amt}) => amt>0.02 ? (
+function makeWatchTex() {
+  if (typeof document === 'undefined') return null;
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#101216'; g.beginPath(); g.arc(256,256,250,0,Math.PI*2); g.fill();
+  g.strokeStyle = '#8a929e'; g.lineWidth = 10; g.beginPath(); g.arc(256,256,238,0,Math.PI*2); g.stroke();
+  g.fillStyle = '#f2f6ff'; g.font = 'bold 148px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('3:14', 256, 262);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const Watch314: React.FC<{amt:number}> = ({amt}) => {
+  const tex = useMemo(()=>makeWatchTex(), []);
+  return amt>0.02 ? (
   <group position={[-0.92,1.16,9.83]} rotation={[0.4,0.9,0]} scale={[amt,amt,amt]}>
-    <mesh><cylinderGeometry args={[0.045,0.045,0.016,18]} /><meshStandardMaterial color="#2c2f36" metalness={0.8} roughness={0.35} /></mesh>
-    <mesh position={[0,0.009,0]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[0.037,18]} /><meshBasicMaterial color="#bfe3ff" /></mesh>
+    <mesh><cylinderGeometry args={[0.05,0.05,0.016,18]} /><meshStandardMaterial color="#2c2f36" metalness={0.8} roughness={0.35} /></mesh>
+    <mesh position={[0,0.009,0]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[0.043,18]} /><meshBasicMaterial map={tex ?? undefined} color="#ffffff" /></mesh>
   </group>
-) : null;
+  ) : null;
+};
+
+/** scene_mylapore_lane rows (clean-slate: replaces engine Suburb for THIS video — no houses/picket fences):
+ *  shuttered shopfronts both sides of the lane, dark faded signboards, wet asphalt ground. */
+const LaneRows: React.FC = () => {
+  const rows: [number,number,number][] = []; // x, z, h
+  for (let x = -6.5; x <= 6.5; x += 2.35) { rows.push([x, 6.1, 3.4 + ((Math.round(x*10) % 3) * 0.7)]); rows.push([x + 1.1, 13.3, 3.2 + ((Math.round(x*7) % 3) * 0.6)]); }
+  return <group>
+    <mesh rotation={[-Math.PI/2,0,0]} position={[0,-0.005,9.5]} receiveShadow><planeGeometry args={[34,26]} /><meshStandardMaterial color="#141820" roughness={0.32} metalness={0.12} /></mesh>
+    {rows.map((r,i)=>(
+      <group key={i} position={[r[0],0,r[1]]}>
+        <mesh position={[0,r[2]/2,0]} castShadow receiveShadow><boxGeometry args={[2.25,r[2],0.5]} /><meshStandardMaterial color={i%3===0?'#38332c':(i%3===1?'#2f2b26':'#3d3831')} roughness={0.9} /></mesh>
+        {[0,1,2].map((s)=>(
+          <mesh key={s} position={[0,0.75+s*0.55, r[1] < 9 ? 0.27 : -0.27]}><boxGeometry args={[1.7,0.42,0.04]} /><meshStandardMaterial color="#454e58" metalness={0.55} roughness={0.55} /></mesh>))}
+        <mesh position={[0,r[2]-0.35, r[1] < 9 ? 0.27 : -0.27]}><boxGeometry args={[1.5,0.42,0.03]} /><meshStandardMaterial color="#14161c" roughness={0.9} /></mesh>
+      </group>))}
+  </group>;
+};
 
 /** Old temple shutter (setup): stone frame + stepped top, half-rolled corrugated shutter,
  *  thin yellow slit of light spilling onto wet asphalt. */
@@ -588,10 +619,11 @@ export const SetBefore: React.FC<P> = ({f, cam, tod}) => {
   const menuTex = useMemo(()=>makeTimetableTex(), []);
   const heavy = c.name==='t3' || c.name==='t4' || c.name==='t9';
   const mistAmt = heavy ? 1 : ((c.name==='t10' || c.name==='t11' || c.name==='t12') ? 0.6 : 0.3);
+  const forestOn = t >= 50.84; // scene toggle at the T9 whip (scene_forest_gate.active)
   return <>
     <SkyDome />
-    <Suburb />
-    <ForestZone keyGone={keyGone} />
+    <LaneRows />
+    {forestOn && <ForestZone keyGone={keyGone} />}
     <TeaStall flicker={flicker} signTex={signTex} menuTex={menuTex} t={fxT} pourAmt={pourAmt} flameAmt={flameAmt} shadowAmt={shadowAmt} />
     <TempleShutter t={fxT} />
     <FriendGate rattle={gateRattle} />

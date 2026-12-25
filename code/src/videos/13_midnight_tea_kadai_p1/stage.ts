@@ -104,11 +104,13 @@ export function ROBLOX(f: number): RobloxP[] {
     const kx = lerp(KRISH_STOP[0], GATE_POS[0], runK);
     const kz = lerp(KRISH_STOP[1], GATE_POS[1], runK);
     const moving = u > 0.08 && u < 0.78;
-    P.push(animChar({who:'leo', p:[kx, 0, kz], ry: -Math.PI / 2 - 0.15, expr:'neutral', face:'classic:calm', t, blink:true, stride: moving ? 1.4 : 0}, t, [
+    const bobY = moving ? Math.abs(Math.sin(t * 7.5)) * 0.06 : 0; // sprint hip bob synced to stride
+    P.push(animChar({who:'leo', p:[kx, bobY, kz], ry: -Math.PI / 2 - 0.15, expr:'neutral', face:'classic:calm', t, blink:true, stride: moving ? 1.4 : 0}, t, [
       {at:c.t0, pose:{torso:[26,0,0], head:[16,0,0], drop:0.3}, ease:'quick'},
-      {at:c.t0 + dur * 0.14, pose:{torso:[16,0,0], head:[6,0,0]}, ease:'quick', loop:'breathe_panic'},
-      {at:c.t0 + dur * 0.48, pose:{torso:[10,-18,0], head:[0,-55,0]}, ease:'quick'},
-      {at:c.t0 + dur * 0.66, pose:{torso:[16,0,0], head:[8,0,0]}, ease:'quick', loop:'breathe_panic'}]));
+      {at:c.t0 + dur * 0.14, pose:{torso:[21,0,0], head:[6,0,0]}, ease:'quick', loop:'breathe_panic'},
+      {at:c.t0 + dur * 0.48, pose:{torso:[14,0,0], head:[0,-55,0]}, ease:'quick'},
+      {at:c.t0 + dur * 0.53, pose:{torso:[12,-18,0], head:[0,-52,0]}, ease:'quick'},
+      {at:c.t0 + dur * 0.68, pose:{torso:[20,0,0], head:[8,0,0]}, ease:'quick', loop:'breathe_panic'}]));
     P.push(master(t, c, 'rest', 'breathe_panic'));
     return P;
   }

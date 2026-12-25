@@ -26,6 +26,7 @@ const P = {
   masterFace: 'pos:0.15,1.55,8.92,0.42',
   ots:        'pos:-0.7,1.30,9.85,1.10',
   krish:      'pos:-1.15,1.25,10.05,0.75',
+  watchCU:    'pos:-0.92,1.16,9.83,0.30',
   krishMid:   'pos:-2.4,1.20,10.0,1.0',
   hem:        'pos:2.05,0.35,9.2,0.55',
   ownerSide:  'pos:2.05,1.20,9.2,1.05',
@@ -34,13 +35,13 @@ const P = {
   gate:       'pos:-4.8,1.45,9.9,1.7',
   key:        'pos:-4.17,0.30,8.25,0.62',
   note:       'pos:-4.50,0.06,9.75,0.45',
-  noteCU:     'pos:-4.50,0.06,9.75,0.55',
+  noteCU:     'pos:-4.50,0.06,9.75,0.40',
 };
 
 export const TAKES: Take[] = [
-  // [T1] streetlight reflection, low dolly start (ease-in-out via settle/push)
-  S('t1_1','t1',0.00, P.lampHead, 'CU', -10, 18, 36, {push: 1.18}),
-  S('t1_2','t1',0.55, P.lampPole, 'MS',  14,  4, 48, {arc: 8, push: 1.12}),
+  // [T1] hook: crash-zoom onto kettle flame -> snap to streetlight reflection
+  S('t1_1','t1',0.00, P.stove,    'ECU',   4, 14, 28, {push: 1.35}),
+  S('t1_2','t1',0.55, P.lampHead, 'CU',  -10, 18, 36, {push: 1.12}),
 
   // [T2] to the steaming kettle/stove over faint flame
   S('t2_1','t2',0.00, P.stove,      'CU', -12, 14, 32, {push: 1.22}),
@@ -54,9 +55,9 @@ export const TAKES: Take[] = [
   S('t4_1','t4',0.00, P.krishMid, 'MS',  25,  8, 42, {arc: 12, push: 1.20}),
   S('t4_2','t4',0.55, P.krish,    'MS',  30, 10, 44, {arc: 8, push: 1.18}),
 
-  // [T5] watch check 3:14 + sudden stop (proven az30-55 family from v3/v5: back-3/4 to profile, watch gesture readable)
-  S('t5_1','t5',0.00, P.krish, 'CU',  35, 10, 36, {push: 1.15, settle: [0.04,0.2]}),
-  S('t5_2','t5',0.60, P.krish, 'CU',  55, 12, 34, {push: 1.10}),
+  // [T5] watch check: cut mid-wrist-lift to 85mm watch insert, hard stop (proven az35 family)
+  S('t5_1','t5',0.00, P.watchCU, 'ECU', 35, 14, 28, {push: 1.20, settle: [0.04,0.2]}),
+  S('t5_2','t5',0.60, P.krish,   'CU',  55, 12, 34, {push: 1.10}),
 
   // [T6] counter shadow + high-arc pour between tumblers
   S('t6_1','t6',0.00, P.boiler, 'MS', -16, 10, 40, {arc: 12, push: 1.12}),

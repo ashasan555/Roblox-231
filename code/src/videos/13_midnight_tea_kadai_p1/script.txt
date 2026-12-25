@@ -1,12 +1,12 @@
-[t1] Vidiyarkaalai 3 manikku
-[t2] inji tea kothikira satham ketta thirumbi paakkaadhe
-[t3] Mylapore theru fulla neela pani eeramana road-la theruvilakku vittuvittu eriyudhu kovil pakkathula oru pazhaya shutter ulla oru chinna manjal velicham yaarukkagavo kaathirukku
-[t4] appo oruthan odi varaan moochu vaangikittu verththu poi watchai paakkaan mani 3:14
-[t5] avanoda kaaladi satham apram thidirnu ninnu
-[t6] counter pinnadi oru nizhal pithalai tumbler-la irundhu avvalavu uyparama teeya oothudhu
-[t7] Late aayiduchu Thambi paal oru mani nerama kothikkudhu
-[t8] appodhaan Krishnan keezhe paakkaan andha aalukku kaale illai
-[t9] Krishnan patharippoi oduraan pinnadi thirumbaama moochu vidaama theru muzhukka oduraan nera oru periya irumbuk gate-la poi idikkkiraan
-[t10] andha nodiyila mazhai neramum idhu saadharana theru illa oru timelock
-[t11] gate pakkathula oru saavi adhaip pottuth thirakkiraan
-[t12] ulla irundhu oru seettu vazhiya varudhu thappikka innum rendu saavi venum
+[t1] Vidiyarkaalai 3 mani... Chennai. Inji tea satham ketta... thirumbi paakkadha!
+[t2] Mylapore theru fulla neela panimoottam. Streetlight vittu vittu eriyudhu.
+[t3] Kovil pakkathula oru pazhaya shutter kadai. Chinna manjal velicham.
+[t4] Appo oruthan odi varraan Krishnan! Watch-a paakuraan... Mani 3:14.
+[t5] Kaaladi satham... dhideernu ninnuduchu.
+[t6] Counter pinnaadi oru nizhal uruvam. Brass tumbler-la tea aathuraan.
+[t7] Late aayiduchu thambi... va kudi.
+[t8] Appo dhaan keezha paathaan... Andha aalukku... KAALE ILLA!
+[t9] Krishnan padhari poyi oduraan! Pinnaadi thirumbama!
+[t10] Nera oru periya iron gate-la idikkiraan... Mazhai nikkudhu. Neramum nikkudhu.
+[t11] Idhu time loop! Bush-kulla oru saavi! Gate thirandha... oru seettu varudhu.
+[t12] 

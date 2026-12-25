@@ -1,0 +1,57 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Cap,Montserrat ExtraBold,54,&H00FFFFFF,&H000000FF,&H00140805,&H00000000,0,0,0,0,100,100,0,0,1,3,1,2,40,40,430,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:01.39,Cap,,0,0,0,,Vidiyarkaalai
+Dialogue: 0,0:00:01.96,0:00:02.35,Cap,,0,0,0,,3 manikku
+Dialogue: 0,0:00:02.95,0:00:04.19,Cap,,0,0,0,,inji tea kothikira
+Dialogue: 0,0:00:04.19,0:00:04.82,Cap,,0,0,0,,satham ketta
+Dialogue: 0,0:00:05.36,0:00:06.07,Cap,,0,0,0,,thirumbi paakkaadhe
+Dialogue: 0,0:00:06.72,0:00:08.12,Cap,,0,0,0,,Mylapore theru fulla
+Dialogue: 0,0:00:08.12,0:00:09.04,Cap,,0,0,0,,neela pani
+Dialogue: 0,0:00:09.51,0:00:11.33,Cap,,0,0,0,,eeramana road-la theruvilakku
+Dialogue: 0,0:00:11.33,0:00:12.47,Cap,,0,0,0,,vittuvittu eriyudhu
+Dialogue: 0,0:00:12.99,0:00:14.19,Cap,,0,0,0,,kovil pakkathula oru
+Dialogue: 0,0:00:14.19,0:00:14.95,Cap,,0,0,0,,pazhaya shutter
+Dialogue: 0,0:00:15.42,0:00:16.98,Cap,,0,0,0,,ulla oru chinna
+Dialogue: 0,0:00:16.98,0:00:17.42,Cap,,0,0,0,,manjal velicham
+Dialogue: 0,0:00:17.97,0:00:19.33,Cap,,0,0,0,,yaarukkagavo kaathirukku
+Dialogue: 0,0:00:19.85,0:00:21.50,Cap,,0,0,0,,appo oruthan odi varaan
+Dialogue: 0,0:00:21.90,0:00:23.54,Cap,,0,0,0,,moochu vaangikittu verththu
+Dialogue: 0,0:00:23.54,0:00:25.17,Cap,,0,0,0,,poi watchai paakkaan
+Dialogue: 0,0:00:25.64,0:00:26.55,Cap,,0,0,0,,mani 3:14
+Dialogue: 0,0:00:27.03,0:00:29.86,Cap,,0,0,0,,avanoda kaaladi satham
+Dialogue: 0,0:00:30.37,0:00:31.51,Cap,,0,0,0,,apram thidirnu ninnu
+Dialogue: 0,0:00:32.00,0:00:33.95,Cap,,0,0,0,,counter pinnadi oru nizhal
+Dialogue: 0,0:00:34.43,0:00:35.64,Cap,,0,0,0,,pithalai tumbler-la irundhu
+Dialogue: 0,0:00:35.64,0:00:37.41,Cap,,0,0,0,,avvalavu uyparama teeya oothudhu
+Dialogue: 0,0:00:37.93,0:00:39.14,Cap,,0,0,0,,Late aayiduchu Thambi
+Dialogue: 0,0:00:39.52,0:00:41.86,Cap,,0,0,0,,paal oru mani
+Dialogue: 0,0:00:41.86,0:00:42.45,Cap,,0,0,0,,nerama kothikkudhu
+Dialogue: 0,0:00:42.98,0:00:44.45,Cap,,0,0,0,,appodhaan Krishnan keezhe paakkaan
+Dialogue: 0,0:00:45.59,0:00:47.31,Cap,,0,0,0,,andha aalukku kaale illai
+Dialogue: 0,0:00:47.76,0:00:49.25,Cap,,0,0,0,,Krishnan patharippoi oduraan
+Dialogue: 0,0:00:49.25,0:00:50.92,Cap,,0,0,0,,pinnadi thirumbaama moochu
+Dialogue: 0,0:00:50.92,0:00:51.97,Cap,,0,0,0,,vidaama theru muzhukka
+Dialogue: 0,0:00:51.97,0:00:53.49,Cap,,0,0,0,,oduraan nera oru
+Dialogue: 0,0:00:53.49,0:00:55.16,Cap,,0,0,0,,periya irumbuk gate-la
+Dialogue: 0,0:00:55.16,0:00:56.02,Cap,,0,0,0,,poi idikkkiraan
+Dialogue: 0,0:00:56.45,0:00:57.09,Cap,,0,0,0,,andha nodiyila
+Dialogue: 0,0:00:57.46,0:00:58.12,Cap,,0,0,0,,mazhai
+Dialogue: 0,0:00:58.55,0:00:59.38,Cap,,0,0,0,,neramum
+Dialogue: 0,0:00:59.86,0:01:01.13,Cap,,0,0,0,,idhu saadharana theru
+Dialogue: 0,0:01:01.13,0:01:02.20,Cap,,0,0,0,,illa oru timelock
+Dialogue: 0,0:01:02.64,0:01:04.02,Cap,,0,0,0,,gate pakkathula oru saavi
+Dialogue: 0,0:01:04.40,0:01:05.33,Cap,,0,0,0,,adhaip pottuth thirakkiraan
+Dialogue: 0,0:01:05.75,0:01:07.14,Cap,,0,0,0,,ulla irundhu oru
+Dialogue: 0,0:01:07.14,0:01:07.73,Cap,,0,0,0,,seettu vazhiya varudhu
+Dialogue: 0,0:01:08.18,0:01:09.19,Cap,,0,0,0,,thappikka innum rendu
+Dialogue: 0,0:01:09.19,0:01:09.96,Cap,,0,0,0,,saavi venum

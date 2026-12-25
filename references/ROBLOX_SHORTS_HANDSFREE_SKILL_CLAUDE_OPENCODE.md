@@ -1,0 +1,173 @@
+---
+name: roblox-shorts-handsfree-tanglish
+description: Unified, flawless 3-Step production skill for Claude Code and OpenCode to build viral 9:16 Roblox Tamil/Tanglish animated shorts (Remotion + Three.js + Disney-12/anim.ts + 182-PNG Pro Face Pack + ElevenLabs Audio-First DP Sync + ACES/EV lighting + GitHub Actions full rendering + continuous 5-min verify/patch-retry loops until verified MP4 and frame grids are delivered).
+---
+
+# Roblox Tanglish Shorts — Unified 3-Step Flawless Pipeline (Claude + OpenCode)
+
+Repository: `https://github.com/ashasan555/Roblox-231` (public = unlimited free GitHub Actions minutes).  
+Engine: Remotion + Three.js in `code/`. Local workspace: `animated-shorts-work/animated-shorts-kit/`.
+
+---
+
+## 0. Non-Negotiable Core Rules (Merged from Antigravity `07–09` + OpenCode `10–13`)
+
+- **Role Split (OpenCode First · Antigravity Single-Blow QA):**
+  - **OpenCode builds first:** script concepts -> ElevenLabs script handoff -> self-authored multi-part props (`set.tsx`) -> Disney-12 animations (`stage.ts`) -> viral camera takes (`takes.ts`) -> `timeline.ts` / `mouth.ts` / `gates.ts` -> direct CI render & monitoring.
+  - **Antigravity handles post-render perfection:** single-blow full error diagnosis, targeted camera/prop/animation/caption repairs, and skill upgrades.
+- **STRICT 2-RENDER MAXIMUM WORKFLOW (Zero Wasted Runs!):**
+  - Every video MUST finish in **at most 2 cloud renders total**:
+    1. **Render #1 (`render.yml`, `chunks=6`, `size=full`, `look=lite`):** Dispatched ONLY after passing all pre-flight Python math/geometry checks (`0` occluded cameras/props, `|ry-az| <= 50°`, `8–14 m` hero lane), verbatim audio check, and `gates.ts` (`PASS hard=0`). **100% shippable if 0 defects found!**
+    2. **Render #2 (FINAL Consolidated Pass — ONLY if needed):** Fix EVERY visual, audio, caption, prop, animation, and camera defect found across the ENTIRE Render #1 `1.5 s` contact sheet + `qa_audio.mp3` in **one single consolidated commit** (`patch.yml` if isolated `<=200`-frame windows; clean `render.yml` if global/caption/sky). Never drip 1 bug per patch run!
+- **3-Step Contract (Strict Order):**
+  1. **Step 1 — Script & Concept Lock:** Pitch/draft and **show the full script** to the user first; lock choice before any rendering.
+  2. **Step 2 — ElevenLabs Script Handoff + Think-First Full Build & Dispatch (`Render #1`):** Output clean copy-paste Tamil VO script first (wait for `vo_tamil.mp3` if user VO), run the **Pre-Flight Think-Check** (`solveFit` geometry math, landmark spacing `8–14 m`, Disney-12, multi-part props, dark-ink Face Pack, verbatim `WORDS`, `gates.ts` `hard=0`), commit ALL files together (`timeline.ts`, `mouth.ts`, `voice.mp3`, `bed.mp3`, `VERSION` single-line clean), and trigger **6 chunks** (`chunks=6`, NEVER `18–20` chunks!).
+  3. **Step 3 — Full-Timeline Audit & Single-Blow Finish (`Render #2` max):** Watch `gh run view` until complete, inspect the **ENTIRE `1.5 s` contact sheet + cut stills + `qa_audio.mp3` listening check** (NEVER rely on 4 sample PNGs!), fix all remaining issues in **1 consolidated final pass** if any exist, then deliver **both the finished MP4 (`/sdcard/Download/` + chat embed) and verified contact sheet**.
+- **100% Free Only:** Zero paid cloud plans, paid TTS tiers (`s3-pro` forbidden; `s3-pro-free` or Gemini free fallback → expressive `edge-tts`), or paid assets. Secrets stay only in GitHub Actions Secrets (`GEMINI_API_KEY`, `FISH_API_KEY`) — never commit keys; rotate any exposed key.
+- **No Previews:** Always skip `540×960` / `10s` previews and go straight to full **`1080×1920`, `30 fps`**.
+- **Language:** Always reply/explain to the user in **English** (even if they speak Tamil). Video speech = **vernacular colloquial Tamil** (never formal/bookish *thūya* Tamil); on-screen captions = **Romanized Tanglish** keeping common English words in English; in-world physical notes/plaques = **Noto Sans Tamil Bold** PNG (`1024×700`).
+- **Recurring Cast & Antagonist Variety:**
+  - **`Krishnan`** = purple-hoodie rig (`kid`, ~`1.54 m`, standing head `y≈1.27`, seated `y≈1.12`, face identities `sleepy`/`sharp`).
+  - **`Kulla Kadhir`** = small yellow rocket-tee / red shorts rig (`leo`, ~`1.15 m`, standing head `y≈0.92`, seated `y≈0.85`, face identities `cute`/`wide`).
+  - Bring in **supporting characters** (Maya, Sam, Nina, Watchman, Tea Master, etc.) with distinct outfits/silhouettes.
+  - **Vary ghosts/antagonists per story** — never repeat the exact same faceless trope.
+- **Subtle Indirect Engagement (Zero Begging):** Never say *"like, comment, subscribe"*. Close with debate questions, relatable friend callouts, hidden visual replay clues (`DOSA #3`), or Part-2 teasers (`BIRIYANI PEI?`).
+
+---
+
+## 1. STEP 1 — Script Generation & Concept Lock (Show First, Wait for Lock)
+
+1. When brainstorming, present **3–5 distinct concepts** spanning varied genres/emotions (**Comedy, Wholesome, Crush/Relatable, Mystery, Horror, Weird Town Rule**). Each pitch includes:
+   - **Rule (`≤12` words)** opening naturally (`"Intha oorula..."`, `"Intha ulagathula..."`, `"Intha idathula..."` — NEVER `"in this oorla"`).
+   - **Stakes / price**, **relatable/weak hero**, **one-picture late twist** held until the final `3–5 s`, cast list, POV (default first-person `"Naan Krishnan"`), and target runtime (`42–48 s`, `<55 s` tight cap unless a longer Part-1 episode is requested).
+2. **Retention Architecture:**
+   - **First 3 s (Kallaway 4 S's):** Subject + Stakes + Simple 3rd-grade words + Super-clear active voice. Zero twist spoilers in the hook!
+   - **Body (Open & Close Loops):** Every line answers the previous question while opening a sharper question; escalate 3-beat lists tighter each cut; sign/prop mentioned → next cut shows that exact prop.
+3. **Show the Full Script & Storyboard Plan (`script.txt` + `story.json`):** Present both Romanized Tanglish and spoken Tamil beats clearly to the user and **stop/wait for the user's pick or tweaks** (unless the user explicitly says *"pick yourself"*).
+
+---
+
+## 2. STEP 2 — ElevenLabs Script + Premium 3D Build & Direct Full Render
+
+### A. ElevenLabs Copy-Paste Script & Audio-First Timing (Default Master Mode)
+1. **Output the ElevenLabs Script BEFORE rendering:** Print **one clean copy-paste Tamil narration block** (tags removed, punctuation tuned for natural pauses, plus concise `[T1]..[Tn]` emotion/delivery notes underneath) so the user can generate `audio/vo_tamil.mp3` cleanly.
+   - *Hard Gate:* Wait for the user's uploaded `vo_tamil.mp3` (+ timestamps if provided) before launching the Stage-2 master render — **unless** the user explicitly asks for an autonomous free-TTS draft (`auto_voice.py` using Gemini 3.8 Flash TTS `Charon`/`Puck` with `speechMetadata.style` + `<whisper>/<gasp>/<short pause>` → `edge-tts` expressive per-clause fallback).
+2. **Lock Timeline to Real Voice Duration (Zero Drift):**
+   - Measure `len(vo_tamil.mp3)` with `ffprobe`; set **`sequence_duration = len(vo_tamil.mp3) + 2.0 s`** (for ending hold/fade). Never `atempo`-stretch a user's voice!
+   - Detect pauses via `ffmpeg silencedetect=noise=-35dB:d=0.14` + ASR / **actual audio listening** to verify EVERY spoken word verbatim (`WORDS` in `timeline.ts` must NEVER paraphrase or omit spoken words like *"paal oru mani neramaa kothikkudhu"*!). Normalize raw `voice.mp3` (`ffmpeg -af loudnorm=I=-16:TP=-1.5:LRA=11`) BEFORE `mouth.ts` / render so dialogue sits cleanly at `-16..-15 dB` over `-18 dB` SFX/bed. Use pure-Python `array`/`math` RMS fallback for `mouth.ts` if `numpy` is unavailable on Termux.
+   - If user-provided timestamps conflict with actual file duration, surface the measured bounds and align cleanly to actual audio content.
+
+### B. Premium Animation, Disney-12 & Pro Face Pack (`anim.ts` + `facepack.ts`)
+- **Authored Keyframes (`engine/chars/anim.ts`) — Enforce Disney's 12 Principles:**
+  1. **Squash & Stretch + Anticipation (`drop: 0.22–0.35` before launch):** Crouches (`ease: 'quick'`, 3–6 frames) right before explosive sprints (`t9`), jumps (`rise: 0.35`), and sudden skids.
+  2. **Exaggeration & Dynamic Silhouettes:** `20–26°` forward sprint torso lean + rhythmic hip bob (`Math.abs(Math.sin(t * 9.5)) * 0.06`), `stride: 1.45–1.60` during fast chases, expressive `armL`/`armR` overshoot (`ease: 'snap'`). Never stand as static stiff blocks!
+  3. **Follow-Through, Overlapping Action & Secondary Motion:** `torso` settles `2–4` frames before `head` and wrists; chest heave (`loop: 'breathe_panic'`) after runs; backward terror glances mid-sprint (`head: [0, -60, 0]`); secondary kettle/lantern steam, cord pendulum sway, flame flicker, and sprint puddle ripples tied to one global **`worldTimeScale`** clock (`0` on space-time freeze beats!).
+- **182-PNG Pro Face Pack (`code/public/pro-pack/faces/`):** Generate `facepack.ts` via `python3 src/engine/tools/gen_facepack.py`. Set valid dark-ink `RobloxP.face` specs (`wide`, `brow`, `sharp`, `sleepy`, `cute` — **NEVER `classic:calm`** white-eye placeholder!). Swap expressions every **`0.4–1.5 s`** on cuts/words, and set **`blink: false`** during shock/terror peak frames so wide horrified eyes stay wide open on camera.
+- **Real-Scale Spatial Set Layout & Detailed Self-Authored Props:**
+  - **Landmark Spacing (`>= 8–14 m`):** Never place destination fences/gates/doors only `2–3 m` from the starting landmark! Leave **`8–14 m`** of open, unobstructed lane between primary encounter zones (e.g. Tea Stall `x=0` -> Gate `x=-11.5..12.5`) so sprints feel fast and suspenseful. Keep streetlamps/trees on outer kerbs (`z <= 7.6` or `z >= 14.5`) clear of camera & sprint corridors.
+  - **Detailed Multi-Part Props (Zero Bare Primitives):** Never leave single cones or bare spheres as hero props — craft multi-part silhouettes (fluted iron streetlamp post + gooseneck bracket + 4-strut iron lantern cage + frosted amber emissive glass + glow halo; flanged metallic kettle + spout + lid knob + blue/orange ring burner; metallic beveled keys; hide full lower legs `thigh`+`shin`+`foot` cleanly when `noFeet: true`!).
+- **Placement & Blocking:** Standing partners ≥`0.9–1.2 m` apart; grounded feet at `y=0` (`sitFix` on cushions `y≈0.53`); `walk`/`run` smoothly lerped with matching `stride`. Check tight grab poses so arms never pass through heads.
+
+### C. Viral Roblox Camera Directing, 3D Continuity & Mandatory Geometry Math
+- **Viral Roblox Shorts Camera Grammar (`engine/camera/camera.ts`):**
+  - **Multi-Key Continuous Moves Inside `Take.keys` (Never Flat Static Holds!):** Chain 2+ `K(...)` keys inside hero `Take` objects using `move: 'arc' | 'dolly' | 'pullpush' | 'whip' | 'pan'`:
+    - **`move: 'dolly'`** (`dur: 0.8–1.5`) tracking right ahead of/beside a sprinting character down long `8–14 m` streets.
+    - **`move: 'arc'`** (`az` orbit `±25–65°`, `crane: ±6–10°`) wrapping hero reveals (hovering veshti, boiling kettle, cornered reactions).
+    - **`move: 'pullpush'`** (`bump: 0.35–0.60`) viral breath-in pull before snapping onto a shock twist.
+    - **`move: 'whip'`** (`dur: 0.25–0.35, blur: 9`) linking gaze -> reveal -> reaction smoothly without disorienting static cuts.
+  - **Pacing & 0–3 s Hook:** Open frame 0 mid-tension (tight macro/crash-zoom `push: 1.24–1.40` + immediate lantern/mood snap); switch angle/scale/FOV (`24°..56°`) every **`1.0–1.5 s`**; add `settle: [0.06, 0.24]`, `KICKS`, and `roll: ±4–5°` on impact/scare peaks only (never consecutive tilted shots).
+  - **ZERO backs-to-camera & `ROBLOX(f)` Target Rule:** Verify mathematically `|ry - az| <= 50°` for hero shots so characters never face away from camera. NEVER write `'char:kid'`/`'arms:kid'` in `takes.ts` unless `stage(f).people` is populated — Roblox scenes use `ROBLOX(f)`, so target explicit synchronized `pos:x,y,z,r` anchors (moving multi-key anchors along sprint curves!). Tall `shadow` head CUs target **`y=1.62–1.88, r=0.58–0.68`**. Macro latch/watch/prop ECUs move characters clear so hair/legs never occlude props.
+- **Continuity & Worldbuilding Rules:**
+  - **Real 3D space behind every opened door:** Never leave a blank panel behind an opened door—render the real hallway, porch, staircase, yard, or street.
+  - **Weather & climate continuity:** Rain (`0.008` bars, `0.22 rad` slant, puddles/ripples, zero rain inside roofs/awnings!), mist, sky, and wet speculars must stay consistent across connected interior, doorway, and exterior cuts.
+  - **Fresh streets & zone isolation:** Remove `Suburb` completely (`LaneRows` + ground) on isolated alley/forest episodes so stray suburban houses/fences never leak into forest/gate frames (toggle zones cleanly on whip pans). Vary camera angles, sidewalks, alleys, and props on reused streets.
+- **Mandatory Pre-Push Math Check (Prevents `9+` Waste Patch Loops!):**
+  Compute exact camera coordinates using the engine's actual `basis()` + `solveFit` (`d = r / (hw * tan(fov/2) * 9/16)`) in Python against ALL room walls (`z >= 20.0` closing walls), vehicle travel boxes (bus flank/headlights), stall counters/posts, trees/bushes (`-Z` key cutout regions), and `night sky_3am` far-plane (`renderOrder` + sky-strip luminance `<0.18`). Verify **`0` cameras out-of-bounds or occluded**.
+
+### D. Captions, Fonts, Lighting & Loud Multi-Layer SFX
+- **Fonts & Captions (No Tofu Boxes & Zero `PIL` Vowel Scrambling!):** Bundle **Montserrat ExtraBold** (Tanglish captions: white bold + dark outline, safe zone `Y 72–78%`, 1–2 words/chunk max 4, `0` consecutive dupes) and **Noto Sans Tamil Bold**. Because Termux `PIL` lacks `libraqm`/HarfBuzz (corrupting Tamil vowel glyphs), ALWAYS render in-world Tamil notes/signs directly inside Chromium `CanvasTexture` (`Video.tsx` preloads `'Noto Sans Tamil'` before frame 0!) sized generously inside borders (`78px / 68px` centered on `1024×700`, safe margin >=`45 px`), captionless over the final `>= 2.0 s` note hold.
+- **Rain & Lens Clarity:** Keep rain bars delicate (`0.004` width, opacity `0.24–0.36`) and exclude awning footprints so thick rain streaks never slice dials or faces.
+- **Lighting & ACES Look:** Exposure **`EV -1.2`**, `camera.near = 0.03–0.12`. `FaceKey` lookup MUST use current take name (`setupAt(t).shot`, never beat name!). Cap spot/porch lights (`2.2–2.8`) to prevent white bloom/hotspot blowouts; add cool rim lights behind dark `shadow` rigs; use procedural `CanvasTexture` surfaces + quadratic-Bezier pours + micro-splashes on hero props/food.
+- **Audio Mix & SFX:** Layer `auto_voice.render_sfx_wav` (`rain, thunder, boom, knock, gasp, drip, whoosh, heartbeat, horn, brake, fan_stop, clang, rustle`) synced per action cue; for comedy-horror flips use a **two-act soundtrack** (horror drone cuts dead silent on trigger → bouncy marimba/pizzicato groove). Bed mean **`-18..-16 dB`**, limiter `-0.9 dB`, ffmpeg volume expressions free of `:` ternary syntax!
+
+### E. Pre-Flight Gates & Cloud Dispatch
+```bash
+cd code/
+VIDEO=<id> ./node_modules/.bin/tsx --tsconfig src/videos/<id>/tsconfig.json src/engine/check/gates.ts
+```
+Must print **`GATES: PASS hard=0`**. Check `gh run list` and cancel duplicate queued runs, commit all Stage-2 files **including real `timeline.ts`, `mouth.ts`, `audio.ts`, `voice.mp3`, and `bed.mp3`** (critical so `patch.yml` stays 100% frame-aligned!), push, and launch direct full render:
+```bash
+gh workflow run render.yml --ref main -f video=<id> -f size=full -f look=lite -f chunks=6
+```
+*(Workflow timeouts: `render` chunks `180m`, `stitch` `30m`, `patch` `60m`.)*
+
+---
+
+## 3. STEP 3 — Continuous Verification, Auto-Retry Patch Loop & Final Delivery
+
+1. **Active 5-Minute Monitor Loop (Until Complete):**
+   - Check status every 5 minutes (`gh run view <run_id>` or scheduled wakeups on Android).
+   - If any chunk/prepare/stitch fails: read `gh run view <id> --log-failed` + job annotations → diagnose exact error → minimal fix + re-run `gates.ts` → commit `[skip ci]` → re-trigger cleanly (or if `stitch` timed out after all chunks passed, download `chunk-*` artifacts and stitch locally with `ffmpeg -c copy` + `-t <voice_dur>` capped audio mix).
+2. **Download & Run Automated Signal Detectors (`ffprobe` + `ffmpeg`):**
+   - Verify **`1080×1920`, `30 fps`, H.264, valid AAC**, exact frame count (`duration` matches `len(vo)+2.0s` within `<0.05 s`).
+   - Run `blackdetect=d=0.25:pix_th=0.08`, `freezedetect`, per-second luma (`signalstats` YAVG — catch `33–48` near-black camera-inside-wall voids!), and check duplicate captions = `0`.
+3. **Extract & Actually Inspect Frames (Visual 9-Aspect Audit):**
+   - Extract full contact sheet(s) every `2–3 s` + full-res stills at every suspect timestamp/cut (`renders/qa/final_qa_contact_sheet.png`). Open and visually inspect EVERY panel across:
+     1. Framing & headroom · 2. Face visibility & pro-pack expressions · 3. Disney/anim motion · 4. Sound-OFF props/notes/Tamil legibility · 5. ACES lighting/bloom/sky luma · 6. Pacing/cuts · 7. Geometry/no-feet/no-suburb leaks/open-door depth/weather match · 8. Audio/SFX sync · 9. Continuity/duration.
+4. **Patch-Retry Loop (Repeat Until Zero Defects):**
+   - Never waste a full re-render for localized fixes! Group defective frame ranges (`<=200` frames each) and dispatch **`.github/workflows/patch.yml`**:
+     ```bash
+     gh workflow run patch.yml --ref main -f video=<id> -f ranges='["0-199","804-953"]'
+     ```
+   - Visually inspect every downloaded patch clip FIRST (`select=eq(n,...)`).
+   - Splice cleanly into the master MP4 using **fast `90 kHz` MPEG-TS stream copy** (`ffmpeg -c copy -bsf:v h264_mp4toannexb` or `patch_video.sh` — NEVER slow multi-pass phone re-encode; preserve untouched frames & audio exact!).
+   - Extract patched frames + splice seams from the stitched MP4 and inspect again. **Repeat Step 3 until 0 defects remain.**
+5. **Final Delivery (Video + Frames):**
+   - Copy verified MP4 to **`/sdcard/Download/<name>.mp4`** and save final master in `renders/`.
+   - Post **both** in your reply: embedded playable MP4 (`![Final Video](/abs/path/video.mp4)`) **and** verified frame contact sheet (`![QA Frames](/abs/path/qa_sheet.jpg)`), plus honest measured `ffprobe`/detector metrics and a list of all patches applied.
+
+---
+
+## 4. Forensic Audit & Self-Improving Skill Playbook (How to Build, Analyze & Fix Errors)
+
+Whenever building a new short, inspecting a finished render, or executing a single-blow repair (`07–13+`), follow this exact diagnostic & creation method across **Camera**, **Animation**, **Props**, **Lighting/Captions**, and **Audio**, and **append every newly discovered fix back into all `SKILL.md` copies**:
+
+### A. Prop Generation & Management Method (`set.tsx`)
+- **How to Generate:** Author procedural multi-part Three.js groups cleanly in `set.tsx` (never bare single primitives, never paid assets). Every hero prop needs a readable silhouette + practical light source:
+  - *Streetlights:* Fluted cast-iron base + post on outer kerb (`z <= 7.6` or `z >= 14.5`, NEVER inside the sprint path!) + bracket arm + 4-strut iron cage + conical cap + glowing frosted amber glass cylinder + additive glow halo + wet-floor `pointLight`.
+  - *Stoves/Kettles/Food:* Tank + perforated burner + emissive blue ring + orange flame + flanged kettle cylinder + domed lid + knob + angled spout + side C-handle + rising translucent steam spheres.
+  - *Keys/Notes/Watches:* Beveled metallic torus + shaft + teeth (`metalness >= 0.85` + glint `pointLight`); `CanvasTexture` watch dials (`3:14`) aligned cleanly to raised wrist world coordinates; `Noto Sans Tamil` parchment notes rendered directly inside Chromium Canvas.
+- **How to Manage:** Keep hero zones spaced **`8–14 m`** apart (`x=0` stall vs `x=-11.5..-12.5` gate); keep `ForestZone`/`LaneRows` walls (`z = 3.8..20.5+`) well outside every camera bounding box; move characters away before floor macro shots so sneakers/hair never occlude props.
+
+### B. Viral Camera & Animation Approach (`takes.ts` + `stage.ts`)
+- **Camera Creation:** Never use flat single-key static holds. Use `camera.ts` multi-key `Take.keys`: chain `move: 'dolly'` (sprint tracking), `move: 'arc'` (reveal orbit), `move: 'pullpush'` (twist snap), and `move: 'whip'` (blur link) + `KICKS` + horror `roll` (`<= 5°`, never back-to-back). Enforce `|wrapDeg(ry) - az| <= 50°` and run Python `solveFit` camera bounds checks BEFORE pushing.
+- **Animation Creation:** Map **Disney's 12 Principles** onto `evalAnim`: anticipation crouch (`drop: 0.25`) before bursts, `20–26°` sprint lean + hip bob, `ease: 'snap'` arm/jump overshoot, `2–4f` torso-to-head settle lag, backward terror glances mid-run, `blink: false` on terror climaxes, and global `worldTimeScale = 0` on freeze twists.
+
+### C. Forensic Render Inspection & Error-Fix Cookbook
+1. **Automate First:** `ffprobe` (resolution/fps/duration) -> `blackdetect=d=0.25:pix_th=0.06` -> `freezedetect=n=-60dB:d=3.0` -> `volumedetect` (`mean_volume -16..-14 dB`).
+2. **Inspect Every Frame & Audio Track Visually/Aurally:** Render a `1.5 s` interval contact sheet + full-res close-up stills + extract `qa_audio.mp3` and **listen** end-to-end. Check for pillars behind sprites, tight typography borders, white-eye placeholders, leg protrusion on floating ghosts, and paraphrased caption drift.
+3. **Apply Consolidated Single-Blow Repairs:**
+
+| Symptom Found in Audit | Root Cause Check | Exact Fix Pattern |
+| :--- | :--- | :--- |
+| **Pitch-black shots** | `solveFit` `d = r/(hw*tan(fov/2)*9/16)` pushed camera behind `LaneRows` walls (`z>=17.5`) or tree clusters | Widen `LaneRows` (`z = 3.8..20.5+`), move trees clear of sightline corridor, tighten `r`/`fov`, run Python `basis()` bounds check on every `K(...)` before push |
+| **Back-of-head shots** | Character `ry` and camera `az` differ by `> 100°` | Enforce `|wrapDeg(ry) - az| <= 50°` in Python pre-check; swing camera or character eyeline (`atan2(dx, dz)`) toward active partner |
+| **White glowing alien eyes / blinked horror reaction** | Used `classic:calm` (`eyes-Normal.png` white `#fff`) or `blink: true` caught a 1-frame shut-eye on climax | Replace ALL `classic:calm` with dark-ink Pro Face Pack specs (`wide`, `brow`, `sharp`, `sleepy`, `cute`) and force `blink: false` on terror/climax beats |
+| **Trousers/legs poking out of hovering veshti (`noFeet`)** | Only hid `shin`/`foot`, leaving wide trousers `thigh`+pocket poking through narrow veshti cylinder, or stall post behind skirt | Hide **`rig.thigh[i]` + `shin[i]` + `foot[i]`** when `noFeet: true`, widen skirt cylinder (`0.40..0.44`), shift hover spot `+0.6 m` clear of background posts, add ground spill light |
+| **Corrupted Tamil ligatures or clipped margins** | `PIL` rendered PNG without HarfBuzz (`raqm: False`) or `80px` touched border | Render text natively inside Chromium `2D CanvasTexture` with preloaded `'Noto Sans Tamil'` webfont at `78px`/`68px` |
+| **Flat static tripod / cramped `2 m` sprint** | Single-key `Take` holds + destination gate placed only `2–4 m` away + streetlamp post placed in sprint path (`z=10.35`) | Space hero landmarks **`8–14 m`** apart, keep streetlamp poles on kerb (`z <= 7.6`), use multi-key `move: 'dolly' | 'arc' | 'pullpush' | 'whip'` + Disney anticipation crouches & `24°` forward sprint lean |
+| **Bare cylinder/cone lantern or stove** | Single primitive lacked silhouette/glow cues | Build multi-part assembly (bracket + 4-strut iron cage + conical hood + emissive amber glass + glow halo + wet-floor `pointLight`) |
+| **Caption drift or paraphrased words** | Hand-edited `WORDS` omitted phrases vs actual `voice.mp3` | Extract `qa_audio.mp3`, **listen end-to-end**, re-time `WORDS` verbatim against `silencedetect` spans, `loudnorm` voice (`-16 dB`), verify zero gaps/overlaps |
+
+### D. How OpenCode Must Think (Stop Repeating Past `10–13` Session Mistakes!)
+Real audit findings from past `OpenCode` builds (`10–13`, where bugs triggered `5–15` renders/patches):
+1. **NEVER Band-Aid Video/Captions on the Phone with FFmpeg:** Trying to hide drifting captions via `delogo` + `libass` overlays caused double captions, serif font fallbacks, reversed BGR colors, and infinite `-loop 1` CPU hangs. **ALWAYS fix `timeline.ts` (`WORDS`), `set.tsx` (`CanvasTexture`), and `takes.ts` cleanly in Remotion source BEFORE cloud rendering!**
+2. **NEVER Test Only 4 Single PNG Frames:** Checking just `0010/0026/0043/0108` let pitch-black voids at `00:32`, `00:42`, `00:50`, `01:00` and cropped keys slip into shipped MP4s. ALWAYS generate a **full-timeline `1.5 s` contact sheet** covering 100% of the video + **listen to extracted `qa_audio.mp3`** before declaring done.
+3. **NEVER Guess Camera Angles or Prop Coordinates Blindly:** Pushing props into bush spheres (`07..13`), landing `solveFit` behind `LaneRows` South walls (`z=13.3/17.5`), placing lamps in the sprint lane (`z=10.35`), or aiming cameras at backs of heads (`|ry - az| > 90°`) happens whenever geometry isn't verified first. Run Python `solveFit` bounds + ray/pole/tree clearance math before EVERY push.
+4. **NEVER Split into 18–20 Chunks or Forget Files:** Always use `chunks=6` for full `render.yml`; always commit **real** `timeline.ts`, `mouth.ts`, `voice.mp3`, `bed.mp3`, and trimmed `VERSION` BEFORE triggering CI, and verify delivered MP4 matches your latest commit (`HEAD`).
+5. **Think in "One Pass Complete" (`Max 2 Renders`):** Before pressing dispatch on Render #1, ask: *"Did I check every beat's camera math, character facing, landmark distance (8–14m), multi-part lanterns/props, Disney anticipation/follow-through, dark-ink faces, HarfBuzz Tamil text, and verbatim `voice.mp3` timing?"*
+
+- **Voice-Locked Rapid Captions & Multi-Cut Clause Pacing:** Measure `20 ms` energy speech islands of `voice.mp3`; build `CAPS` so **1–2 word cards NEVER bridge silence pauses `> 0.14 s`** (eliminating subtitle lag across pauses), and cut shots every **`1.2–2.5 s`** locked directly to spoken clauses (never leave 6–8 s static holds in setup beats!).
+- **Strict World/Scene Isolation (Zero Bleed Between Locations):** When a story cuts from Location A (Tea Kadai) to Location B (Forest Gate), **unmount Location A sets cleanly (`!gateScene`) when Location B activates (`gateScene = t >= CUT_T`)** — including `LaneRows`, `TeaStall`, doors, and shifting `Rain`/`Ripples`/`Mist`/`pointLight` center `cx` to Scene B — so the gate NEVER appears behind Location A and Location A NEVER leaks behind Location B!
+
+**Continuous Skill Evolution Rule:** Every time a render audit reveals a new failure mode, camera improvement, Disney timing tweak, or prop upgrade, inherit that exact rule and fix pattern back into this canonical `SKILL.md` AND sync all OpenCode/Claude copies (`projects/.opencode`, `projects/.claude`, `~/.config/opencode`, `~/.claude`, `skills/`, `references/`) before finishing.

@@ -26,7 +26,8 @@ const sm01 = (x: number) => { const v = cl01(x); return v * v * (3 - 2 * v); };
 const MASTER_P: [number, number, number] = [0.15, 0, 8.9];
 const MASTER_SIDE: [number, number, number] = [2.65, 0.26, 9.45]; // T8 hovering veshti clear of stall corner post
 const KRISH_STOP: [number, number] = [-1.15, 10.05];
-const GATE_POS: [number, number] = [-4.35, 9.85];
+const GATE_POS: [number, number] = [-13.05, 9.85]; // Isolated Scene 2 gate zone (~12m away from TeaStall!)
+export const GATE_SCENE_T = 50.32;
 
 function master(t: number, c: ReturnType<typeof cutAt>, pose: Parameters<typeof evalAnim>[1][number]['pose'], loop?: string, p: [number, number, number] = MASTER_P, ry = 0.08, face: RobloxP['face'] = 'sleepy:calm', noFeet = false): RobloxP {
   return animChar({who:'dad', p, ry, expr:'neutral', face, t, blink:true, noFeet}, t, [
@@ -104,43 +105,50 @@ export function ROBLOX(f: number): RobloxP[] {
     return P;
   }
   if (n === 't9') {
-    // Panicked chase spanning full beat: explosive launch -> full sprint down clear lantern-lit lane -> terror glance -> gate impact.
-    const runRaw = cl01((u - 0.04) / 0.88);
-    const runK = Math.pow(runRaw, 1.25);
-    const kx = lerp(KRISH_STOP[0], GATE_POS[0], runK);
-    const kz = lerp(KRISH_STOP[1], GATE_POS[1], runK);
-    const moving = u > 0.04 && u < 0.92;
-    const bobY = moving ? Math.abs(Math.sin(t * 9.5)) * 0.07 : 0;
-    P.push(animChar({who:'kid', p:[kx, bobY, kz], ry: -Math.PI / 2 - 0.15, expr:'scared', face:'wide:shock_big', t, blink:false, stride: moving ? 1.55 : 0}, t, [
+    // Two-scene rapid chase:
+    // Part A (t < 50.30, Tea Scene): bursts from stall (-1.15 -> -6.8) with TeaStall behind, zero gate ahead.
+    // Part B (t >= 50.30, Forest Gate Scene): sprints down dark muddy forest trail (-7.0 -> -13.05) into isolated gate, zero tea stall!
+    const inGate = t >= GATE_SCENE_T;
+    let kx = -1.15, kz = 10.05, moving = false;
+    if (!inGate) {
+      const u1 = cl01((t - 47.65) / (GATE_SCENE_T - 47.65));
+      kx = lerp(KRISH_STOP[0], -6.8, Math.pow(u1, 1.15));
+      kz = 10.05;
+      moving = t > 47.72;
+    } else {
+      const u2 = cl01((t - GATE_SCENE_T) / 5.75);
+      kx = lerp(-7.0, GATE_POS[0], Math.pow(u2, 1.05));
+      kz = lerp(10.02, GATE_POS[1], u2);
+      moving = u2 < 0.96;
+    }
+    const bobY = moving ? Math.abs(Math.sin(t * 10.5)) * 0.07 : 0;
+    P.push(animChar({who:'kid', p:[kx, bobY, kz], ry: -Math.PI / 2 - 0.15, expr:'scared', face:'wide:shock_big', t, blink:false, stride: moving ? 1.60 : 0}, t, [
       {at:c.t0, pose:{torso:[26,0,0], head:[14,0,0], drop:0.25}, ease:'quick'},
-      {at:c.t0 + dur * 0.10, pose:{torso:[24,0,0], head:[6,0,0]}, ease:'quick', loop:'breathe_panic'},
-      {at:c.t0 + dur * 0.42, pose:{torso:[18,0,0], head:[0,-62,0]}, ease:'quick'},
-      {at:c.t0 + dur * 0.56, pose:{torso:[16,-16,0], head:[0,-58,0]}, ease:'quick'},
-      {at:c.t0 + dur * 0.68, pose:{torso:[24,0,0], head:[8,0,0]}, ease:'quick', loop:'breathe_panic'}]));
-    P.push(master(t, c, 'rest', 'breathe_panic'));
+      {at:c.t0 + dur * 0.08, pose:{torso:[24,0,0], head:[6,0,0]}, ease:'quick', loop:'breathe_panic'},
+      {at:GATE_SCENE_T + 0.15, pose:{torso:[18,0,0], head:[0,-60,0]}, ease:'quick'},
+      {at:GATE_SCENE_T + 1.85, pose:{torso:[16,-16,0], head:[0,-56,0]}, ease:'quick'},
+      {at:GATE_SCENE_T + 3.20, pose:{torso:[26,0,0], head:[8,0,0]}, ease:'quick', loop:'breathe_panic'}]));
+    if (!inGate) P.push(master(t, c, 'rest', 'breathe_panic'));
     return P;
   }
   if (n === 't10') {
-    // Gate impact, 0-frame hard stop: wide unblinking shock against cold iron bars, world frozen.
+    // Gate impact at isolated Forest Gate Scene (no Tea Master mounted!)
     P.push(animChar({who:'kid', p:[GATE_POS[0] + 0.04, 0, GATE_POS[1]], ry: -Math.PI / 2 - 0.15, expr:'scared', face:'wide:shock_big', t, blink:false}, t, [
       {at:c.t0, pose:{armL:[70,30,20], armR:[70,-30,20], torso:[-6,0,0], head:[-10,0,0]}, ease:'cut'}]));
-    P.push(master(t, c, 'rest'));
     return P;
   }
   if (n === 't11') {
-    // Frozen world: crouch beside gate facing gleaming brass key (-4.45, 9.35) cleanly, reach & grab.
-    P.push(animChar({who:'kid', p:[-4.12, 0, 8.75], ry: -0.45, expr:'neutral', face:'wide:worried', t, blink:true}, t, [
+    // Frozen world at isolated Forest Gate Scene: crouch beside gate facing brass key (-13.15, 9.35).
+    P.push(animChar({who:'kid', p:[-12.82, 0, 8.75], ry: -0.45, expr:'neutral', face:'wide:worried', t, blink:true}, t, [
       {at:c.t0, pose:{torso:[20,0,0], head:[24,0,0], armR:[34,-10,24], drop:0.20}, ease:'cut'},
       {at:c.t0 + dur * 0.35, pose:{torso:[24,0,0], head:[26,0,0], armR:[74,-12,18]}, ease:'quick'},
       {at:c.t0 + dur * 0.62, pose:{torso:[16,0,0], head:[18,0,0], armR:[48,-10,50]}, ease:'quick'}]));
-    P.push(master(t, c, 'rest'));
     return P;
   }
   if (n === 't12') {
     // Frozen world: stepped back behind frame so legs never block NotePaper macro.
-    P.push(animChar({who:'kid', p:[-3.70, 0, 10.85], ry: -2.35, expr:'neutral', face:'wide:shock', t, blink:true}, t, [
+    P.push(animChar({who:'kid', p:[-12.40, 0, 10.95], ry: -2.35, expr:'neutral', face:'wide:shock', t, blink:false}, t, [
       {at:c.t0, pose:{torso:[20,0,0], head:[28,0,0], armR:[38,-10,40], drop:0.25}, ease:'cut'}]));
-    P.push(master(t, c, 'rest'));
     return P;
   }
   return P;

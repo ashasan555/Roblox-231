@@ -24,7 +24,7 @@ const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const sm01 = (x: number) => { const v = cl01(x); return v * v * (3 - 2 * v); };
 
 const MASTER_P: [number, number, number] = [0.15, 0, 8.9];
-const MASTER_SIDE: [number, number, number] = [2.05, 0, 9.2]; // T8 no-feet reveal standing position
+const MASTER_SIDE: [number, number, number] = [2.65, 0.26, 9.45]; // T8 hovering veshti clear of stall corner post
 const KRISH_STOP: [number, number] = [-1.15, 10.05];
 const GATE_POS: [number, number] = [-4.35, 9.85];
 
@@ -52,13 +52,15 @@ export function ROBLOX(f: number): RobloxP[] {
     return P;
   }
   if (n === 't4') {
-    // Krishnan runs in from street-left facing East-South-East so his front-3/4 silhouette & stride read cleanly.
-    const runK = sm01(u / 0.62);
-    const kx = lerp(-3.6, KRISH_STOP[0], runK);
-    const moving = u < 0.62;
-    const ry = lerp(1.32, 1.95, sm01((u - 0.50) / 0.45));
-    P.push(animChar({who:'kid', p:[kx, 0, KRISH_STOP[1]], ry, expr:'neutral', face:'sharp:worried', t, blink:true, stride: moving ? 1.35 : 0}, t, [
-      {at:c.t0, pose:{torso:[10,0,0], head:[12,0,0]}, ease:'smooth', loop:'breathe_panic'}]));
+    // Krishnan sprints in fast from street-left under lantern light, panting hard as he slows to a stop.
+    const runK = sm01(u / 0.68);
+    const kx = lerp(-4.2, KRISH_STOP[0], runK);
+    const moving = u < 0.68;
+    const bobY = moving ? Math.abs(Math.sin(t * 9.5)) * 0.055 : 0;
+    const ry = lerp(1.32, 1.95, sm01((u - 0.56) / 0.40));
+    P.push(animChar({who:'kid', p:[kx, bobY, KRISH_STOP[1]], ry, expr:'neutral', face:'sharp:worried', t, blink:true, stride: moving ? 1.50 : 0}, t, [
+      {at:c.t0, pose:{torso:[18,0,0], head:[10,0,0]}, ease:'smooth', loop:'breathe_panic'},
+      {at:c.t0 + dur * 0.68, pose:{torso:[10,0,0], head:[6,-12,0]}, ease:'smooth', loop:'breathe_panic'}]));
     P.push(master(t, c, 'rest', 'breathe_panic'));
     return P;
   }
@@ -89,47 +91,47 @@ export function ROBLOX(f: number): RobloxP[] {
     return P;
   }
   if (n === 't8') {
-    // No-feet reveal: owner hovers at y=0.24 beside counter (noFeet hides shins+feet completely inside hovering veshti);
-    // Krishnan faces MASTER_SIDE (ry=1.78), looks down, then backward-jumps shocked.
+    // No-feet reveal: owner hovers at y=0.26 clear of stall post (noFeet hides thighs+shins+feet inside wide veshti);
+    // Krishnan faces MASTER_SIDE (ry=1.72), looks down, then backward-jumps with wide terrified eyes (no blink!).
     const jump = sm01((u - 0.42) / 0.14);
     const kFace = u < 0.42 ? 'wide:shock' : 'wide:shock_big';
     const kExpr = u < 0.42 ? 'neutral' : 'scared';
-    P.push(animChar({who:'kid', p:[KRISH_STOP[0] - 0.30 * jump, 0, KRISH_STOP[1] + 0.35 * jump], ry: 1.78, expr:kExpr, face:kFace, t, blink:true}, t, [
+    P.push(animChar({who:'kid', p:[KRISH_STOP[0] - 0.30 * jump, 0, KRISH_STOP[1] + 0.35 * jump], ry: 1.72, expr:kExpr, face:kFace, t, blink:false}, t, [
       {at:c.t0, pose:{head:[24,8,0], torso:[12,0,0]}, ease:'quick'},
       {at:c.t0 + dur * 0.42, pose:{armL:[118,42,22], armR:[118,42,22], torso:[-8,0,0], head:[-14,0,0]}, ease:'snap', rise:0.35},
       {at:c.t0 + dur * 0.62, pose:{armL:[90,35,25], armR:[90,35,25], torso:[-4,0,0], head:[-8,0,0]}, ease:'quick', loop:'breathe_panic'}]));
-    P.push(master(t, c, {torso:[8,0,0], head:[16,0,0], armL:[8,10,18], armR:[8,10,18]}, undefined, [MASTER_SIDE[0], 0.24, MASTER_SIDE[2]], -1.25, 'sharp:smug', true));
+    P.push(master(t, c, {torso:[8,0,0], head:[16,0,0], armL:[8,10,18], armR:[8,10,18]}, undefined, MASTER_SIDE, -1.25, 'sharp:smug', true));
     return P;
   }
   if (n === 't9') {
-    // Panicked chase: anticipation crouch, then accelerating sprint to the friend gate, backward glance mid-run.
-    const runRaw = cl01((u - 0.08) / 0.70);
-    const runK = Math.pow(runRaw, 1.6);
+    // Panicked chase spanning full beat: explosive launch -> full sprint down clear lantern-lit lane -> terror glance -> gate impact.
+    const runRaw = cl01((u - 0.04) / 0.88);
+    const runK = Math.pow(runRaw, 1.25);
     const kx = lerp(KRISH_STOP[0], GATE_POS[0], runK);
     const kz = lerp(KRISH_STOP[1], GATE_POS[1], runK);
-    const moving = u > 0.08 && u < 0.78;
-    const bobY = moving ? Math.abs(Math.sin(t * 7.5)) * 0.06 : 0; // sprint hip bob synced to stride
-    P.push(animChar({who:'kid', p:[kx, bobY, kz], ry: -Math.PI / 2 - 0.15, expr:'scared', face:'wide:shock_big', t, blink:true, stride: moving ? 1.4 : 0}, t, [
-      {at:c.t0, pose:{torso:[26,0,0], head:[16,0,0], drop:0.3}, ease:'quick'},
-      {at:c.t0 + dur * 0.14, pose:{torso:[21,0,0], head:[6,0,0]}, ease:'quick', loop:'breathe_panic'},
-      {at:c.t0 + dur * 0.44, pose:{torso:[14,0,0], head:[0,-55,0]}, ease:'quick'},
-      {at:c.t0 + dur * 0.54, pose:{torso:[12,-18,0], head:[0,-52,0]}, ease:'quick'},
-      {at:c.t0 + dur * 0.68, pose:{torso:[20,0,0], head:[8,0,0]}, ease:'quick', loop:'breathe_panic'}]));
+    const moving = u > 0.04 && u < 0.92;
+    const bobY = moving ? Math.abs(Math.sin(t * 9.5)) * 0.07 : 0;
+    P.push(animChar({who:'kid', p:[kx, bobY, kz], ry: -Math.PI / 2 - 0.15, expr:'scared', face:'wide:shock_big', t, blink:false, stride: moving ? 1.55 : 0}, t, [
+      {at:c.t0, pose:{torso:[26,0,0], head:[14,0,0], drop:0.25}, ease:'quick'},
+      {at:c.t0 + dur * 0.10, pose:{torso:[24,0,0], head:[6,0,0]}, ease:'quick', loop:'breathe_panic'},
+      {at:c.t0 + dur * 0.42, pose:{torso:[18,0,0], head:[0,-62,0]}, ease:'quick'},
+      {at:c.t0 + dur * 0.56, pose:{torso:[16,-16,0], head:[0,-58,0]}, ease:'quick'},
+      {at:c.t0 + dur * 0.68, pose:{torso:[24,0,0], head:[8,0,0]}, ease:'quick', loop:'breathe_panic'}]));
     P.push(master(t, c, 'rest', 'breathe_panic'));
     return P;
   }
   if (n === 't10') {
-    // Gate impact, 0-frame hard stop: 0.04m recoil, world frozen (no loops).
-    P.push(animChar({who:'kid', p:[GATE_POS[0] + 0.04, 0, GATE_POS[1]], ry: -Math.PI / 2 - 0.15, expr:'scared', face:'wide:shock_big', t, blink:true}, t, [
+    // Gate impact, 0-frame hard stop: wide unblinking shock against cold iron bars, world frozen.
+    P.push(animChar({who:'kid', p:[GATE_POS[0] + 0.04, 0, GATE_POS[1]], ry: -Math.PI / 2 - 0.15, expr:'scared', face:'wide:shock_big', t, blink:false}, t, [
       {at:c.t0, pose:{armL:[70,30,20], armR:[70,-30,20], torso:[-6,0,0], head:[-10,0,0]}, ease:'cut'}]));
     P.push(master(t, c, 'rest'));
     return P;
   }
   if (n === 't11') {
-    // Frozen world: crouch facing KeyAtGate (-4.45, 9.35) and camera cleanly, reach & grab key.
-    P.push(animChar({who:'kid', p:[-4.02, 0, 8.65], ry: -0.55, expr:'neutral', face:'wide:worried', t, blink:true}, t, [
-      {at:c.t0, pose:{torso:[20,0,0], head:[26,0,0], armR:[34,-10,24], drop:0.22}, ease:'cut'},
-      {at:c.t0 + dur * 0.35, pose:{torso:[24,0,0], head:[28,0,0], armR:[74,-12,18]}, ease:'quick'},
+    // Frozen world: crouch beside gate facing gleaming brass key (-4.45, 9.35) cleanly, reach & grab.
+    P.push(animChar({who:'kid', p:[-4.12, 0, 8.75], ry: -0.45, expr:'neutral', face:'wide:worried', t, blink:true}, t, [
+      {at:c.t0, pose:{torso:[20,0,0], head:[24,0,0], armR:[34,-10,24], drop:0.20}, ease:'cut'},
+      {at:c.t0 + dur * 0.35, pose:{torso:[24,0,0], head:[26,0,0], armR:[74,-12,18]}, ease:'quick'},
       {at:c.t0 + dur * 0.62, pose:{torso:[16,0,0], head:[18,0,0], armR:[48,-10,50]}, ease:'quick'}]));
     P.push(master(t, c, 'rest'));
     return P;

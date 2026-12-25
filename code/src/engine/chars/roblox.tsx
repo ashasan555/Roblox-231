@@ -837,6 +837,7 @@ const SEED: Record<string, number> = {kid: 0.1, dad: 0.55, mom: 0.3, leo: 0.8, m
 /** poses a rig from RobloxP fields (pure function of the props → deterministic per frame) */
 export function poseRoblox(rig: Rig, c: RobloxP) {
   for (let i = 0; i < 2; i++) {
+    rig.thigh[i].visible = !c.noFeet;
     rig.shin[i].visible = !c.noFeet;
     rig.foot[i].visible = !c.noFeet;
   }

@@ -104,8 +104,8 @@ const Rain: React.FC<{count?: number; area?: [number,number,number]; t:number; h
       const wx = d[0], wz = 8.6 + d[2];
       if (wx > -2.4 && wx < 2.4 && wz > 6.7 && wz < 9.1) return null;
       return <mesh key={i} position={[d[0], y-area[1]/2, d[2]]} rotation={[0,0,0.22]}>
-        <boxGeometry args={[0.008, heavy?0.24:0.17, 0.008]} />
-        <meshBasicMaterial color="#b9d9ff" transparent opacity={heavy?0.5:0.36} />
+        <boxGeometry args={[0.004, heavy?0.20:0.13, 0.004]} />
+        <meshBasicMaterial color="#b9d9ff" transparent opacity={heavy?0.36:0.24} />
       </mesh>;
     })}
   </group>;
@@ -162,11 +162,13 @@ const TeaStall: React.FC<{flicker:number; signTex:THREE.CanvasTexture|null; menu
       <mesh position={[x,1.1,0.45]} castShadow><boxGeometry args={[0.12,2.2,0.12]} /><meshStandardMaterial color="#677584" roughness={0.35} metalness={0.6} /></mesh>
       <mesh position={[x,0.08,0.45]}><boxGeometry args={[0.22,0.16,0.22]} /><meshStandardMaterial color="#4a5663" metalness={0.5} /></mesh>
     </group>))}
-    {/* hanging tungsten bulb: cord pivot at roof, ±2.5° pendulum sway bound to worldTimeScale (t = fxT) */}
+    {/* hanging brass/glass tea-stall lantern swaying gently on cord (worldTimeScale bound via fxT) */}
     <group position={[0,2.2,0.55]} rotation={[0,0,Math.sin(t*0.85)*0.0435]}>
-      <mesh position={[0,-0.15,0]}><cylinderGeometry args={[0.012,0.012,0.3,6]} /><meshStandardMaterial color="#2c2c2c" /></mesh>
-      <mesh position={[0,-0.32,0]}><sphereGeometry args={[0.075,14,12]} /><meshBasicMaterial color={flicker>0.4?'#ffca7a':'#6b5a44'} transparent opacity={0.95} /></mesh>
-      <mesh position={[0,-0.32,0.02]}><planeGeometry args={[0.45,0.45]} /><meshBasicMaterial map={glowTex ?? undefined} color="#ffca7a" transparent opacity={0.42*flicker} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
+      <mesh position={[0,-0.12,0]}><cylinderGeometry args={[0.012,0.012,0.24,6]} /><meshStandardMaterial color="#2c2c2c" /></mesh>
+      <mesh position={[0,-0.25,0]}><coneGeometry args={[0.13,0.07,8]} /><meshStandardMaterial color="#2c333a" metalness={0.75} roughness={0.35} /></mesh>
+      <mesh position={[0,-0.34,0]}><cylinderGeometry args={[0.07,0.06,0.14,10]} /><meshStandardMaterial color="#ffca7a" emissive="#ffa83d" emissiveIntensity={flicker>0.4?1.6:0.25} roughness={0.2} transparent opacity={0.92} /></mesh>
+      <mesh position={[0,-0.42,0]}><cylinderGeometry args={[0.075,0.06,0.02,10]} /><meshStandardMaterial color="#2c333a" metalness={0.75} /></mesh>
+      <mesh position={[0,-0.34,0.02]}><planeGeometry args={[0.52,0.52]} /><meshBasicMaterial map={glowTex ?? undefined} color="#ffca7a" transparent opacity={0.48*flicker} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
     </group>
     {/* tea sign pole + board */}
     <mesh position={[2.0,1.75,0.93]} castShadow><boxGeometry args={[0.10,1.6,0.10]} /><meshStandardMaterial color="#555d66" metalness={0.6} roughness={0.35} /></mesh>
@@ -456,9 +458,9 @@ const SkyDome: React.FC = () => {
 /** Location 2 (env_forest_gate): isolated outskirts zone around the gate — muddy path, twisted trees,
  *  ferns, bush cluster hiding prop_key_1. No suburban houses in this zone's framing (trees/mud/fog). */
 const ForestZone: React.FC<{keyGone:boolean}> = ({keyGone}) => {
-  const TREES: [number,number,number,number][] = [ // shifted clear of z=7.5..13.8 corridor
+  const TREES: [number,number,number,number][] = [ // shifted clear of z=7.5..14.6 corridor
     [-6.2,6.3,8.5,0.06],[-7.4,7.0,10.5,-0.05],[-8.2,7.8,7.5,0.09],
-    [-6.4,14.2,9.0,-0.07],[-7.6,14.8,11.0,0.05],[-8.5,15.2,8.0,-0.08]];
+    [-6.6,15.0,9.0,-0.07],[-7.8,15.6,11.0,0.05],[-8.6,16.0,8.0,-0.08]];
   const FERNS: [number,number][] = [[-5.3,8.2],[-5.8,8.5],[-6.2,8.1],[-5.5,11.6],[-6.1,11.8],[-6.6,11.5]];
   return <group>
     <mesh rotation={[-Math.PI/2,0,0]} position={[-4.7,0.008,9.9]} receiveShadow><planeGeometry args={[5.5,6.5]} /><meshStandardMaterial color="#1A1512" roughness={0.45} metalness={0.05} /></mesh>
@@ -486,11 +488,12 @@ const ForestZone: React.FC<{keyGone:boolean}> = ({keyGone}) => {
  *  over a dark floor disc, legs/feet hidden inside), prop_watch_314 emissive dial (arrival beat only). */
 /** prop_key_1 at the gate FRONT (east face, readable size, unlit gold) — visible from T10 on; taken by Krishnan in T11 (keyGone). */
 const KeyAtGate: React.FC<{gone:boolean}> = ({gone}) => gone ? null : (
-  <group position={[-4.45,0.16,9.35]} rotation={[0.15,0.9,0.22]} scale={[1.8,1.8,1.8]}>
-    <mesh><torusGeometry args={[0.05,0.015,8,18]} /><meshBasicMaterial color="#ffd24c" /></mesh>
-    <mesh position={[0.12,0,0]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[0.012,0.012,0.18,8]} /><meshBasicMaterial color="#ffd24c" /></mesh>
-    <mesh position={[0.19,-0.035,0]}><boxGeometry args={[0.035,0.055,0.014]} /><meshBasicMaterial color="#ffd24c" /></mesh>
-    <mesh position={[0.15,-0.04,0]}><boxGeometry args={[0.03,0.045,0.014]} /><meshBasicMaterial color="#ffd24c" /></mesh>
+  <group position={[-4.45,0.16,9.35]} rotation={[0.15,0.9,0.22]} scale={[1.7,1.7,1.7]}>
+    <mesh><torusGeometry args={[0.05,0.015,10,20]} /><meshStandardMaterial color="#ffd447" emissive="#a66f00" emissiveIntensity={0.55} metalness={0.88} roughness={0.22} /></mesh>
+    <mesh position={[0.12,0,0]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[0.012,0.012,0.18,10]} /><meshStandardMaterial color="#ffd447" emissive="#a66f00" emissiveIntensity={0.55} metalness={0.88} roughness={0.22} /></mesh>
+    <mesh position={[0.19,-0.035,0]}><boxGeometry args={[0.035,0.055,0.014]} /><meshStandardMaterial color="#ffd447" emissive="#a66f00" emissiveIntensity={0.55} metalness={0.88} roughness={0.22} /></mesh>
+    <mesh position={[0.15,-0.04,0]}><boxGeometry args={[0.03,0.045,0.014]} /><meshStandardMaterial color="#ffd447" emissive="#a66f00" emissiveIntensity={0.55} metalness={0.88} roughness={0.22} /></mesh>
+    <pointLight position={[0,0.25,0.25]} intensity={1.8} distance={2.8} decay={1.6} color="#ffd86b" />
   </group>
 );
 
@@ -516,13 +519,13 @@ function makeNoteTex() {
   g.strokeStyle = 'rgba(130, 110, 80, 0.22)'; g.lineWidth = 3;
   g.beginPath(); g.moveTo(40, 350); g.lineTo(984, 350); g.stroke();
   g.fillStyle = '#141010';
-  g.font = 'bold 84px "Noto Sans Tamil", sans-serif';
+  g.font = 'bold 78px "Noto Sans Tamil", sans-serif';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.fillText('தப்பிக்க இன்னும்', 512, 255);
+  g.fillText('தப்பிக்க இன்னும்', 512, 260);
   g.fillStyle = '#9e1b1b';
-  g.font = 'bold 80px "Noto Sans Tamil", sans-serif';
-  g.fillText('ரெண்டு சாவி வேணும்.', 512, 435);
+  g.font = 'bold 68px "Noto Sans Tamil", sans-serif';
+  g.fillText('ரெண்டு சாவி வேணும்.', 512, 430);
   const tx = new THREE.CanvasTexture(cnv);
   tx.colorSpace = THREE.SRGBColorSpace;
   tx.anisotropy = 4;
@@ -538,9 +541,9 @@ const NotePaper: React.FC<{slide:number}> = ({slide}) => {
 
 const OwnerVeshti: React.FC<{pos:[number,number,number]}> = ({pos}) => (
   <group position={pos}>
-    <mesh position={[0,0.56,0]}><cylinderGeometry args={[0.25,0.37,0.78,18,1,true]} /><meshStandardMaterial color="#e8dcc0" roughness={0.82} side={THREE.DoubleSide} /></mesh>
-    <mesh position={[0,0.17,0]}><cylinderGeometry args={[0.37,0.38,0.03,18]} /><meshStandardMaterial color="#3a3226" roughness={0.9} /></mesh>
-    <mesh position={[0,0.012 - pos[1],0]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[0.44,20]} /><meshBasicMaterial color="#03050a" transparent opacity={0.9} depthWrite={false} /></mesh>
+    <mesh position={[0,0.58,0]}><cylinderGeometry args={[0.40,0.44,0.80,20,1,true]} /><meshStandardMaterial color="#efe4ca" roughness={0.8} side={THREE.DoubleSide} /></mesh>
+    <mesh position={[0,0.18,0]}><cylinderGeometry args={[0.44,0.45,0.04,20]} /><meshStandardMaterial color="#2c3a4f" roughness={0.85} /></mesh>
+    <mesh position={[0,0.012 - pos[1],0]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[0.48,22]} /><meshBasicMaterial color="#03050a" transparent opacity={0.92} depthWrite={false} /></mesh>
   </group>
 );
 
@@ -593,23 +596,41 @@ const TempleShutter: React.FC<{t:number}> = ({t}) => {
     {[0,1,2,3,4,5].map((i)=>(<mesh key={i} position={[0,0.32+i*0.31,0.06]}><boxGeometry args={[1.62,0.27,0.05]} /><meshStandardMaterial color={i%2? '#4c565f':'#424b54'} metalness={0.55} roughness={0.5} /></mesh>))}
     <mesh position={[0,0.07,0.10]}><boxGeometry args={[1.62,0.05,0.02]} /><meshBasicMaterial color="#ffca6a" /></mesh>
     <mesh position={[0,0.16,0.22]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[1.7,0.55]} /><meshBasicMaterial map={glowTex ?? undefined} color="#ffb35c" transparent opacity={0.35*slitF} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
-    <pointLight position={[0,0.35,0.5]} intensity={1.7*slitF} distance={5} decay={1.8} color="#ffa53d" />
+    {/* swaying antique brass temple oil lamp hanging beside the shutter frame */}
+    <group position={[-0.78,2.10,0.22]} rotation={[0,0,Math.sin(t*1.1)*0.06]}>
+      <mesh position={[0,-0.16,0]}><cylinderGeometry args={[0.008,0.008,0.32,6]} /><meshStandardMaterial color="#3a3022" metalness={0.8} /></mesh>
+      <mesh position={[0,-0.34,0]}><cylinderGeometry args={[0.06,0.04,0.06,10]} /><meshStandardMaterial color="#c4943a" metalness={0.85} roughness={0.3} /></mesh>
+      <mesh position={[0,-0.30,0]}><sphereGeometry args={[0.025,8,8]} /><meshBasicMaterial color="#ffbf59" /></mesh>
+    </group>
+    <pointLight position={[0,0.35,0.5]} intensity={1.9*slitF} distance={5.5} decay={1.7} color="#ffa53d" />
   </group>;
 };
 
-/** Flickering sodium streetlamps flanking the wet street (setup/arrival). */
+/** Detailed gooseneck iron streetlamp with 4-strut glowing glass lantern head (positioned on North kerb z=7.6 so chase lane is clear). */
 const StreetLamps: React.FC<{t:number}> = ({t}) => {
-  const f1 = Math.sin(t*13.7)>-0.35 ? 1 : 0.15;
-  const f2 = Math.sin(t*11.3+2.1)>-0.1 ? 1 : 0.3;
+  const glowTex = useMemo(()=>makeGlowTex(), []);
+  const f1 = Math.sin(t*13.7)>-0.35 ? 1 : 0.25;
+  const f2 = Math.sin(t*11.3+2.1)>-0.1 ? 1 : 0.35;
   return <>
-    {[{x:-2.9,f:f1},{x:2.9,f:f2}].map((L,i)=>(
-      <group key={i} position={[L.x,0,10.35]}>
-        <mesh position={[0,1.6,0]} castShadow><cylinderGeometry args={[0.045,0.06,3.2,10]} /><meshStandardMaterial color="#39424c" metalness={0.6} roughness={0.45} /></mesh>
-        <mesh position={[0,3.25,0]}><sphereGeometry args={[0.11,12,10]} /><meshBasicMaterial color={L.f>0.5?'#ffb35c':'#5a4a33'} transparent opacity={0.95} /></mesh>
-        <mesh position={[0,0.08,0]}><cylinderGeometry args={[0.14,0.17,0.16,10]} /><meshStandardMaterial color="#2e363f" metalness={0.5} /></mesh>
+    {[{x:-2.9,z:7.6,f:f1},{x:2.9,z:7.6,f:f2}].map((L,i)=>(
+      <group key={i} position={[L.x,0,L.z]}>
+        {/* fluted cast-iron base & main post */}
+        <mesh position={[0,0.12,0]}><cylinderGeometry args={[0.14,0.18,0.24,10]} /><meshStandardMaterial color="#2a323b" metalness={0.6} roughness={0.45} /></mesh>
+        <mesh position={[0,1.72,0]} castShadow><cylinderGeometry args={[0.045,0.065,3.2,10]} /><meshStandardMaterial color="#36404a" metalness={0.65} roughness={0.4} /></mesh>
+        {/* bracket arm reaching south (+z) into the lane */}
+        <mesh position={[0,3.28,0.24]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[0.032,0.032,0.50,8]} /><meshStandardMaterial color="#36404a" metalness={0.65} /></mesh>
+        {/* detailed vintage hanging street lantern head at z=+0.46 */}
+        <group position={[0,3.04,0.46]}>
+          <mesh position={[0,0.22,0]}><cylinderGeometry args={[0.01,0.01,0.08,6]} /><meshStandardMaterial color="#222" /></mesh>
+          <mesh position={[0,0.15,0]}><coneGeometry args={[0.17,0.10,4]} /><meshStandardMaterial color="#242b33" metalness={0.8} roughness={0.35} /></mesh>
+          <mesh position={[0,-0.02,0]}><cylinderGeometry args={[0.11,0.085,0.24,8]} /><meshStandardMaterial color={L.f>0.5?'#ffd68a':'#5e4b30'} emissive="#ffa738" emissiveIntensity={L.f>0.5?1.8:0.2} roughness={0.18} transparent opacity={0.94} /></mesh>
+          {[0,1,2,3].map((k)=>{ const a=k*Math.PI/2+Math.PI/4; return <mesh key={k} position={[Math.cos(a)*0.11,-0.02,Math.sin(a)*0.11]}><boxGeometry args={[0.016,0.25,0.016]} /><meshStandardMaterial color="#20262c" metalness={0.75} /></mesh>; })}
+          <mesh position={[0,-0.15,0]}><cylinderGeometry args={[0.09,0.06,0.03,8]} /><meshStandardMaterial color="#242b33" metalness={0.8} /></mesh>
+          <mesh position={[0,-0.02,0.02]}><planeGeometry args={[0.75,0.75]} /><meshBasicMaterial map={glowTex ?? undefined} color="#ffb35c" transparent opacity={0.55*L.f} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
+        </group>
       </group>))}
-    <pointLight position={[-2.9,3.25,10.35]} intensity={2.2*f1} distance={9} decay={1.7} color="#ff9f1c" />
-    <pointLight position={[2.9,3.25,10.35]} intensity={2.0*f2} distance={9} decay={1.7} color="#ff9f1c" />
+    <pointLight position={[-2.9,2.95,8.2]} intensity={3.2*f1} distance={10} decay={1.6} color="#ffaa3b" />
+    <pointLight position={[2.9,2.95,8.2]} intensity={2.6*f2} distance={10} decay={1.6} color="#ffaa3b" />
   </>;
 };
 
@@ -641,7 +662,7 @@ export const SetBefore: React.FC<P> = ({f, cam, tod}) => {
   const noteSlide = c.name==='t11' ? sm01((c.u-0.3)/0.45) : (c.name==='t12' ? 1 : 0);
   const keyGone = (c.name==='t11' && c.u>0.45) || c.name==='t12';
   const gateRattle = c.name==='t11' ? Math.max(0, 1-Math.abs(c.u-0.55)/0.18) : (c.name==='t10' && c.u<0.12 ? 1-c.u/0.12 : 0);
-  const veshtiPos: [number,number,number] = c.name==='t8' ? [2.05,0.22,9.2] : [0.15,0,8.9];
+  const veshtiPos: [number,number,number] = c.name==='t8' ? [2.65,0.26,9.45] : [0.15,0,8.9];
   const signTex = useMemo(()=>makeSignTex(), []);
   const menuTex = useMemo(()=>makeTimetableTex(), []);
   const heavy = c.name==='t3' || c.name==='t4' || c.name==='t9';
@@ -671,7 +692,7 @@ export const SetBefore: React.FC<P> = ({f, cam, tod}) => {
     <pointLight position={[0,1.95,8.9]} intensity={3.2*bulbDim} distance={8} decay={1.6} color="#ffb35c" />
     <spotLight position={[0,2.4,8.2]} angle={0.95} penumbra={0.8} intensity={1.5*bulbDim} distance={9} color="#cfe6ff" />
     <pointLight position={[-1.25,1.65,10.2]} intensity={(c.name==='t1'||c.name==='t2' ? 3.8*flameAmt*(0.88+0.15*Math.sin(fxT*23)) : 1.4*flameAmt*endFade)} distance={8} decay={1.7} color="#ffb866" />
-    {c.name==='t8' && <pointLight position={[1.55,0.95,10.3]} intensity={3.4*endFade} distance={7} decay={1.5} color="#ffd79a" />}
+    {c.name==='t8' && <pointLight position={[2.45,0.55,10.65]} intensity={3.8*endFade} distance={7.5} decay={1.5} color="#ffd99e" />}
     <pointLight position={[-4.3,3.2,10.6]} intensity={3.2*endFade} distance={12} decay={1.4} color="#9fc8ff" />
     <FaceKey n={setupAt(t).shot} cam={cam} i={2.6*bulbDim} side={1} c="#ffe1b0" />
   </>;

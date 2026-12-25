@@ -4,8 +4,6 @@
 // timetable, bin, bus, bus-interior vignette, rain, ripples, and the pro-face-pack wet imprint.
 import React, {useMemo} from 'react';
 import * as THREE from 'three';
-import {staticFile} from 'remotion';
-import {preloadImage} from '../../engine/core/preload';
 import type {Tod} from '../../engine/look/look';
 import {useMats, type Mats} from '../../engine/kits/grocery/store';
 import {Roblox} from '../../engine/chars/roblox';
@@ -217,12 +215,31 @@ const TeaStall: React.FC<{flicker:number; signTex:THREE.CanvasTexture|null; menu
       <mesh><cylinderGeometry args={[0.055,0.062,0.15,14]} /><meshStandardMaterial color="#c8ccd0" metalness={0.9} roughness={0.25} /></mesh>
     </group>
     {pourAmt>0.02 && <PourRibbon amt={pourAmt} />}
-    {/* kerosene stove (hook macro) + steel glass + brass spoon clink props on the counter-left */}
+    {/* kerosene stove + steaming steel tea kettle on the counter-left */}
     <group position={[-1.35,1.08,1.25]}>
-      <mesh position={[0,0.05,0]} castShadow><cylinderGeometry args={[0.17,0.19,0.10,16]} /><meshStandardMaterial color="#6b5322" metalness={0.8} roughness={0.4} /></mesh>
-      <mesh position={[0,0.13,0]}><cylinderGeometry args={[0.10,0.12,0.06,14]} /><meshStandardMaterial color="#3a3f45" metalness={0.7} roughness={0.45} /></mesh>
-      <mesh position={[0,0.30,0]} scale={[1,Math.max(0.02,flameAmt),1]}><coneGeometry args={[0.085,0.34,14]} /><meshBasicMaterial color="#ff8a2a" transparent opacity={0.85*flameAmt} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
-      <mesh position={[0,0.24,0]} scale={[1,Math.max(0.02,flameAmt),1]}><coneGeometry args={[0.045,0.22,12]} /><meshBasicMaterial color="#ffd97a" transparent opacity={0.9*flameAmt} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
+      {/* brass stove tank + grate */}
+      <mesh position={[0,0.05,0]} castShadow><cylinderGeometry args={[0.17,0.19,0.10,16]} /><meshStandardMaterial color="#80652b" metalness={0.8} roughness={0.38} /></mesh>
+      <mesh position={[0,0.125,0]}><cylinderGeometry args={[0.12,0.13,0.05,14]} /><meshStandardMaterial color="#3c4248" metalness={0.75} roughness={0.45} /></mesh>
+      {/* blue gas burner ring + orange flame tips */}
+      <mesh position={[0,0.155,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[0.06,0.095,16]} /><meshBasicMaterial color="#4bb8ff" transparent opacity={0.9*flameAmt} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
+      <mesh position={[0,0.175,0]} scale={[1,Math.max(0.05,flameAmt),1]}><cylinderGeometry args={[0.085,0.095,0.035,14,1,true]} /><meshBasicMaterial color="#ff9233" transparent opacity={0.85*flameAmt} blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} /></mesh>
+      {/* brushed aluminium/brass Indian tea kettle */}
+      <mesh position={[0,0.245,0]} castShadow><cylinderGeometry args={[0.125,0.145,0.17,18]} /><meshStandardMaterial color="#bcc4cc" metalness={0.85} roughness={0.28} /></mesh>
+      <mesh position={[0,0.34,0]}><cylinderGeometry args={[0.088,0.125,0.03,18]} /><meshStandardMaterial color="#cfd6de" metalness={0.85} roughness={0.26} /></mesh>
+      <mesh position={[0,0.365,0]}><cylinderGeometry args={[0.075,0.092,0.025,18]} /><meshStandardMaterial color="#b0b8c0" metalness={0.85} roughness={0.3} /></mesh>
+      <mesh position={[0,0.39,0]}><sphereGeometry args={[0.022,10,8]} /><meshStandardMaterial color="#1f2226" roughness={0.6} /></mesh>
+      {/* angled spout (+x/+y) */}
+      <mesh position={[0.135,0.275,0]} rotation={[0,0,-0.82]}><cylinderGeometry args={[0.015,0.028,0.14,12]} /><meshStandardMaterial color="#b6bec6" metalness={0.85} roughness={0.28} /></mesh>
+      {/* side handle (-x) */}
+      <mesh position={[-0.145,0.26,0]} rotation={[0,0,Math.PI/2]}><torusGeometry args={[0.055,0.012,8,16,Math.PI*1.15]} /><meshStandardMaterial color="#24272c" roughness={0.65} /></mesh>
+      {/* hot steam puffs rising from kettle spout */}
+      {glassSteam.map((s,i)=>{
+        const ph = (t*0.42 + s[1]) % 1;
+        return <mesh key={'ks'+i} position={[0.20 + s[0]*0.04 + Math.sin(t*2.1+i)*0.02, 0.34 + ph*0.36, Math.cos(t*1.7+i)*0.02]}>
+          <sphereGeometry args={[0.018 + ph*0.038, 8, 6]} />
+          <meshBasicMaterial color="#e8f3ff" transparent opacity={(1-ph)*0.22*flameAmt} depthWrite={false} />
+        </mesh>;
+      })}
     </group>
     <group position={[-1.02,1.08,1.32]}>
       <mesh position={[0,0.07,0]}><cylinderGeometry args={[0.055,0.062,0.14,14]} /><meshStandardMaterial color="#c8ccd0" metalness={0.9} roughness={0.25} /></mesh>
@@ -439,10 +456,10 @@ const SkyDome: React.FC = () => {
 /** Location 2 (env_forest_gate): isolated outskirts zone around the gate — muddy path, twisted trees,
  *  ferns, bush cluster hiding prop_key_1. No suburban houses in this zone's framing (trees/mud/fog). */
 const ForestZone: React.FC<{keyGone:boolean}> = ({keyGone}) => {
-  const TREES: [number,number,number,number][] = [ // x, z, height, tilt
-    [-3.9,7.0,8.5,0.06],[-5.2,6.9,10.5,-0.05],[-6.1,7.6,7.5,0.09],
-    [-3.9,12.8,9.0,-0.07],[-5.3,12.9,11.0,0.05],[-7.2,13.6,8.0,-0.08]];
-  const FERNS: [number,number][] = [[-3.7,8.2],[-4.4,8.0],[-5.1,8.3],[-5.8,8.1],[-3.8,11.6],[-4.6,11.8],[-5.4,11.5],[-6.0,11.9]];
+  const TREES: [number,number,number,number][] = [ // shifted clear of z=7.5..13.8 corridor
+    [-6.2,6.3,8.5,0.06],[-7.4,7.0,10.5,-0.05],[-8.2,7.8,7.5,0.09],
+    [-6.4,14.2,9.0,-0.07],[-7.6,14.8,11.0,0.05],[-8.5,15.2,8.0,-0.08]];
+  const FERNS: [number,number][] = [[-5.3,8.2],[-5.8,8.5],[-6.2,8.1],[-5.5,11.6],[-6.1,11.8],[-6.6,11.5]];
   return <group>
     <mesh rotation={[-Math.PI/2,0,0]} position={[-4.7,0.008,9.9]} receiveShadow><planeGeometry args={[5.5,6.5]} /><meshStandardMaterial color="#1A1512" roughness={0.45} metalness={0.05} /></mesh>
     {TREES.map((tr,i)=>(
@@ -469,11 +486,11 @@ const ForestZone: React.FC<{keyGone:boolean}> = ({keyGone}) => {
  *  over a dark floor disc, legs/feet hidden inside), prop_watch_314 emissive dial (arrival beat only). */
 /** prop_key_1 at the gate FRONT (east face, readable size, unlit gold) — visible from T10 on; taken by Krishnan in T11 (keyGone). */
 const KeyAtGate: React.FC<{gone:boolean}> = ({gone}) => gone ? null : (
-  <group position={[-4.66,0.42,9.55]} rotation={[0,Math.PI/2,0.35]} scale={[1.7,1.7,1.7]}>
-    <mesh><torusGeometry args={[0.05,0.014,8,18]} /><meshBasicMaterial color="#e8b93e" /></mesh>
-    <mesh position={[0.12,0,0]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[0.012,0.012,0.18,8]} /><meshBasicMaterial color="#e8b93e" /></mesh>
-    <mesh position={[0.19,-0.035,0]}><boxGeometry args={[0.035,0.055,0.014]} /><meshBasicMaterial color="#e8b93e" /></mesh>
-    <mesh position={[0.15,-0.04,0]}><boxGeometry args={[0.03,0.045,0.014]} /><meshBasicMaterial color="#e8b93e" /></mesh>
+  <group position={[-4.45,0.16,9.35]} rotation={[0.15,0.9,0.22]} scale={[1.8,1.8,1.8]}>
+    <mesh><torusGeometry args={[0.05,0.015,8,18]} /><meshBasicMaterial color="#ffd24c" /></mesh>
+    <mesh position={[0.12,0,0]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[0.012,0.012,0.18,8]} /><meshBasicMaterial color="#ffd24c" /></mesh>
+    <mesh position={[0.19,-0.035,0]}><boxGeometry args={[0.035,0.055,0.014]} /><meshBasicMaterial color="#ffd24c" /></mesh>
+    <mesh position={[0.15,-0.04,0]}><boxGeometry args={[0.03,0.045,0.014]} /><meshBasicMaterial color="#ffd24c" /></mesh>
   </group>
 );
 
@@ -488,38 +505,42 @@ const FriendGate: React.FC<{rattle:number}> = ({rattle}) => (
   </group>
 );
 
-/** prop_note_1: paper that slides through the gate gap in T11; Tamil overlay PNG composited as texture (Stage 2). */
-let NOTE_IM: HTMLImageElement | null = null;
-let NOTE_STARTED = false;
-function initNoteImage() {
-  if (NOTE_STARTED || typeof document === 'undefined') return;
-  NOTE_STARTED = true;
-  NOTE_IM = preloadImage(staticFile('13_midnight_tea_kadai_p1/note_tamil_overlay.png'));
+/** prop_note_1: aged parchment rendered directly on Chromium Canvas with preloaded HarfBuzz-shaped Noto Sans Tamil. */
+function makeNoteTex() {
+  if (typeof document === 'undefined') return null;
+  const cnv = document.createElement('canvas'); cnv.width = 1024; cnv.height = 700;
+  const g = cnv.getContext('2d')!;
+  g.fillStyle = '#efe6cf'; g.fillRect(0, 0, 1024, 700);
+  // aged paper border & subtle crease lines
+  g.strokeStyle = '#a89674'; g.lineWidth = 14; g.strokeRect(22, 22, 980, 656);
+  g.strokeStyle = 'rgba(130, 110, 80, 0.22)'; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(40, 350); g.lineTo(984, 350); g.stroke();
+  g.fillStyle = '#141010';
+  g.font = 'bold 84px "Noto Sans Tamil", sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText('தப்பிக்க இன்னும்', 512, 255);
+  g.fillStyle = '#9e1b1b';
+  g.font = 'bold 80px "Noto Sans Tamil", sans-serif';
+  g.fillText('ரெண்டு சாவி வேணும்.', 512, 435);
+  const tx = new THREE.CanvasTexture(cnv);
+  tx.colorSpace = THREE.SRGBColorSpace;
+  tx.anisotropy = 4;
+  return tx;
 }
-initNoteImage(); // module-level: registers in PRELOADS so Video.tsx waits for it before frame 0 (facepack pattern)
 const NotePaper: React.FC<{slide:number}> = ({slide}) => {
-  const tex = useMemo(() => {
-    if (typeof document === 'undefined') return null;
-    initNoteImage();
-    if (!NOTE_IM.complete || !NOTE_IM.naturalWidth) return null;
-    const cnv = document.createElement('canvas'); cnv.width = 1024; cnv.height = 700;
-    const g = cnv.getContext('2d')!;
-    g.fillStyle = '#e8e2d0'; g.fillRect(0,0,1024,700);
-    g.drawImage(NOTE_IM, 0, 0, 1024, 700);
-    const tx = new THREE.CanvasTexture(cnv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
-    return tx;
-  }, []);
+  const tex = useMemo(() => makeNoteTex(), []);
   const x = -4.95 + 0.55 * slide;
-  return <group position={[x, 0.018, 9.75]} rotation={[0, 0.25 - 0.2*slide, 0]}>
-    <mesh rotation={[-Math.PI/2,0,0]} receiveShadow><planeGeometry args={[0.44,0.30]} /><meshStandardMaterial color="#e8e2d0" map={tex ?? undefined} roughness={0.9} /></mesh>
+  return <group position={[x, 0.024, 9.75]} rotation={[0, 0.25 - 0.19 * slide, 0]}>
+    <mesh rotation={[-Math.PI/2,0,0]} receiveShadow><planeGeometry args={[0.48,0.33]} /><meshBasicMaterial color="#ffffff" map={tex ?? undefined} /></mesh>
   </group>;
 };
 
 const OwnerVeshti: React.FC<{pos:[number,number,number]}> = ({pos}) => (
   <group position={pos}>
-    <mesh position={[0,0.56,0]}><cylinderGeometry args={[0.25,0.37,0.78,18,1,true]} /><meshStandardMaterial color="#e0d2ae" roughness={0.85} side={THREE.DoubleSide} /></mesh>
+    <mesh position={[0,0.56,0]}><cylinderGeometry args={[0.25,0.37,0.78,18,1,true]} /><meshStandardMaterial color="#e8dcc0" roughness={0.82} side={THREE.DoubleSide} /></mesh>
     <mesh position={[0,0.17,0]}><cylinderGeometry args={[0.37,0.38,0.03,18]} /><meshStandardMaterial color="#3a3226" roughness={0.9} /></mesh>
-    <mesh position={[0,0.012,0]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[0.42,20]} /><meshBasicMaterial color="#05070d" transparent opacity={0.85} depthWrite={false} /></mesh>
+    <mesh position={[0,0.012 - pos[1],0]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[0.44,20]} /><meshBasicMaterial color="#03050a" transparent opacity={0.9} depthWrite={false} /></mesh>
   </group>
 );
 
@@ -536,20 +557,20 @@ function makeWatchTex() {
 const Watch314: React.FC<{amt:number}> = ({amt}) => {
   const tex = useMemo(()=>makeWatchTex(), []);
   return amt>0.02 ? (
-  <group position={[-1.0,1.28,9.95]} rotation={[0.4,0.9,0]} scale={[amt,amt,amt]}>
-    <mesh><cylinderGeometry args={[0.05,0.05,0.016,18]} /><meshStandardMaterial color="#2c2f36" metalness={0.8} roughness={0.35} /></mesh>
-    <mesh position={[0,0.009,0]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[0.043,18]} /><meshBasicMaterial map={tex ?? undefined} color="#ffffff" /></mesh>
+  <group position={[-0.98,1.14,9.75]} rotation={[0.45,1.25,0]} scale={[amt,amt,amt]}>
+    <mesh><cylinderGeometry args={[0.055,0.055,0.018,18]} /><meshStandardMaterial color="#2c2f36" metalness={0.8} roughness={0.35} /></mesh>
+    <mesh position={[0,0.010,0]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[0.047,18]} /><meshBasicMaterial map={tex ?? undefined} color="#ffffff" /></mesh>
   </group>
   ) : null;
 };
 
 /** scene_mylapore_lane rows (clean-slate: replaces engine Suburb for THIS video — no houses/picket fences):
- *  shuttered shopfronts both sides of the lane, dark faded signboards, wet asphalt ground. */
+ *  shuttered shopfronts both sides of the lane widened to z=3.8..20.5 so no camera ever sits behind a shop wall. */
 const LaneRows: React.FC = () => {
   const rows: [number,number,number][] = []; // x, z, h
-  for (let x = -6.5; x <= 6.5; x += 2.35) { rows.push([x, 4.6, 3.4 + ((Math.round(x*10) % 3) * 0.7)]); rows.push([x + 1.1, 17.5, 3.2 + ((Math.round(x*7) % 3) * 0.6)]); }
+  for (let x = -6.5; x <= 6.5; x += 2.35) { rows.push([x, 3.8, 3.4 + ((Math.round(x*10) % 3) * 0.7)]); rows.push([x + 1.1, 20.5, 3.2 + ((Math.round(x*7) % 3) * 0.6)]); }
   return <group>
-    <mesh rotation={[-Math.PI/2,0,0]} position={[0,-0.005,9.5]} receiveShadow><planeGeometry args={[34,26]} /><meshStandardMaterial color="#141820" roughness={0.32} metalness={0.12} /></mesh>
+    <mesh rotation={[-Math.PI/2,0,0]} position={[0,-0.005,10.5]} receiveShadow><planeGeometry args={[36,30]} /><meshStandardMaterial color="#19202b" roughness={0.30} metalness={0.14} /></mesh>
     {rows.map((r,i)=>(
       <group key={i} position={[r[0],0,r[1]]}>
         <mesh position={[0,r[2]/2,0]} castShadow receiveShadow><boxGeometry args={[2.25,r[2],0.5]} /><meshStandardMaterial color={i%3===0?'#38332c':(i%3===1?'#2f2b26':'#3d3831')} roughness={0.9} /></mesh>
@@ -615,12 +636,12 @@ export const SetBefore: React.FC<P> = ({f, cam, tod}) => {
   const FREEZE_T = R['t10'] ?? 56.24;
   const fxT = t >= FREEZE_T ? FREEZE_T : t;
   const endFade = c.name==='t12' ? Math.min(1, Math.max(0,(1-c.u)/0.09)) : 1;
-  const bulbDim = (c.name==='t1' ? 0.35 : (c.name==='t7' ? 0.6 : 1)) * endFade;
-  const flicker = (c.name==='t6' && c.u>0.5) ? (Math.sin(fxT*47)>0.1 ? 1 : 0.05) : (Math.sin(fxT*9)>0.97 ? 0.2 : 1);
+  const bulbDim = (c.name==='t1' ? 0.68 : (c.name==='t7' ? 0.78 : 1)) * endFade;
+  const flicker = (c.name==='t6' && c.u>0.5) ? (Math.sin(fxT*47)>0.1 ? 1 : 0.15) : (Math.sin(fxT*9)>0.97 ? 0.35 : 1);
   const noteSlide = c.name==='t11' ? sm01((c.u-0.3)/0.45) : (c.name==='t12' ? 1 : 0);
   const keyGone = (c.name==='t11' && c.u>0.45) || c.name==='t12';
   const gateRattle = c.name==='t11' ? Math.max(0, 1-Math.abs(c.u-0.55)/0.18) : (c.name==='t10' && c.u<0.12 ? 1-c.u/0.12 : 0);
-  const veshtiPos: [number,number,number] = c.name==='t8' ? [2.05,0,9.2] : [0.15,0,8.9];
+  const veshtiPos: [number,number,number] = c.name==='t8' ? [2.05,0.22,9.2] : [0.15,0,8.9];
   const signTex = useMemo(()=>makeSignTex(), []);
   const menuTex = useMemo(()=>makeTimetableTex(), []);
   const heavy = c.name==='t3' || c.name==='t4' || c.name==='t9';
@@ -628,6 +649,8 @@ export const SetBefore: React.FC<P> = ({f, cam, tod}) => {
   const forestOn = t >= 50.84; // scene toggle at the T9 whip (scene_forest_gate.active)
   return <>
     <SkyDome />
+    <hemisphereLight intensity={0.72 * endFade} color="#6d8fc4" groundColor="#18202c" />
+    <directionalLight position={[3, 8, 9]} intensity={0.75 * endFade} color="#9bbce8" />
     <LaneRows />
     {forestOn && <ForestZone keyGone={keyGone} />}
     <TeaStall flicker={flicker} signTex={signTex} menuTex={menuTex} t={fxT} pourAmt={pourAmt} flameAmt={flameAmt} shadowAmt={shadowAmt} />
@@ -644,11 +667,13 @@ export const SetBefore: React.FC<P> = ({f, cam, tod}) => {
     {/* puddles on the wet road */}
     <mesh rotation={[-Math.PI/2,0,0]} position={[0.2,0.015,9.1]}><circleGeometry args={[0.8,24]} /><meshStandardMaterial color="#4a6a84" roughness={0.08} metalness={0.25} transparent opacity={0.48} /></mesh>
     <mesh rotation={[-Math.PI/2,0,0]} position={[-1.2,0.015,9.6]}><circleGeometry args={[0.55,24]} /><meshStandardMaterial color="#4a6a84" roughness={0.08} metalness={0.25} transparent opacity={0.38} /></mesh>
-    {/* warm bulb key (near-black before the hook flare; shadowy in whisper) + kerosene stove practical */}
-    <pointLight position={[0,1.95,8.9]} intensity={2.6*bulbDim} distance={6.5} decay={1.8} color="#ffb35c" />
-    <spotLight position={[0,2.4,8.2]} angle={0.9} penumbra={0.8} intensity={1.1*bulbDim} distance={8} color="#cfe6ff" />
-    <pointLight position={[-1.35,1.5,9.55]} intensity={(c.name==='t2' ? 4.5*flameAmt*(0.85+0.3*Math.sin(fxT*31)) : 1.1*flameAmt*endFade)} distance={8} decay={1.8} color="#ffa53d" />
-    <FaceKey n={setupAt(t).shot} cam={cam} i={1.1*bulbDim} side={1} c="#ffd9a0" />
+    {/* warm bulb key + kerosene stove/kettle pool + hovering veshti spill + cool gate rim */}
+    <pointLight position={[0,1.95,8.9]} intensity={3.2*bulbDim} distance={8} decay={1.6} color="#ffb35c" />
+    <spotLight position={[0,2.4,8.2]} angle={0.95} penumbra={0.8} intensity={1.5*bulbDim} distance={9} color="#cfe6ff" />
+    <pointLight position={[-1.25,1.65,10.2]} intensity={(c.name==='t1'||c.name==='t2' ? 3.8*flameAmt*(0.88+0.15*Math.sin(fxT*23)) : 1.4*flameAmt*endFade)} distance={8} decay={1.7} color="#ffb866" />
+    {c.name==='t8' && <pointLight position={[1.55,0.95,10.3]} intensity={3.4*endFade} distance={7} decay={1.5} color="#ffd79a" />}
+    <pointLight position={[-4.3,3.2,10.6]} intensity={3.2*endFade} distance={12} decay={1.4} color="#9fc8ff" />
+    <FaceKey n={setupAt(t).shot} cam={cam} i={2.6*bulbDim} side={1} c="#ffe1b0" />
   </>;
 };
 

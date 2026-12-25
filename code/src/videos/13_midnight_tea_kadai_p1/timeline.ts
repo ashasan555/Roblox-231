@@ -1,11 +1,65 @@
-// AUTO-GENERATED v7: exact Tanglish caption cards (user master prompt) timed proportionally within content-aligned beat spans.
+// AUDIO-SYNCED v8: word spans & beat boundaries locked straight to measured silencedetect spans of voice.mp3 (69.956s).
+// Captions finish cleanly at 69.69s so the final 2.27s Tamil note hold (69.69..71.96s) is 100% captionless.
 export const FPS = 30;
 export const TOTAL_FRAMES = 2159;
 export const OLD_TOTAL = TOTAL_FRAMES;
-export const WORDS: [string, number, number][] = [["Vidiyarkaalai", 0.0, 0.507], ["3", 0.507, 0.546], ["mani...", 0.546, 0.818], ["Chennai.", 0.818, 1.13], ["Inji", 1.13, 1.286], ["tea", 1.286, 1.403], ["satham", 1.403, 1.637], ["ketta...", 1.637, 1.949], ["thirumbi", 1.949, 2.26], ["paakkadha!", 2.26, 2.65], ["Mylapore", 2.65, 3.112], ["theru", 3.112, 3.4], ["fulla", 3.4, 3.688], ["neela", 3.688, 3.977], ["panimoottam.", 3.977, 4.669], ["Streetlight", 4.669, 5.304], ["vittu", 5.304, 5.592], ["vittu", 5.592, 5.881], ["eriyudhu.", 5.881, 6.4], ["Kovil", 6.4, 7.518], ["pakkathula", 7.518, 9.753], ["oru", 9.753, 10.424], ["pazhaya", 10.424, 11.989], ["shutter", 11.989, 13.554], ["kadai.", 13.554, 14.895], ["Chinna", 14.895, 16.237], ["manjal", 16.237, 17.578], ["velicham.", 17.578, 19.59], ["Appo", 19.59, 20.087], ["oruthan", 20.087, 20.956], ["odi", 20.956, 21.328], ["varraan", 21.328, 22.197], ["Krishnan!", 22.197, 23.314], ["Watch-a", 23.314, 24.183], ["paakuraan...", 24.183, 25.673], ["Mani", 25.673, 26.169], ["3:14.", 26.169, 26.79], ["Kaaladi", 26.79, 27.756], ["satham...", 27.756, 28.999], ["dhideernu", 28.999, 30.241], ["ninnuduchu.", 30.241, 31.76], ["Counter", 31.76, 32.461], ["pinnaadi", 32.461, 33.263], ["oru", 33.263, 33.563], ["nizhal", 33.563, 34.164], ["uruvam.", 34.164, 34.865], ["Brass", 34.865, 35.366], ["tumbler-la", 35.366, 36.368], ["tea", 36.368, 36.668], ["aathuraan.", 36.668, 37.67], ["Late", 37.67, 38.367], ["aayiduchu", 38.367, 39.934], ["thambi...", 39.934, 41.501], ["va", 41.501, 41.849], ["kudi.", 41.849, 42.72], ["Appo", 42.72, 43.098], ["dhaan", 43.098, 43.571], ["keezha", 43.571, 44.138], ["paathaan...", 44.138, 45.177], ["Andha", 45.177, 45.65], ["aalukku...", 45.65, 46.595], ["KAALE", 46.595, 47.067], ["ILLA!", 47.067, 47.54], ["Krishnan", 47.54, 49.053], ["padhari", 49.053, 50.377], ["poyi", 50.377, 51.133], ["oduraan!", 51.133, 52.647], ["Pinnaadi", 52.647, 54.16], ["thirumbama!", 54.16, 56.24], ["Nera", 56.24, 56.604], ["oru", 56.604, 56.876], ["periya", 56.876, 57.421], ["iron", 57.421, 57.785], ["gate-la", 57.785, 58.421], ["idikkiraan...", 58.421, 59.603], ["Mazhai", 59.603, 60.148], ["nikkudhu.", 60.148, 60.966], ["Neramum", 60.966, 61.602], ["nikkudhu.", 61.602, 62.42], ["Idhu", 62.42, 62.612], ["time", 62.612, 62.804], ["loop!", 62.804, 63.044], ["Bush-kulla", 63.044, 63.524], ["oru", 63.524, 63.668], ["saavi!", 63.668, 63.956], ["Gate", 63.956, 64.148], ["thirandha...", 64.148, 64.724], ["oru", 64.724, 64.868], ["seettu", 64.868, 65.156], ["varudhu.", 65.156, 65.54]];
-export const CAPS: [number, number][] = [[0, 1], [2, 2], [3, 3], [4, 5], [6, 7], [8, 9], [10, 11], [12, 13], [14, 14], [15, 16], [17, 18], [19, 20], [21, 22], [23, 24], [25, 26], [27, 27], [28, 29], [30, 31], [32, 32], [33, 34], [35, 36], [37, 38], [39, 40], [41, 42], [43, 44], [45, 45], [46, 47], [48, 49], [50, 51], [52, 52], [53, 54], [55, 56], [57, 58], [59, 60], [61, 62], [63, 64], [65, 66], [67, 68], [69, 70], [71, 72], [73, 74], [75, 76], [77, 78], [79, 80], [81, 81], [82, 83], [84, 84], [85, 86], [87, 88], [89, 89]];
-export const SHOT_REAL: Record<string, number> = {"t1": 0.0, "t2": 2.65, "t3": 6.4, "t4": 19.59, "t5": 26.79, "t6": 31.76, "t7": 37.67, "t8": 42.72, "t9": 47.54, "t10": 56.24, "t11": 62.42, "t12": 65.54};
-export const SHOT_START: Record<string, number> = {"t1": 0, "t2": 80, "t3": 192, "t4": 588, "t5": 804, "t6": 953, "t7": 1130, "t8": 1282, "t9": 1426, "t10": 1687, "t11": 1873, "t12": 1966};
+
+export const WORDS: [string, number, number][] = [
+  // t1 (0.00..2.65)
+  ["Vidiyarkaalai", 0.00, 0.56], ["3", 0.56, 0.72], ["mani...", 0.72, 1.38],
+  ["Chennai.", 1.96, 2.35],
+  // t2 (2.65..6.40)
+  ["Inji", 2.98, 3.28], ["tea", 3.28, 3.55], ["kothikira", 3.55, 4.18], ["satham", 4.18, 4.52], ["ketta...", 4.52, 4.82],
+  ["thirumbi", 5.36, 5.70], ["paakkadha!", 5.70, 6.07],
+  // t3 (6.40..21.65)
+  ["Mylapore", 6.72, 7.65], ["theru", 7.65, 8.20], ["fulla", 8.20, 8.70], ["neela", 8.70, 9.25], ["panimoottam.", 9.25, 10.65],
+  ["Eeramana", 10.65, 11.75], ["road-la", 11.75, 12.60], ["theruvilakku", 12.60, 13.75], ["vittu", 13.75, 14.15], ["vittu", 14.15, 14.50], ["eriyudhu.", 14.50, 14.94],
+  ["Kovil", 15.42, 16.05], ["pakkathula", 16.05, 16.85], ["oru", 16.85, 17.20], ["pazhaya", 17.20, 17.85], ["shutter", 17.85, 18.45], ["kadai.", 18.45, 19.33],
+  ["Yaaro", 19.85, 20.38], ["kaathirukkura", 20.38, 21.05], ["maadhiri.", 21.05, 21.47],
+  // t4 (21.65..26.80)
+  ["Appo", 21.91, 22.38], ["oruthan", 22.38, 23.08], ["odi", 23.08, 23.52], ["varaan", 23.52, 24.18], ["Krishnan!", 24.18, 25.16],
+  ["Moochu", 25.64, 26.02], ["vaangikittu...", 26.02, 26.55],
+  // t5 (26.80..34.15)
+  ["Watch-a", 27.04, 27.68], ["paakuraan...", 27.68, 28.58], ["Mani", 28.58, 29.15], ["3:14.", 29.15, 29.86],
+  ["Kaaladi", 30.37, 31.18], ["satham...", 31.18, 32.08], ["dhideernu", 32.08, 33.05], ["ninnuduchu.", 33.05, 33.94],
+  // t6 (34.15..39.30)
+  ["Counter", 34.44, 35.12], ["pinnaadi", 35.12, 35.85], ["oru", 35.85, 36.22], ["nizhal", 36.22, 36.75], ["uruvam.", 36.75, 37.35],
+  ["Brass", 37.35, 37.82], ["tumbler-la", 37.82, 38.45], ["tea", 38.45, 38.75], ["aathuraan!", 38.75, 39.13],
+  // t7 (39.30..42.72)
+  ["Late", 39.52, 39.92], ["aayiduchu", 39.92, 40.68], ["thambi...", 40.68, 41.32], ["va", 41.43, 41.78], ["kudi.", 41.78, 42.44],
+  // t8 (42.72..47.54)
+  ["Appo", 42.99, 43.42], ["dhaan", 43.42, 43.88], ["keezha", 43.88, 44.44],
+  ["Andha", 44.94, 45.45], ["aalukku...", 45.45, 46.28], ["KAALE", 46.59, 46.96], ["ILLA!", 46.96, 47.31],
+  // t9 (47.54..56.24)
+  ["Krishnan", 47.76, 48.62], ["padhari", 48.62, 49.45], ["poyi", 49.45, 50.05], ["oduraan!", 50.05, 50.95],
+  ["Pinnaadi", 50.95, 52.05], ["thirumbaama,", 52.05, 53.35], ["gate-a", 53.35, 54.45], ["nokki", 54.45, 55.20], ["oduraan!", 55.20, 56.01],
+  // t10 (56.24..62.42)
+  ["Mazhai", 56.46, 57.18], ["nikkudhu.", 57.18, 58.11],
+  ["Neramum", 58.55, 59.45], ["nikkudhu.", 59.45, 60.40],
+  ["Idhu", 60.40, 60.85], ["oru", 60.85, 61.28], ["TIME", 61.28, 61.72], ["LOOP!", 61.72, 62.18],
+  // t11 (62.42..65.54)
+  ["Gate", 62.65, 63.05], ["pakkathula", 63.05, 63.55], ["oru", 63.55, 63.76], ["saavi!", 63.76, 64.01],
+  ["Adhaip", 64.40, 64.82], ["pottu", 64.82, 65.06], ["thirandhaa...", 65.06, 65.32],
+  // t12 (65.54..71.96 — note text slides out & holds captionless from 69.69..71.96)
+  ["Ullairundhu", 65.75, 66.38], ["oru", 66.38, 66.65], ["seettu", 66.65, 67.15], ["varudhu!", 67.15, 67.72],
+  ["Thappikka", 68.18, 68.62], ["innum", 68.62, 68.92], ["rendu", 68.92, 69.28], ["saavi", 69.28, 69.48], ["venum.", 69.48, 69.69],
+];
+
+export const CAPS: [number, number][] = (() => {
+  const out: [number, number][] = [];
+  for (let i = 0; i < WORDS.length; i += 2) {
+    out.push([i, Math.min(i + 1, WORDS.length - 1)]);
+  }
+  return out;
+})();
+
+export const SHOT_REAL: Record<string, number> = {
+  t1: 0.00, t2: 2.65, t3: 6.40, t4: 21.65, t5: 26.80, t6: 34.15,
+  t7: 39.30, t8: 42.72, t9: 47.54, t10: 56.24, t11: 62.42, t12: 65.54,
+};
+export const SHOT_START: Record<string, number> = Object.fromEntries(
+  Object.entries(SHOT_REAL).map(([k, v]) => [k, Math.round(v * 30)]),
+);
 export const WORDS_REAL: [string, number, number][] = WORDS;
 export const END_REAL = 71.956;
 export const VOICE_END = 71.956;

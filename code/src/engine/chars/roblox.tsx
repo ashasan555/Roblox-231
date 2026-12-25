@@ -46,6 +46,7 @@ export type RobloxP = {ikWalk?: boolean; who: RWho; p: [number, number, number];
   sitFix?: boolean;    // v6: metric-correct sitting drop (hip joint lands at sitHeight()). Off = v5 drop (studs used as metres: sits ~0.5 m too low)
   anim?: AnimFrame;    // v8: authored keyframe animation (from chars/anim.ts — snap overshoot, loops, sequences, rise/drop/tilt)
   held?: 'torch' | 'torch_red' | null; // v8: 3D prop mounted directly inside right hand grip
+  noFeet?: boolean;    // hide lower legs (shin + shoe) when character hovers in horror veshti/robe reveals
 };
 type V3 = [number, number, number];
 /** a hand target: a point (hand centre goes there), 'ear' (own ear on that side, palm on the head), or a point with options:
@@ -835,6 +836,10 @@ const SEED: Record<string, number> = {kid: 0.1, dad: 0.55, mom: 0.3, leo: 0.8, m
 
 /** poses a rig from RobloxP fields (pure function of the props → deterministic per frame) */
 export function poseRoblox(rig: Rig, c: RobloxP) {
+  for (let i = 0; i < 2; i++) {
+    rig.shin[i].visible = !c.noFeet;
+    rig.foot[i].visible = !c.noFeet;
+  }
   const {s, L} = rig, k = s.stud, wv = c.wave ?? 0, wt = c.waveT ?? 0, swayK = c.sway ?? 1, time = c.t ?? 0;
   if (c.legacyWalk) return poseLegacy(rig, c);
   // reset joints the IK may have moved

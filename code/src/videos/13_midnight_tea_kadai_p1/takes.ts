@@ -11,83 +11,84 @@ const A = (beat: string, f: number) => span(beat)[0] + D(beat) * f;
 const S = (name: string, beat: string, f: number, sub: string, size: 'ECU'|'CU'|'MCU'|'MS'|'FS'|'WS',
   az: number, el: number, fov: number, o: Parameters<typeof K>[6] = {}): Take =>
   ({name, why: `${beat} @${f}: ${name}`, keys: [K(A(beat, f), [sub], size, az, el, fov,
-    {ease: 'ref', settle: [0.06, 0.28], push: 1.02, ...o})]});
+    {ease: 'ref' as any, settle: [0.06, 0.28], push: 1.02, ...o})]});
 
 const P = {
-  lampHead:   'pos:-2.9,3.1,10.35,0.5',
-  lampPole:   'pos:-2.9,1.6,10.35,1.2',
-  stove:      'pos:-1.35,1.30,9.55,0.34',
-  stoveGlass: 'pos:-1.05,1.18,9.60,0.42',
-  stallWide:  'pos:0.0,1.25,8.6,1.6',
-  doorway:    'pos:0.1,1.3,8.8,1.05',
-  boiler:     'pos:0.75,1.35,9.5,0.55',
+  lampHead:   'pos:-2.9,3.15,10.35,0.5',
+  stove:      'pos:-1.35,1.26,9.55,0.34',
+  stoveGlass: 'pos:-0.85,1.24,9.62,0.42',
+  stallWide:  'pos:0.0,1.35,8.8,1.05',
+  temple:     'pos:-3.35,1.25,7.15,0.95',
+  boiler:     'pos:0.85,1.38,9.55,0.55',
   pour:       'pos:-0.05,1.32,9.55,0.62',
-  master:     'pos:0.15,1.45,8.9,0.80',
-  masterFace: 'pos:0.15,1.55,8.92,0.42',
-  ots:        'pos:-0.7,1.30,9.85,1.10',
-  krish:      'pos:-1.15,1.25,10.05,0.75',
-  watchCU:    'pos:-1.0,1.28,9.95,0.30',
-  krishMid:   'pos:-2.4,1.20,10.0,1.0',
-  hem:        'pos:2.05,0.35,9.2,0.55',
-  ownerSide:  'pos:2.05,1.20,9.2,1.05',
-  feetPath:   'pos:-3.0,0.45,9.9,0.7',
-  gateMid:    'pos:-4.0,1.25,9.9,0.9',
-  gate:       'pos:-4.8,1.45,9.9,1.7',
-  key:        'pos:-4.66,0.42,9.55,0.50',
-  note:       'pos:-4.50,0.06,9.75,0.45',
-  noteCU:     'pos:-4.50,0.06,9.75,0.40',
+  masterFace: 'pos:0.15,1.56,8.92,0.40',
+  ots:        'pos:-0.65,1.35,9.75,1.05',
+  krishMid:   'pos:-2.25,1.12,10.05,0.90',
+  krishHead:  'pos:-1.15,1.25,10.05,0.36',
+  watchCU:    'pos:-0.98,1.14,9.75,0.28',
+  hem:        'pos:2.05,0.28,9.2,0.46',
+  ownerSide:  'pos:2.05,1.05,9.2,0.86',
+  krishJump:  'pos:-1.45,1.24,10.40,0.42',
+  krishRun1:  'pos:-1.60,1.15,10.02,0.72',
+  krishRun2:  'pos:-2.75,1.20,9.95,0.52',
+  krishRun3:  'pos:-4.05,1.15,9.88,0.68',
+  gateImpact: 'pos:-4.35,1.15,9.85,0.62',
+  krishGateCU:'pos:-4.31,1.24,9.85,0.36',
+  key:        'pos:-4.45,0.18,9.35,0.34',
+  note:       'pos:-4.45,0.06,9.75,0.42',
+  noteCU:     'pos:-4.40,0.03,9.75,0.28',
 };
 
 export const TAKES: Take[] = [
-  // [T1] hook: crash-zoom onto kettle flame -> snap to streetlight reflection
-  S('t1_1','t1',0.00, P.stove,    'ECU',   4, 14, 28, {push: 1.35}),
-  S('t1_2','t1',0.55, P.lampHead, 'CU',  -10, 18, 36, {push: 1.12}),
+  // [T1] hook: steaming tea kettle over burner -> snap to streetlight reflection
+  S('t1_1','t1',0.00, P.stove,    'CU',  18, 14, 30, {push: 1.25}),
+  S('t1_2','t1',0.55, P.lampHead, 'CU',  16, -8, 36, {push: 1.12}),
 
-  // [T2] to the steaming kettle/stove over faint flame
-  S('t2_1','t2',0.00, P.stove,      'CU', -12, 14, 32, {push: 1.22}),
-  S('t2_2','t2',0.60, P.stoveGlass, 'CU',   8, 16, 36, {push: 1.12}),
+  // [T2] kettle simmering + tea glasses on wet counter
+  S('t2_1','t2',0.00, P.stove,      'CU', -16, 12, 30, {push: 1.20}),
+  S('t2_2','t2',0.60, P.stoveGlass, 'CU',  10, 14, 34, {push: 1.12}),
 
-  // [T3] lone tea stall wide, misty lane (setup narration)
-  S('t3_1','t3',0.00, P.stallWide, 'WS',   6,  4, 55, {arc: 5, push: 1.10}),
-  S('t3_2','t3',0.45, P.doorway,   'MS',  -8,  6, 44, {push: 1.16}),
+  // [T3] lone tea stall wide + illuminated temple shutter alley (setup narration)
+  S('t3_1','t3',0.00, P.stallWide, 'WS',   8,  4, 56, {arc: 5, push: 1.08}),
+  S('t3_2','t3',0.45, P.temple,    'MS',  12,  5, 46, {push: 1.14}),
 
-  // [T4] Krishnan arrives (tracking, 50mm feel)
-  S('t4_1','t4',0.00, P.krishMid, 'MS',  25,  8, 42, {arc: 12, push: 1.20}),
-  S('t4_2','t4',0.55, P.krish,    'MS',  30, 10, 44, {arc: 8, push: 1.18}),
+  // [T4] Krishnan runs in front-3/4 tracking across street
+  S('t4_1','t4',0.00, P.krishMid,  'MS',  46,  8, 44, {arc: 10, push: 1.16}),
+  S('t4_2','t4',0.55, P.krishHead, 'CU',  58,  8, 40, {arc: 8, push: 1.14}),
 
-  // [T5] watch check: cut mid-wrist-lift to 85mm watch insert, hard stop (proven az35 family)
-  S('t5_1','t5',0.00, P.watchCU, 'ECU', 35, 14, 28, {push: 1.20, settle: [0.04,0.2]}),
-  S('t5_2','t5',0.60, P.krish,   'CU',  55, 12, 34, {push: 1.10}),
+  // [T5] watch check: 3:14 wrist dial -> worried face snap
+  S('t5_1','t5',0.00, P.watchCU,   'CU',  78, 16, 28, {push: 1.18, settle: [0.04,0.2]}),
+  S('t5_2','t5',0.60, P.krishHead, 'CU',  82,  8, 36, {push: 1.10}),
 
-  // [T6] counter shadow + high-arc pour between tumblers
-  S('t6_1','t6',0.00, P.boiler, 'MS', -16, 10, 40, {arc: 12, push: 1.12}),
-  S('t6_2','t6',0.50, P.pour,   'CU',  10,  6, 34, {arc: -8, push: 1.22}),
+  // [T6] brass boiler + high-arc tea pour between tumblers
+  S('t6_1','t6',0.00, P.boiler, 'MS', -14,  8, 40, {arc: 10, push: 1.12}),
+  S('t6_2','t6',0.50, P.pour,   'CU',  12,  6, 34, {arc: -8, push: 1.20}),
 
   // [T7] slow creep-in on owner's face (whisper lines)
-  S('t7_1','t7',0.00, P.masterFace, 'CU',  6, -8, 30, {push: 1.22}),
+  S('t7_1','t7',0.00, P.masterFace, 'CU',  6, -4, 30, {push: 1.20}),
   S('t7_2','t7',0.55, P.ots,        'MS', -14,  6, 44, {push: 1.08}),
 
-  // [T8] no-feet reveal: drop to veshti hem, whip back to shocked Krishnan
-  S('t8_1','t8',0.00, P.hem,       'CU', -18,  2, 36, {push: 1.10}),
-  S('t8_2','t8',0.45, P.ownerSide, 'MS', -24,  8, 44, {push: 1.10}),
-  S('t8_3','t8',0.68, P.krish,     'CU', -30, 10, 36, {arc: 70, roll: -5, push: 1.12}),
+  // [T8] no-feet reveal: hovering veshti hem & air gap -> ghostly owner MS -> front-3/4 shocked Krishnan jump
+  S('t8_1','t8',0.00, P.hem,       'CU', -18,  4, 34, {push: 1.10}),
+  S('t8_2','t8',0.45, P.ownerSide, 'MS', -32,  8, 42, {push: 1.10}),
+  S('t8_3','t8',0.68, P.krishJump, 'CU',  62,  8, 36, {arc: 12, roll: -4, push: 1.14}),
 
-  // [T9] panicked chase: front/side-3/4 tracking flying ahead, splash feet micro-cut, backward glance
-  S('t9_1','t9',0.00, P.krishMid, 'MS', -35, 10, 44, {arc: 14, push: 1.22}),
-  S('t9_2','t9',0.38, P.feetPath, 'CU',  25, 18, 36, {push: 1.18}),
-  S('t9_3','t9',0.66, P.gateMid,  'MS', -35,  8, 42, {arc: -10, push: 1.20}),
+  // [T9] panicked chase: front-3/4 leading sprint + mid-sprint backward terror glance
+  S('t9_1','t9',0.00, P.krishRun1, 'MS', -46,  8, 44, {arc: 10, push: 1.16}),
+  S('t9_2','t9',0.38, P.krishRun2, 'CU', -48, 10, 40, {push: 1.14}),
+  S('t9_3','t9',0.66, P.krishRun3, 'MS', -14,  8, 42, {arc: -6, push: 1.18}),
 
-  // [T10] space-time lock: gate impact, hard stop, slow push as the world freezes
-  S('t10_1','t10',0.00, P.gate, 'MS', -35, 10, 42, {push: 1.06, settle: [0.03,0.15]}),
-  S('t10_2','t10',0.55, P.gate, 'CU', -25, 12, 36, {push: 1.08}),
+  // [T10] space-time lock: gate impact MS -> through-the-bars frozen shock CU
+  S('t10_1','t10',0.00, P.gateImpact,  'MS', -10,  8, 46, {push: 1.06, settle: [0.03,0.15]}),
+  S('t10_2','t10',0.55, P.krishGateCU, 'CU', -70, 10, 36, {push: 1.08}),
 
-  // [T11] bush key glint/grab, gate rattle, note slides through the gap
-  S('t11_1','t11',0.00, P.key,  'MS',  85, 20, 36, {push: 1.15}),
-  S('t11_2','t11',0.50, P.note, 'MS', -15, 32, 38, {push: 1.12}),
+  // [T11] golden key glint & grab, then paper note sliding under rusted gate
+  S('t11_1','t11',0.00, P.key,  'CU',  58, 20, 36, {push: 1.15}),
+  S('t11_2','t11',0.50, P.note, 'MS',  24, 32, 34, {push: 1.12}),
 
-  // [T12] 85mm push-in on the note (overlay texture, ~70% frame width), hold, fade to black
-  S('t12_1','t12',0.00, P.noteCU, 'CU',  -8, 38, 24, {push: 1.28}),
-  S('t12_2','t12',0.55, P.noteCU, 'CU',  -4, 40, 24, {push: 1.18}),
+  // [T12] readable Tamil note macro filling frame, calm silent hold, fade to black
+  S('t12_1','t12',0.00, P.noteCU, 'CU',  12, 48, 28, {push: 1.18}),
+  S('t12_2','t12',0.55, P.noteCU, 'CU',   4, 54, 26, {push: 1.12}),
 ];
 
 const T = (id: string) => { const row = TAKES.find((tk) => tk.name === id); if (!row) throw new Error('missing take ' + id); return row.keys[0].at; };

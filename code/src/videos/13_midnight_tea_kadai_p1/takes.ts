@@ -33,7 +33,7 @@ const P = {
   feetPath:   'pos:-3.0,0.45,9.9,0.7',
   gateMid:    'pos:-4.0,1.25,9.9,0.9',
   gate:       'pos:-4.8,1.45,9.9,1.7',
-  key:        'pos:-4.17,0.30,8.25,0.62',
+  key:        'pos:-4.66,0.42,9.55,0.50',
   note:       'pos:-4.50,0.06,9.75,0.45',
   noteCU:     'pos:-4.50,0.06,9.75,0.40',
 };
@@ -70,7 +70,7 @@ export const TAKES: Take[] = [
   // [T8] no-feet reveal: drop to veshti hem, whip back to shocked Krishnan
   S('t8_1','t8',0.00, P.hem,       'CU', -18,  2, 36, {push: 1.10}),
   S('t8_2','t8',0.45, P.ownerSide, 'MS', -24,  8, 44, {push: 1.10}),
-  S('t8_3','t8',0.68, P.krish,     'CU', -30, 10, 36, {arc: 170, roll: -5, push: 1.12}),
+  S('t8_3','t8',0.68, P.krish,     'CU', -30, 10, 36, {arc: 70, roll: -5, push: 1.12}),
 
   // [T9] panicked chase: front/side-3/4 tracking flying ahead, splash feet micro-cut, backward glance
   S('t9_1','t9',0.00, P.krishMid, 'MS', -35, 10, 44, {arc: 14, push: 1.22}),

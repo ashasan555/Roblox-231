@@ -191,14 +191,14 @@ const TeaStall: React.FC<{flicker:number; signTex:THREE.CanvasTexture|null; menu
       const ph = (t*0.35 + s[1]) % 1;
       return <mesh key={'b'+i} position={[0.9 + s[0]*0.16 + Math.sin(t*1.3+i)*0.03, 1.95 + ph*0.75, 1.25]}>
         <sphereGeometry args={[0.04 + ph*0.08, 10, 8]} />
-        <meshBasicMaterial color="#e8f2fa" transparent opacity={(1-ph)*0.16} depthWrite={false} />
+        <meshBasicMaterial color="#e8f2fa" transparent opacity={(1-ph)*0.10} depthWrite={false} />
       </mesh>;
     })}
     {glassSteam.map((s,i)=>{
       const ph = (t*0.3 + s[1]) % 1;
       return <mesh key={'g'+i} position={[-0.25 + s[0]*0.08, 1.32 + ph*0.4, 1.35]}>
         <sphereGeometry args={[0.025 + ph*0.04, 10, 8]} />
-        <meshBasicMaterial color="#e8f2fa" transparent opacity={(1-ph)*0.15} depthWrite={false} />
+        <meshBasicMaterial color="#e8f2fa" transparent opacity={(1-ph)*0.09} depthWrite={false} />
       </mesh>;
     })}
     {/* row of tea glasses + the hero glass with raindrops on its lip */}
@@ -536,7 +536,7 @@ function makeWatchTex() {
 const Watch314: React.FC<{amt:number}> = ({amt}) => {
   const tex = useMemo(()=>makeWatchTex(), []);
   return amt>0.02 ? (
-  <group position={[-0.92,1.16,9.83]} rotation={[0.4,0.9,0]} scale={[amt,amt,amt]}>
+  <group position={[-1.0,1.28,9.95]} rotation={[0.4,0.9,0]} scale={[amt,amt,amt]}>
     <mesh><cylinderGeometry args={[0.05,0.05,0.016,18]} /><meshStandardMaterial color="#2c2f36" metalness={0.8} roughness={0.35} /></mesh>
     <mesh position={[0,0.009,0]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[0.043,18]} /><meshBasicMaterial map={tex ?? undefined} color="#ffffff" /></mesh>
   </group>
@@ -648,7 +648,7 @@ export const SetBefore: React.FC<P> = ({f, cam, tod}) => {
     <pointLight position={[0,1.95,8.9]} intensity={2.6*bulbDim} distance={6.5} decay={1.8} color="#ffb35c" />
     <spotLight position={[0,2.4,8.2]} angle={0.9} penumbra={0.8} intensity={1.1*bulbDim} distance={8} color="#cfe6ff" />
     <pointLight position={[-1.35,1.5,9.55]} intensity={(c.name==='t2' ? 4.5*flameAmt*(0.85+0.3*Math.sin(fxT*31)) : 1.1*flameAmt*endFade)} distance={8} decay={1.8} color="#ffa53d" />
-    <FaceKey n={setupAt(t).shot} cam={cam} i={1.4*bulbDim} side={1} c="#ffd9a0" />
+    <FaceKey n={setupAt(t).shot} cam={cam} i={1.1*bulbDim} side={1} c="#ffd9a0" />
   </>;
 };
 

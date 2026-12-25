@@ -51,12 +51,12 @@ export const TAKES: Take[] = [
   S('t3_2','t3',0.45, P.doorway,   'MS',  -8,  6, 44, {push: 1.16}),
 
   // [T4] Krishnan arrives (tracking, 50mm feel)
-  S('t4_1','t4',0.00, P.krishMid, 'MS', 100,  8, 42, {arc: 12, push: 1.20}),
-  S('t4_2','t4',0.55, P.krish,    'MS', 105, 10, 44, {arc: 8, push: 1.18}),
+  S('t4_1','t4',0.00, P.krishMid, 'MS',  25,  8, 42, {arc: 12, push: 1.20}),
+  S('t4_2','t4',0.55, P.krish,    'MS',  30, 10, 44, {arc: 8, push: 1.18}),
 
-  // [T5] watch check 3:14 + sudden stop (east front-side over counter corner: face + wrist dial, computed az from basis())
-  S('t5_1','t5',0.00, P.krish, 'CU', 100,  8, 36, {push: 1.15, settle: [0.04,0.2]}),
-  S('t5_2','t5',0.60, P.krish, 'CU',  95, 12, 34, {push: 1.10}),
+  // [T5] watch check 3:14 + sudden stop (proven az30-55 family from v3/v5: back-3/4 to profile, watch gesture readable)
+  S('t5_1','t5',0.00, P.krish, 'CU',  35, 10, 36, {push: 1.15, settle: [0.04,0.2]}),
+  S('t5_2','t5',0.60, P.krish, 'CU',  55, 12, 34, {push: 1.10}),
 
   // [T6] counter shadow + high-arc pour between tumblers
   S('t6_1','t6',0.00, P.boiler, 'MS', -16, 10, 40, {arc: 12, push: 1.12}),
@@ -72,9 +72,9 @@ export const TAKES: Take[] = [
   S('t8_3','t8',0.68, P.krish,     'CU', -30, 10, 36, {arc: 170, roll: -5, push: 1.12}),
 
   // [T9] panicked chase: front/side-3/4 tracking flying ahead, splash feet micro-cut, backward glance
-  S('t9_1','t9',0.00, P.krishMid, 'CU', -100, 10, 40, {arc: 14, push: 1.22}),
+  S('t9_1','t9',0.00, P.krishMid, 'MS', -35, 10, 44, {arc: 14, push: 1.22}),
   S('t9_2','t9',0.38, P.feetPath, 'CU',  25, 18, 36, {push: 1.18}),
-  S('t9_3','t9',0.66, P.gateMid,  'MS', 185,  6, 42, {arc: -10, push: 1.20}),
+  S('t9_3','t9',0.66, P.gateMid,  'MS', -35,  8, 42, {arc: -10, push: 1.20}),
 
   // [T10] space-time lock: gate impact, hard stop, slow push as the world freezes
   S('t10_1','t10',0.00, P.gate, 'WS', -14,  8, 50, {push: 1.06, settle: [0.03,0.15]}),

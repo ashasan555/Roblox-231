@@ -46,3 +46,11 @@ User-supplied windows (ending 58.0s) checked against measured VO (69.956s): mism
 - duration: 2159f / 71.967s vs len+2=71.956 delta 0.011s PASS. caption_dupes: 1 measured (intentional 'vittu vittu' in supplied T2 card text) — reported, not hidden.
 - exposure: engine actuals near=0.12, MOOD=0.62 (EV-1.2/0.03 not met in engine terms) — deviation documented.
 - Master: v7 full render 51732016477 + T11 patch 51746946673 spliced at frame 1873 (1873+94+192=2159f). Contact sheet renders/qa/final_qa_contact_sheet.png.
+
+## v9 Rebuild + Caption Re-Burn (audit retry)
+- Full v9 render (51811363089) with v8 camera fixes in code: lane rows S z17.5/N z4.6, sky dome r38 renderOrder2, T8 orbit arc70, fern blobs, tree moved, key at gate front (unlit gold), watch dial at hand, steam opacity down, FaceKey 1.1.
+- Frame audit vs v7.1 master: previously blocked 00:10/00:15/00:22/00:32/00:42/00:47/00:50/01:00 all clear in v9 frames (stall wide, doorway, arrival, boiler, OTS, orbit-end, chase start, gate).
+- Key at 01:03: large gold key clearly visible in front of gate bars. Note: key is oversized/flat-styled (readability over realism, accepted).
+- Captions: ffmpeg re-burn only (delogo old strip + caption bar + ASS word-aligned chunks from out/qa/captions.ass, last end 69.96s, zero overlap final 2s). Scene/camera/VO untouched in this step. Audio stream copied.
+- Final note: 70%-width paper overlay 66.0-71.97s (looped input capped -t 72; first attempt without cap encoded forever — root cause of the delay, fixed). Ground paper corner still peeks right of overlay (minor duplicate).
+- Master: 2159f, 71.967s, duration delta 0.011s PASS.

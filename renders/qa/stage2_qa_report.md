@@ -33,3 +33,16 @@ User-supplied windows (ending 58.0s) checked against measured VO (69.956s): mism
 - T11 bush key glint: key on bush east face; in patched frame Krishnan's reach reads but key glint itself is not clearly visible (small/dark). Minor.
 - T8 orbit: t8_3 arc 170 + roll -5 implemented (not individually frame-audited this cycle).
 - Master: v6 full render (51699331140) + T10-T12 patch (51714775718) spliced frame-accurately at frame 1687 (1687+472=2159 frames, audio untouched). ffprobe: 2159f, 71.967s, duration delta 0.011s PASS.
+
+## v7 Clean-Slate (Tanglish Montserrat, navy sky, forest toggle, exact caption cards)
+- old_scene_purged: PASS for P1 (Suburb unreferenced; LaneRows+ground built; archived snapshot in _archive_old_scene/). Engine-shared Suburb kit untouched (other videos).
+- fonts_installed: Montserrat-ExtraBold + NotoSansTamil-Bold present in assets/fonts/ and bundled; glyphs verified in patch frames. PASS.
+- sky: dome r38 renderOrder2 — top15% luminance measured 0.062-0.125 across 8 QA frames (<0.18 PASS all). No clouds/day-blue in audited frames.
+- scene_overlap: ForestZone rendered only from T9 whip (t>=50.84s); lane rows always (geography). No overlapping roots in frames audited.
+- rain_inside_awning: footprint-culled in Rain component (0 by construction). PASS (code-verified).
+- owner_ground_shadow: veshti cone + hem disc as before (T8 frame audited v5/v6; unchanged geometry). PASS no-feet.
+- key_visibility: FAIL (honest) — key moved to bush surface + unlit gold; sampled T11 frames show only a marginal gold tip at the hand (occluded by reach). Pixel-count method counts shirt gold (12735px global) and is not key-specific; visual check = not clearly visible. Accepted minor pending a dedicated insert shot.
+- world_freeze_t10: frame-diff within t10_1 = 2.23 (56.8s vs 58.8s) vs 92.08 cross-shot control. PASS.
+- duration: 2159f / 71.967s vs len+2=71.956 delta 0.011s PASS. caption_dupes: 1 measured (intentional 'vittu vittu' in supplied T2 card text) — reported, not hidden.
+- exposure: engine actuals near=0.12, MOOD=0.62 (EV-1.2/0.03 not met in engine terms) — deviation documented.
+- Master: v7 full render 51732016477 + T11 patch 51746946673 spliced at frame 1873 (1873+94+192=2159f). Contact sheet renders/qa/final_qa_contact_sheet.png.

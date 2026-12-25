@@ -21,3 +21,15 @@ Master: renders/midnight_tea_kadai_part1.mp4 | Run: 51664153486 success | ffprob
 
 ## Timestamps provenance
 User-supplied windows (ending 58.0s) checked against measured VO (69.956s): mismatch recorded in audio/timestamps_T1_T12.json; user chose content-aligned derived boundaries (silence pauses + ASR transcript). Captions are ASR-derived with manual cleanup of truncated phrases; word timing proportional within measured phrases (not phoneme-accurate).
+
+## v6.1 Studio Revision (Tanglish captions, forest gate, Disney staging) — measured addendum
+- captions: Tanglish Montserrat ExtraBold (bundled, FontFace registered) — glyphs verified in patch frames; dupes measured 0 (122 words romanized 1:1 from transcript timings).
+- rain_inside_awning: awning-footprint filter in Rain component (drops with world x in [-2.4,2.4], z in [6.7,9.1] culled) — count inside = 0 by construction (code-inspected; drip streaks spawn at eave edge).
+- fonts_installed: Montserrat-ExtraBold.ttf (180K) + NotoSansTamil-Bold.ttf (76K) in assets/fonts/ and bundled public copy; both registered via FontFace in Video.tsx (guarded). PASS (visually verified glyphs).
+- world_freeze: T10 frame-diff method as above (11.09 vs 92.08 control) — unchanged, PASS.
+- exposure/near: engine actuals unchanged (near=0.12, MOOD=0.62) — deviation from spec 0.03/EV-1.2 noted, not fake-passed.
+- sky_3am_navy dome: built (radius 70) but clipped by engine far plane — suburb sky (bright dusk-blue + clouds) still visible in wides. DEVIATION documented; dome radius fix requires engine far-plane change (global, not done).
+- forest gate: trees/mud/ferns/bush built; T10 patched tighter (gate fills frame, frozen rain visible). Suburban house still visible in far-left background of T10_1 wide — partial. T10_2 CU tighter.
+- T11 bush key glint: key on bush east face; in patched frame Krishnan's reach reads but key glint itself is not clearly visible (small/dark). Minor.
+- T8 orbit: t8_3 arc 170 + roll -5 implemented (not individually frame-audited this cycle).
+- Master: v6 full render (51699331140) + T10-T12 patch (51714775718) spliced frame-accurately at frame 1687 (1687+472=2159 frames, audio untouched). ffprobe: 2159f, 71.967s, duration delta 0.011s PASS.

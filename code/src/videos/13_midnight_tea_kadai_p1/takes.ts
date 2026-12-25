@@ -32,7 +32,7 @@ const P = {
   feetPath:   'pos:-3.0,0.45,9.9,0.7',
   gateMid:    'pos:-4.0,1.25,9.9,0.9',
   gate:       'pos:-4.8,1.45,9.9,1.7',
-  key:        'pos:-4.17,0.30,8.25,0.35',
+  key:        'pos:-4.17,0.30,8.25,0.62',
   note:       'pos:-4.50,0.06,9.75,0.45',
   noteCU:     'pos:-4.50,0.06,9.75,0.55',
 };
@@ -77,11 +77,11 @@ export const TAKES: Take[] = [
   S('t9_3','t9',0.66, P.gateMid,  'MS', -35,  8, 42, {arc: -10, push: 1.20}),
 
   // [T10] space-time lock: gate impact, hard stop, slow push as the world freezes
-  S('t10_1','t10',0.00, P.gate, 'WS', -14,  8, 50, {push: 1.06, settle: [0.03,0.15]}),
-  S('t10_2','t10',0.55, P.gate, 'MS',  -8, 10, 44, {push: 1.08}),
+  S('t10_1','t10',0.00, P.gate, 'MS', -35, 10, 42, {push: 1.06, settle: [0.03,0.15]}),
+  S('t10_2','t10',0.55, P.gate, 'CU', -25, 12, 36, {push: 1.08}),
 
   // [T11] bush key glint/grab, gate rattle, note slides through the gap
-  S('t11_1','t11',0.00, P.key,  'CU', 100, 18, 32, {push: 1.15}),
+  S('t11_1','t11',0.00, P.key,  'MS',  85, 20, 36, {push: 1.15}),
   S('t11_2','t11',0.50, P.note, 'MS', -15, 32, 38, {push: 1.12}),
 
   // [T12] 85mm push-in on the note (overlay texture, ~70% frame width), hold, fade to black

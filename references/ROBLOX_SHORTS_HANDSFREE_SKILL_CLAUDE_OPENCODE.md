@@ -1,9 +1,9 @@
 ---
-name: roblox-shorts-handsfree-tanglish
-description: Unified, flawless 3-Step production skill for Claude Code and OpenCode to build viral 9:16 Roblox Tamil/Tanglish animated shorts (Remotion + Three.js + Disney-12/anim.ts + 182-PNG Pro Face Pack + ElevenLabs Audio-First DP Sync + ACES/EV lighting + GitHub Actions full rendering + continuous 5-min verify/patch-retry loops until verified MP4 and frame grids are delivered).
+name: santhosh-roblox-tanglish-video-skill
+description: Santhosh Roblox Tanglish Video Skill — unified, flawless 3-Step production skill for OpenCode and Claude Code to build viral 9:16 Roblox Tamil/Tanglish animated shorts (Remotion + Three.js + Disney-12/anim.ts + 182-PNG Pro Face Pack + ElevenLabs Audio-First 20ms/Micro-Slice Sync + Scary Horror Score/Tension Risers/Shock SFX + ACES/EV lighting + 2-render CI ceiling + -c:v copy audio mastering).
 ---
 
-# Roblox Tanglish Shorts — Unified 3-Step Flawless Pipeline (Claude + OpenCode)
+# Santhosh Roblox Tanglish Video Skill (Unified OpenCode + Claude Code Pipeline)
 
 Repository: `https://github.com/ashasan555/Roblox-231` (public = unlimited free GitHub Actions minutes).  
 Engine: Remotion + Three.js in `code/`. Local workspace: `animated-shorts-work/animated-shorts-kit/`.

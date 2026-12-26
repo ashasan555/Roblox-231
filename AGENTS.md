@@ -1,6 +1,6 @@
 # OpenCode & Claude Code Repo Instructions (`animated-shorts-kit`)
 
-Always read and follow [`skills/roblox-shorts-handsfree-tanglish/SKILL.md`](skills/roblox-shorts-handsfree-tanglish/SKILL.md) before starting ANY Tamil/Tanglish Roblox short.
+Always load and follow **Santhosh Roblox Tanglish Video Skill** ([`skills/santhosh-roblox-tanglish-video-skill/SKILL.md`](skills/santhosh-roblox-tanglish-video-skill/SKILL.md)) before starting ANY Tamil/Tanglish Roblox short.
 
 ## Non-Negotiable Rules
 1. **3-Step Flow & 2-Render Ceiling:** Step 1 locks script first -> Step 2 outputs clean ElevenLabs copy-paste script and runs **Render #1 (`chunks=6`, `size=full`, `look=lite`, zero previews)** only after passing all pre-flight checks (`solveFit` geometry bounds, `|ry - az| <= 50°`, `8–14 m` hero lane, Disney-12 keyframes, multi-part props, isolated `!sceneB` mounting, Pro Face Pack dark-ink specs, verbatim `WORDS`, `gates.ts` `hard=0`) -> Step 3 monitors CI to completion and fixes any defects in **at most 1 consolidated Render #2 (`patch.yml` / `render.yml`)**.

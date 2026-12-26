@@ -1,59 +1,63 @@
-// AUDIO-SYNCED v11: 56 waveform-verified speech islands + pause-safe rapid CAPS (0 bridge across silences).
-// Captions finish at 69.70s; 69.70..71.956s holds cleanly captionless on the Tamil note.
+// AUDIO-SYNCED v12: All 88 measured speech islands micro-verified by direct audio listening (0..69.70s).
+// Eliminates the 2-3.5s sentence shift at 10.92..42.46s and locks SHOT_REAL t4..t7 directly to spoken cues.
 export const FPS = 30;
 export const TOTAL_FRAMES = 2159;
 export const OLD_TOTAL = TOTAL_FRAMES;
 
 export const WORDS: [string, number, number][] = [
   // t1 (0.00..2.65)
-  ["Vidiyarkaalai", 0.08, 0.50], ["3", 0.50, 0.72], ["mani...", 0.72, 1.40],
+  ["Vidiyarkaalai", 0.08, 0.54], ["3", 0.54, 0.76], ["mani...", 0.76, 1.40],
   ["Chennai.", 1.96, 2.36],
   // t2 (2.65..6.40)
-  ["Inji", 2.98, 3.30], ["tea", 3.30, 3.55], ["kothikira", 3.55, 4.08], ["satham", 4.08, 4.46], ["ketta...", 4.46, 4.82],
+  ["Inji", 2.98, 3.36], ["tea", 3.42, 3.60], ["kothikira", 3.64, 4.18], ["satham", 4.22, 4.52], ["ketta...", 4.52, 4.82],
   ["thirumbi", 5.36, 5.72], ["paakkadha!", 5.72, 6.08],
-  // t3 (6.40..21.65)
-  ["Mylapore", 6.72, 7.22], ["theru", 7.22, 7.56], ["fulla", 7.56, 7.98], ["neela", 7.98, 8.46], ["panimoottam.", 8.46, 9.04],
-  ["Eeramana", 9.52, 10.68], ["road-la", 10.92, 11.56], ["theruvilakku", 11.72, 12.46],
-  ["vittu", 12.98, 13.48], ["vittu", 13.48, 14.02], ["eriyudhu.", 14.04, 14.94],
-  ["Kovil", 15.42, 15.86], ["pakkathula", 15.88, 16.38], ["oru", 16.38, 16.58], ["pazhaya", 16.58, 16.96], ["shutter", 16.96, 17.22], ["kadai.", 17.22, 17.42],
-  ["Ulla", 17.98, 18.20], ["oru", 18.20, 18.38], ["chinna", 18.46, 18.70], ["manja", 18.70, 18.92], ["velicham", 18.92, 19.16], ["mattum.", 19.16, 19.32],
-  ["Yaaro", 19.84, 20.22], ["kaathirukkura", 20.22, 20.80], ["maadhiri.", 21.14, 21.50],
-  // t4 (21.65..26.80)
-  ["Appo", 21.92, 22.14], ["oruthan", 22.24, 22.52], ["odi", 22.54, 22.92], ["varaan...", 22.92, 23.48], ["Krishnan!", 23.56, 24.46],
-  ["Moochu", 25.62, 25.92], ["vaangikittu", 25.92, 26.22], ["verthu", 26.22, 26.40], ["poyi...", 26.40, 26.56],
-  // t5 (26.80..34.15)
-  ["Watch-a", 27.04, 27.62], ["paakuraan...", 27.62, 28.34], ["Mani", 28.36, 28.86], ["moone", 28.86, 29.36], ["kaal.", 29.36, 29.86],
-  ["Avanoda", 30.38, 30.76], ["kaaladi", 30.76, 31.14], ["satham...", 31.14, 31.52],
-  ["eera", 32.00, 32.26], ["road-la", 32.26, 32.56], ["ethirolikkudhu.", 32.56, 32.90],
-  ["Appuram", 33.12, 33.40], ["dhideernu", 33.40, 33.68], ["ninnuduchu.", 33.68, 33.94],
-  // t6 (34.15..39.30)
-  ["Counter", 34.44, 35.06], ["pinnaadi", 35.06, 35.72], ["oru", 35.80, 36.06], ["nizhal", 36.06, 36.78], ["uruvam.", 36.78, 37.42],
-  ["Piththala", 37.92, 38.26], ["tumbler-la", 38.26, 38.58], ["tea", 38.58, 38.82], ["aathuraan!", 38.82, 39.14],
-  // t7 (39.30..42.72)
-  ["Late", 39.54, 39.88], ["aayiduchu", 39.88, 40.28], ["thambi...", 40.28, 40.54],
-  ["paal", 40.54, 40.68], ["oru", 40.68, 40.82], ["mani", 40.82, 40.96], ["neramaa", 40.96, 41.08], ["kothikkudhu...", 41.08, 41.18],
-  ["va", 41.42, 41.74], ["kudi.", 41.74, 42.46],
+  // t3 (6.40..19.55)
+  ["Mylapore", 6.72, 7.12], ["theru", 7.12, 7.56], ["fulla", 7.56, 8.04], ["neela", 8.04, 8.50], ["panimoottam.", 8.54, 9.04],
+  ["Eeramana", 9.52, 10.12], ["road-la", 10.12, 10.72],
+  ["theruvilakku", 10.92, 11.60], ["vittu", 11.72, 11.94], ["vittu", 11.98, 12.22], ["eriyudhu.", 12.22, 12.46],
+  ["Kovil", 12.98, 13.40], ["pakkathula", 13.40, 13.84], ["oru", 13.84, 14.00], ["pazhaya", 14.06, 14.42], ["shutter", 14.42, 14.70], ["kadai.", 14.70, 14.94],
+  ["Ulla", 15.42, 15.86], ["oru", 15.92, 16.18], ["chinna", 16.18, 16.56], ["manja", 16.56, 16.92], ["velicham", 16.92, 17.26], ["mattum.", 17.30, 17.44],
+  ["Yaaro", 17.98, 18.38], ["kaathirukkura", 18.46, 18.96], ["maadhiri.", 18.96, 19.32],
+  // t4 (19.55..24.48) — starts right on "Appo oruthan odi varaan... Krishnan!"
+  ["Appo", 19.84, 20.10], ["oruthan", 20.10, 20.44], ["odi", 20.44, 20.62], ["varaan...", 20.62, 20.80], ["Krishnan!", 21.14, 21.50],
+  ["Moochu", 22.54, 22.96], ["vaangikittu,", 22.96, 23.50],
+  ["verthu", 23.56, 24.02], ["poyi...", 24.06, 24.46],
+  // t5 (24.48..31.80) — starts right on "watch-a paakuraan... Mani moone kaal."
+  ["watch-a", 24.54, 24.86], ["paakuraan...", 24.86, 25.16],
+  ["Mani", 25.62, 25.92], ["moone", 25.92, 26.26], ["kaal.", 26.26, 26.56],
+  ["Avanoda", 27.04, 27.42], ["kaaladi", 27.42, 27.94], ["satham", 27.98, 28.34],
+  ["eera", 28.40, 28.76], ["road-la", 28.76, 29.20], ["ethirolikkudhu.", 29.20, 29.86],
+  ["Appuram", 30.36, 30.80], ["dhideernu", 30.80, 31.18], ["ninnuduchu.", 31.18, 31.52],
+  // t6 (31.80..37.65) — Counter pinnaadi -> Piththala tumbler-larundhu tea aathuraan!
+  ["Counter", 32.00, 32.42], ["pinnaadi", 32.44, 32.90],
+  ["oru", 33.12, 33.34], ["nizhal", 33.34, 33.66], ["uruvam.", 33.66, 33.96],
+  ["Piththala", 34.42, 34.96], ["tumbler-larundhu", 34.96, 35.74],
+  ["avvalo", 35.80, 36.26], ["uyaramaa", 36.26, 36.80], ["tea-ya", 36.84, 37.14], ["aathuraan!", 37.14, 37.42],
+  // t7 (37.65..42.72) — Tea Master whisper + lip sync
+  ["Late", 37.92, 38.28], ["aayiduchu", 38.28, 38.74], ["thambi...", 38.74, 39.14],
+  ["paal", 39.54, 39.84], ["oru", 39.84, 40.06], ["mani", 40.06, 40.36], ["neramaa", 40.36, 40.76], ["kothikkudhu...", 40.76, 41.18],
+  ["va", 41.42, 41.72], ["kudi.", 41.76, 42.46],
   // t8 (42.72..47.54)
-  ["Appo", 42.98, 43.26], ["dhaan", 43.26, 43.54], ["Krishnan", 43.54, 43.88], ["keezha", 43.88, 44.16], ["paathaan.", 44.16, 44.44],
-  ["Andha", 45.62, 45.98], ["aalukku...", 45.98, 46.38], ["KAALE", 46.58, 46.96], ["ILLA!", 46.96, 47.32],
+  ["Appo", 42.98, 43.24], ["dhaan", 43.24, 43.52], ["Krishnan", 43.52, 43.92], ["keezha", 43.92, 44.20], ["paathaan.", 44.20, 44.46],
+  ["Andha", 45.60, 45.98], ["aalukku...", 45.98, 46.38], ["KAALE", 46.58, 46.96], ["ILLA!", 46.96, 47.32],
   // t9 (47.54..56.24)
-  ["Krishnan", 47.76, 48.20], ["padhari", 48.20, 48.62], ["poyi", 48.62, 48.98], ["oduraan!", 49.06, 49.46],
-  ["Pinnaadi", 49.56, 49.98], ["thirumbaama,", 49.98, 50.42],
-  ["moochu", 50.42, 51.18], ["vidaama,", 51.18, 51.92],
-  ["theruvoda", 52.00, 52.52], ["kadaisi", 52.52, 52.92], ["varaikkum", 52.92, 53.24], ["oduraan!", 53.24, 53.46],
-  ["Nera", 53.58, 53.90], ["oru", 53.90, 54.10], ["periya", 54.10, 54.36],
-  ["irumbu", 54.46, 54.88], ["gate-la", 54.88, 55.28], ["poi", 55.28, 55.56], ["idikkiraan!", 55.56, 56.02],
+  ["Krishnan", 47.76, 48.20], ["padhari", 48.20, 48.62], ["poyi", 48.62, 48.98], ["oduraan!", 49.06, 49.48],
+  ["Pinnaadi", 49.56, 50.02], ["thirumbaama,", 50.08, 50.85],
+  ["moochu", 50.85, 51.28], ["vidaama,", 51.32, 51.94],
+  ["theruvoda", 52.00, 52.42], ["kadaisi", 52.42, 52.84], ["varaikkum", 52.84, 53.20], ["oduraan!", 53.20, 53.46],
+  ["Nera", 53.56, 53.86], ["oru", 53.86, 54.06], ["periya", 54.06, 54.36],
+  ["irumbu", 54.44, 54.88], ["gate-la", 54.88, 55.28], ["poi", 55.28, 55.56], ["idikkiraan!", 55.56, 56.02],
   // t10 (56.24..62.42)
   ["Andha", 56.46, 56.76], ["second...", 56.76, 57.08],
   ["Mazhai", 57.46, 57.78], ["nikkudhu.", 57.78, 58.12],
   ["Neramum", 58.54, 58.96], ["nikkudhu.", 58.96, 59.38],
-  ["Idhu", 59.88, 60.16], ["saadhaarana", 60.16, 60.62], ["theru", 60.62, 60.88], ["illa,", 60.88, 61.08],
-  ["oru", 61.40, 61.56], ["TIME", 61.66, 61.90], ["LOOP!", 61.90, 62.16],
+  ["Idhu", 59.88, 60.16], ["saadhaarana", 60.16, 60.62], ["theru", 60.62, 60.88], ["illa,", 60.88, 61.10],
+  ["oru", 61.40, 61.56], ["TIME", 61.66, 61.90], ["LOOP!", 61.90, 62.10],
   // t11 (62.42..65.54)
   ["Gate", 62.64, 62.94], ["pakkathula", 62.94, 63.34], ["oru", 63.34, 63.52], ["saavi", 63.52, 63.78], ["kedakku.", 63.78, 64.02],
   ["Adhaip", 64.40, 64.74], ["pottu", 64.74, 65.00], ["thirandhaa...", 65.00, 65.32],
   // t12 (65.54..71.956 — clean hold 69.70..71.956)
-  ["Ullairundhu", 65.74, 66.36], ["oru", 66.36, 66.64], ["seettu", 66.64, 67.08],
+  ["Ullairundhu", 65.74, 66.36], ["oru", 66.36, 66.64], ["seettu", 66.70, 67.08],
   ["vazhukkitte", 67.16, 67.44], ["varudhu.", 67.44, 67.72],
   ["Thappikka", 68.18, 68.58], ["innum", 68.58, 68.86], ["rendu", 68.86, 69.16], ["saavi", 69.16, 69.42], ["venum.", 69.42, 69.70],
 ];
@@ -75,8 +79,8 @@ export const CAPS: [number, number][] = (() => {
 })();
 
 export const SHOT_REAL: Record<string, number> = {
-  t1: 0.00, t2: 2.65, t3: 6.40, t4: 21.65, t5: 26.80, t6: 34.15,
-  t7: 39.30, t8: 42.72, t9: 47.54, t10: 56.24, t11: 62.42, t12: 65.54,
+  t1: 0.00, t2: 2.65, t3: 6.40, t4: 19.55, t5: 24.48, t6: 31.80,
+  t7: 37.65, t8: 42.72, t9: 47.54, t10: 56.24, t11: 62.42, t12: 65.54,
 };
 export const SHOT_START: Record<string, number> = Object.fromEntries(
   Object.entries(SHOT_REAL).map(([k, v]) => [k, Math.round(v * 30)]),

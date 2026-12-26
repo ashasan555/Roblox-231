@@ -66,20 +66,21 @@ export function ROBLOX(f: number): RobloxP[] {
     return P;
   }
   if (n === 't5') {
-    // Watch check (3:14): bent arm up facing East-North-East toward camera, head down to wrist dial, then snaps up worried.
-    const face = u < 0.68 ? 'brow:calm' : 'wide:worried';
+    // Watch check (24.48..27.0s): bent arm up to check 3:14 watch dial, then lowers arm worried as footsteps stop.
+    const face = u < 0.38 ? 'brow:calm' : 'wide:worried';
     P.push(animChar({who:'kid', p:[KRISH_STOP[0], 0, KRISH_STOP[1]], ry: 1.95, expr:'neutral', face, t, blink:true}, t, [
       {at:c.t0, pose:{armR:[58,-18,78], torso:[10,0,0], head:[24,12,0]}, ease:'quick', loop:'breathe_panic'},
-      {at:c.t0 + dur * 0.68, pose:{armR:[42,-12,58], torso:[6,0,0], head:[6,-14,0]}, ease:'smooth', loop:'breathe_panic'}]));
+      {at:c.t0 + dur * 0.36, pose:{armR:[12,-10,20], torso:[6,0,0], head:[6,-14,0]}, ease:'smooth', loop:'breathe_panic'}]));
     P.push(master(t, c, 'rest', 'breathe_panic'));
     return P;
   }
   if (n === 't6') {
-    // Sudden stop -> high-arc pour. Krishnan frozen facing the master.
+    // Counter silhouette (0..0.34) -> high-arc luminous tea pour right on "Piththala tumbler-larundhu..." (0.34..1.0).
     P.push(animChar({who:'kid', p:[KRISH_STOP[0], 0, KRISH_STOP[1]], ry: 2.45, expr:'neutral', face:'brow:calm', t, blink:true}, t, [
-      {at:c.t0, pose:{armR:[40,-10,55], torso:[8,0,0], head:[10,6,0]}, ease:'smooth'}]));
+      {at:c.t0, pose:{armR:[18,-10,25], torso:[8,0,0], head:[10,6,0]}, ease:'smooth'}]));
     P.push(animChar({who:'dad', p:MASTER_P, ry:0.08, expr:'neutral', face:'sleepy:calm', t, blink:true}, t, [
-      {at:c.t0 + dur * 0.08, pose:{armR:[128,6,30], armL:[10,10,20], torso:[6,0,0], head:[16,0,0]}, ease:'smooth',
+      {at:c.t0, pose:{armR:[20,6,22], armL:[10,10,20], torso:[4,0,0], head:[12,0,0]}, ease:'smooth'},
+      {at:c.t0 + dur * 0.34, pose:{armR:[128,6,30], armL:[10,10,20], torso:[6,0,0], head:[16,0,0]}, ease:'smooth',
        loop:{ch:'armR', axis:0, amp:3, hz:0.9}}]));
     return P;
   }

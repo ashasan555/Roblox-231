@@ -55,34 +55,34 @@ export const TAKES: Take[] = [
   S('t2_1','t2',0.00, P.stove,      'CU', -16, 12, 30, {push: 1.24}),
   S('t2_2','t2',0.60, P.stoveGlass, 'CU',  10, 14, 34, {push: 1.14}),
 
-  // [T3] 6.40..21.65 (15.25s -> 6 snappy 2-3s cuts synced to every spoken sentence!)
+  // [T3] 6.40..19.55 (6 snappy cuts aligned to real voice pauses)
   S('t3_1','t3',0.00, P.stallWide,   'WS',   8,  4, 56, {arc: 8, push: 1.12}),          // 6.40: Mylapore theru fulla...
-  S('t3_2','t3',0.20, P.puddleRoad,  'MS', -16,  8, 44, {arc: 14, push: 1.16}),         // 9.45: Eeramana road-la theruvilakku...
-  S('t3_3','t3',0.42, P.lampHead,    'CU',  22, -4, 36, {push: 1.20}),                  // 12.80: vittu vittu eriyudhu.
-  S('t3_4','t3',0.58, P.temple,      'MS',  12,  5, 46, {arc: 6, push: 1.16}),          // 15.25: Kovil pakkathula pazhaya shutter...
-  S('t3_5','t3',0.74, P.templeSlit,  'CU', -10,  6, 36, {push: 1.24}),                  // 17.68: Ulla oru chinna manja velicham...
-  S('t3_6','t3',0.88, P.doorwayPeek, 'CU',   8,  4, 34, {push: 1.22}),                  // 19.82: Yaaro kaathirukkura maadhiri.
+  S('t3_2','t3',0.23, P.puddleRoad,  'MS', -16,  8, 44, {arc: 14, push: 1.16}),         // 9.42: Eeramana road-la...
+  S('t3_3','t3',0.34, P.lampHead,    'CU',  22, -4, 36, {push: 1.20}),                  // 10.87: theruvilakku vittu vittu eriyudhu.
+  S('t3_4','t3',0.49, P.temple,      'MS',  12,  5, 46, {arc: 6, push: 1.16}),          // 12.84: Kovil pakkathula pazhaya shutter...
+  S('t3_5','t3',0.68, P.templeSlit,  'CU', -10,  6, 36, {push: 1.24}),                  // 15.34: Ulla oru chinna manja velicham...
+  S('t3_6','t3',0.87, P.doorwayPeek, 'CU',   8,  4, 34, {push: 1.22}),                  // 17.84: Yaaro kaathirukkura maadhiri.
 
-  // [T4] 21.65..26.80: odi varaan -> Krishnan -> Moochu vaangikittu
+  // [T4] 19.55..24.48: Appo oruthan odi varaan -> Krishnan -> Moochu vaangikittu
   S('t4_1','t4',0.00, P.krishMid,    'FS',  38,  8, 46, {arc: 14, push: 1.18}),
-  S('t4_2','t4',0.38, P.krishStop,   'MS',  50,  8, 42, {push: 1.18}),
-  S('t4_3','t4',0.72, P.krishFaceCU, 'CU',  56,  6, 34, {push: 1.15}),
+  S('t4_2','t4',0.34, P.krishStop,   'MS',  50,  8, 42, {push: 1.18}),
+  S('t4_3','t4',0.56, P.krishFaceCU, 'CU',  56,  6, 34, {push: 1.15}),
 
-  // [T5] 26.80..34.15: Watch-a -> Mani moone kaal -> Avanoda kaaladi satham -> ninnuduchu
+  // [T5] 24.48..31.80: Watch-a -> Mani moone kaal -> Avanoda kaaladi satham -> ninnuduchu
   S('t5_1','t5',0.00, P.watchCU,     'CU',  76, 14, 32, {push: 1.14, settle: [0.04,0.18]}),
-  S('t5_2','t5',0.22, P.watchCU,     'ECU', 80, 16, 26, {push: 1.24}),
-  S('t5_3','t5',0.46, P.krishStreet, 'MS',  58,  8, 44, {arc: -10, push: 1.12}),
-  S('t5_4','t5',0.82, P.krishFaceCU, 'CU',  82,  8, 34, {push: 1.18}),
+  S('t5_2','t5',0.14, P.watchCU,     'ECU', 80, 16, 26, {push: 1.24}),
+  S('t5_3','t5',0.34, P.krishStreet, 'MS',  58,  8, 44, {arc: -10, push: 1.12}),
+  S('t5_4','t5',0.78, P.krishFaceCU, 'CU',  82,  8, 34, {push: 1.18}),
 
-  // [T6] 34.15..39.30: Counter pinnaadi -> nizhal uruvam -> tea aathuraan
+  // [T6] 31.80..37.65: Counter pinnaadi -> nizhal uruvam -> tea aathuraan
   S('t6_1','t6',0.00, P.boiler,     'MS', -14,  8, 40, {arc: 8, push: 1.14}),
-  S('t6_2','t6',0.34, P.masterPrep, 'CU',  10,  6, 34, {push: 1.18}),
-  S('t6_3','t6',0.70, P.pour,       'CU',  18, 10, 32, {arc: -8, push: 1.24}),
+  S('t6_2','t6',0.22, P.masterPrep, 'CU',  10,  6, 34, {push: 1.18}),
+  S('t6_3','t6',0.43, P.pour,       'CU',  18, 10, 32, {arc: -8, push: 1.24}),
 
-  // [T7] 39.30..42.72: Late aayiduchu -> paal kothikkudhu -> va kudi
+  // [T7] 37.65..42.72: Late aayiduchu -> paal kothikkudhu -> va kudi
   S('t7_1','t7',0.00, P.masterFace, 'CU',   4,  4, 30, {push: 1.18}),
-  S('t7_2','t7',0.34, P.ots,        'MS', -14,  6, 44, {push: 1.10}),
-  S('t7_3','t7',0.62, P.masterFace, 'CU',  -8,  2, 28, {push: 1.24}),
+  S('t7_2','t7',0.36, P.ots,        'MS', -14,  6, 44, {push: 1.10}),
+  S('t7_3','t7',0.72, P.masterFace, 'CU',  -8,  2, 28, {push: 1.24}),
 
   // [T8] 42.72..47.54: keezha paathaan -> Andha aalukku -> KAALE ILLA!
   S('t8_1','t8',0.00, P.hem,       'CU', -14,  4, 34, {push: 1.14}),

@@ -657,8 +657,8 @@ export const SetBefore: React.FC<P> = ({f, cam, tod}) => {
   const t = f/30;
   const c = cutAt(t);
   const sm01 = (x: number) => { const v = Math.min(1, Math.max(0, x)); return v*v*(3-2*v); };
-  const pourAmt = c.name==='t6' ? sm01((c.u-0.06)/0.18) * (c.u>0.86 ? Math.max(0,(1-c.u)/0.14) : 1) : 0;
-  const watchAmt = c.name==='t5' ? sm01(c.u/0.1) * (c.u>0.8 ? Math.max(0,(1-c.u)/0.2) : 1) : (c.name==='t4' && c.u>0.85 ? sm01((c.u-0.85)/0.1) : 0);
+  const pourAmt = c.name==='t6' ? sm01((c.u-0.35)/0.14) * (c.u>0.88 ? Math.max(0,(1-c.u)/0.12) : 1) : 0;
+  const watchAmt = c.name==='t5' ? sm01(c.u/0.08) * (c.u>0.33 ? Math.max(0,(0.40-c.u)/0.07) : 1) : 0;
   const flameAmt = c.name==='t1' ? sm01((c.u-0.3)/0.4) : (c.name==='t2' ? 1 : 0.55);
   const shadowAmt = 0;
   const FREEZE_T = R['t10'] ?? 56.24;

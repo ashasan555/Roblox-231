@@ -6,8 +6,23 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 CAT = ROOT / "public/pro-pack/faces/catalog.json"
+HD_CAT = ROOT / "public/pro-pack/hd/catalog.json"
 OUT = ROOT / "src/engine/chars/facepack.ts"
 cat = json.loads(CAT.read_text())
+hd_raw = json.loads(HD_CAT.read_text()) if HD_CAT.exists() else {}
+hd_map = {k: v["file"] for k, v in hd_raw.items()}
+CORE_HD = [k for k in [
+    "absolutely_shocked", "adoration", "aghast", "angry_zombie", "anguished", "anime_surprise",
+    "awkward", "awkward_eyeroll", "awkward_grin", "big_sad_eyes", "blinky", "cheerful_grin",
+    "chill", "classic_scared_noob", "crazy_happy", "crimson_evil_eye", "crying", "cute_kitty",
+    "evil_skeptic", "fearless", "frightful", "friendly_grin", "friendly_smile", "friendly_trusting_smile",
+    "happy_arc", "happy_d_face", "happy_wink", "joyful_smile", "joyous_surprise", "know_it_all_grin",
+    "laughing_fun_face", "nervous", "oh_deer", "overjoyed_smile", "roblox_madness_face",
+    "sad", "sad_clown", "sad_d", "scarecrow", "shocked", "side_glare", "smug", "stare",
+    "super_crazy_face", "super_happy_joy", "super_super_happy_face", "surprise", "surprise_2",
+    "suspicious", "sweat_it_out", "thinking", "tired_face", "toothy_grin", "true_love_smile",
+    "uh_oh", "unimpressed", "winning_smile", "xtreme_happy", "zomg",
+] if k in hd_map]
 
 IDENTITIES = {
   "classic": {"calm":"Normal+Normal","happy":"Happy+HappyOpened","happy_big":"DefaultHappyFaceEyes+happyyellingteeth","smug":"RaisedEyebrow+smirk","sad":"sadsquint+Sad",
@@ -41,6 +56,8 @@ export const EYES: Record<string, {{file: string; mood: string; blink: string}}>
 export const MOUTHS: Record<string, {{file: string; mood: string}}> = {J(cat["mouths"])};
 export const DECALS: Record<string, {{file: string}}> = {J(cat["decals"])};
 export const TALK: Record<string, string[]> = {J(cat["talk"])};
+export const HD_FACES: Record<string, string> = {J(hd_map)};
+export const CORE_HD: string[] = {J(CORE_HD)};
 export type FaceIdentity = {J(list(IDENTITIES))}[number];
 export type FaceEmotion = keyof typeof IDENTITIES["classic"];
 export const IDENTITIES: Record<FaceIdentity, Record<FaceEmotion, string>> = {J(IDENTITIES)};
@@ -63,6 +80,11 @@ export type FacePair = {{eyes: string; mouth: string; decal?: string; mood: stri
 /** "Eyes+mouth[+decal]" or an identity+emotion ("classic:shock", "wide:angry_big") -> resolved PNG files. */
 export function resolveFace(spec: string): FacePair | null {{
   let s = spec.trim();
+  if (s.startsWith('hd:')) {{
+    const f = HD_FACES[s.slice(3)];
+    if (!f) return null;
+    return {{eyes: 'hd/' + f, mouth: '', mood: 'calm', blink: ''}};
+  }}
   if (s.includes(':')) {{ const [id, em] = s.split(':'); const pair = IDENTITIES[id as FaceIdentity]?.[em as FaceEmotion]; if (!pair) return null; s = pair; }}
   const [en, mn, dn] = s.split('+').map((x) => x.trim());
   const E = EYES[en]; if (!E) return null;
@@ -79,6 +101,16 @@ export function talkMouths(spec: string): string[] {{
 // ---------- preload every PNG before the first frame ----------
 export const FACE_IMAGES = new Map<string, HTMLImageElement>();
 let started = false;
+export function preloadHdFaces(slugs: string[]) {{
+  if (typeof document === 'undefined') return;
+  for (const raw of slugs) {{
+    const slug = raw.startsWith('hd:') ? raw.slice(3) : raw;
+    const f = HD_FACES[slug];
+    if (!f) continue;
+    const key = 'hd/' + f;
+    if (!FACE_IMAGES.has(key)) FACE_IMAGES.set(key, preloadImage(staticFile('pro-pack/hd/' + f)));
+  }}
+}}
 export function preloadFacePack() {{
   if (started || typeof document === 'undefined') return;
   started = true;
@@ -91,6 +123,7 @@ export function preloadFacePack() {{
     const src = staticFile('pro-pack/faces/' + f);
     FACE_IMAGES.set(f, preloadImage(src));
   }}
+  preloadHdFaces(CORE_HD);
 }}
 preloadFacePack();
 
@@ -120,8 +153,30 @@ function drawPart(g: CanvasRenderingContext2D, file: string | undefined, cx: num
   const dx = cx - (b.x + b.w / 2) * sc, dy = cy - (b.y + b.h / 2) * sc;
   g.drawImage(im, dx, dy, dw, dh); return true;
 }}
-/** composite pro face pack onto the character's 512x512 face canvas (coordinates match rig's faceTex). */
+/** true once every PNG referenced by a face spec has finished loading (so we never cache an empty face texture). */
+export function facePackReady(spec: string): boolean {{
+  const s = spec.trim();
+  if (s.startsWith('hd:')) {{
+    const slug = s.slice(3);
+    const f = HD_FACES[slug]; if (!f) return false;
+    preloadHdFaces([slug]);
+    const im = FACE_IMAGES.get('hd/' + f);
+    return !!im && im.complete && im.naturalWidth > 0;
+  }}
+  const p = resolveFace(spec); if (!p) return false;
+  const files = [p.eyes, p.blink, p.mouth, ...talkMouths(spec), ...(p.decal ? [p.decal] : [])];
+  return files.every((f) => {{ const im = FACE_IMAGES.get(f); return !!im && im.complete && im.naturalWidth > 0; }});
+}}
+
+/** composite pro face pack (or hd:<slug> transparent face) onto the character's 512x512 face canvas. */
 export function drawFacePack(g: CanvasRenderingContext2D, spec: string, o: {{closed?: boolean; mouthLevel?: number}} = {{}}) {{
+  const s = spec.trim();
+  if (s.startsWith('hd:')) {{
+    const slug = s.slice(3);
+    const f = HD_FACES[slug]; if (!f) return false;
+    preloadHdFaces([slug]);
+    return drawPart(g, 'hd/' + f, 256, 280, 224, 174);
+  }}
   const p = resolveFace(spec); if (!p) return false;
   const eyes = o.closed && p.blink ? p.blink : p.eyes;
   const ok = drawPart(g, eyes, 256, 236, 224, 78);

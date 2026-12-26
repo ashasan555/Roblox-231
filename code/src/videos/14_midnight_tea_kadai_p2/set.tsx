@@ -1040,8 +1040,15 @@ export const SetBefore: React.FC<P> = ({f, cam, tod}) => {
         <group position={[0.10,-0.05,0.03]} rotation={[0,0.7,0.3]}><BrassKey scale={1.15} glow={0.7} /></group>
       </group>}
       {t >= 58.62 && t < 67.78 && <>
-        <Watch315 pos={[-3.19,1.08,8.68]} ry={1.08} label="3:15" cracked={crackAmt > 0.4} crackGlow={crackAmt} />
-        {key3Amt > 0.02 && <group position={[-3.04,1.04,8.83]} rotation={[0.3, t*0.7, 0.1]} scale={[key3Amt,key3Amt,key3Amt]}><BrassKey scale={0.85} glow={1.3} /></group>}
+        {t < 64.85 && <Watch315 pos={[-3.19,1.08,8.68]} ry={1.08} label="3:15" cracked={crackAmt > 0.35} crackGlow={crackAmt} />}
+        {t >= 64.75 && t < 65.55 && <group position={[-3.16,1.08,8.70]}>
+          <pointLight intensity={2.4 * (1 - (t - 64.75) / 0.80)} distance={2.4} decay={1.6} color="#ffd070" />
+          <mesh rotation={[0, 1.08, 0]}>
+            <ringGeometry args={[0.04 + (t - 64.75) * 0.25, 0.10 + (t - 64.75) * 0.32, 24]} />
+            <meshBasicMaterial color="#ffe49e" transparent opacity={Math.max(0, 1 - (t - 64.75) / 0.70)} side={THREE.DoubleSide} blending={THREE.AdditiveBlending} depthWrite={false} />
+          </mesh>
+        </group>}
+        {key3Amt > 0.02 && <group position={[-3.14,1.08,8.72]} rotation={[0.3, t*0.8, 0.1]} scale={[key3Amt,key3Amt,key3Amt]}><BrassKey scale={0.95} glow={1.45} /></group>}
       </>}
     </>}
     {gateScene && <>

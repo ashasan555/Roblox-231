@@ -613,11 +613,11 @@ const OwnerVeshti: React.FC<{pos:[number,number,number]}> = ({pos}) => (
 const KovilNizhal: React.FC<{t:number}> = ({t}) => {
   const g = ghostAt(t);
   const glowTex = useMemo(()=>makeGlowTex(), []);
+  const mistSeeds = useMemo(()=>Array.from({length:12},(_,i)=>[Math.sin(i*12.99)*0.55, (i%4)*0.22, Math.cos(i*7.77)*0.45, i/12]), []);
   if (!g.visible) return null;
   const sway = Math.sin(t*2.6) * 0.045 * g.moving;
   const tilt = Math.sin(t*3.4) * 0.05 * g.moving;
   const dissolve = t > 49.46 ? Math.min(1, (t-49.46)/2.98) : 0;
-  const mistSeeds = useMemo(()=>Array.from({length:12},(_,i)=>[Math.sin(i*12.99)*0.55, (i%4)*0.22, Math.cos(i*7.77)*0.45, i/12]), []);
   return <group position={[g.x, g.y, g.z]} rotation={[0, Math.PI/2, tilt]} scale={[g.scale,g.scale,g.scale]}>
     {/* fissured stone torso */}
     <mesh position={[0,1.08,0]} castShadow><cylinderGeometry args={[0.30,0.46,1.05,10]} /><meshStandardMaterial color="#2e2b26" roughness={1} flatShading /></mesh>

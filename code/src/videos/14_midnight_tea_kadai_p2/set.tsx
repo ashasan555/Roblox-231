@@ -789,10 +789,7 @@ const TempleShutter: React.FC<{t:number; openAmt:number}> = ({t, openAmt}) => {
     <mesh position={[0,2.02,0.10]} rotation={[0,0,Math.PI/2]} scale={[1+openAmt*0.15,1,1]}><cylinderGeometry args={[0.09+openAmt*0.035,0.09+openAmt*0.035,1.7,14]} /><meshStandardMaterial color="#3c454f" metalness={0.6} roughness={0.45} /></mesh>
     {openAmt < 0.6 && <mesh position={[0,0.07,0.10]}><boxGeometry args={[1.62,0.05,0.02]} /><meshBasicMaterial color="#ffca6a" transparent opacity={1-openAmt*1.4} /></mesh>}
     <mesh position={[0,0.16,0.22]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[1.7,0.55]} /><meshBasicMaterial map={glowTex ?? undefined} color="#ffb35c" transparent opacity={0.35*slitF} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
-    {/* golden light beam flooding from the opening toward Krishnan's hands (south) */}
-    {openAmt > 0.03 && <group position={[0,1.55,0.10]} rotation={[Math.PI/2 - 0.28, 0, 0]}>
-      <mesh position={[0,0.45,0]}><cylinderGeometry args={[0.11,0.23,1.05,14,1,true]} /><meshBasicMaterial color="#ffb84e" transparent opacity={0.13*openAmt} blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} /></mesh>
-    </group>}
+    {/* golden flood is sold by the swinging interior bulb + orb glow (a cone mesh read as a solid disc end-on in QA) */}
     {/* swaying antique brass temple oil lamp hanging beside the shutter frame */}
     <group position={[-0.78,2.10,0.22]} rotation={[0,0,Math.sin(t*1.1)*0.06]}>
       <mesh position={[0,-0.16,0]}><cylinderGeometry args={[0.008,0.008,0.32,6]} /><meshStandardMaterial color="#3a3022" metalness={0.8} /></mesh>

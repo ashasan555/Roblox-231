@@ -158,7 +158,7 @@ export function ROBLOX(f: number): RobloxP[] {
 
   if (n === 't4') {
     // Arrive at shutter -> turn -> yank it up (arms overhead) -> golden orb in hands -> Key#2 -> search.
-    const faceK = t < 49.46 ? 'wide:worried' : (t < 55.44 ? 'brow:calm' : 'wide:worried');
+    const faceK = 'wide:worried';
     const blink = t >= 43.28 && t < 49.46 ? false : true;
     const turnRy = lerp(Math.PI, 0.55, seg(t, 41.94, 42.90));
     const ry = t < 41.94 ? Math.PI - 0.25 * seg(t, 39.10, 41.94) : turnRy;

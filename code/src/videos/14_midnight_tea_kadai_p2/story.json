@@ -1,0 +1,12 @@
+{
+  "title": "Midnight Tea Kadai Part 2 — Golden Hour Finale (Render #1 build)",
+  "format": "9:16 vertical, 1080x1920, 30fps, TOTAL_FRAMES=2704 (90.120s = bed/master timeline; voice 88.111s + golden hold)",
+  "source": "User ElevenLabs voice.mp3 (88.111s, loudnorm -15.5dB) PRE-BUILT — not overwritten. bed.mp3 PRE-BUILT (90.120s two-act D-Phrygian horror -> Golden Hour D-Major). WORDS verbatim-mapped onto measured 20ms speech islands; breath islands (16.18/19.22/48.68/62.68/82.70) carry no captions. ASR cross-check via overlapping ta-IN chunks; word identity for 2 phrases (gate-la / kannai eduthu) inferred from Part 1 continuity + island syllable timing.",
+  "beats": "T1 WS tea kadai callback -> whip gate padlock#1 -> Tamil note ECU -> 3:15 freeze (10.98s) | T2 KovilNizhal look-to-freeze ghost | T3 backward eye-locked sprint | T4 shutter interior + golden orb + Key#2 | T5 watch dial cracks -> Key#3 | T6-T7 3-key chase, unlock 2 padlocks, kick gate | T8-T9 Golden Hour sky #4A6FA5->#E8945A->#F7C873, watch 3:15->3:16, captionless hold to 90.12s",
+  "qaChecklist": [
+    "gates PASS hard=0",
+    "python solveFit camera bounds + |ry-az| pre-check (0 cameras inside geometry)",
+    "full 1.5s contact sheet + exact -ss stills after Render #1",
+    "ffprobe/blackdetect/freezedetect on downloaded MP4"
+  ]
+}

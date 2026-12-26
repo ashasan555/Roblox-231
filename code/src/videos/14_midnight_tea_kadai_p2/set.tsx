@@ -455,8 +455,55 @@ const SkyDome: React.FC = () => {
   return <mesh geometry={geo} renderOrder={2}><meshBasicMaterial vertexColors side={THREE.BackSide} fog={false} depthWrite={true} /></mesh>;
 };
 
-/** GOLDEN HOUR finale sky (#4A6FA5 zenith -> #E8945A -> #F7C873 horizon), cross-faded in from 77.18s. */
-const GoldenSky: React.FC<{amt:number}> = ({amt}) => {
+/** Procedural bark CanvasTexture (color + bump depth) for rich 3D forest trunks. */
+function makeBarkTex(bump = false) {
+  if (typeof document === 'undefined') return null;
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const g = c.getContext('2d')!;
+  g.fillStyle = bump ? '#808080' : '#241a13'; g.fillRect(0, 0, 256, 256);
+  let s = 41; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 180; i++) {
+    const x = rnd() * 256, y = rnd() * 256, w = 2 + rnd() * 6, h = 24 + rnd() * 72;
+    const d = rnd() < 0.5;
+    g.fillStyle = bump ? (d ? '#424242' : '#bababa') : (d ? '#140d09' : '#35261b');
+    g.fillRect(x, y, w, h);
+  }
+  if (!bump) {
+    for (let i = 0; i < 45; i++) {
+      g.fillStyle = 'rgba(26, 48, 28, 0.35)';
+      g.beginPath(); g.ellipse(rnd() * 256, rnd() * 256, 6 + rnd() * 14, 10 + rnd() * 22, 0, 0, Math.PI * 2); g.fill();
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  if (!bump) t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 3); t.anisotropy = 4;
+  return t;
+}
+
+/** Procedural textured forest earth / damp gravel ground map (color + bump depth). */
+function makeEarthTex(bump = false) {
+  if (typeof document === 'undefined') return null;
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+  const g = c.getContext('2d')!;
+  g.fillStyle = bump ? '#808080' : '#181713'; g.fillRect(0, 0, 512, 512);
+  let s = 97; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 900; i++) {
+    const x = rnd() * 512, y = rnd() * 512, r = 2 + rnd() * 10;
+    const shade = rnd();
+    g.fillStyle = bump
+      ? (shade < 0.5 ? 'rgba(60,60,60,0.45)' : 'rgba(195,195,195,0.45)')
+      : (shade < 0.35 ? 'rgba(14,24,15,0.45)' : shade < 0.7 ? 'rgba(34,27,20,0.45)' : 'rgba(48,40,30,0.35)');
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  if (!bump) t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 5); t.anisotropy = 4;
+  return t;
+}
+
+/** GOLDEN HOUR finale sky (#4A6FA5 zenith -> #E8945A -> #F7C873 horizon) + RISING SUN & sunbeams, cross-faded from 77.18s. */
+const GoldenSky: React.FC<{amt:number; t:number}> = ({amt, t}) => {
+  const glowTex = useMemo(()=>makeGlowTex(), []);
   const geo = useMemo(() => {
     const g = new THREE.SphereGeometry(37.4, 24, 16);
     const pos = g.getAttribute('position');
@@ -474,31 +521,122 @@ const GoldenSky: React.FC<{amt:number}> = ({amt}) => {
     return g;
   }, []);
   if (amt <= 0.01) return null;
-  return <mesh geometry={geo} renderOrder={3}><meshBasicMaterial vertexColors side={THREE.BackSide} fog={false} transparent opacity={amt} depthWrite={false} /></mesh>;
+  // Physical sunrise climbs cleanly over the distant northern forest valley (t = 77.18..86.5s)
+  const rise = Math.min(1, Math.max(0, (t - 77.18) / 9.2));
+  const sunY = 1.8 + rise * 3.6;
+  return <group>
+    <mesh geometry={geo} renderOrder={3}><meshBasicMaterial vertexColors side={THREE.BackSide} fog={false} transparent opacity={amt} depthWrite={false} /></mesh>
+    {/* Glowing sunrise disc + outer solar corona & radial golden rays sitting over the forest valley (-8.5, sunY, -24.5) */}
+    <group position={[-8.5, sunY, -24.5]}>
+      <mesh renderOrder={4}><sphereGeometry args={[2.3, 24, 18]} /><meshBasicMaterial color="#fff7d6" fog={false} transparent opacity={amt} depthWrite={false} /></mesh>
+      <mesh renderOrder={4} position={[0, 0, 0.2]}><planeGeometry args={[17, 17]} /><meshBasicMaterial map={glowTex ?? undefined} color="#ffb94d" fog={false} transparent opacity={0.85*amt} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
+      <mesh renderOrder={4} position={[0, 0, 0.4]}><planeGeometry args={[29, 23]} /><meshBasicMaterial map={glowTex ?? undefined} color="#ff8533" fog={false} transparent opacity={0.50*amt} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
+      {[-0.45, -0.18, 0.15, 0.42].map((ang, i) => (
+        <mesh key={i} position={[ang * 8, -3.5, 0.6]} rotation={[0, 0, ang]} renderOrder={4}>
+          <planeGeometry args={[2.4 + (i % 2) * 0.8, 16]} />
+          <meshBasicMaterial color="#ffd788" fog={false} transparent opacity={0.11 * amt} blending={THREE.AdditiveBlending} depthWrite={false} />
+        </mesh>
+      ))}
+    </group>
+  </group>;
 };
 
-/** Location 2 (env_forest_gate at x=-6..-16): 100% isolated forest outskirts — tall dark trees, mud trail, rusted gate at x=-13.5, zero tea stall! */
+const ForestTreesBlock: React.FC<{
+  trees: [number,number,number,number,string][];
+  ferns: [number,number,number][];
+  rocks: [number,number,number][];
+  barkTex: THREE.CanvasTexture|null;
+  barkBump: THREE.CanvasTexture|null;
+  dawn: number;
+}> = ({trees, ferns, rocks, barkTex, barkBump, dawn}) => (
+  <group>
+    {trees.map((tr,i)=>(
+      <group key={i} position={[tr[0],0,tr[1]]} rotation={[0,i*1.37,tr[3]]}>
+        <mesh position={[0,0.35,0]} castShadow><cylinderGeometry args={[0.20,0.42,0.75,7]} /><meshStandardMaterial map={barkTex ?? undefined} bumpMap={barkBump ?? undefined} bumpScale={0.07} color="#2c1f16" roughness={0.96} /></mesh>
+        <mesh position={[0,tr[2]/2,0]} castShadow><cylinderGeometry args={[0.13,0.25,tr[2],8]} /><meshStandardMaterial map={barkTex ?? undefined} bumpMap={barkBump ?? undefined} bumpScale={0.08} color="#2d2017" roughness={0.95} /></mesh>
+        <mesh position={[0.55,tr[2]*0.68,0]} rotation={[0,0,-0.72]}><cylinderGeometry args={[0.05,0.09,2.1,7]} /><meshStandardMaterial map={barkTex ?? undefined} color="#2b1e15" roughness={0.95} /></mesh>
+        <mesh position={[-0.50,tr[2]*0.78,0.22]} rotation={[0,0.6,0.75]}><cylinderGeometry args={[0.045,0.08,1.8,7]} /><meshStandardMaterial map={barkTex ?? undefined} color="#2b1e15" roughness={0.95} /></mesh>
+        <mesh position={[0.12,tr[2]+0.35,0]}><icosahedronGeometry args={[1.65,1]} /><meshStandardMaterial color={tr[4]} roughness={0.92} emissive="#5e3a16" emissiveIntensity={0.14*dawn} flatShading /></mesh>
+        <mesh position={[0.85,tr[2]-0.05,0.35]}><icosahedronGeometry args={[1.15,1]} /><meshStandardMaterial color={tr[4]} roughness={0.94} emissive="#5e3a16" emissiveIntensity={0.12*dawn} flatShading /></mesh>
+        <mesh position={[-0.75,tr[2]+0.15,-0.25]}><icosahedronGeometry args={[1.10,1]} /><meshStandardMaterial color={tr[4]} roughness={0.94} flatShading /></mesh>
+      </group>))}
+    {ferns.map((f,i)=>(
+      <group key={'f'+i} position={[f[0],0,f[1]]} scale={[f[2],f[2]*0.75,f[2]]}>
+        <mesh position={[0,0.24,0]} castShadow><icosahedronGeometry args={[0.45,1]} /><meshStandardMaterial color="#173020" roughness={0.95} flatShading /></mesh>
+        <mesh position={[0.25,0.16,0.15]}><icosahedronGeometry args={[0.32,1]} /><meshStandardMaterial color="#1c3825" roughness={0.95} flatShading /></mesh>
+      </group>))}
+    {rocks.map((rk,i)=>(
+      <mesh key={'r'+i} position={[rk[0],rk[2]*0.45,rk[1]]} rotation={[i*0.4,i*1.1,0.2]} castShadow>
+        <dodecahedronGeometry args={[rk[2],0]} />
+        <meshStandardMaterial color="#2a2d30" roughness={0.95} bumpMap={barkBump ?? undefined} bumpScale={0.04} flatShading />
+      </mesh>))}
+  </group>
+);
+
+/** Deep forested backdrop west & north of KovilNizhal road (x <= -12.2, !gateScene) so chasing/stalker shots have rich forest depth instead of empty sky. */
+const LaneForestWest: React.FC<{t:number}> = ({t}) => {
+  const barkTex = useMemo(()=>makeBarkTex(false), []);
+  const barkBump = useMemo(()=>makeBarkTex(true), []);
+  const earthTex = useMemo(()=>makeEarthTex(false), []);
+  const TREES: [number,number,number,number,string][] = [
+    [-12.6,6.1,9.5,0.05,'#0e2015'],[-14.8,6.2,11.2,-0.04,'#122719'],[-17.2,5.9,10.0,0.07,'#0d1c12'],
+    [-19.6,6.3,11.8,-0.05,'#142a1c'],[-22.2,6.0,10.6,0.04,'#0f2216'],[-25.0,6.4,12.2,-0.06,'#0d1b12'],
+    [-13.5,2.2,11.6,-0.04,'#0c1a11'],[-16.2,2.8,12.5,0.06,'#112418'],[-18.8,1.8,11.2,-0.05,'#0e1f14'],
+    [-21.5,3.0,12.8,0.05,'#12261a'],[-24.2,2.0,11.8,-0.04,'#0c1910'],[-27.5,2.6,13.0,0.03,'#0a160e'],
+    [-18.5,8.4,10.8,0.05,'#102117'],[-19.2,11.2,11.4,-0.06,'#0e1e14'],[-20.8,14.2,10.6,0.04,'#122619'],
+    [-22.5,9.6,12.4,-0.03,'#0c1b12'],[-23.8,6.8,13.0,0.05,'#0b1810'],[-25.2,12.8,12.2,-0.04,'#0d1c13'],
+    [-15.2,-2.2,13.5,0.02,'#09140d'],[-19.5,-2.8,14.0,-0.03,'#0b1710'],[-24.5,-2.0,13.8,0.04,'#09140d'],
+  ];
+  const FERNS: [number,number,number][] = [
+    [-12.8,7.3,0.9],[-15.4,7.4,1.1],[-17.6,7.6,1.0],[-18.0,9.4,1.2],[-17.8,11.6,1.0],[-15.0,12.6,1.1],[-12.4,12.5,0.9],
+  ];
+  const ROCKS: [number,number,number][] = [[-13.4,7.1,0.55],[-16.8,7.3,0.68],[-18.4,10.4,0.62]];
+  void t;
+  return <group>
+    <mesh rotation={[-Math.PI/2,0,0]} position={[-25,0.002,6.0]} receiveShadow><planeGeometry args={[28,36]} /><meshStandardMaterial map={earthTex ?? undefined} color="#171915" roughness={0.85} /></mesh>
+    <mesh position={[-22,1.6,-8]} rotation={[0,0.2,0]}><cylinderGeometry args={[14,17,4.2,16]} /><meshStandardMaterial color="#09110c" roughness={1} /></mesh>
+    <ForestTreesBlock trees={TREES} ferns={FERNS} rocks={ROCKS} barkTex={barkTex} barkBump={barkBump} dawn={0} />
+  </group>;
+};
+
+/** Location 2 (env_forest_gate at x=-36..+4): 100% isolated deep 3D forest — textured terrain, 3-ring forest depth, sunrise valley behind FriendGate, zero tea stall! */
 const ForestZone: React.FC<{t:number; dawn?:number}> = ({t, dawn=0}) => {
   const glowTex = useMemo(()=>makeGlowTex(), []);
-  const TREES: [number,number,number,number][] = [ // flanking forest lane cleanly outside sprint path z=7.5..13.5
-    [-6.2,6.4,9.5,0.06],[-8.4,6.2,11.0,-0.05],[-10.6,6.5,9.0,0.08],[-12.8,6.2,10.5,-0.06],[-15.0,6.6,9.5,0.07],
-    [-6.4,14.8,9.5,-0.06],[-8.8,15.2,11.0,0.05],[-11.4,14.8,9.5,-0.08],[-14.2,15.0,10.5,0.06],[-16.0,15.5,9.0,-0.05]];
-  const FERNS: [number,number][] = [[-7.0,7.8],[-9.5,7.9],[-12.0,7.8],[-14.4,8.0],[-7.2,12.0],[-9.8,12.2],[-12.4,11.8],[-14.5,12.1]];
+  const barkTex = useMemo(()=>makeBarkTex(false), []);
+  const barkBump = useMemo(()=>makeBarkTex(true), []);
+  const earthTex = useMemo(()=>makeEarthTex(false), []);
+  const earthBump = useMemo(()=>makeEarthTex(true), []);
+  const TREES: [number,number,number,number,string][] = [
+    [-2.5,6.4,9.8,0.04,'#102317'],[-5.6,6.3,10.4,-0.05,'#142b1c'],[-8.4,6.2,11.2,0.05,'#0e2015'],
+    [-10.8,6.5,9.6,0.07,'#152e1e'],[-13.0,6.1,10.8,-0.06,'#112519'],[-15.4,6.4,10.2,0.05,'#142c1d'],
+    [-18.2,6.2,11.4,-0.04,'#0f2216'],[-21.2,6.4,12.0,0.05,'#13291b'],[-24.5,6.0,11.2,-0.05,'#0d1e13'],
+    [-4.0,2.8,11.6,-0.04,'#0d1d13'],[-7.4,2.4,12.2,0.05,'#12271a'],[-10.4,2.9,11.0,-0.03,'#0e2115'],
+    [-13.6,2.2,12.4,0.04,'#142c1d'],[-16.8,2.6,12.8,-0.05,'#0d1e13'],[-20.2,2.1,11.8,0.06,'#122619'],
+    [-23.6,2.8,12.6,-0.04,'#0c1b12'],[-27.2,2.2,13.2,0.05,'#102418'],
+    // Horizon treeline flanking the sunrise notch around x=-8.5..-6.5
+    [-2.5,-3.2,13.5,0.03,'#0b1810'],[-12.5,-4.0,13.8,-0.03,'#0f2216'],[-18.2,-4.0,14.2,0.04,'#0e1f14'],
+    [-22.5,-3.2,13.6,-0.04,'#0b1810'],[-27.0,-3.6,14.4,0.03,'#0d1d13'],[-4.2,-9.5,14.6,-0.02,'#0c1a11'],
+    [-14.2,-9.8,14.8,0.02,'#0c1a11'],
+    // South edge strictly clear of t8_1 (-18.44, 17.47) & t7_5 (-20.21, 9.60) camera positions
+    [-5.8,15.6,10.0,-0.05,'#122619'],[-8.8,16.2,11.0,0.05,'#0f2115'],[-11.6,16.6,9.8,-0.07,'#142b1c'],
+    [-14.4,19.2,10.6,0.05,'#0e2015'],[-17.8,19.6,11.2,-0.04,'#122619'],[-22.5,19.6,11.8,0.04,'#0f2115'],
+    [-24.2,8.4,11.8,-0.05,'#112519'],[-25.4,12.2,12.4,0.04,'#0e1f14'],[-27.8,9.8,13.0,-0.03,'#0c1b12'],
+    [-30.5,6.8,13.6,0.04,'#0a170f'],[-31.2,14.0,13.2,-0.05,'#0c1b12'],
+  ];
+  const FERNS: [number,number,number][] = [
+    [-4.8,7.6,1.0],[-7.2,7.7,1.1],[-9.6,7.8,0.95],[-12.0,7.7,1.1],[-14.4,7.8,1.05],[-16.8,7.7,1.1],[-19.4,7.8,1.2],
+    [-6.2,12.2,1.0],[-9.4,12.3,1.1],[-12.4,12.1,1.0],[-14.8,12.3,1.1],[-17.6,12.5,1.0],
+  ];
+  const ROCKS: [number,number,number][] = [
+    [-5.2,7.3,0.48],[-10.2,7.2,0.58],[-14.8,7.3,0.55],[-17.8,7.2,0.65],[-12.2,12.6,0.50],[-16.0,12.8,0.62],
+  ];
   const lf = (Math.sin(t*13.7)>-0.35 ? 1 : 0.35) * (1 - dawn);
   return <group>
-    {/* muddy dark forest road & mist curtain */}
-    <mesh rotation={[-Math.PI/2,0,0]} position={[-10.5,0.008,9.9]} receiveShadow><planeGeometry args={[18,16]} /><meshStandardMaterial color="#161412" roughness={0.42} metalness={0.08} /></mesh>
-    {/* twisted trees */}
-    {TREES.map((tr,i)=>(
-      <group key={i} position={[tr[0],0,tr[1]]} rotation={[0,i*1.3,tr[3]]}>
-        <mesh position={[0,tr[2]/2,0]} castShadow><cylinderGeometry args={[0.10,0.22,tr[2],8]} /><meshStandardMaterial color="#17110d" roughness={0.95} /></mesh>
-        <mesh position={[0.5,tr[2]*0.72,0]} rotation={[0,0,-0.7]}><cylinderGeometry args={[0.04,0.07,1.8,7]} /><meshStandardMaterial color="#17110d" roughness={0.95} /></mesh>
-        <mesh position={[-0.45,tr[2]*0.8,0.2]} rotation={[0,0.6,0.75]}><cylinderGeometry args={[0.035,0.06,1.5,7]} /><meshStandardMaterial color="#17110d" roughness={0.95} /></mesh>
-        <mesh position={[0,tr[2]+0.4,0]}><icosahedronGeometry args={[1.25,1]} /><meshStandardMaterial color="#0e1a12" roughness={1} flatShading /></mesh>
-        <mesh position={[0.7,tr[2]+0.1,0.3]}><icosahedronGeometry args={[0.85,1]} /><meshStandardMaterial color="#0c1710" roughness={1} flatShading /></mesh>
-      </group>))}
-    {FERNS.map((f,i)=>(
-      <mesh key={i} position={[f[0],0.16,f[1]]} scale={[1,0.55,1]} castShadow><icosahedronGeometry args={[0.38,1]} /><meshStandardMaterial color="#14251a" roughness={1} flatShading /></mesh>))}
+    <mesh rotation={[-Math.PI/2,0,0]} position={[-15,0.006,2.0]} receiveShadow><planeGeometry args={[56,52]} /><meshStandardMaterial map={earthTex ?? undefined} bumpMap={earthBump ?? undefined} bumpScale={0.05} color={dawn > 0.3 ? '#2c2419' : '#161512'} roughness={0.62 - dawn*0.18} metalness={0.08} /></mesh>
+    <mesh rotation={[-Math.PI/2,0,0]} position={[-15,0.011,9.9]} receiveShadow><planeGeometry args={[48,4.6]} /><meshStandardMaterial map={earthTex ?? undefined} bumpMap={earthBump ?? undefined} bumpScale={0.04} color={dawn > 0.3 ? '#2e2318' : '#191613'} roughness={0.42} metalness={0.10} /></mesh>
+    <mesh position={[-25,1.2,-15]}><cylinderGeometry args={[12,15,3.4,14]} /><meshStandardMaterial color={dawn>0.3?'#1b2418':'#08100b'} roughness={1} /></mesh>
+    <mesh position={[-2,1.2,-15]}><cylinderGeometry args={[12,15,3.4,14]} /><meshStandardMaterial color={dawn>0.3?'#1b2418':'#08100b'} roughness={1} /></mesh>
+    <ForestTreesBlock trees={TREES} ferns={FERNS} rocks={ROCKS} barkTex={barkTex} barkBump={barkBump} dawn={dawn} />
     {/* lone forest edge lantern on North kerb (x=-9.0, z=7.4) illuminating the sprint down the lane */}
     <group position={[-9.0,0,7.4]}>
       <mesh position={[0,1.6,0]}><cylinderGeometry args={[0.045,0.065,3.2,10]} /><meshStandardMaterial color="#36404a" metalness={0.65} /></mesh>
@@ -876,11 +1014,13 @@ export const SetBefore: React.FC<P> = ({f, cam, tod}) => {
   const secHand = t >= 87.84 ? -(t - 87.84) * Math.PI * 2 : undefined;
   return <>
     <SkyDome />
-    <GoldenSky amt={dawnAmt} />
+    <GoldenSky amt={dawnAmt} t={t} />
     <hemisphereLight intensity={0.72 + dawnAmt*0.38} color={hemiC} groundColor={dawnAmt > 0.5 ? '#5a4630' : '#18202c'} />
     <directionalLight position={[sceneCX + 3, 8, 9]} intensity={0.75 + dawnAmt*1.45} color={sunC} />
+    {dawnAmt > 0.05 && <directionalLight position={[-8.5, 4.5, -24.5]} intensity={1.85*dawnAmt} color="#ffcc7a" />}
     {!gateScene && <>
       <LaneRows />
+      {t >= 16.64 && t < 39.10 && <LaneForestWest t={fxT} />}
       <TeaStall flicker={flicker} signTex={signTex} menuTex={menuTex} t={fxT} pourAmt={0} flameAmt={flameAmt} shadowAmt={0} />
       <TempleShutter t={fxT} openAmt={shutterOpen} />
       {t < 3.84 && <OwnerVeshti pos={[0.15,0,8.9]} />}
@@ -912,10 +1052,6 @@ export const SetBefore: React.FC<P> = ({f, cam, tod}) => {
       {t >= 10.98 && t < 16.64 && <Watch315 pos={[-12.45,1.08,9.17]} ry={1.05} label="3:15" />}
       {mt && t >= 67.78 && <OwnerVeshti pos={[mt.p[0], Math.max(0.02, mt.p[1]-0.06), mt.p[2]]} />}
       <pointLight position={[-12.8,3.2,10.6]} intensity={3.4*(1-dawnAmt*0.55)} distance={12} decay={1.4} color="#9fc8ff" />
-      <pointLight position={[-15.8,2.6,10.3]} intensity={2.6*(1-dawnAmt*0.4)} distance={11} decay={1.5} color="#9fc8ff" />
-      <pointLight position={[-12.85,1.55,11.35]} intensity={1.1} distance={5} decay={1.6} color="#ffd9a0" />
-      <pointLight position={[-15.8,2.6,10.3]} intensity={2.6*(1-dawnAmt*0.4)} distance={11} decay={1.5} color="#9fc8ff" />
-      <pointLight position={[-12.85,1.55,11.35]} intensity={1.1} distance={5} decay={1.6} color="#ffd9a0" />
       <pointLight position={[-15.8,2.6,10.3]} intensity={2.6*(1-dawnAmt*0.4)} distance={11} decay={1.5} color="#9fc8ff" />
       <pointLight position={[-12.85,1.55,11.35]} intensity={1.1} distance={5} decay={1.6} color="#ffd9a0" />
       {dawnAmt > 0.05 && <pointLight position={[-14.2,3.4,10.4]} intensity={2.4*dawnAmt} distance={13} decay={1.4} color="#FFB86C" />}

@@ -112,13 +112,13 @@ export const TAKES: Take[] = [
   S('t7_4','t7',0.72, P.gateKick,    'MS', -58,  8, 44, {push: 1.18, roll: -3}),
   S('t7_5','t7',0.90, P.gateOpen,    'MS', -95,  6, 46, {push: 1.14}),
 
-  // [T8] 77.18..83.46 GOLDEN HOUR escape
-  S('t8_1','t8',0.03, P.dawnWS,      'WS', -52,  6, 50, {arc: 10, push: 1.12}),
-  S('t8_2','t8',0.38, P.dawnMS,      'MS', -45,  7, 44, {push: 1.14}),
+  // [T8] 77.18..83.46 GOLDEN HOUR escape (sunrise framed over forest valley)
+  S('t8_1','t8',0.03, P.dawnWS,      'WS', -26,  5, 50, {arc: 8, push: 1.12}),
+  S('t8_2','t8',0.38, P.dawnMS,      'MS', -18,  6, 44, {push: 1.14}),
   S('t8_3','t8',0.68, P.dawnHead,    'CU',  -8,  5, 32, {push: 1.16}),
 
   // [T9] 83.46..90.12 watch ticks 3:15 -> 3:16, captionless dawn hold
-  S('t9_1','t9',0.04, P.dawnHead,    'CU',  14,  6, 32, {push: 1.16}),
+  S('t9_1','t9',0.04, P.dawnHead,    'CU',  -3,  5, 32, {push: 1.16}),
   S('t9_2','t9',0.30, P.watchDawn,   'MS',  58, 12, 34, {push: 1.18}),
   S('t9_3','t9',0.52, P.watchDawn,   'ECU', 65, 12, 26, {push: 1.32, ecu: true}),
   S('t9_4','t9',0.75, P.watchDawn,   'ECU', 60, 10, 25, {push: 1.20, ecu: true}),

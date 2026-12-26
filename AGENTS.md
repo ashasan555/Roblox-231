@@ -1,0 +1,9 @@
+# OpenCode & Claude Code Repo Instructions (`animated-shorts-kit`)
+
+Always read and follow [`skills/roblox-shorts-handsfree-tanglish/SKILL.md`](skills/roblox-shorts-handsfree-tanglish/SKILL.md) before starting ANY Tamil/Tanglish Roblox short.
+
+## Non-Negotiable Rules
+1. **3-Step Flow & 2-Render Ceiling:** Step 1 locks script first -> Step 2 outputs clean ElevenLabs copy-paste script and runs **Render #1 (`chunks=6`, `size=full`, `look=lite`, zero previews)** only after passing all pre-flight checks (`solveFit` geometry bounds, `|ry - az| <= 50°`, `8–14 m` hero lane, Disney-12 keyframes, multi-part props, isolated `!sceneB` mounting, Pro Face Pack dark-ink specs, verbatim `WORDS`, `gates.ts` `hard=0`) -> Step 3 monitors CI to completion and fixes any defects in **at most 1 consolidated Render #2 (`patch.yml` / `render.yml`)**.
+2. **Audio-First Caption Sync:** Never estimate `WORDS` from unverified islands. Extract `20 ms` energy speech islands (`-35 dB`) AND listen to 2–8 s micro-slices to verify every spoken word verbatim; enforce pause-safe `CAPS` (`gap <= 0.14 s`), lock `SHOT_REAL` to spoken cues, and verify finished MP4 captions via **exact `-ss <ts>` frame stills** (not grid midpoints alone).
+3. **Scary Score, Tension Risers, Shock SFX & `-c:v copy` Mastering:** Synthesize a full `bed.mp3` with D-minor/Phrygian dark strings + haunted music-box melody, 2–4 s tension risers, climax shock stings + `48 Hz` sub-booms, story action SFX, and dead-silent `tape_stop` cutouts on time-freeze lines. Once visuals + captions pass, **never re-render video in CI for audio tweaks** — remux locally with `ffmpeg -c:v copy` + `sidechaincompress` (`-15..-13 dB` master), verify 3 ear-check slices, and commit `bed.mp3` with `[skip ci]`.
+4. **Zero Phone Band-Aids:** Never use `ffmpeg delogo` or `libass` subtitle overlays to patch drifted captions — always fix `timeline.ts` / `set.tsx` / `takes.ts` cleanly in Remotion source.

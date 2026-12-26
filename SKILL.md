@@ -97,6 +97,7 @@ Engine: Remotion + Three.js in `code/`. Local workspace: `animated-shorts-work/a
 ### E. Pre-Flight Gates & Cloud Dispatch
 ```bash
 cd code/
+python3 src/engine/tools/hooks_audit.py src/videos/<id>/set.tsx   # must print OK (React #300 hook-order guard)
 VIDEO=<id> ./node_modules/.bin/tsx --tsconfig src/videos/<id>/tsconfig.json src/engine/check/gates.ts
 ```
 Must print **`GATES: PASS hard=0`**. Check `gh run list` and cancel duplicate queued runs, commit all Stage-2 files **including real `timeline.ts`, `mouth.ts`, `audio.ts`, `voice.mp3`, and `bed.mp3`** (critical so `patch.yml` stays 100% frame-aligned!), push, and launch direct full render:
@@ -164,6 +165,7 @@ Whenever building a new short, inspecting a finished render, or executing a sing
 | **Flat static tripod / cramped `2 m` sprint** | Single-key `Take` holds + destination gate placed only `2–4 m` away + streetlamp post placed in sprint path (`z=10.35`) | Space hero landmarks **`8–14 m`** apart, keep streetlamp poles on kerb (`z <= 7.6`), use multi-key `move: 'dolly' | 'arc' | 'pullpush' | 'whip'` + Disney anticipation crouches & `24°` forward sprint lean |
 | **Bare cylinder/cone lantern or stove** | Single primitive lacked silhouette/glow cues | Build multi-part assembly (bracket + 4-strut iron cage + conical hood + emissive amber glass + glow halo + wet-floor `pointLight`) |
 | **Caption drift or paraphrased words** | Hand-edited `WORDS` omitted phrases vs actual `voice.mp3` | Extract `qa_audio.mp3`, **listen end-to-end**, re-time `WORDS` verbatim via `20 ms` islands + 2–8 s micro-slices, verify with exact `-ss <ts>` caption stills |
+| **Chunk crash at one exact frame, `gates PASS` but CI render dies (minified React #300 “Rendered fewer hooks”; LensBlur `pre.dispose` errors are just cleanup cascade)** | A time-gated `set.tsx` component calls a hook (`useMemo` etc.) **after** a conditional early `return null`; Remotion scrubs frames in one React tree, so hook count changes at the exact frame the component flips visible↔invisible (dissolve/appear transitions are the danger frames) | **All hooks before ANY conditional return in every FC.** Pre-flight: `python3 src/engine/tools/hooks_audit.py src/videos/<id>/set.tsx` must print `OK` (proven on the 14_P2 chunk-3 crash: `KovilNizhal` useMemo-after-return at the dissolve frame) |
 | **Flat drone / buried SFX / no climax punch** | Raw `sine` drone or CI `-9 dB` bed attenuation (`volume=0.35`) buried cues without vocal ducking | Build `bed.mp3` with D-minor scary strings/music-box + 2–4 s tension risers + climax shock sting/sub-boom + freeze silence; remux via `-c:v copy` with `sidechaincompress` (`[skip ci]`) |
 
 ### D. How OpenCode Must Think (Stop Repeating Past `10–13` Session Mistakes!)

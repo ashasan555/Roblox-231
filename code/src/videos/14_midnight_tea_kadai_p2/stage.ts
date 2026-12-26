@@ -27,7 +27,7 @@ const seg = (t: number, a: number, b: number) => sm01((t - a) / (b - a));
 // ---- shared world paths (stage + set props stay in lockstep) ----
 export const MASTER_P: [number, number, number] = [0.15, 0, 8.9];      // inside TeaStall behind counter
 export const SHUTTER_SPOT: [number, number] = [-3.55, 8.55];              // Krishnan south of TempleShutter
-export const GATE_WATCH_SPOT: [number, number] = [-12.35, 10.95];         // stepped back SE of gate (p1 t12 staging)
+export const GATE_WATCH_SPOT: [number, number] = [-12.80, 9.02];         // stepped back SE of gate (p1 t12 staging)
 export const GATE_UNLOCK_SPOT: [number, number] = [-12.80, 10.55];        // crouch at padlocks (south-east of latch)
 
 // T3 backward sprint east: gate-road -> shutter front. x(t), z(t)
@@ -92,34 +92,34 @@ export function ROBLOX(f: number): RobloxP[] {
     if (t < 6.08) {
       // Gate scene: crouch SE of padlock#1, first key turns (padlock opens in set at ~5.3s).
       const turn = seg(t, 5.0, 5.6);
-      P.push(animChar({who:'kid', p:[-12.80, 0, 9.28], ry: -0.55, expr:'neutral', face: turn > 0.5 ? 'brow:calm' : 'sharp:worried', t, blink:true}, t, [
-        {at:c.t0 + 3.84, pose:{torso:[22,0,0], head:[26,0,0], armR:[52,-14,26], drop:0.25}, ease:'cut'},
-        {at:c.t0 + 5.0, pose:{torso:[20,0,0], head:[22,0,0], armR:[62,-10,34]}, ease:'quick'},
-        {at:c.t0 + 5.6, pose:{torso:[14,0,0], head:[16,0,0], armR:[38,-12,30]}, ease:'smooth'}]));
+      P.push(animChar({who:'kid', p:[-12.95, 0, 10.15], ry: -1.05, expr:'neutral', face: turn > 0.5 ? 'brow:calm' : 'sharp:worried', t, blink:true}, t, [
+        {at:c.t0 + 3.84, pose:{torso:[20,0,0], head:[16,0,0], armR:[60,-14,28], drop:0.25}, ease:'cut'},
+        {at:c.t0 + 5.0, pose:{torso:[18,0,0], head:[14,0,0], armR:[68,-10,36]}, ease:'quick'},
+        {at:c.t0 + 5.6, pose:{torso:[12,0,0], head:[10,0,0], armR:[42,-12,32]}, ease:'smooth'}]));
       return P;
     }
     if (t < 8.78) {
       // Steps back SE as note slides out at gate base; crouch-read from behind frame (p1 macro staging).
       const back = seg(t, 6.08, 6.70);
-      const px = lerp(-12.80, GATE_WATCH_SPOT[0], back), pz = lerp(9.28, GATE_WATCH_SPOT[1], back);
-      const ry = lerp(-0.55, -2.35, back);
+      const px = lerp(-12.95, GATE_WATCH_SPOT[0], back), pz = lerp(10.15, GATE_WATCH_SPOT[1], back);
+      const ry = lerp(-1.05, -0.50, back);
       P.push(animChar({who:'kid', p:[px, 0, pz], ry, expr:'neutral', face:'wide:worried', t, blink:true}, t, [
-        {at:c.t0 + 6.08, pose:{torso:[20,0,0], head:[28,0,0], armR:[38,-10,40], drop:0.25}, ease:'cut'}]));
+        {at:c.t0 + 6.08, pose:{torso:[18,0,0], head:[18,0,0], armR:[38,-10,40], drop:0.25}, ease:'cut'}]));
       return P;
     }
     if (t < 10.98) {
       // Rises, turns south to camera holding the note: "Thappikka innum rendu saavi venum."
       const turn = seg(t, 8.78, 9.40);
-      const ry = lerp(-2.35, 0.35, turn);
-      P.push(animChar({who:'kid', p:[GATE_WATCH_SPOT[0], 0, GATE_WATCH_SPOT[1]], ry, expr:'worried', face:'wide:shock', t, blink:false}, t, [
+      const ry = lerp(-0.50, 0.35, turn);
+      P.push(animChar({who:'kid', p:[GATE_WATCH_SPOT[0], 0, GATE_WATCH_SPOT[1]], ry, expr:'worried', face:'wide:worried', t, blink:false}, t, [
         {at:c.t0 + 8.78, pose:{torso:[16,0,0], head:[18,0,0], armR:[46,-16,52], drop:0.18}, ease:'smooth'},
         {at:c.t0 + 9.60, pose:{torso:[10,0,0], head:[12,-8,0], armR:[40,-14,48]}, ease:'quick', loop:'breathe_panic'}]));
       return P;
     }
     // 10.98..16.64 WORLD FREEZE: wrist raised to stopped 3:15 watch, rain hanging mid-air (set fxT frozen).
-    P.push(animChar({who:'kid', p:[GATE_WATCH_SPOT[0], 0, GATE_WATCH_SPOT[1]], ry: 0.50, expr:'neutral', face:'brow:calm', t, blink:true}, t, [
-      {at:c.t0 + 10.98, pose:{armR:[58,-18,78], torso:[10,0,0], head:[24,12,0]}, ease:'quick'},
-      {at:c.t0 + 12.30, pose:{armR:[58,-18,78], torso:[8,0,0], head:[20,10,0]}, ease:'smooth'}]));
+    P.push(animChar({who:'kid', p:[GATE_WATCH_SPOT[0], 0, GATE_WATCH_SPOT[1]], ry: 0.50, expr:'neutral', face:'wide:worried', t, blink:true}, t, [
+      {at:c.t0 + 10.98, pose:{armR:[80,-20,60], torso:[10,0,0], head:[14,10,0]}, ease:'quick'},
+      {at:c.t0 + 12.30, pose:{armR:[80,-20,60], torso:[8,0,0], head:[12,8,0]}, ease:'smooth'}]));
     return P;
   }
 
@@ -128,7 +128,7 @@ export function ROBLOX(f: number): RobloxP[] {
     const turn = seg(t, 17.10, 19.30);
     const ry = lerp(0.85, -1.66, turn);
     const flinch = seg(t, 24.24, 24.70) * (t < 25.80 ? 1 : 0.4);
-    const face = t < 21.02 ? 'wide:worried' : (t < 25.80 ? 'wide:shock_big' : 'wide:shock');
+    const face = t < 21.02 ? 'wide:worried' : (t < 25.80 ? 'wide:worried' : 'wide:worried');
     const blink = t >= 21.02 && t < 29.36 ? false : true;
     P.push(animChar({who:'kid', p:[-11.0 + 0.18 * flinch, 0, 10.15], ry, expr: t >= 21.02 ? 'scared' : 'worried', face, t, blink}, t, [
       {at:c.t0, pose:{armL:[30,24,20], armR:[30,24,20], torso:[12,0,0], head:[8,0,0], drop:0.22}, ease:'quick', loop:'breathe_panic'},
@@ -144,7 +144,7 @@ export function ROBLOX(f: number): RobloxP[] {
     const moving = t > 31.55 && t < 38.55;
     const bobY = moving ? Math.abs(Math.sin(t * 10.5)) * 0.07 : 0;
     const glance = (t > 33.40 && t < 34.60) || (t > 36.20 && t < 37.10);
-    const face = t < 31.60 ? 'wide:shock' : 'wide:shock_big';
+    const face = t < 31.60 ? 'wide:worried' : 'wide:worried';
     P.push(animChar({who:'kid', p:[e.x, bobY, e.z], ry: -1.66, expr:'scared', face, t, blink:false, stride: moving ? 1.55 : 0}, t, [
       {at:c.t0, pose:{torso:[20,0,0], head:[8,0,0], drop:0.25}, ease:'quick'},
       {at:c.t0 + 2.24, pose:{torso:[24,0,0], head:[6,0,0]}, ease:'quick', loop:'breathe_panic'},
@@ -158,7 +158,7 @@ export function ROBLOX(f: number): RobloxP[] {
 
   if (n === 't4') {
     // Arrive at shutter -> turn -> yank it up (arms overhead) -> golden orb in hands -> Key#2 -> search.
-    const faceK = t < 49.46 ? 'wide:shock' : (t < 55.44 ? 'brow:calm' : 'wide:worried');
+    const faceK = t < 49.46 ? 'wide:worried' : (t < 55.44 ? 'brow:calm' : 'wide:worried');
     const blink = t >= 43.28 && t < 49.46 ? false : true;
     const turnRy = lerp(Math.PI, 0.55, seg(t, 41.94, 42.90));
     const ry = t < 41.94 ? Math.PI - 0.25 * seg(t, 39.10, 41.94) : turnRy;
@@ -177,11 +177,11 @@ export function ROBLOX(f: number): RobloxP[] {
   if (n === 't5') {
     // Watch raised to golden light -> dial cracks -> Key#3 emerges -> realization.
     const cracked = t >= 63.40;
-    P.push(animChar({who:'kid', p:[SHUTTER_SPOT[0], 0, SHUTTER_SPOT[1]], ry: 0.55, expr: cracked ? 'scared' : 'neutral', face: cracked ? 'wide:shock_big' : 'brow:calm', t, blink: !cracked}, t, [
-      {at:c.t0, pose:{armR:[58,-18,78], armL:[24,14,22], torso:[10,0,0], head:[24,12,0]}, ease:'quick'},
-      {at:c.t0 + 4.78, pose:{armR:[58,-18,78], armL:[30,16,24], torso:[8,0,0], head:[22,10,0]}, ease:'smooth'},
-      {at:c.t0 + 5.30, pose:{armR:[72,-16,70], armL:[66,20,30], torso:[2,0,0], head:[-8,4,0]}, ease:'snap', rise:0.10},
-      {at:c.t0 + 7.60, pose:{armR:[62,-16,66], armL:[44,18,28], torso:[6,0,0], head:[6,0,0]}, ease:'smooth', loop:'breathe_panic'}]));
+    P.push(animChar({who:'kid', p:[SHUTTER_SPOT[0], 0, SHUTTER_SPOT[1]], ry: 0.55, expr: cracked ? 'scared' : 'neutral', face: 'wide:worried', t, blink: !cracked}, t, [
+      {at:c.t0, pose:{armR:[80,-20,60], armL:[24,14,22], torso:[10,0,0], head:[14,10,0]}, ease:'quick'},
+      {at:c.t0 + 4.78, pose:{armR:[80,-20,60], armL:[30,16,24], torso:[8,0,0], head:[12,8,0]}, ease:'smooth'},
+      {at:c.t0 + 5.30, pose:{armR:[85,-18,58], armL:[66,20,30], torso:[2,0,0], head:[-6,4,0]}, ease:'snap', rise:0.10},
+      {at:c.t0 + 7.60, pose:{armR:[72,-18,56], armL:[44,18,28], torso:[6,0,0], head:[4,0,0]}, ease:'smooth', loop:'breathe_panic'}]));
     return P;
   }
 
@@ -191,7 +191,7 @@ export function ROBLOX(f: number): RobloxP[] {
     const bobY = Math.abs(Math.sin(t * 10.5)) * 0.07;
     const mt = masterTrailAt(t);
     const glanceBack = t > 70.40 && t < 71.60;
-    P.push(animChar({who:'kid', p:[w.x, bobY, w.z], ry: -1.62, expr:'scared', face:'wide:shock_big', t, blink:false, stride: 1.60}, t, [
+    P.push(animChar({who:'kid', p:[w.x, bobY, w.z], ry: -1.62, expr:'scared', face:'wide:worried', t, blink:false, stride: 1.60}, t, [
       {at:c.t0, pose:{torso:[26,0,0], head:[10,0,0], drop:0.28}, ease:'quick'},
       {at:c.t0 + 0.35, pose:{torso:[24,0,0], head:[8,0,0]}, ease:'quick', loop:'breathe_panic'},
       {at:c.t0 + 2.62, pose:{torso:[20,0,0], head:[0,-56,0]}, ease:'quick'},
@@ -214,12 +214,12 @@ export function ROBLOX(f: number): RobloxP[] {
     } else if (t < 76.35) {
       // Rise + spin west for the kick.
       const spin = seg(t, 75.90, 76.30);
-      P.push(animChar({who:'kid', p:[GATE_UNLOCK_SPOT[0] - 0.22 * spin, 0, GATE_UNLOCK_SPOT[1] - 0.10 * spin], ry: lerp(-0.45, -1.62, spin), expr:'scared', face:'wide:shock_big', t, blink:false}, t, [
+      P.push(animChar({who:'kid', p:[GATE_UNLOCK_SPOT[0] - 0.22 * spin, 0, GATE_UNLOCK_SPOT[1] - 0.10 * spin], ry: lerp(-0.45, -1.62, spin), expr:'scared', face:'wide:worried', t, blink:false}, t, [
         {at:c.t0 + 2.86, pose:{torso:[10,0,0], head:[10,0,0], armR:[40,-20,30], armL:[40,20,30], rise:0.18}, ease:'quick'}]));
     } else {
       // KICK + step through swinging gate.
       const step = seg(t, 76.35, 77.18);
-      P.push(animChar({who:'kid', p:[lerp(-13.02, -14.15, step), 0, lerp(10.45, 10.35, step)], ry: -1.62, expr:'scared', face:'wide:shock_big', t, blink:false, stride: step < 0.9 ? 1.2 : 0}, t, [
+      P.push(animChar({who:'kid', p:[lerp(-13.02, -14.15, step), 0, lerp(10.45, 10.35, step)], ry: -1.62, expr:'scared', face:'wide:worried', t, blink:false, stride: step < 0.9 ? 1.2 : 0}, t, [
         {at:c.t0 + 3.31, pose:{legR:[78,0,6], armL:[70,36,24], armR:[30,-30,20], torso:[-12,0,0], head:[-6,0,0]}, ease:'snap'},
         {at:c.t0 + 3.75, pose:{torso:[16,0,0], head:[6,0,0], armL:[40,24,20], armR:[40,24,20]}, ease:'quick', loop:'breathe_panic'}]));
     }
@@ -246,11 +246,11 @@ export function ROBLOX(f: number): RobloxP[] {
   if (n === 't9') {
     // Panting CU -> raises wrist -> 3:15 ticking to 3:16 over dawn street. Master faded behind gate.
     const raise = seg(t, 84.20, 85.10);
-    const face = t < 86.95 ? 'brow:calm' : 'wide:shock';
+    const face = t < 86.95 ? 'wide:worried' : 'brow:calm';
     P.push(animChar({who:'kid', p:[-15.25, 0, 10.10], ry: 0.62, expr:'neutral', face, t, blink:true}, t, [
       {at:c.t0, pose:{torso:[14,0,0], head:[16,0,0], armL:[20,16,18], armR:[20,16,18]}, ease:'quick', loop:'breathe_panic'},
-      {at:c.t0 + 0.90, pose:{armR:[58,-18,78], torso:[10,0,0], head:[24,12,0]}, ease:'smooth', loop:'breathe_panic'},
-      {at:c.t0 + 3.60, pose:{armR:[58,-18,78], torso:[8,0,0], head:[18,8,0]}, ease:'smooth'}]));
+      {at:c.t0 + 0.90, pose:{armR:[80,-20,60], torso:[10,0,0], head:[14,10,0]}, ease:'smooth', loop:'breathe_panic'},
+      {at:c.t0 + 3.60, pose:{armR:[80,-20,60], torso:[8,0,0], head:[12,8,0]}, ease:'smooth'}]));
     void raise;
     const mt = masterTrailAt(t);
     if (mt) P.push(animChar({who:'dad', p:mt.p, ry:mt.ry, expr:'neutral', face:'sharp:smug', t, blink:true, noFeet:true}, t, [

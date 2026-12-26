@@ -538,7 +538,7 @@ const Padlock: React.FC<{z:number; open:number}> = ({z, open}) => (
         <meshStandardMaterial color="#b9c2ca" metalness={0.85} roughness={0.3} />
       </mesh>
     </group>
-    <mesh castShadow><boxGeometry args={[0.075,0.20,0.17]} /><meshStandardMaterial color="#6e5a26" metalness={0.85} roughness={0.35} /></mesh>
+    <mesh castShadow><boxGeometry args={[0.075,0.20,0.17]} /><meshStandardMaterial color="#8a6f30" metalness={0.85} roughness={0.35} /></mesh>
     <mesh position={[0.04, 0.02, 0]} rotation={[0,Math.PI/2,0]}><circleGeometry args={[0.022,12]} /><meshBasicMaterial color="#14100a" /></mesh>
     <mesh position={[0.041, -0.04, 0]}><boxGeometry args={[0.004,0.05,0.018]} /><meshBasicMaterial color="#14100a" /></mesh>
   </group>
@@ -602,7 +602,7 @@ const NotePaper: React.FC<{slide:number}> = ({slide}) => {
 
 const OwnerVeshti: React.FC<{pos:[number,number,number]}> = ({pos}) => (
   <group position={pos}>
-    <mesh position={[0,0.58,0]}><cylinderGeometry args={[0.40,0.44,0.80,20,1,true]} /><meshStandardMaterial color="#efe4ca" roughness={0.8} side={THREE.DoubleSide} /></mesh>
+    <mesh position={[0,0.58,0]}><cylinderGeometry args={[0.40,0.44,0.80,20,1,true]} /><meshStandardMaterial color="#d9cdb2" roughness={0.8} side={THREE.DoubleSide} /></mesh>
     <mesh position={[0,0.18,0]}><cylinderGeometry args={[0.44,0.45,0.04,20]} /><meshStandardMaterial color="#2c3a4f" roughness={0.85} /></mesh>
     <mesh position={[0,0.012 - pos[1],0]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[0.48,22]} /><meshBasicMaterial color="#03050a" transparent opacity={0.92} depthWrite={false} /></mesh>
   </group>
@@ -672,7 +672,7 @@ const GoldenOrb: React.FC<{t:number}> = ({t}) => {
   const pulse = 1 + Math.sin(t*9)*0.10;
   return <group position={[-3.42,1.84,8.10]}>
     <mesh scale={[pulse,pulse,pulse]}><sphereGeometry args={[0.115,18,14]} /><meshBasicMaterial color="#ffd98a" transparent opacity={0.95*amt} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
-    <mesh><planeGeometry args={[0.85,0.85]} /><meshBasicMaterial map={glowTex ?? undefined} color="#ffbe5a" transparent opacity={0.75*amt} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
+    <mesh><planeGeometry args={[0.62,0.62]} /><meshBasicMaterial map={glowTex ?? undefined} color="#ffbe5a" transparent opacity={0.75*amt} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
     <pointLight position={[0,0.15,0.25]} intensity={4.2*amt} distance={6.5} decay={1.5} color="#ffb84e" />
   </group>;
 };
@@ -717,7 +717,7 @@ const Watch315: React.FC<{pos:[number,number,number]; ry:number; label:string; c
     </group>}
     {crackGlow > 0.03 && <group position={[0,0.02,0]}>
       <mesh rotation={[-Math.PI/2,0,0]}><circleGeometry args={[0.052,22]} /><meshBasicMaterial color="#ffb84e" transparent opacity={0.35*crackGlow} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
-      <pointLight position={[0,0.10,0.05]} intensity={2.2*crackGlow} distance={2.4} decay={1.6} color="#ffb84e" />
+      <pointLight position={[0,0.10,0.05]} intensity={1.15*crackGlow} distance={1.6} decay={1.6} color="#ffb84e" />
     </group>}
   </group>
   );
@@ -791,7 +791,7 @@ const TempleShutter: React.FC<{t:number; openAmt:number}> = ({t, openAmt}) => {
     <mesh position={[0,0.16,0.22]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[1.7,0.55]} /><meshBasicMaterial map={glowTex ?? undefined} color="#ffb35c" transparent opacity={0.35*slitF} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
     {/* golden light beam flooding from the opening toward Krishnan's hands (south) */}
     {openAmt > 0.03 && <group position={[0,1.55,0.10]} rotation={[Math.PI/2 - 0.28, 0, 0]}>
-      <mesh position={[0,0.45,0]}><cylinderGeometry args={[0.16,0.34,1.05,14,1,true]} /><meshBasicMaterial color="#ffb84e" transparent opacity={0.20*openAmt} blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} /></mesh>
+      <mesh position={[0,0.45,0]}><cylinderGeometry args={[0.11,0.23,1.05,14,1,true]} /><meshBasicMaterial color="#ffb84e" transparent opacity={0.13*openAmt} blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} /></mesh>
     </group>}
     {/* swaying antique brass temple oil lamp hanging beside the shutter frame */}
     <group position={[-0.78,2.10,0.22]} rotation={[0,0,Math.sin(t*1.1)*0.06]}>
@@ -903,21 +903,27 @@ export const SetBefore: React.FC<P> = ({f, cam, tod}) => {
         <group position={[0.10,-0.05,0.03]} rotation={[0,0.7,0.3]}><BrassKey scale={1.15} glow={0.7} /></group>
       </group>}
       {t >= 58.62 && t < 67.78 && <>
-        <Watch315 pos={[-3.18,1.14,8.95]} ry={0.60} label="3:15" cracked={crackAmt > 0.4} crackGlow={crackAmt} />
-        {key3Amt > 0.02 && <group position={[-3.05,1.10,9.10]} rotation={[0.3, t*0.7, 0.1]} scale={[key3Amt,key3Amt,key3Amt]}><BrassKey scale={1.25} glow={1.3} /></group>}
+        <Watch315 pos={[-3.19,1.08,8.68]} ry={1.08} label="3:15" cracked={crackAmt > 0.4} crackGlow={crackAmt} />
+        {key3Amt > 0.02 && <group position={[-3.04,1.04,8.83]} rotation={[0.3, t*0.7, 0.1]} scale={[key3Amt,key3Amt,key3Amt]}><BrassKey scale={0.85} glow={1.3} /></group>}
       </>}
     </>}
     {gateScene && <>
       <ForestZone t={fxT} dawn={dawnAmt} />
       <FriendGate t={t} />
-      {t < 16.64 && <NotePaper slide={noteSlide} />}
+      {t < 16.64 && t >= 6.40 && <NotePaper slide={noteSlide} />}
       {t >= 3.84 && t < 6.10 && <group position={[-13.36,1.14,10.85]} rotation={[0.2, 0.5 + sm01((t-4.9)/0.7)*0.7, 0.1]}><BrassKey scale={1.15} glow={1.1} /></group>}
-      {t >= 10.98 && t < 16.64 && <Watch315 pos={[-12.12,1.16,11.32]} ry={0.49} label="3:15" />}
+      {t >= 10.98 && t < 16.64 && <Watch315 pos={[-12.45,1.08,9.17]} ry={1.05} label="3:15" />}
       {mt && t >= 67.78 && <OwnerVeshti pos={[mt.p[0], Math.max(0.02, mt.p[1]-0.06), mt.p[2]]} />}
       <pointLight position={[-12.8,3.2,10.6]} intensity={3.4*(1-dawnAmt*0.55)} distance={12} decay={1.4} color="#9fc8ff" />
+      <pointLight position={[-15.8,2.6,10.3]} intensity={2.6*(1-dawnAmt*0.4)} distance={11} decay={1.5} color="#9fc8ff" />
+      <pointLight position={[-12.85,1.55,11.35]} intensity={1.1} distance={5} decay={1.6} color="#ffd9a0" />
+      <pointLight position={[-15.8,2.6,10.3]} intensity={2.6*(1-dawnAmt*0.4)} distance={11} decay={1.5} color="#9fc8ff" />
+      <pointLight position={[-12.85,1.55,11.35]} intensity={1.1} distance={5} decay={1.6} color="#ffd9a0" />
+      <pointLight position={[-15.8,2.6,10.3]} intensity={2.6*(1-dawnAmt*0.4)} distance={11} decay={1.5} color="#9fc8ff" />
+      <pointLight position={[-12.85,1.55,11.35]} intensity={1.1} distance={5} decay={1.6} color="#ffd9a0" />
       {dawnAmt > 0.05 && <pointLight position={[-14.2,3.4,10.4]} intensity={2.4*dawnAmt} distance={13} decay={1.4} color="#FFB86C" />}
     </>}
-    {t >= 83.46 && <Watch315 pos={[-14.98,1.16,10.46]} ry={0.52} label={t < 86.95 ? '3:15' : '3:16'} secHand={secHand} />}
+    {t >= 83.46 && <Watch315 pos={[-14.88,1.08,10.20]} ry={1.08} label={t < 86.95 ? '3:15' : '3:16'} secHand={secHand} />}
     <Mist t={fxT} amt={mistAmt} cx={sceneCX} />
     <Rain t={fxT} heavy={heavy} cx={sceneCX} />
     <Ripples t={fxT} heavy={heavy} cx={sceneCX} />

@@ -23,7 +23,7 @@ const P = {
   ghostMid:   'pos:-12.9,1.30,9.32,1.30',
   ghostTrail: 'pos:-7.6,1.30,9.42,0.95',
   ghostDie:   'pos:-6.2,1.25,9.30,1.35',
-  roadTwo:    'pos:-12.6,1.20,9.75,1.70',
+  roadTwo:    'pos:-12.6,1.20,9.72,2.05',
   roadTwo2:   'pos:-11.6,1.20,9.65,1.45',
   runE1:      'pos:-10.2,1.15,9.95,1.30',
   runE2:      'pos:-8.6,1.25,10.0,0.38',
@@ -33,13 +33,13 @@ const P = {
   krishShutHead: 'pos:-3.55,1.28,8.55,0.38',
   orbHand:    'pos:-3.42,1.80,8.08,0.44',
   key2:       'pos:-3.34,1.80,8.04,0.30',
-  watchShut:  'pos:-3.18,1.16,8.95,0.34',
+  watchShut:  'pos:-3.19,1.08,8.68,0.34',
   // Scene B — forest gate
-  gateUnlock: 'pos:-12.85,1.02,9.45,0.72',
+  gateUnlock: 'pos:-13.05,1.05,10.35,0.72',
   noteMS:     'pos:-13.15,0.35,9.75,0.55',
   noteECU:    'pos:-13.10,0.05,9.75,0.30',
-  krishGateHead: 'pos:-12.35,1.25,10.95,0.38',
-  watchGate:  'pos:-12.12,1.16,11.32,0.32',
+  krishGateHead: 'pos:-12.80,1.25,9.02,0.38',
+  watchGate:  'pos:-12.45,1.08,9.17,0.32',
   runW1:      'pos:-4.6,1.12,9.30,1.00',
   runW2:      'pos:-7.4,1.15,9.80,0.78',
   runW3:      'pos:-9.6,1.25,9.90,0.38',
@@ -49,10 +49,10 @@ const P = {
   gateKick:   'pos:-13.40,1.20,10.70,1.15',
   gateOpen:   'pos:-13.60,1.25,10.20,1.20',
   // Golden hour outside gate
-  dawnWS:     'pos:-14.4,1.30,10.10,1.60',
+  dawnWS:     'pos:-14.85,1.25,10.10,1.45',
   dawnMS:     'pos:-15.0,1.15,10.10,1.00',
   dawnHead:   'pos:-15.25,1.25,10.10,0.38',
-  watchDawn:  'pos:-14.98,1.16,10.46,0.32',
+  watchDawn:  'pos:-14.88,1.08,10.20,0.32',
 };
 
 export const TAKES: Take[] = [
@@ -63,11 +63,11 @@ export const TAKES: Take[] = [
   S('t1_4','t1',0.42, P.noteMS,      'MS',  18, 30, 38, {push: 1.18}),
   S('t1_5','t1',0.53, P.noteECU,     'ECU',  8, 50, 27, {push: 1.22, ecu: true}),
   S('t1_6','t1',0.62, P.krishGateHead,'CU',  5,  6, 34, {push: 1.16}),
-  S('t1_7','t1',0.66, P.watchGate,   'ECU', 28, 14, 26, {push: 1.32, ecu: true}),
-  S('t1_8','t1',0.85, P.watchGate,   'CU',  18, 10, 32, {push: 1.15}),
+  S('t1_7','t1',0.66, P.watchGate,   'ECU', 60, 14, 26, {push: 1.32, ecu: true}),
+  S('t1_8','t1',0.85, P.watchGate,   'CU',  52, 12, 32, {push: 1.15}),
 
   // [T2] 16.64..29.36 dragging sound -> look-to-freeze KovilNizhal
-  S('t2_1','t2',0.00, P.roadTwo,     'FS',  -6,  7, 48, {arc: 8, push: 1.10}),
+  S('t2_1','t2',0.00, P.roadTwo,     'FS', -10,  9, 54, {arc: 8, push: 1.10}),
   S('t2_2','t2',0.20, P.krishHead0,  'CU', -72,  6, 34, {push: 1.18}),
   S('t2_3','t2',0.34, P.ghostFar,    'MS',  -4, 12, 44, {push: 1.16}),
   S('t2_4','t2',0.48, P.krishHead0,  'CU', -78,  4, 30, {push: 1.22}),
@@ -94,22 +94,22 @@ export const TAKES: Take[] = [
   S('t4_8','t4',0.86, P.krishShutHead,'CU', 30,  6, 32, {push: 1.20}),
 
   // [T5] 58.62..67.78 watch dial cracks, Key#3 emerges
-  S('t5_1','t5',0.04, P.watchShut,   'MS',  42, 12, 36, {push: 1.16}),
-  S('t5_2','t5',0.20, P.watchShut,   'ECU', 38, 14, 26, {push: 1.32, ecu: true}),
-  S('t5_3','t5',0.55, P.watchShut,   'ECU', 30, 16, 24, {push: 1.36, ecu: true}),
+  S('t5_1','t5',0.04, P.watchShut,   'MS',  55, 12, 36, {push: 1.16}),
+  S('t5_2','t5',0.20, P.watchShut,   'ECU', 62, 14, 26, {push: 1.32, ecu: true}),
+  S('t5_3','t5',0.55, P.watchShut,   'ECU', 58, 16, 24, {push: 1.36, ecu: true}),
   S('t5_4','t5',0.82, P.krishShutHead,'CU', 34,  6, 30, {push: 1.20}),
 
   // [T6] 67.78..73.04 sprint back to gate, Tea Master lunges behind
   S('t6_1','t6',0.02, P.runW1,       'MS', -35,  7, 42, {push: 1.16}),
   S('t6_2','t6',0.30, P.runW2,       'MCU',-58,  6, 40, {push: 1.18}),
   S('t6_3','t6',0.58, P.runW3,       'CU', -72,  5, 30, {push: 1.20}),
-  S('t6_4','t6',0.82, P.runW4,       'MS', -38,  8, 44, {push: 1.16}),
+  S('t6_4','t6',0.82, P.runW4,       'MS', -22, 14, 44, {push: 1.16}),
 
   // [T7] 73.04..77.18 unlock remaining padlocks, kick gate open
   S('t7_1','t7',0.04, P.gateMS,      'MS',  24, 12, 42, {push: 1.14}),
   S('t7_2','t7',0.28, P.padlocks,    'CU',  22,  6, 30, {push: 1.25}),
   S('t7_3','t7',0.52, P.padlocks,    'ECU',  4, 10, 26, {push: 1.30, ecu: true}),
-  S('t7_4','t7',0.72, P.gateKick,    'MS',-105,  8, 44, {push: 1.18, roll: -3}),
+  S('t7_4','t7',0.72, P.gateKick,    'MS', -58,  8, 44, {push: 1.18, roll: -3}),
   S('t7_5','t7',0.90, P.gateOpen,    'MS', -95,  6, 46, {push: 1.14}),
 
   // [T8] 77.18..83.46 GOLDEN HOUR escape
@@ -119,9 +119,9 @@ export const TAKES: Take[] = [
 
   // [T9] 83.46..90.12 watch ticks 3:15 -> 3:16, captionless dawn hold
   S('t9_1','t9',0.04, P.dawnHead,    'CU',  14,  6, 32, {push: 1.16}),
-  S('t9_2','t9',0.30, P.watchDawn,   'MS',  36, 12, 34, {push: 1.18}),
-  S('t9_3','t9',0.52, P.watchDawn,   'ECU', 32, 10, 26, {push: 1.32, ecu: true}),
-  S('t9_4','t9',0.75, P.watchDawn,   'ECU', 26,  8, 25, {push: 1.20, ecu: true}),
+  S('t9_2','t9',0.30, P.watchDawn,   'MS',  58, 12, 34, {push: 1.18}),
+  S('t9_3','t9',0.52, P.watchDawn,   'ECU', 65, 12, 26, {push: 1.32, ecu: true}),
+  S('t9_4','t9',0.75, P.watchDawn,   'ECU', 60, 10, 25, {push: 1.20, ecu: true}),
 ];
 
 const T = (id: string) => { const row = TAKES.find((tk) => tk.name === id); if (!row) throw new Error('missing take ' + id); return row.keys[0].at; };

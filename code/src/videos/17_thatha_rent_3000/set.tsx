@@ -559,8 +559,8 @@ const ThathaGhost: React.FC<{t: number; tex: TexSet}> = ({t, tex}) => {
         <meshStandardMaterial color="#ede6d8" roughness={0.95} transparent opacity={g.amt * 0.85} /></mesh>
     ))}
     {[-0.13, 0.13].map((x, i) => (
-      <mesh key={i} position={[x, 0.04 + knee * 0.18, knee * 0.44]}>
-        <boxGeometry args={[0.15, 0.07, 0.24]} />
+      <mesh key={i} position={[x, 0.04 + knee * 0.26, knee * 0.36]}>
+        <boxGeometry args={[0.15, 0.07, 0.22]} />
         <meshStandardMaterial color="#d8cbb2" roughness={0.8} transparent opacity={g.amt} /></mesh>
     ))}
     {/* bare elderly torso + angavastram drape */}
@@ -573,6 +573,11 @@ const ThathaGhost: React.FC<{t: number; tex: TexSet}> = ({t, tex}) => {
     <mesh position={[-0.18, 1.34 - sitDrop * 0.2, 0.13]} rotation={[0, 0, 0.35]}>
       <boxGeometry args={[0.05, 0.62, 0.022]} />
       <meshStandardMaterial color="#a8842c" metalness={0.35} roughness={0.5} transparent opacity={g.amt} /></mesh>
+    {/* rounded shoulder joints bridging torso & arms (no gap) */}
+    {[-0.25, 0.25].map((sx, i) => (
+      <mesh key={`sh-${i}`} position={[sx, 1.50 - sitDrop * 0.2, 0]}><sphereGeometry args={[0.068, 10, 8]} />
+        <meshStandardMaterial color="#d9b98a" roughness={0.85} transparent opacity={g.amt} /></mesh>
+    ))}
     {/* arms: warm/sad gesturing arms or fierce two-handed broom lunge */}
     <group position={[-0.30, 1.52 - sitDrop * 0.2, 0]} rotation={[g.broom ? -1.25 - g.armL : (g.photo ? 0.55 : 0.25 + g.armL), 0, g.broom ? -0.52 : 0.28]}>
       <mesh position={[0, -0.26, 0]}><cylinderGeometry args={[0.055, 0.045, 0.52, 10]} />
@@ -693,14 +698,14 @@ const CtaCards: React.FC<{t: number; tex: TexSet}> = ({t, tex}) => {
   // Crisp glowing holographic cards inside SOLID Room 1 against North wall span (x=2.25..3.45, z=-3.25),
   // facing SOUTH (+Z, rotation=[0,0,0]) directly into the calm Quicksilver camera,
   // clean above both talking boys and cleanly right of frozen Thatha + clear left of Clock/Photo (x=4.70).
-  const spots: [number, number, number][] = [ // [x, y, idx]
-    [2.08, 2.76, 0], [3.22, 2.76, 1], [3.22, 2.40, 2],
-    [2.08, 2.40, 3], [3.22, 2.04, 4], [2.08, 2.04, 5],
+  const spots: [number, number, number][] = [ // [x, y, idx] clear right of frozen Thatha + broom (x=1.28)
+    [2.36, 2.74, 0], [3.46, 2.74, 1], [3.46, 2.38, 2],
+    [2.36, 2.38, 3], [3.46, 2.02, 4], [2.36, 2.02, 5],
   ];
   return <group>
     {spots.filter(([, , idx]) => t >= CTA_APPEAR[idx]).map(([x, y, idx]) => {
-      const s = 1.36 * (0.25 + 0.75 * sm01x((t - CTA_APPEAR[idx]) / 0.45));
-      const bob = Math.sin(t * 1.8 + idx * 1.3) * 0.010;
+      const s = 1.24 * (0.25 + 0.75 * sm01x((t - CTA_APPEAR[idx]) / 0.45));
+      const bob = Math.sin(t * 1.8 + idx * 1.3) * 0.008;
       return (
       <group key={idx} position={[x, y + bob, -3.22]} rotation={[0, 0, 0]} scale={s}>
         <mesh position={[0, 0, -0.02]}><boxGeometry args={[0.84, 0.24, 0.025]} />
@@ -713,18 +718,17 @@ const CtaCards: React.FC<{t: number; tex: TexSet}> = ({t, tex}) => {
   </group>;
 };
 
-// Suspended ash puffs + parotta crumbs kicked into the air by the broom lunge (102.61+): hovering inside Room 1
-// right between frozen Thatha ([1.30, 0.45, -1.25]) and the boys in the Quicksilver moment (106.50+).
-const FreezeSeeds: [number, number, number, number][] = Array.from({length: 28}, (_, i) => [
-  1.15 + ((i * 37) % 19) / 19 * 1.55, 0.75 + ((i * 53) % 14) / 14 * 1.05,
-  -0.95 + ((i * 29) % 17) / 17 * 1.15, (i % 3) / 3,
+// Suspended ash puffs + parotta crumbs hovering strictly between frozen Thatha ([1.28,0.46,-1.75]) and boys (never over faces).
+const FreezeSeeds: [number, number, number, number][] = Array.from({length: 24}, (_, i) => [
+  1.10 + ((i * 37) % 15) / 15 * 0.95, 1.15 + ((i * 53) % 13) / 13 * 0.85,
+  -1.50 + ((i * 29) % 17) / 17 * 0.65, (i % 3) / 3,
 ]);
 
 const FreezeParticles: React.FC<{t: number}> = ({t}) => {
   if (t < 102.61) return null;
   const u = t < FREEZE_T ? sm01x((t - 102.61) / (FREEZE_T - 102.61)) : 1;
   const creep = t >= FREEZE_T ? (t - FREEZE_T) * 0.003 : 0;
-  const tip: [number, number, number] = [1.55, 1.38, -0.75];
+  const tip: [number, number, number] = [1.50, 1.48, -1.15];
   return <group>
     {FreezeSeeds.map(([x, y, z, k], i) => (
       <mesh key={i}

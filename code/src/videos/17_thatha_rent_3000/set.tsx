@@ -222,12 +222,12 @@ function paintCtaCards(): HTMLCanvasElement[] {
     g.fillStyle = '#f4e8c8'; g.font = 'bold 24px sans-serif'; g.fillText(t2, w / 2, 94);
   });
   return [
-    mk('0:22 CLUE? 🔍', 'PHOTO SIMITTI + THIRUMBINA!', '#ff3b5c', '#fff6e0'),
-    mk('OPTION A', 'LIGHT OFF 💡❌', '#ffb03b', '#fff6e0'),
-    mk('OPTION B', 'THATHA KOODA ADJUST 🤝', '#2eff8a', '#fff6e0'),
-    mk('SUBSCRIBE 🔔', 'BELL ADICHIDU!', '#ff3b5c', '#fff6e0'),
-    mk('FOLLOW ➕', 'DROPDOWN ILLA... THODU!', '#3b82ff', '#fff6e0'),
-    mk('LIKE 👍 COMMENT 💬', 'TAG UR SNORING FRIEND!', '#ff3b5c', '#fff6e0'),
+    mk('0:22 CLUE?', 'PHOTO SIMITTI + THIRUMBINA!', '#ff3b5c', '#fff6e0'),
+    mk('OPTION A', 'LIGHT OFF - BILL AAGUM!', '#ffb03b', '#fff6e0'),
+    mk('OPTION B', 'THATHA KOODA ADJUST!', '#2eff8a', '#fff6e0'),
+    mk('SUBSCRIBE', 'BELL ADICHIDU!', '#ff3b5c', '#fff6e0'),
+    mk('FOLLOW +', 'DROPDOWN ILLA... THODU!', '#3b82ff', '#fff6e0'),
+    mk('LIKE + COMMENT', 'TAG UR SNORING FRIEND!', '#ff3b5c', '#fff6e0'),
   ];
 }
 
@@ -719,7 +719,7 @@ const HouseShell: React.FC<{t: number; tex: TexSet; cam: THREE.Vector3}> = ({t, 
   const showWest = cam.x >= 0;
   const showSouth = cam.z <= 3.5;
   const on = lightOnAt(t);
-  const warm = t >= LIGHT_ON_T;
+  const warm = t >= LIGHT_ON_T && t < CLIMAX_FLIP_T;
   return <group>
     {/* floors */}
     <mesh position={[6.0, 0.006, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[12.0, 7.0]} /><Mat p={tex.mosaic} r={0.38} m={0.18} b={0.03} /></mesh>
@@ -816,7 +816,7 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
   const tex = useMemo(() => makeAllTex(), []);
   const t = f / 30;
   const on = lightOnAt(t);
-  const warm = t >= LIGHT_ON_T;
+  const warm = t >= LIGHT_ON_T && t < CLIMAX_FLIP_T;
   const dayFlash = t >= FLASH_START_T && t < FLASH_END_T;
   return <>
     <hemisphereLight intensity={dayFlash ? 1.35 : (on ? (warm ? 0.95 : 0.62) : 0.38)}
@@ -848,7 +848,8 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
 
 const talkAt = (who: string, t: number, f: number) => {
   const m = MOUTH[Math.min(MOUTH.length - 1, Math.max(0, f))] ?? 0;
-  if (who === 'kid' && t >= 107.41 && t <= 124.71) return m;                    // Krishnan narrates to camera in the freeze
+  if (who === 'kid' && ((t >= 107.41 && t < 115.0) || (t >= 118.0 && t < 123.7))) return m; // Krishnan outside frozen time
+  if (who === 'leo' && ((t >= 115.06 && t < 117.8) || (t >= 123.8 && t < 124.7))) return m; // Kadhir reacting/speaking turns
   if (who === 'dad' && t >= 19.655 && t <= 21.34) return m;                     // owner quoted line "Advance-um venaam..."
   return 0;
 };

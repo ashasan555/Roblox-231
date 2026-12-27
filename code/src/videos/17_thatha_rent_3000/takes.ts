@@ -52,6 +52,8 @@ const P = {
   lamp:         'pos:9.60,1.00,2.75,0.36',
   room2Arch:    'pos:6.95,1.25,0.00,0.45',
   lunge:        'pos:6.80,1.30,-0.20,0.70',
+  boysRoom2:    'pos:8.20,1.20,0.75,0.90',
+  krishRoom2:   'pos:7.80,1.30,0.60,0.42',
   // ---- Quicksilver freeze finale (veranda threshold, boys facing west/camera, ghost east behind) ----
   freezeWide:   'pos:0.30,1.25,0.10,1.80',
   freezeBoys:   'pos:-0.80,1.15,0.10,0.95',
@@ -87,16 +89,14 @@ export const TAKES: Take[] = [
 
   // [flashback_owner 16.48..22.07] rbxdayin gate lane: key arc throw -> fearful sprint away
   S('flash_1', 16.48, P.owner,  'MS', 65, 3, 50, {push: 1.02, arc: 0, smooth: 0}),
-  S('flash_2', 17.13, P.keyArc, 'MS', 60, 4, 54, {push: 1.02, arc: 0, smooth: 0}),
-  T('flash_3', [
-    K(19.50, [P.keyArc],    'MS',  60, 6, 54, {ease: 'ref', settle: [0.02, 0.25], push: 1.04}),
-    K(20.90, [P.ownerFlee], 'MS', -70, 2, 54, {move: 'arc', dur: 0.90, smooth: 2, push: 1.02, arc: 0}),
-  ]),
+  S('flash_2', 17.13, P.owner, 'MS', 60, 4, 54, {push: 1.02, arc: 0, smooth: 0}),
+  S('flash_3', 19.50, P.owner, 'MS', 60, 6, 54, {push: 1.04, arc: 0, smooth: 0}),
+  S('flash_4', 20.90, P.ownerFlee, 'MS', -70, 2, 54, {push: 1.02, arc: 0, smooth: 0}),
 
   // [comedy_back 22.07..29.43] 0:22 PHOTO CLUE behind Kadhir (22.0..23.6), then bulb/micham comedy
   S('comedy_1', 22.07, P.boysPhoto, 'MS',   0, 2, 54, {push: 1.02, arc: 0, smooth: 0}),
   S('comedy_2', 23.60, P.photo,     'MCU',  0, 0, 42, {push: 1.03, arc: 0, smooth: 0}),
-  S('comedy_3', 25.87, P.boysHall,  'MS',  20, 2, 52, {push: 1.02, arc: 0, smooth: 0}),
+  S('comedy_3', 25.87, P.boysPhoto, 'MS',  20, 2, 52, {push: 1.02, arc: 0, smooth: 0}),
   S('comedy_4', 27.45, P.kadhirFace,'MCU', 15, 3, 42, {push: 1.02, arc: 0, smooth: 0}),
 
   // [switch_off 29.43..34.38] Kadhir slams switch OFF at 33.45, cold blue plunge, fan spins down
@@ -117,7 +117,7 @@ export const TAKES: Take[] = [
   S('mock_2', 46.62, P.krishFace, 'MCU',  0, 2, 42, {push: 1.02, arc: 0, smooth: 0}),
   T('mock_3', [
     K(48.85, [P.doorArch],  'MS', -35, 2, 52, {ease: 'ref', settle: [0.02, 0.25], push: 1.02, arc: 0}),
-    K(49.30, [P.room2Arch], 'MS',  18, 4, 54, {move: 'dolly', dur: 0.45, smooth: 0, push: 1.02, arc: 0}),
+    K(49.30, [P.room2Arch], 'MS', -75, 4, 54, {move: 'dolly', dur: 0.45, smooth: 0, push: 1.02, arc: 0}), // cam stays Room-1 side (az-75): dolly must NOT cross the z>=1.02 partition segment
   ]),
 
   // [ghost_reveal 49.75..54.59] Thatha Ghost rises behind Mirror in cold blue
@@ -128,8 +128,8 @@ export const TAKES: Take[] = [
   ]),
 
   // [coward_vibuthi 54.59..69.38] coward hide -> plea -> flee to table -> blind vibuthi fling (61.35) -> ash on Kadhir (63.71) -> angry
-  S('coward_1', 54.59, P.cower,   'MS',  -30, 2, 52, {push: 1.02, arc: 0, smooth: 0}),
-  S('coward_2', 57.28, P.vibuthi, 'MCU', -20, 8, 44, {push: 1.03, arc: 0, smooth: 0}),
+  S('coward_1', 54.59, P.boysRoom2,  'MS',   0, 2, 52, {push: 1.02, arc: 0, smooth: 0}),
+  S('coward_2', 57.28, P.krishRoom2, 'MCU', -15, 4, 44, {push: 1.03, arc: 0, smooth: 0}),
   S('coward_3', 59.81, P.vibuthi, 'MCU', -25, 6, 44, {push: 1.02, arc: 0, smooth: 0}),
   S('coward_4', 62.20, P.ashFace, 'CU',  -25, 2, 38, {push: 1.02, arc: 0, smooth: 0}),
   S('coward_5', 64.27, P.kadhirFace, 'MCU', -18, 3, 42, {push: 1.02, arc: 0, smooth: 0}),
@@ -202,7 +202,7 @@ export const KICKS: Kick[] = [
 export const WHIPS: Whip[] = [];
 export const FLASHES: Flash[] = [
   {t: 33.45, a: 0.12},            // light-off plunge tick
-  {t: 73.90, a: 0.16},            // warm light ON pop
-  {t: 97.70, a: 0.22},            // red-eye horror sting
-  {t: 106.50, a: 0.18},           // Quicksilver freeze flash
+  {t: 72.75, a: 0.16},            // warm light ON pop
+  {t: 95.85, a: 0.22},            // red-eye horror sting
+  {t: 107.41, a: 0.18},           // Quicksilver freeze flash
 ];

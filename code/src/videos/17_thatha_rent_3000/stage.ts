@@ -181,7 +181,7 @@ export function vibuthiAt(t: number): {
 }
 
 /** Custom elderly Thatha Ghost: white veshti + beard + round spectacles + cane + red eyes + broom.
- *  From 106.5s he is frozen mid-lunge (0.018x creep) while the boys act outside frozen time. */
+ *  From 106.5s he is frozen mid-lunge (0.015x creep) while the boys act outside frozen time. */
 export function ghostAt(t: number): {
   p: [number, number, number]; ry: number; amt: number; hover: number;
   warm: number; redEyes: number; broom: number; broomSwing: number; sit: number; photo: number;

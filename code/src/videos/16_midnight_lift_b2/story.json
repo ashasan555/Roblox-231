@@ -1,0 +1,13 @@
+{
+  "title": "12 AM LIFT: B2 AMUKKAADHA! — Stage 1 pre-flight (provisional, VO pending)",
+  "format": "9:16 vertical, 1080x1920, 30fps, TOTAL_FRAMES=1920 (64.0s provisional; re-lock to len(vo)+2.0s after user VO)",
+  "source": "Stage 1 only: audio.ts voice=null, bed=null; script.txt + timeline.ts are provisional beat placeholders pending user vo_tamil.mp3. No TTS, no render.yml.",
+  "cast": "Krishnan (kid, purple hoodie), Kulla Kadhir (leo, yellow rocket-tee), Watchman Uncle (dad, khaki uniform + metallic whistle), missing-watchman B2 entity (faceless uniform + dangling whistle cord)",
+  "beats": "hook 0-4 red B2 button ECU | morning 4-12 rbxdayin lobby flash + whistle on tiles | night 12-18 boys carry biryani into lift | enter 18-25 G press + sliding doors + LED 4->3->2->1->G | descent 25-35 taped B2 lights up + LED B2 + red emergency light flip | b2 35-46 doors open to B2 basement + faceless watchman entity | throw 46-52 biryani box thrown + sprint back into lift | escape 52-60 frantic G press + LED climbs | twist 60-64 mirror reveal + SUBSCRIBE TO ESCAPE card",
+  "qaChecklist": [
+    "hooks_audit.py OK (zero hooks after conditional returns)",
+    "temporary tsx parse probe importing set.tsx (deleted after)",
+    "camAt() bounds check (0 CAMIN / OCCL, cam.y >= 0.45 on low-angle horror)",
+    "VIDEO=16_midnight_lift_b2 gates.ts => GATES: PASS hard=0"
+  ]
+}

@@ -1,0 +1,11 @@
+[hook] Enga apartment lift-la midnight-ku mela B2 button mattum press pannaadha!
+[price] Press pannaa, lift mela pogaadhu... floor illaadha iruttu basement-ku pogum! Pona maasam watchman uncle thappaa amukkittu...
+[morning] kaalaila avaru whistle mattum lift floor-la kedandhuchu!
+[night] Ippa night 12:15! Naanum Kadhir-um hot biryani vaangittu naangavadhu floor porom.
+[comedy] Naan bayathula padapadakka, Kadhir counter adikkiraan... "Machi, 12 manikku B2-la pei enna Aadhaar card update-aa pannudhu? Biryani aari pogum, idhellaam dummy button-daa"-nu sirichitte, B2-va avane amukkittaan!
+[panic] Thideernu lift current cut aagi red light eriyudhu! Ivvalo neram mass kaattina Kadhir, en pinnaadi olinjikittu: "Maamu, naan summaa build-up kuduthen! Nammala onnum pannaadha sollu... biryani venumnaalum kuduthuduvom!"
+[descent] Lift reverse-la irangudhu... Naangu, moondru, irandu, ondru... DING! Bright white light erinjadhum Kadhir marubadiyum getha thookki vachittu: "Paathiyaa? Ground floor thaan! Pei-um illa onnum illa!"
+[b2] Aana door open aanadhum... veliya bright lobby illa—iruttu B2! Kannaadi munnadi watchman coat potta oru karuppu uruvam kaiya neettudhu!
+[throw] Kadhir bayathula 499 roobaa hot biryani box-a appadiye adhu mela veesi adichittu, door close button-a amukki thappichittonnu nenachom!
+[escape] Ground floor vandhadhum, "Appadaa thappichittom!"-nu thirumbi paathaa...
+[twist] vaasal pakkathula pona maasam kaanaama pona adhe watchman uncle! Kaila naanga B2-la veesina adhe biryani box-a pirichukittu, sirichitte: "Biryani super-aa irukku thambi..."-nu solraaru! Video-va Subscribe panni escape aagunga... illanaa...

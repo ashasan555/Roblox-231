@@ -300,7 +300,7 @@ const ThathaWallPhoto: React.FC<{t: number; tex: TexSet}> = ({t, tex}) => {
 
 const Switchboard: React.FC<{t: number; tex: TexSet}> = ({t, tex}) => {
   const on = lightOnAt(t);
-  return <group position={[0.12, 1.42, 1.90]} rotation={[0, -Math.PI / 2, 0]}>
+  return <group position={[0.08, 1.42, 1.90]} rotation={[0, Math.PI / 2, 0]}>
     <mesh castShadow><boxGeometry args={[0.42, 0.68, 0.055]} />
       <meshStandardMaterial color="#e8e2d4" roughness={0.5} metalness={0.05} /></mesh>
     <mesh position={[0, 0, 0.029]}><boxGeometry args={[0.36, 0.62, 0.006]} />
@@ -428,8 +428,8 @@ const OwnerKey: React.FC<{t: number; tex: TexSet}> = ({t, tex}) => {
 const MirrorAlmirah: React.FC<{t: number; tex: TexSet}> = ({t, tex}) => {
   const creak = 0.06 * Math.sin(t * 0.7) * (t >= GHOST_REVEAL_T && t < 54.59 ? 1 : 0.2);
   return <group>
-    {/* dusty wooden Mirror frame + reflective inner plane (Room 2 north wall) */}
-    <group position={[9.20, 1.55, -3.15]} rotation={[0, Math.PI, 0]}>
+    {/* dusty wooden Mirror frame + reflective inner plane (Room 2 north wall, facing +Z south into room) */}
+    <group position={[9.20, 1.55, -3.52]} rotation={[0, 0, 0]}>
       <mesh castShadow><boxGeometry args={[0.78, 1.30, 0.05]} /><Mat p={tex.wood} c="#7a552e" r={0.55} m={0.03} b={0.03} /></mesh>
       <mesh position={[0, 0, 0.028]}><planeGeometry args={[0.64, 1.16]} />
         <meshStandardMaterial color="#9fb0bd" metalness={0.95} roughness={0.12} envMapIntensity={1.2} transparent opacity={t >= GHOST_REVEAL_T && t < 54.59 ? 0.75 : 1} /></mesh>
@@ -538,7 +538,13 @@ const ThathaGhost: React.FC<{t: number; tex: TexSet}> = ({t, tex}) => {
   if (g.amt <= 0.01) return null;
   const sitDrop = g.sit * 0.62;
   const knee = g.sit;
-  return <group visible={g.amt > 0.01} position={[g.p[0], g.p[1] + g.hover + g.sit * 0.14 - sitDrop * 0.30, g.p[2]]} rotation={[0, g.ry * Math.PI / 180, 0]}>
+  const sxz = 1 / Math.sqrt(Math.max(0.7, g.squash));
+  const blinkY = Math.max(0.08, 1 - g.blink * 0.92);
+  const browTilt = g.brow * -0.30; // negative brow (-1) -> inward V-scowl; positive (+1) -> sad/warm raised arch
+  const browLift = g.brow * 0.014;
+  const mouthOpen = 0.014 + g.mouth * 0.050;
+  const smileTilt = g.mouthMood === 'warm' ? 0.14 : (g.mouthMood === 'sad' ? -0.18 : 0);
+  return <group visible={g.amt > 0.01} position={[g.p[0], g.p[1] + g.hover + g.sit * 0.14 - sitDrop * 0.30, g.p[2]]} rotation={[0, g.ry * Math.PI / 180, 0]} scale={[sxz, g.squash, sxz]}>
     {/* white veshti (floor-sweeping cylinder — legs + feet always modelled inside, NEVER footless) */}
     <mesh castShadow position={[0, 0.52 - sitDrop * 0.22, 0]}>
       <cylinderGeometry args={[0.24, 0.34, 1.02, 14, 1, true]} />
@@ -567,21 +573,21 @@ const ThathaGhost: React.FC<{t: number; tex: TexSet}> = ({t, tex}) => {
     <mesh position={[-0.18, 1.34 - sitDrop * 0.2, 0.13]} rotation={[0, 0, 0.35]}>
       <boxGeometry args={[0.05, 0.62, 0.022]} />
       <meshStandardMaterial color="#a8842c" metalness={0.35} roughness={0.5} transparent opacity={g.amt} /></mesh>
-    {/* arms: cane hand down, sad hand on knee / photo, broom-lunge arm up */}
-    <group position={[-0.30, 1.52 - sitDrop * 0.2, 0]} rotation={[g.broom ? -1.15 : (g.photo ? 0.55 : 0.25), 0, g.broom ? -0.5 : 0.30]}>
+    {/* arms: warm/sad gesturing arms or fierce two-handed broom lunge */}
+    <group position={[-0.30, 1.52 - sitDrop * 0.2, 0]} rotation={[g.broom ? -1.25 - g.armL : (g.photo ? 0.55 : 0.25 + g.armL), 0, g.broom ? -0.52 : 0.28]}>
       <mesh position={[0, -0.26, 0]}><cylinderGeometry args={[0.055, 0.045, 0.52, 10]} />
         <meshStandardMaterial color="#d9b98a" roughness={0.85} transparent opacity={g.amt} /></mesh>
       <mesh position={[0, -0.55, 0]}><sphereGeometry args={[0.055, 10, 8]} />
         <meshStandardMaterial color="#d9c09a" roughness={0.8} transparent opacity={g.amt} /></mesh>
     </group>
-    <group position={[0.30, 1.52 - sitDrop * 0.2, 0]} rotation={[g.broom ? -0.9 : (g.sit ? 0.95 : 0.30), 0, g.broom ? 0.45 : -0.30]}>
+    <group position={[0.30, 1.52 - sitDrop * 0.2, 0]} rotation={[g.broom ? -1.05 + g.armR : (g.sit ? 0.85 + g.armR : 0.25 + g.armR), 0, g.broom ? 0.45 : -0.28]}>
       <mesh position={[0, -0.26, 0]}><cylinderGeometry args={[0.055, 0.045, 0.52, 10]} />
         <meshStandardMaterial color="#d9b98a" roughness={0.85} transparent opacity={g.amt} /></mesh>
       <mesh position={[0, -0.55, 0]}><sphereGeometry args={[0.055, 10, 8]} />
         <meshStandardMaterial color="#d9c09a" roughness={0.8} transparent opacity={g.amt} /></mesh>
     </group>
-    {/* elderly head: bald crown + white side hair + white beard + spectacles + (red-eye flash) */}
-    <group position={[0, 1.84 - sitDrop * 0.2, 0]} rotation={[g.sit ? 0.22 : 0.06, 0, 0]}>
+    {/* expressive elderly head: tilt/yaw, blinking eyes, articulated eyebrows, synced mouth + spectacles */}
+    <group position={[0, 1.84 - sitDrop * 0.2, 0]} rotation={[(g.sit ? 0.16 : 0.04) + g.headTilt, g.headYaw, 0]}>
       <mesh castShadow><sphereGeometry args={[0.19, 18, 14]} />
         <meshStandardMaterial color="#e6c9a0" roughness={0.8} transparent opacity={g.amt} /></mesh>
       {[-0.175, 0.175].map((x, i) => (
@@ -589,7 +595,7 @@ const ThathaGhost: React.FC<{t: number; tex: TexSet}> = ({t, tex}) => {
           <boxGeometry args={[0.055, 0.16, 0.10]} />
           <meshStandardMaterial color="#f4efe2" roughness={0.95} transparent opacity={g.amt} /></mesh>
       ))}
-      <mesh position={[0, -0.14, 0.10]}><sphereGeometry args={[0.115, 14, 10]} />
+      <mesh position={[0, -0.145, 0.095]}><sphereGeometry args={[0.115, 14, 10]} />
         <meshStandardMaterial color="#f4efe2" roughness={0.95} transparent opacity={g.amt} /></mesh>
       {[-0.07, 0.07].map((x, i) => (
         <mesh key={i} position={[x, 0.03, 0.175]}><torusGeometry args={[0.052, 0.008, 8, 20]} />
@@ -597,10 +603,17 @@ const ThathaGhost: React.FC<{t: number; tex: TexSet}> = ({t, tex}) => {
       ))}
       <mesh position={[0, 0.04, 0.175]}><boxGeometry args={[0.035, 0.008, 0.008]} />
         <meshStandardMaterial color="#2a2118" metalness={0.5} roughness={0.4} transparent opacity={g.amt} /></mesh>
+      {/* articulated bushy white eyebrows */}
+      {[-0.072, 0.072].map((x, i) => (
+        <mesh key={`brow-${i}`} position={[x, 0.092 + browLift, 0.178]} rotation={[0, 0, (i === 0 ? 1 : -1) * browTilt]}>
+          <boxGeometry args={[0.078, 0.022, 0.024]} />
+          <meshStandardMaterial color="#f8f5ec" roughness={0.9} transparent opacity={g.amt} />
+        </mesh>
+      ))}
       {g.redEyes > 0 ? (
         <group>
           {[-0.07, 0.07].map((x, i) => (
-            <mesh key={i} position={[x, 0.03, 0.182]}><sphereGeometry args={[0.026, 10, 8]} />
+            <mesh key={i} position={[x, 0.03, 0.182]} scale={[1, blinkY, 1]}><sphereGeometry args={[0.027, 10, 8]} />
               <meshBasicMaterial color="#ff1a1a" transparent opacity={g.amt} /></mesh>
           ))}
           <mesh position={[0, 0.03, 0.19]}><planeGeometry args={[0.42, 0.30]} />
@@ -610,15 +623,25 @@ const ThathaGhost: React.FC<{t: number; tex: TexSet}> = ({t, tex}) => {
       ) : (
         <group>
           {[-0.07, 0.07].map((x, i) => (
-            <mesh key={i} position={[x, 0.03, 0.180]}><sphereGeometry args={[0.020, 8, 6]} />
+            <mesh key={i} position={[x, 0.03, 0.180]} scale={[1, blinkY, 1]}><sphereGeometry args={[0.022, 8, 6]} />
               <meshBasicMaterial color="#14100a" transparent opacity={g.amt} /></mesh>
           ))}
         </group>
       )}
-      <mesh position={[0, -0.01, 0.19]}><boxGeometry args={[0.045, 0.07, 0.045]} />
+      <mesh position={[0, -0.01, 0.19]}><boxGeometry args={[0.042, 0.068, 0.042]} />
         <meshStandardMaterial color="#d9b98a" roughness={0.8} transparent opacity={g.amt} /></mesh>
-      <mesh position={[0, -0.10, 0.165]} rotation={[0.4, 0, 0]}><boxGeometry args={[0.09, 0.022, 0.02]} />
-        <meshStandardMaterial color="#8a5a3a" roughness={0.8} transparent opacity={g.amt} /></mesh>
+      {/* expressive white mustache */}
+      {[-0.035, 0.035].map((x, i) => (
+        <mesh key={`stache-${i}`} position={[x, -0.055, 0.182]} rotation={[0, 0, (i === 0 ? 1 : -1) * (0.15 + smileTilt * 0.6)]}>
+          <boxGeometry args={[0.065, 0.020, 0.020]} />
+          <meshStandardMaterial color="#f4efe2" roughness={0.95} transparent opacity={g.amt} />
+        </mesh>
+      ))}
+      {/* animated mouth (speaks on MOUTH[f], widens on roar, curves on warm/sad mood) */}
+      <mesh position={[0, -0.092, 0.175]} rotation={[0.25 - smileTilt * 0.5, 0, 0]}>
+        <boxGeometry args={[g.mouthMood === 'roar' ? 0.095 : 0.078, mouthOpen, 0.024]} />
+        <meshStandardMaterial color={g.mouthMood === 'roar' || g.mouth > 0.25 ? '#3a1414' : '#7a4a32'} roughness={0.75} transparent opacity={g.amt} />
+      </mesh>
     </group>
     {/* wooden cane (lowered warmly, raised threateningly on lunge) */}
     {!g.broom && <group position={[-0.38, 0.95, 0.30]} rotation={[0.18, 0, 0.10]}>
@@ -645,12 +668,11 @@ const ThathaGhost: React.FC<{t: number; tex: TexSet}> = ({t, tex}) => {
   </group>;
 };
 
-const FrontDoor: React.FC<{t: number; tex: TexSet; cam: THREE.Vector3}> = ({t, tex, cam}) => {
-  if (cam.x < 0 && (t < 103.5 || t >= FREEZE_T)) return null;
+const FrontDoor: React.FC<{t: number; tex: TexSet; cam: THREE.Vector3}> = ({t, tex}) => {
   const crack = doorCrackAt(t);
   const open = t >= CLIMAX_FLIP_T ? 1 : crack;
-  const ang = -open * 1.85;
-  return <group position={[-0.02, 0, -0.50]} rotation={[0, ang, 0]}>
+  const ang = -Math.PI / 2 + open * 1.50;
+  return <group position={[-0.02, 0, -1.00]} rotation={[0, ang, 0]}>
     <mesh castShadow position={[0.47, 1.10, 0]}><boxGeometry args={[0.94, 2.20, 0.045]} /><Mat p={tex.wood} c="#7a552e" r={0.62} m={0.02} b={0.03} /></mesh>
     {[0.55, 1.05, 1.55].map((y, i) => (
       <mesh key={i} position={[0.47, y, 0.026]}><boxGeometry args={[0.80, 0.05, 0.012]} />
@@ -668,19 +690,19 @@ const sm01x = (x: number) => { const v = Math.min(1, Math.max(0, x)); return v *
 
 const CtaCards: React.FC<{t: number; tex: TexSet}> = ({t, tex}) => {
   if (t < CTA_START_T) return null;
-  // Crisp holographic cards floating in the visible upper-center/right Room-1 threshold (x=1.45),
-  // facing WEST (-Math.PI/2) directly toward the Quicksilver freeze orbit camera (az=-88..-112),
-  // clear above Krishnan/Kadhir and to the right of frozen Thatha (z=-0.78).
-  const spots: [number, number, number][] = [ // [z, y, idx]
-    [-0.14, 2.72, 0], [0.92, 2.72, 1], [0.92, 2.38, 2],
-    [-0.14, 2.38, 3], [0.92, 2.04, 4], [-0.14, 2.04, 5],
+  // Crisp glowing holographic cards inside SOLID Room 1 against North wall span (x=2.25..3.45, z=-3.25),
+  // facing SOUTH (+Z, rotation=[0,0,0]) directly into the calm Quicksilver camera,
+  // clean above both talking boys and cleanly right of frozen Thatha + clear left of Clock/Photo (x=4.70).
+  const spots: [number, number, number][] = [ // [x, y, idx]
+    [2.08, 2.76, 0], [3.22, 2.76, 1], [3.22, 2.40, 2],
+    [2.08, 2.40, 3], [3.22, 2.04, 4], [2.08, 2.04, 5],
   ];
   return <group>
-    {spots.filter(([, , idx]) => t >= CTA_APPEAR[idx]).map(([z, y, idx]) => {
-      const s = 1.28 * (0.25 + 0.75 * sm01x((t - CTA_APPEAR[idx]) / 0.45));
-      const bob = Math.sin(t * 1.8 + idx * 1.3) * 0.014;
+    {spots.filter(([, , idx]) => t >= CTA_APPEAR[idx]).map(([x, y, idx]) => {
+      const s = 1.36 * (0.25 + 0.75 * sm01x((t - CTA_APPEAR[idx]) / 0.45));
+      const bob = Math.sin(t * 1.8 + idx * 1.3) * 0.010;
       return (
-      <group key={idx} position={[1.45, y + bob, z]} rotation={[0, -Math.PI / 2, 0]} scale={s}>
+      <group key={idx} position={[x, y + bob, -3.22]} rotation={[0, 0, 0]} scale={s}>
         <mesh position={[0, 0, -0.02]}><boxGeometry args={[0.84, 0.24, 0.025]} />
           <meshStandardMaterial color="#14151f" roughness={0.55} /></mesh>
         <mesh><planeGeometry args={[0.80, 0.20]} /><meshBasicMaterial map={tex.cta[idx]} color="#ffffff" /></mesh>
@@ -691,18 +713,18 @@ const CtaCards: React.FC<{t: number; tex: TexSet}> = ({t, tex}) => {
   </group>;
 };
 
-// Suspended ash puffs + parotta crumbs kicked into the air by the broom lunge (102.61+): they fly out
-// between frozen Thatha and the boys, hovering in the Quicksilver moment (106.50+) with tiny creep.
+// Suspended ash puffs + parotta crumbs kicked into the air by the broom lunge (102.61+): hovering inside Room 1
+// right between frozen Thatha ([1.30, 0.45, -1.25]) and the boys in the Quicksilver moment (106.50+).
 const FreezeSeeds: [number, number, number, number][] = Array.from({length: 28}, (_, i) => [
-  -0.25 + ((i * 37) % 19) / 19 * 1.55, 0.65 + ((i * 53) % 14) / 14 * 1.15,
-  -0.75 + ((i * 29) % 17) / 17 * 1.45, (i % 3) / 3,
+  1.15 + ((i * 37) % 19) / 19 * 1.55, 0.75 + ((i * 53) % 14) / 14 * 1.05,
+  -0.95 + ((i * 29) % 17) / 17 * 1.15, (i % 3) / 3,
 ]);
 
 const FreezeParticles: React.FC<{t: number}> = ({t}) => {
   if (t < 102.61) return null;
   const u = t < FREEZE_T ? sm01x((t - 102.61) / (FREEZE_T - 102.61)) : 1;
-  const creep = t >= FREEZE_T ? (t - FREEZE_T) * 0.004 : 0;
-  const tip: [number, number, number] = [0.65, 1.38, -0.45];
+  const creep = t >= FREEZE_T ? (t - FREEZE_T) * 0.003 : 0;
+  const tip: [number, number, number] = [1.55, 1.38, -0.75];
   return <group>
     {FreezeSeeds.map(([x, y, z, k], i) => (
       <mesh key={i}
@@ -720,10 +742,9 @@ const FreezeParticles: React.FC<{t: number}> = ({t}) => {
 };
 
 const HouseShell: React.FC<{t: number; tex: TexSet; cam: THREE.Vector3}> = ({t, tex, cam}) => {
-  // Camera-aware dynamic wall culling (16_midnight_lift_b2 pattern): hide a wall ONLY when
-  // the active camera sits outside it, keeping every other wall visible.
-  const showWest = cam.x >= 0;
-  const showSouth = cam.z <= 3.5;
+  // Solid architectural walls ALWAYS visible inside rooms; cull West wall ONLY for far exterior veranda lane shots (cam.x < -0.25).
+  const showWest = cam.x >= -0.25;
+  const showSouth = true;
   const on = lightOnAt(t);
   const warm = t >= LIGHT_ON_T && t < CLIMAX_FLIP_T;
   return <group>

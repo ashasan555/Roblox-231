@@ -169,7 +169,12 @@ Whenever building a new short, inspecting a finished render, or executing a sing
 | **Bare cylinder/cone lantern or stove** | Single primitive lacked silhouette/glow cues | Build multi-part assembly (bracket + 4-strut iron cage + conical hood + emissive amber glass + glow halo + wet-floor `pointLight`) |
 | **Caption drift or paraphrased words** | Hand-edited `WORDS` omitted phrases vs actual `voice.mp3` | Extract `qa_audio.mp3`, **listen end-to-end**, re-time `WORDS` verbatim via `20 ms` islands + 2–8 s micro-slices, verify with exact `-ss <ts>` caption stills |
 | **Chunk crash at one exact frame, `gates PASS` but CI render dies (minified React #300 “Rendered fewer hooks”; LensBlur `pre.dispose` errors are just cleanup cascade)** | A time-gated `set.tsx` component calls a hook (`useMemo` etc.) **after** a conditional early `return null`; Remotion scrubs frames in one React tree, so hook count changes at the exact frame the component flips visible↔invisible (dissolve/appear transitions are the danger frames) | **All hooks before ANY conditional return in every FC.** Pre-flight: `python3 src/engine/tools/hooks_audit.py src/videos/<id>/set.tsx` must print `OK` (proven on the 14_P2 chunk-3 crash: `KovilNizhal` useMemo-after-return at the dissolve frame) |
-| **Flat drone / buried SFX / no climax punch** | Raw `sine` drone or CI `-9 dB` bed attenuation (`volume=0.35`) buried cues without vocal ducking | Build `bed.mp3` with D-minor scary strings/music-box + 2–4 s tension risers + climax shock sting/sub-boom + freeze silence; remux via `-c:v copy` with `sidechaincompress` (`[skip ci]`) |
+| **Frozen statue running (no leg switch / pogo bounce)** | Passed `stride > 0` without `walk` (`cyc = 0` locks legs mid-step) or added fake `Math.abs(Math.sin(...))` Y-bob | Pass `walk: dist / stepLen` (or `-(dist / stepLen)` for backward sprints) + `stepLen` + `run`, omit fake `bobY` & sprint `drop`, keep `loop: 'breathe_panic'` for scared shivering |
+| **Monotonous worried face / missing HD expressions** | Repeated `'wide:worried'` everywhere or added custom `hd:` faces without wiring `resolveFace`, `facePackReady`, `drawFacePack`, and `preloadHdFaces` | Extract/map `hd:<slug>` PNGs (`gen_facepack.py` → `facepack.ts`), call `preloadHdFaces([...])` in `stage.ts`, switch `hd:` faces on every emotional beat with `blink: false` |
+| **Old prop lingers during break/transform** | Both old broken prop and newly emerged prop stayed visible overlapping | Mount old prop only while `t < breakT`, trigger an additive flash/ring burst at `breakT`, and spawn the new prop at that exact spot |
+| **Irritating buzzing background audio** | Sustained minor-second/tritone beating oscillators, sharp pulse clicks, screechy noise risers, and `55\|120 ms` comb echo | Compose warm dark D-minor felt-piano/music-box ostinato (`Dm→Bb→Gm→A`) + consonant cello pad + `52 Hz` chase thuds + `41\|73\|113 ms` cathedral reverb + D-Major Act-2 finale (`bed.mp3`) |
+| **Sky sun / backdrop off-screen in 9:16** | Guessed world coordinates without accounting for vertical FOV (`tanx = tany * 9/16`) | Compute exact `basis(az, el)` NDC projections in Python before placing sky/sun/forest landmarks across `WS`/`MS`/`CU` cuts |
+| **Flat drone / buried SFX / no climax punch** | Raw `sine` drone or CI `-9 dB` bed attenuation (`volume=0.35`) buried cues without vocal ducking | Build `bed.mp3` with pleasing D-minor horror piano/cello + chord-swell tension risers + climax shock sting/sub-boom + freeze silence; remux via `-c:v copy` with `sidechaincompress` (`[skip ci]`) |
 
 ### D. How OpenCode Must Think (Stop Repeating Past `10–13` Session Mistakes!)
 Real audit findings from past `OpenCode` builds (`10–13`, where bugs triggered `5–15` renders/patches):
@@ -183,3 +188,31 @@ Real audit findings from past `OpenCode` builds (`10–13`, where bugs triggered
 - **Strict World/Scene Isolation (Zero Bleed Between Locations):** When a story cuts from Location A (Tea Kadai) to Location B (Forest Gate), **unmount Location A sets cleanly (`!gateScene`) when Location B activates (`gateScene = t >= CUT_T`)** — including `LaneRows`, `TeaStall`, doors, and shifting `Rain`/`Ripples`/`Mist`/`pointLight` center `cx` to Scene B — so the gate NEVER appears behind Location A and Location A NEVER leaks behind Location B!
 
 **Continuous Skill Evolution Rule:** Every time a render audit reveals a new failure mode, camera improvement, Disney timing tweak, or prop upgrade, inherit that exact rule and fix pattern back into this canonical `SKILL.md` AND sync all OpenCode/Claude copies (`projects/.opencode`, `projects/.claude`, `~/.config/opencode`, `~/.claude`, `skills/`, `references/`) before finishing.
+
+---
+
+## 5. End-to-End Proven Execution Workflow (Steps Used on Midnight Tea Kadai Part 2)
+
+Follow this exact operational sequence to keep credit usage minimal, eliminate slow phone CPU bottlenecks, and deliver verified `1080×1920` shorts rapidly:
+
+1. **Voice-First Asset Prep & Two-Act Audio Master (`loudnorm` → `bed.mp3` → Ear Check):**
+   - Normalize user VO (`ffmpeg -af loudnorm=I=-16:TP=-1.5:LRA=11`) cleanly into `code/public/<video>/voice.mp3`.
+   - Measure `20 ms` islands (`silencedetect=noise=-35dB:d=0.14`) and listen to short slices to lock exact verbatim `WORDS` and `SHOT_REAL` cut boundaries (`TOTAL_FRAMES = ceil((len(vo) + 2.0) * 30)`).
+   - Generate original D-harmonic-minor felt-piano/cello horror score + transition into Golden Hour D-Major (`bed.mp3`), pre-mix a preview via `sidechaincompress=threshold=0.04:ratio=3.5:attack=15:release=180:makeup=1.0` + `alimiter=limit=0.95`, and verify 3 mix slices by ear before rendering.
+2. **Pre-Flight Visual, Geometry & Asset Verification:**
+   - Run `python3 code/src/engine/tools/gen_facepack.py` if adding/updating `pro-pack/hd/` faces (`resolveFace`, `facePackReady`, `drawFacePack`), and list story faces in `preloadHdFaces([...])` inside `stage.ts`.
+   - Verify camera bounds, `|ry - az|`, and `9:16` NDC projections (`tanx = tany * 9/16`) via Python (`geom_check.py`), confirm `hooks_audit.py` prints `OK`, and verify `VIDEO=<id> ./node_modules/.bin/tsx --tsconfig src/videos/<id>/tsconfig.json src/engine/check/gates.ts` prints **`GATES: PASS hard=0`**.
+3. **Clean Git Push (`[skip ci]`) & Parallel CI Render / Patch Dispatch:**
+   - Cancel stale/duplicate GH Actions runs first (`gh run list`).
+   - Commit all code + public assets (`voice.mp3`, `bed.mp3`, `pro-pack/hd/`) with `[skip ci]` in the commit message (prevents duplicate auto-push runs), then trigger either:
+     - Full build: `gh workflow run render.yml --ref main -f video=<id> -f size=full -f look=lite -f chunks=6`
+     - Targeted fix pass: split changed frames into parallel `~200–300`-frame ranges and run `gh workflow run patch.yml --ref main -f video=<id> -f ranges='["115-374",...]'`
+4. **Credit-Saving OpenCode Monitoring & Device Notification:**
+   - On Termux, ALWAYS invoke **`/data/user/0/ai.antigem/files/usr/bin/opencode run '...'`** (wrapped in single quotes — never `~/.opencode/bin/opencode` glibc binary, and never unescaped backticks in double-quoted bash!).
+   - Delegate CI polling (retrying on transient GitHub HTTP 504), artifact download (`gh run download`), fast `-c:v copy` splicing, QA frame extraction, and `termux-notification --priority max --sound --vibrate 1000,500,1000` (note: `termux-media-player` also requires Termux:API enabled in AntiGem settings) to OpenCode via a self-contained Python finish script (`finish_*.py`).
+5. **Fast Lossless MPEG-TS Splice + `-c:v copy` Audio Master (No Slow Phone Re-Encode!):**
+   - Extract any untouched frame gaps in one pass (`-c:v libx264 -preset ultrafast -crf 17 -pix_fmt yuv420p -video_track_timescale 90000`, never deprecated `-vsync`).
+   - Convert all untouched segments and downloaded `patch_*.mp4` clips to `.ts` via **`-c:v copy -bsf:v h264_mp4toannexb`**, concatenate via `-f mpegts -i "concat:..." -c:v copy`, confirm exact `nb_frames == TOTAL_FRAMES`, and mux final `voice.mp3` + `bed.mp3` sidechain-ducked mix onto the video via **`-c:v copy`**.
+6. **Final Visual & Signal Sign-Off Before Delivery:**
+   - Verify `ffprobe` (`1080×1920`, `30 fps`, exact frame count & duration), `blackdetect=d=0.25:pix_th=0.06` (`[]`), and `volumedetect` (`-16..-14 dB`).
+   - Inspect the full `1.5 s` contact sheet + consecutive running leg-switch frames + prop-swap/expression stills with `read_file`, then copy the verified MP4 to `/sdcard/Download/<name>.mp4` and embed both the MP4 and QA contact sheet directly in chat.

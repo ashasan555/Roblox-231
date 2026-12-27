@@ -1,0 +1,13 @@
+{
+  "title": "17_thatha_rent_3000 — Thatha Rent 3000 (Phase-2 ASR-locked, Quicksilver freeze finale)",
+  "format": "9:16 vertical, 1080x1920, 30fps, TOTAL_FRAMES=3765 (125.5s = voice 124.996s + 0.5s loop tail)",
+  "source": "Phase-2: voice.mp3 loudnormed 124.996s (DO NOT overwrite), WORDS 271 verbatim from script.txt timed to -35dB silence islands + ASR seg verification, CAPS 149 pause-safe (max 2 words, 0 bridging >0.14s, 0 dup cards), mouth.ts pure-python RMS. bed.mp3 125.5s pure-python D-minor comedy-horror + warm swell + Quicksilver ticking/shimmer, -15.0 dB mean.",
+  "cast": "Krishnan (kid, purple hoodie), Kulla Kadhir (leo, yellow rocket-tee), House Owner (dad, day flashback 16.48..22.07 only), Thatha Ghost (custom elderly ghost: white veshti + beard + round spectacles + cane; red-eye broom lunge; frozen mid-air 106.50..125.50 in 0.018x creep)",
+  "beats": "hook 0-2.10 happy doorway entry | world_house 2.10-5.13 slightly-old house reveal + HOOK_BANNER (end 3.2) | switch_look 5.13-13.09 split + tak-tak-tak cuts 10.44-12.78 | parotta 13.09-16.48 Kadhir foil counter | flashback_owner 16.48-22.07 rbxdayin key throw 19.50 & sprint 20.90, ends right at bulb joke | comedy_back 22.07-29.43 with EXACT 0:22 photo blink/tilt behind Kadhir (22.0-23.6) | switch_off 29.43-34.38 press 33.29, light off 33.45 | clue 34.38-44.94 fan stops, 41.72 photo blink+turn pullpush | mock_boast 44.94-49.75 mockPoint + arch dash | ghost_reveal 49.75-54.59 mirror rise 51.59 | coward_vibuthi 54.59-69.38 hide/plea/flee, vibuthi throw 61.35, ash face hit 63.71, Kadhir ash-smudge angry | emotion_light 69.38-84.13 Thatha light ON 73.90 warm, cot1 son photo | emotion_story 84.13-92.89 melt, Kadhir bed lamp ON 87.80 Room2 | climax_snap 92.89-106.50 Nandrippa smile, RED EYES 97.70, broom lunge 102.61, packet airborne 101.50, ODRA sprint 104.00 | cta QUICKSILVER FREEZE 106.50-125.50: Thatha+broom+vibuthi packet+ash/crumbs frozen 0.018x creep, Krishnan+Kadhir act outside time with turn-take Disney gestures, arc orbit az -92..-128, cards 0:22 CLUE / OPTION A / OPTION B / SUBSCRIBE / FOLLOW / LIKE+COMMENT, loop tail 'Yen-naa...'",
+  "qaChecklist": [
+    "hooks_audit.py OK (zero hooks after conditional returns)",
+    "temporary tsx parse probe importing set.tsx (57 takes/69 keys, 0 dense CAMIN, 0 low-Y; deleted after)",
+    "python/tsx camAt() bounds & |ry-az|<=50 deg check (1 transient owner flee-turn sample at move start)",
+    "VIDEO=17_thatha_rent_3000 gates.ts => GATES: PASS hard=0"
+  ]
+}

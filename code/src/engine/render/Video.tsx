@@ -16,7 +16,9 @@ import {stage, velocities} from '../core/staging';
 import {camAt, applyCam, flashAt, Cam} from '../camera/camera';
 import {Character, setCharTint} from '../chars/rig';
 import {setFaceLight, sunOffset} from '../chars/faceLight';   // engine v2: face light (no-op in the lite tier)
-import {WORDS, CAPS} from '@story/timeline';
+import * as TimelineMod from '@story/timeline';
+const {WORDS, CAPS} = TimelineMod;
+const HOOK_BANNER = (TimelineMod as any).HOOK_BANNER as {text: string; end?: number} | undefined;
 import {INTERIOR} from '@story/look';
 import {AUDIO, SetBefore, SetAfter, useSetData} from '@story/set';
 import {moodAt} from '../kits/grocery/store';
@@ -152,6 +154,23 @@ const Post: React.FC<{k: number; focus: number; cInf: number; tod: ReturnType<ty
     </EffectComposer>), [fx, PO]);
 };
 
+const HookBanner: React.FC<{f: number; width: number; height: number}> = ({f, width, height}) => {
+  if (!HOOK_BANNER || !HOOK_BANNER.text) return null;
+  const t = f / 30, end = HOOK_BANNER.end ?? 3.2;
+  if (t > end) return null;
+  const k = width / 1080;
+  return (
+    <div style={{position: 'absolute', left: 0, right: 0, top: height * 0.135, display: 'flex', justifyContent: 'center', pointerEvents: 'none', padding: `0 ${44 * k}px`}}>
+      <div style={{background: 'rgba(18, 12, 20, 0.88)', border: `${4 * k}px solid #ff3b3b`, borderRadius: 16 * k, padding: `${10 * k}px ${22 * k}px`,
+        boxShadow: `0 ${6 * k}px ${24 * k}px rgba(255, 45, 45, 0.45)`, textAlign: 'center',
+        fontFamily: '"Montserrat ExtraBold", "Archivo Black", "Noto Sans Tamil", Impact, sans-serif', fontSize: 44 * k, lineHeight: 1.15, color: '#ffe45e', letterSpacing: 0.6 * k,
+        WebkitTextStroke: `${5 * k}px #000`, paintOrder: 'stroke fill'}}>
+        {HOOK_BANNER.text}
+      </div>
+    </div>
+  );
+};
+
 // ---------- captions (matched to Ricks Clips: 1-3 words, lowercase, white heavy + black outline, ~74px@1080 ascender 54px, centre 70 % height, hard swap) ----------
 const Caption: React.FC<{f: number; width: number; height: number}> = ({f, width, height}) => {
   const t = f / 30; let ci = -1;
@@ -214,6 +233,7 @@ const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = 
       </ThreeCanvas>
       </div>
       {fl > 0 && <AbsoluteFill style={{backgroundColor: '#fff', opacity: fl}} />}
+      <HookBanner f={f} width={width} height={height} />
       <Caption f={f} width={width} height={height} />
     </AbsoluteFill>
   );

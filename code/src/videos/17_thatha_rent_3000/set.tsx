@@ -13,7 +13,7 @@ import {AUDIO} from './audio';
 import {
   ROBLOX, type Stage, lightOnAt, fanSpinAt, clockHandAt, photoClueAt, doorCrackAt,
   ownerKeyAt, vibuthiAt, ghostAt, kadhirPosAt, krishPosAt, BEDSIDE_LAMP_T,
-  FLASH_START_T, FLASH_END_T, GHOST_REVEAL_T, LIGHT_ON_T, CLIMAX_FLIP_T, CTA_START_T, frozenT,
+  FLASH_START_T, FLASH_END_T, GHOST_REVEAL_T, LIGHT_ON_T, CLIMAX_FLIP_T, CTA_START_T, FREEZE_T, frozenT,
 } from './stage';
 import {MOUTH} from './mouth';
 import {TAKES} from './takes';

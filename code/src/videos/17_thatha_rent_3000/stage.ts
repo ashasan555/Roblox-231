@@ -272,9 +272,13 @@ function pathEval(pts: PathPt[], cum: number[], t: number): {x: number; z: numbe
     if (t <= b[0] || i + 2 === pts.length) {
       const u = sm01((t - a[0]) / Math.max(0.001, b[0] - a[0]));
       const dx = b[1] - a[1], dz = b[2] - a[2], len = Math.hypot(dx, dz);
+      // zero-length knot (pause point): face the NEXT moving segment, never the stale previous one
+      const nextAng = i + 2 < pts.length && Math.hypot(pts[i + 2][1] - b[1], pts[i + 2][2] - b[2]) > 0.01
+        ? Math.atan2(pts[i + 2][1] - b[1], pts[i + 2][2] - b[2])
+        : (i > 0 ? Math.atan2(pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2]) : 0);
       return {
         x: lerp(a[1], b[1], u), z: lerp(a[2], b[2], u), dist: cum[i] + len * u,
-        ang: len > 0.01 ? Math.atan2(dx, dz) : (i > 0 ? Math.atan2(pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2]) : 0),
+        ang: len > 0.01 ? Math.atan2(dx, dz) : nextAng,
       };
     }
   }
@@ -385,7 +389,7 @@ export function ROBLOX(f: number): RobloxP[] {
       {at: 118.09, ease: 'snap', pose: {torso: [-3, 0, 0], head: [-4, 0, 0], armR: [126, 12, 18], armL: [30, 14, 20]}},  // LIKE thumbs-up
       {at: 120.18, ease: 'smooth', pose: {torso: [2, 0, 0], head: [6, 0, 0], armL: [44, 18, 26], armR: [48, 18, 26]}, loop: 'nod'}, // COMMENT nod
       {at: 124.05, ease: 'smooth', pose: {torso: [-2, 0, 0], head: [-3, 0, 0], armL: [52, 22, 26], armR: [54, 22, 26]}, loop: 'sway'}, // "Yen-naa..." loop tail
-    ], {blink: true}));
+    ], {blink: true, ...(t < FREEZE_T ? locomotion(kp.dist, true, 'sprint') : {})})); // sprint legs to the 107.41 freeze snap (no glide)
     P.push(kadhirAt(F.kadhir, dFace, t < 110.88 ? 'scared' : (t < 115.06 && t >= 113.19 ? 'angry' : 'smile'), [
       ...scareBeat(107.50, 0, 0.7),                                            // whips around at the freeze
       {at: 108.13, ease: 'snap', pose: {torso: [4, -20, 0], head: [0, 38, 0], armR: [96, 24, 40], armL: [58, 20, 34]}}, // stares/points at frozen broom
@@ -394,7 +398,7 @@ export function ROBLOX(f: number): RobloxP[] {
       {at: 118.09, ease: 'snap', pose: {torso: [-3, 16, 0], head: [-4, 30, 0], armR: [104, 22, 36], armL: [40, 16, 24]}}, // points up at the cards
       {at: 120.18, ease: 'smooth', pose: {torso: [0, 0, 0], head: [4, 0, 0], armL: [78, 26, 38], armR: [80, 26, 38]}, loop: 'sway'}, // COMMENT both-arms gesture
       {at: 124.05, ease: 'smooth', pose: {torso: [-2, 0, 0], head: [-3, 0, 0], armL: [58, 24, 28], armR: [60, 24, 28]}, loop: 'sway'},
-    ], {blink: true}));
+    ], {blink: true, ...(t < FREEZE_T ? locomotion(dp.dist, true, 'sprint') : {})}));
     return P;
   }
 

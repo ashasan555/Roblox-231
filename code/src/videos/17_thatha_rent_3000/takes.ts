@@ -91,7 +91,7 @@ export const TAKES: Take[] = [
   S('flash_1', 16.48, P.owner,  'MS', 65, 3, 50, {push: 1.02, arc: 0, smooth: 0}),
   S('flash_2', 17.13, P.owner, 'MS', 60, 4, 54, {push: 1.02, arc: 0, smooth: 0}),
   S('flash_3', 19.50, P.owner, 'MS', 60, 6, 54, {push: 1.04, arc: 0, smooth: 0}),
-  S('flash_4', 20.90, P.ownerFlee, 'MS', -70, 2, 54, {push: 1.02, arc: 0, smooth: 0}),
+  S('flash_4', 20.90, P.ownerFlee, 'MS', -50, 2, 54, {push: 1.02, arc: 0, smooth: 0}),
 
   // [comedy_back 22.07..29.43] 0:22 PHOTO CLUE behind Kadhir (22.0..23.6), then bulb/micham comedy
   S('comedy_1', 22.07, P.boysPhoto, 'MS',   0, 2, 54, {push: 1.02, arc: 0, smooth: 0}),
@@ -116,8 +116,8 @@ export const TAKES: Take[] = [
   S('mock_1', 44.94, P.mock,      'MS',   8, 2, 48, {push: 1.06, arc: 0, smooth: 0}),
   S('mock_2', 46.62, P.krishFace, 'MCU',  0, 2, 42, {push: 1.02, arc: 0, smooth: 0}),
   T('mock_3', [
-    K(48.85, [P.doorArch],  'MS', -35, 2, 52, {ease: 'ref', settle: [0.02, 0.25], push: 1.02, arc: 0}),
-    K(49.30, [P.room2Arch], 'MS', -75, 4, 54, {move: 'dolly', dur: 0.45, smooth: 0, push: 1.02, arc: 0}), // cam stays Room-1 side (az-75): dolly must NOT cross the z>=1.02 partition segment
+    K(48.85, [P.doorArch],  'MS', -25, 2, 52, {ease: 'ref', settle: [0.02, 0.25], push: 1.02, arc: 0}),
+    K(49.30, [P.room2Arch], 'MS', -40, 4, 54, {move: 'dolly', dur: 0.45, smooth: 0, push: 1.02, arc: 0}), // cam stays Room-1 side (az-40, |ry-az|<=50): dolly must NOT cross the z>=1.02 partition segment
   ]),
 
   // [ghost_reveal 49.75..54.59] Thatha Ghost rises behind Mirror in cold blue

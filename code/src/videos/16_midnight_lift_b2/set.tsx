@@ -275,8 +275,8 @@ const ControlPanel: React.FC<{t: number; tex: TexSet; emergency: number}> = ({t,
           <meshStandardMaterial color={lab === 'G' && gLit ? '#ffe08a' : '#374d4d'} emissive={lab === 'G' && gLit ? '#ffbb44' : '#000000'} emissiveIntensity={lab === 'G' && gLit ? 1.1 : 0} roughness={0.35} /></mesh>
       </group>
     ))}
-    {/* TAPED RED B2 BUTTON at world [-0.39, 1.30, -0.94] */}
-    <group position={[0.16, -0.12, 0.046]}>
+    {/* TAPED RED B2 BUTTON at world [-0.39, 1.20, -0.94] */}
+    <group position={[0.16, -0.22, 0.046]}>
       <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.082, 0.082, 0.024, 20]} /><Mat p={tex.brass} r={0.25} m={0.9} b={0.008} /></mesh>
       <mesh position={[0, 0, 0.014]}><circleGeometry args={[0.064, 20]} />
         <meshStandardMaterial color={b2Lit ? '#ff3535' : '#b51f22'} emissive={b2Lit ? '#ff2020' : '#4a0707'}
@@ -421,12 +421,12 @@ const LobbyZone: React.FC<{t: number; tex: TexSet; isMorning: boolean; escapeBri
         <pointLight position={[0, -0.35, 0]} intensity={emergency > 0.5 ? 2.4 : (isMorning || escapeBright) ? 3.8 : 1.5} distance={12} decay={1.4}
           color={emergency > 0.5 ? '#ff4438' : (isMorning || escapeBright) ? '#fff2dd' : '#a8c2f0'} />
       </group>
-      {/* glowing SUBSCRIBE TO ESCAPE card cleanly ABOVE Watchman's cap in finale (y=2.66, zero face occlusion) */}
+      {/* glowing SUBSCRIBE TO ESCAPE card cleanly ABOVE Watchman's cap in finale (y=2.48, crisp 12% side margin) */}
       {t >= TWIST_FLIP_T - 0.5 && (
-        <group position={[WATCHMAN_TWIST_POS[0], 2.66, WATCHMAN_TWIST_POS[2] + 0.15]} rotation={[0, Math.PI + 0.22, 0]}>
-          <mesh position={[0, 0, -0.02]}><boxGeometry args={[1.32, 0.40, 0.03]} /><meshStandardMaterial color="#14151f" roughness={0.55} /></mesh>
-          <mesh><planeGeometry args={[1.26, 0.34]} /><meshBasicMaterial map={tex.subCard} color="#ffffff" /></mesh>
-          <mesh position={[0, 0, 0.012]}><planeGeometry args={[1.44, 0.48]} />
+        <group position={[WATCHMAN_TWIST_POS[0], 2.48, WATCHMAN_TWIST_POS[2] + 0.15]} rotation={[0, Math.PI + 0.22, 0]}>
+          <mesh position={[0, 0, -0.02]}><boxGeometry args={[1.04, 0.34, 0.03]} /><meshStandardMaterial color="#14151f" roughness={0.55} /></mesh>
+          <mesh><planeGeometry args={[0.98, 0.28]} /><meshBasicMaterial map={tex.subCard} color="#ffffff" /></mesh>
+          <mesh position={[0, 0, 0.012]}><planeGeometry args={[1.14, 0.40]} />
             <meshBasicMaterial color="#ff3b5c" transparent opacity={0.22 + 0.08 * Math.sin(t * 6)} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
         </group>
       )}
@@ -435,28 +435,41 @@ const LobbyZone: React.FC<{t: number; tex: TexSet; isMorning: boolean; escapeBri
 
 const B2Entity: React.FC<{t: number; tex: TexSet}> = ({t, tex}) => {
   const e = b2EntityAt(t);
-  const sway = Math.sin(t * 1.4) * 0.035;
+  const sway = Math.sin(t * 1.6) * 0.045;
   return <group visible={e.amt > 0.01} position={e.p} rotation={[0, e.ry, sway]}>
-    <mesh castShadow position={[0, 1.02, 0]}><boxGeometry args={[0.56, 0.78, 0.30]} />
-      <meshStandardMaterial color="#6b6450" roughness={0.92} metalness={0.03} transparent opacity={e.amt} /></mesh>
-    <mesh position={[0, 0.72, 0]}><boxGeometry args={[0.58, 0.08, 0.32]} /><meshStandardMaterial color="#2b2620" roughness={0.7} transparent opacity={e.amt} /></mesh>
-    {[-0.14, 0.14].map((x, i) => (<mesh key={i} position={[x, 0.34, 0]}><cylinderGeometry args={[0.105, 0.09, 0.68, 10]} />
-      <meshStandardMaterial color="#3b3b34" roughness={0.95} transparent opacity={e.amt} /></mesh>))}
-    {[-0.36, 0.36].map((x, i) => (<group key={i} position={[x, 1.26, 0]} rotation={[0.65, 0, i === 0 ? 0.18 : -0.18]}>
-      <mesh position={[0, -0.34, 0]}><cylinderGeometry args={[0.065, 0.048, 0.68, 10]} />
-        <meshStandardMaterial color="#6b6450" roughness={0.92} transparent opacity={e.amt} /></mesh>
-      <mesh position={[0, -0.72, 0]}><sphereGeometry args={[0.068, 10, 8]} />
-        <meshStandardMaterial color="#8d9a8c" roughness={0.65} transparent opacity={e.amt} /></mesh>
+    {/* dark weathered watchman coat, dark collar, belt & brass buttons (creepy ghost silhouette, never beige box) */}
+    <mesh castShadow position={[0, 1.02, 0]}><boxGeometry args={[0.58, 0.78, 0.32]} />
+      <meshStandardMaterial color="#232a24" roughness={0.95} metalness={0.05} transparent opacity={e.amt} /></mesh>
+    <mesh position={[0, 1.38, 0.04]}><boxGeometry args={[0.40, 0.14, 0.30]} />
+      <meshStandardMaterial color="#141815" roughness={0.95} transparent opacity={e.amt} /></mesh>
+    {[-0.16, 0.16].map((x, i) => (<mesh key={i} position={[x, 1.15, 0.165]}><boxGeometry args={[0.14, 0.16, 0.02]} />
+      <meshStandardMaterial color="#181e19" roughness={0.92} transparent opacity={e.amt} /></mesh>))}
+    {[0.92, 1.10, 1.26].map((y, i) => (<mesh key={i} position={[0, y, 0.168]}><sphereGeometry args={[0.022, 8, 6]} />
+      <meshStandardMaterial color="#a68338" metalness={0.85} roughness={0.35} transparent opacity={e.amt} /></mesh>))}
+    <mesh position={[0, 0.72, 0]}><boxGeometry args={[0.60, 0.08, 0.34]} /><meshStandardMaterial color="#151412" roughness={0.8} transparent opacity={e.amt} /></mesh>
+    {[-0.15, 0.15].map((x, i) => (<mesh key={i} position={[x, 0.34, 0]}><cylinderGeometry args={[0.105, 0.085, 0.68, 10]} />
+      <meshStandardMaterial color="#151716" roughness={0.96} transparent opacity={e.amt} /></mesh>))}
+    {/* reaching gaunt shadow arms + claw hands */}
+    {[-0.36, 0.36].map((x, i) => (<group key={i} position={[x, 1.26, 0.05]} rotation={[0.88, 0, i === 0 ? 0.16 : -0.16]}>
+      <mesh position={[0, -0.34, 0]}><cylinderGeometry args={[0.068, 0.044, 0.70, 10]} />
+        <meshStandardMaterial color="#212822" roughness={0.95} transparent opacity={e.amt} /></mesh>
+      <mesh position={[0, -0.72, 0]}><sphereGeometry args={[0.072, 10, 8]} />
+        <meshStandardMaterial color="#161b18" roughness={0.75} transparent opacity={e.amt} /></mesh>
     </group>))}
+    {/* pitch-black hollow head under peaked watchman cap + faint eerie red eye glints */}
     <mesh castShadow position={[0, 1.64, 0]}><sphereGeometry args={[0.21, 16, 12]} />
-      <meshStandardMaterial color="#0c1014" roughness={0.95} metalness={0.05} transparent opacity={e.amt} /></mesh>
-    <mesh position={[0, 1.82, 0]}><cylinderGeometry args={[0.22, 0.23, 0.10, 16]} />
-      <meshStandardMaterial color="#3f453c" roughness={0.9} transparent opacity={e.amt} /></mesh>
-    <mesh position={[0, 1.14, 0.165]}><torusGeometry args={[0.11, 0.008, 6, 18, Math.PI]} />
+      <meshStandardMaterial color="#050709" roughness={0.98} transparent opacity={e.amt} /></mesh>
+    <mesh position={[0, 1.82, 0]}><cylinderGeometry args={[0.23, 0.24, 0.11, 16]} />
+      <meshStandardMaterial color="#1b211c" roughness={0.92} transparent opacity={e.amt} /></mesh>
+    <mesh position={[0, 1.77, 0.19]}><boxGeometry args={[0.26, 0.045, 0.10]} />
+      <meshStandardMaterial color="#0d110e" roughness={0.85} transparent opacity={e.amt} /></mesh>
+    {[-0.07, 0.07].map((x, i) => (<mesh key={i} position={[x, 1.65, 0.20]}><sphereGeometry args={[0.022, 8, 6]} />
+      <meshBasicMaterial color="#ff2a2a" transparent opacity={0.82 * e.amt} /></mesh>))}
+    <mesh position={[0, 1.14, 0.172]}><torusGeometry args={[0.095, 0.008, 6, 18, Math.PI]} />
       <meshStandardMaterial color="#b9c2ca" metalness={0.9} roughness={0.28} transparent opacity={e.amt} /></mesh>
-    <mesh position={[0, 1.03, 0.17]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.022, 0.022, 0.085, 12]} />
+    <mesh position={[0, 1.04, 0.175]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.020, 0.020, 0.075, 12]} />
       <meshStandardMaterial color="#d8e0e6" metalness={0.94} roughness={0.22} transparent opacity={e.amt} /></mesh>
-    <pointLight position={[0, 1.45, 0.55]} intensity={1.1 * e.amt} distance={5.5} decay={1.7} color="#8fb4d8" />
+    <pointLight position={[0, 1.55, 0.70]} intensity={0.85 * e.amt} distance={4.5} decay={1.7} color="#7aa0c4" />
   </group>;
 };
 

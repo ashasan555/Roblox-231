@@ -53,8 +53,8 @@ export const POWER_CUT_T = 32.25;                     // cabin ceiling cuts off
 export const EMERGENCY_ON_1 = 33.60;                  // red strobe flips ON
 export const WHITE_LIGHT_T = 47.76;                   // "DING!" bright white light back ON
 export const DOOR_OPEN_B2 = [55.70, 56.55] as const;  // opens onto dark B2
-export const B2_THROW_T = 67.35;                      // Kadhir throws Rs.499 biryani box
-export const B2_HIT_T = 68.00;
+export const B2_THROW_T = 67.15;                      // Kadhir throws Rs.499 biryani box
+export const B2_HIT_T = 68.15;
 export const DOOR_CLOSE2 = [69.25, 70.05] as const;   // slam close doors leaving B2
 export const DOOR_OPEN_LOBBY = [71.85, 72.55] as const; // opens onto bright Ground Lobby
 export const TWIST_FLIP_T = 84.80;                    // red horror pulse + SUBSCRIBE TO ESCAPE
@@ -124,24 +124,27 @@ export function b2EntityAt(t: number): {p: [number, number, number]; ry: number;
   return {p: [0.0, 0, z], ry, amt: sm01((t - 58.20) / 0.35) * fade * (1 - 0.20 * recoil), recoil};
 }
 
-/** Steaming biryani box: carried by Kadhir (14.8..67.35), thrown at B2 (67.35..69.5), HELD by Watchman in twist (74.4..87.8)! */
+/** Steaming biryani box: carried cleanly in FRONT of Kadhir's hands (y=0.66), thrown at B2, held by Watchman in twist! */
 export function biryaniAt(t: number): {p: [number, number, number]; ry: number; mode: 'desk' | 'carried' | 'fly' | 'spilled' | 'hidden'; spin: number} {
   const dp = kadhirPosAt(t);
   if (t < MORNING_END) return {p: [0, 0, 0], ry: 0, mode: 'hidden', spin: 0};
   if (t < B2_THROW_T) {
-    const offerLift = (t >= 40.4 && t < 42.4) ? 0.16 : 0;
-    return {p: [dp.x + 0.16, 0.90 + offerLift, dp.z + 0.18], ry: dp.ang, mode: 'carried', spin: 0};
+    const faceAng = (t > 14.85 && t < 18.30) || (t > 71.85 && t < 74.10) ? dp.ang : 0.12;
+    const offerLift = (t >= 40.4 && t < 42.4) ? 0.18 : 0;
+    return {
+      p: [dp.x + Math.sin(faceAng) * 0.30, 0.66 + offerLift, dp.z + Math.cos(faceAng) * 0.30],
+      ry: faceAng, mode: 'carried', spin: 0,
+    };
   }
   if (t < B2_HIT_T) {
     const u = (t - B2_THROW_T) / (B2_HIT_T - B2_THROW_T);
     return {
-      p: [lerp(dp.x, BIRYANI_IMPACT[0], u), lerp(1.06, BIRYANI_IMPACT[1] + 0.95, u) + Math.sin(Math.PI * u) * 0.55, lerp(dp.z + 0.2, BIRYANI_IMPACT[2], u)],
+      p: [lerp(dp.x, BIRYANI_IMPACT[0], u), lerp(0.84, 1.15, u) + Math.sin(Math.PI * u) * 0.60, lerp(dp.z + 0.35, 3.30, u)],
       ry: 0.2, mode: 'fly', spin: u * 10.0,
     };
   }
-  if (t < 70.10) return {p: [BIRYANI_IMPACT[0], 0.08, 2.75], ry: 0.55, mode: 'spilled', spin: 0};
+  if (t < 70.10) return {p: [BIRYANI_IMPACT[0], 0.08, 3.05], ry: 0.55, mode: 'spilled', spin: 0};
   if (t < 74.40) return {p: [0, 0, 0], ry: 0, mode: 'hidden', spin: 0};
-  // TWIST PAYOFF: Watchman Uncle standing by Ground Lobby opening that EXACT biryani box!
   return {p: [WATCHMAN_TWIST_POS[0] + 0.12, 0.96, WATCHMAN_TWIST_POS[2] - 0.34], ry: Math.PI + 0.25, mode: 'desk', spin: 0};
 }
 
@@ -175,33 +178,33 @@ function pathEval(pts: PathPt[], cum: number[], t: number): {x: number; z: numbe
   return {x: L[1], z: L[2], dist: cum[cum.length - 1], ang: 0};
 }
 
-// Krishnan ALWAYS keeps right side (+x) inside cabin/lobby and NEVER crosses Kadhir's path!
+// Krishnan ALWAYS keeps right side (+x, z=-0.30) inside cabin so two-shots frame BOTH faces cleanly!
 const KRISH_PATH: PathPt[] = [
-  [0, 0.58, 0.52], [2.40, 0.58, 0.52], [2.95, 0.42, -0.20], [14.80, 0.42, -0.20],
-  [14.81, 0.42, 4.80], [16.50, 0.38, 2.80], [18.25, 0.42, -0.20],
-  [29.00, 0.42, -0.20], [29.80, 0.46, -0.05],
-  [34.90, 0.46, -0.05], [35.60, 0.42, -0.02], // shields front-right while Kadhir ducks behind left
-  [47.80, 0.42, -0.02], [48.60, 0.42, -0.20],
-  [54.20, 0.42, -0.20], [55.50, 0.48, -0.12],  // wide stance at doorway side
+  [0, 0.58, 0.52], [2.40, 0.58, 0.52], [2.95, 0.40, -0.30], [14.80, 0.40, -0.30],
+  [14.81, 0.42, 4.80], [16.50, 0.38, 2.80], [18.25, 0.40, -0.30],
+  [29.00, 0.40, -0.30], [29.80, 0.46, -0.18],
+  [34.90, 0.46, -0.18], [35.60, 0.28, -0.06], // steps center-front so Kadhir hides cleanly behind left!
+  [47.80, 0.28, -0.06], [48.60, 0.44, -0.36],
+  [54.20, 0.44, -0.36], [55.50, 0.48, -0.12],
   [57.20, 0.48, 0.45],
-  [68.30, 0.48, 0.45], [69.25, 0.44, -0.15],
-  [71.85, 0.44, -0.15], [74.10, 0.38, 2.45],
+  [68.30, 0.48, 0.45], [69.25, 0.42, -0.25],
+  [71.85, 0.42, -0.25], [74.10, 0.38, 2.45],
   [87.80, 0.38, 2.45],
 ];
 const KRISH_CUM = cumLens(KRISH_PATH);
 export function krishPosAt(t: number) { return pathEval(KRISH_PATH, KRISH_CUM, t); }
 
-// Kadhir ALWAYS keeps left side (-x) next to panel so he can press B2 cleanly without X-crossing!
+// Kadhir ALWAYS keeps left side (-x, z=-0.32) -> steps up to press B2 -> hides visibly behind left of Krishnan!
 const KADHIR_PATH: PathPt[] = [
   [0, -0.58, 0.58], [14.80, -0.58, 0.58],
-  [14.81, -0.45, 5.10], [16.50, -0.40, 3.00], [18.25, -0.40, -0.22],
-  [29.00, -0.40, -0.22], [30.05, -0.34, -0.44],
-  [34.90, -0.34, -0.44], [35.75, -0.36, -0.60], // Vadivelu U-turn behind & left of Krishnan!
-  [47.80, -0.36, -0.60], [48.65, -0.42, -0.18],
-  [54.20, -0.42, -0.18], [55.50, -0.48, -0.12],
+  [14.81, -0.45, 5.10], [16.50, -0.40, 3.00], [18.25, -0.36, -0.32],
+  [29.00, -0.36, -0.32], [30.05, -0.34, -0.48],
+  [34.90, -0.34, -0.48], [35.75, -0.28, -0.52],
+  [47.80, -0.28, -0.52], [48.65, -0.44, -0.36],
+  [54.20, -0.44, -0.36], [55.50, -0.48, -0.12],
   [57.20, -0.48, 0.45],
-  [68.30, -0.48, 0.45], [69.25, -0.44, -0.15],
-  [71.85, -0.44, -0.15], [74.10, -0.42, 2.55],
+  [68.30, -0.48, 0.45], [69.25, -0.42, -0.25],
+  [71.85, -0.42, -0.25], [74.10, -0.42, 2.55],
   [87.80, -0.42, 2.55],
 ];
 const KADHIR_CUM = cumLens(KADHIR_PATH);
@@ -243,15 +246,15 @@ export function ROBLOX(f: number): RobloxP[] {
   }
 
   if (n === 'price') {
-    // 9.35..12.096: flashback Watchman Uncle inside cabin accidentally pressing red B2 button!
-    if (t >= 9.20) {
+    // 9.38..12.096: Watchman Uncle facing 3/4 toward panel pressing red B2 button (profile/face visible)!
+    if (t >= 9.38) {
       P.push(animChar({
-        who: 'dad', p: [-0.22, 0, -0.35], ry: Math.PI - 0.18,
+        who: 'dad', p: [0.18, 0, -0.22], ry: Math.PI + 0.95,
         expr: t < 10.35 ? 'worried' : 'scared',
         face: t < 10.35 ? MUTE_FACES.dreadTense[1] : MUTE_FACES.horrorPeak[2], t, blink: false,
       }, t, [
-        {at: 9.20, pose: {torso: [6, 0, 0], head: [4, -10, 0], armL: [24, 18, 16], armR: [28, 18, 16]}, ease: 'quick'},
-        ...pressActionBeat(9.55, 'armR'),
+        {at: 9.38, pose: {torso: [6, 0, 0], head: [4, -10, 0], armL: [24, 18, 16], armR: [28, 18, 16]}, ease: 'quick'},
+        ...pressActionBeat(9.60, 'armR'),
         ...scareBeat(10.35, -24, 1.15),
       ]));
     }
@@ -279,7 +282,7 @@ export function ROBLOX(f: number): RobloxP[] {
 
   if (n === 'comedy') {
     const wd = kadhirMoving(t);
-    const ryD = t >= 29.10 ? Math.PI - 0.35 : 0.12;
+    const ryD = t >= 29.10 ? Math.PI - 0.55 : 0.20;
     P.push(krishAt(-0.18, face(MUTE_FACES.dreadTense, t, 1.3), 'worried', [
       ...glanceThreatBeat(19.50, -32, true),
       ...glanceThreatBeat(24.00, -40, true),
@@ -289,7 +292,9 @@ export function ROBLOX(f: number): RobloxP[] {
       ...mockPointBeat(22.30, -14),
       ...mockPointBeat(25.10, -18),
       ...mockPointBeat(27.50, -12),
-      ...pressActionBeat(KADHIR_B2_PRESS_T, 'armR'),
+      {at: KADHIR_B2_PRESS_T, ease: 'quick', rise: 0.12, pose: {torso: [8, -8, 0], armR: [54, -10, 20]}},
+      {at: KADHIR_B2_PRESS_T + 0.15, ease: 'snap', rise: 0.16, pose: {torso: [14, -12, 0], head: [2, -10, 0], armR: [126, -6, 18]}},
+      {at: KADHIR_B2_PRESS_T + 0.48, ease: 'smooth', pose: {torso: [8, 0, 0], head: [0, 0, 0], armR: [52, 16, 20]}},
     ], locomotion(dp.dist, wd, 'walk')));
     return P;
   }

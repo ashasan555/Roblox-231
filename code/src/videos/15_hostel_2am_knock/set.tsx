@@ -18,8 +18,8 @@ export {AUDIO};
 export const useSetData = () => useMats();
 type P = {d: Mats; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod};
 
-// Spoken knock cues from LOCKED WORDS (Duck! x3 @30.159/30.943/31.220, knock-back thatti, @33.801, senior shout @12.166).
-const KNOCK_TS: number[] = WORDS.filter((w) => w[0].startsWith('Duck')).map((w) => w[1]);
+// Spoken knock cues from LOCKED WORDS (Takk! x3 @30.159/30.943/31.220, knock-back thatti, @33.801, senior shout @12.166).
+const KNOCK_TS: number[] = WORDS.filter((w) => w[0].startsWith('Takk')).map((w) => w[1]);
 const THATTI_T = WORDS.find((w) => w[0].startsWith('thatti'))?.[1] ?? 33.801;
 const SHAKE_TS: number[] = [...KNOCK_TS, THATTI_T, 12.166];
 
@@ -337,15 +337,15 @@ const EchoWarden: React.FC<{t: number; glowTex: THREE.CanvasTexture | null; btex
       {/* head at group origin — takes anchors (wardenHead/wardenSpect) solve on this point */}
       <mesh castShadow><sphereGeometry args={[0.26, 18, 14]} /><meshStandardMaterial color="#a8bfb4" roughness={0.55} metalness={0.05} transparent opacity={amt} /></mesh>
       <mesh position={[0, 0.1, -0.05]} scale={[1.02, 0.72, 1.02]}><sphereGeometry args={[0.265, 16, 12]} /><meshStandardMaterial color="#23282c" roughness={0.9} transparent opacity={amt} /></mesh>
-      {/* oversized glowing round spectacles facing +z (toward camera) */}
+      {/* oversized glowing round spectacles facing +z (toward camera) — balanced cyan glow without blowout */}
       {[-0.115, 0.115].map((x, i) => (<group key={i} position={[x, 0.02, 0.235]}>
-        <mesh><torusGeometry args={[0.105, 0.018, 10, 26]} /><meshStandardMaterial color="#123238" emissive="#46e6ff" emissiveIntensity={2.2 * amt} metalness={0.6} roughness={0.3} transparent opacity={amt} /></mesh>
-        <mesh><circleGeometry args={[0.092, 22]} /><meshBasicMaterial color="#7ef2ff" transparent opacity={0.30 * amt} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
-        <mesh position={[0, 0.01, 0.012]}><sphereGeometry args={[0.022, 8, 6]} /><meshBasicMaterial color="#d9fdff" transparent opacity={0.95 * amt} /></mesh>
+        <mesh><torusGeometry args={[0.105, 0.018, 10, 26]} /><meshStandardMaterial color="#123238" emissive="#46e6ff" emissiveIntensity={0.72 * amt} metalness={0.6} roughness={0.3} transparent opacity={amt} /></mesh>
+        <mesh><circleGeometry args={[0.092, 22]} /><meshBasicMaterial color="#7ef2ff" transparent opacity={0.14 * amt} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
+        <mesh position={[0, 0.01, 0.012]}><sphereGeometry args={[0.022, 8, 6]} /><meshBasicMaterial color="#d9fdff" transparent opacity={0.85 * amt} /></mesh>
       </group>))}
-      <mesh position={[0, 0.045, 0.24]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.013, 0.013, 0.07, 8]} /><meshStandardMaterial color="#123238" emissive="#46e6ff" emissiveIntensity={1.8 * amt} transparent opacity={amt} /></mesh>
-      {[-0.225, 0.225].map((x, i) => (<mesh key={i} position={[x, 0.05, 0.12]} rotation={[0.5, 0, i === 0 ? 0.35 : -0.35]}><cylinderGeometry args={[0.011, 0.011, 0.24, 8]} /><meshStandardMaterial color="#123238" emissive="#46e6ff" emissiveIntensity={1.2 * amt} transparent opacity={amt} /></mesh>))}
-      <mesh position={[0, -0.03, 0.245]}><planeGeometry args={[0.85, 0.85]} /><meshBasicMaterial map={glowTex ?? undefined} color="#6fe8ff" transparent opacity={0.5 * amt} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
+      <mesh position={[0, 0.045, 0.24]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.013, 0.013, 0.07, 8]} /><meshStandardMaterial color="#123238" emissive="#46e6ff" emissiveIntensity={0.65 * amt} transparent opacity={amt} /></mesh>
+      {[-0.225, 0.225].map((x, i) => (<mesh key={i} position={[x, 0.05, 0.12]} rotation={[0.5, 0, i === 0 ? 0.35 : -0.35]}><cylinderGeometry args={[0.011, 0.011, 0.24, 8]} /><meshStandardMaterial color="#123238" emissive="#46e6ff" emissiveIntensity={0.5 * amt} transparent opacity={amt} /></mesh>))}
+      <mesh position={[0, -0.03, 0.245]}><planeGeometry args={[0.68, 0.68]} /><meshBasicMaterial map={glowTex ?? undefined} color="#6fe8ff" transparent opacity={0.2 * amt} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
       {/* mouth slit + nose shadow */}
       <mesh position={[0, -0.13, 0.235]} rotation={[0.3, 0, 0]}><boxGeometry args={[0.13, 0.028, 0.015]} /><meshBasicMaterial color="#0a1214" transparent opacity={0.9 * amt} /></mesh>
       {/* horizontal tattered robe trailing back (-z local = NE in world) */}
@@ -366,8 +366,8 @@ const EchoWarden: React.FC<{t: number; glowTex: THREE.CanvasTexture | null; btex
       {/* tattered robe hem: torn cones trailing at the robe tail */}
       {[0, 1, 2, 3, 4, 5].map((i) => { const a = i * 1.05; return (<mesh key={i} position={[Math.sin(a) * 0.3, -0.2 + Math.cos(a * 1.3) * 0.05, -1.12]} rotation={[0.7, 0, a * 0.4]}><coneGeometry args={[0.075, 0.26, 4]} /><meshStandardMaterial color="#3a4a45" roughness={1} transparent opacity={robeO} /></mesh>); })}
       {/* drifting mist puffs around the robe */}
-      {mist.map((m, i) => (<mesh key={i} position={[m[0] + Math.sin(t * 0.7 + i * 1.7) * 0.08, m[1] + bob * 0.5, m[2]]}><sphereGeometry args={[0.16 + (i % 3) * 0.05, 10, 8]} /><meshBasicMaterial color="#bfe8dd" transparent opacity={0.13 * amt} depthWrite={false} /></mesh>))}
-      <pointLight position={[0, 0.1, 0.5]} intensity={2.4 * amt} distance={5} decay={1.7} color="#6fe8ff" />
+      {mist.map((m, i) => (<mesh key={i} position={[m[0] + Math.sin(t * 0.7 + i * 1.7) * 0.08, m[1] + bob * 0.5, m[2]]}><sphereGeometry args={[0.12 + (i % 3) * 0.04, 10, 8]} /><meshBasicMaterial color="#bfe8dd" transparent opacity={0.08 * amt} depthWrite={false} /></mesh>))}
+      <pointLight position={[0, 0.1, 0.5]} intensity={1.0 * amt} distance={5} decay={1.7} color="#6fe8ff" />
     </group>
   );
 };
@@ -837,7 +837,7 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
     <HostelRoom t={t} fxT={fxT} tex={tex} glowTex={glowTex} vent={vent} spectAmt={spectAmt} flicker={flicker} shake={shake} />
     <EchoWarden t={t} glowTex={glowTex} btex={tex.plasterDark} />
     <CrackedGlasses t={t} />
-    <FaceKey n={setupAt(t).shot} cam={cam} i={2.2} side={1} c="#ffe1b0" />
+    <FaceKey n={setupAt(t).shot} cam={cam} i={2.75} side={1} c="#ffe6be" />
   </>;
 };
 

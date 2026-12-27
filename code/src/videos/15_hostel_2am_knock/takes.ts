@@ -32,7 +32,7 @@ const P = {
   mirror:     'pos:3.05,1.45,5.18,0.65',
   seniorHead: 'pos:4.35,1.58,6.55,0.40',
   seniorMS:   'pos:4.35,1.05,6.55,0.78',
-  glasses:    'pos:4.55,0.16,5.92,0.40',
+  glasses:    'pos:4.55,0.06,5.92,0.34',
   bathWide:   'pos:3.6,1.05,6.7,1.45',
   arch:       'pos:1.4,1.15,8.8,1.05',
   // prank walk (Kadhir path beats)
@@ -72,8 +72,8 @@ export const TAKES: Take[] = [
     K(A('world', 0.08), [P.seniorMS], 'MS', -16, 8, 46, {ease: 'ref' as any, settle: [0.06, 0.22], push: 1.10}),
     K(A('world', 0.25), [P.seniorHead], 'CU', -34, 6, 30, {move: 'pullpush', bump: 0.45, lead: 0.2, dur: 0.75, ease: 'ref' as any, settle: [0, 0.01], push: 1.24})]},
   S('world_3','world',0.51, P.door,     'MS', -15, 12, 42, {push: 1.16}),
-  S('world_4','world',0.78, P.glasses,  'ECU', -24, 36, 28, {push: 1.24, ecu: true}),
-  S('world_5','world',0.87, P.seniorHead,'CU', -38, 4, 32, {push: 1.18}),
+  S('world_4','world',0.78, P.glasses,  'ECU', -18, 44, 28, {push: 1.20, ecu: true}),
+  S('world_5','world',0.90, P.glasses,  'CU',  -26, 32, 34, {push: 1.16}),
 
   // [setup] 18.161..21.009 Maggi night (short beat): multi-key WS desk -> maggi arc @Maggi, then boys MS pair @samaikkirom
   {name: 'setup_1', why: 'setup WS desk arc to maggi bowl ECU @Maggi', keys: [
@@ -101,24 +101,24 @@ export const TAKES: Take[] = [
     K(A('prank', 0.02), [P.walk1], 'MS', 62, 8, 46, {ease: 'ref' as any, settle: [0.06, 0.22], push: 1.14}),
     K(A('prank', 0.50), [P.walk3], 'MS', 84, 8, 46, {move: 'dolly', lead: 0.2, dur: 1.2, ease: 'ref' as any, settle: [0, 0.01], push: 1.16})]},
   S('prank_2','prank',0.58, P.latch,    'ECU', -14, 10, 26, {push: 1.28, ecu: true}),
-  S('prank_3','prank',0.75, P.kadhDoorHead,'CU', -30, 6, 30, {push: 1.22}),
+  S('prank_3','prank',0.75, P.kadhDoorHead,'CU', 26, 6, 32, {push: 1.18}),
 
   // [twist] 35.294..45.071 silence -> door -> own-voice CU @Naan (37.818) -> warden pullpush -> Kadhir CU -> spectacles ECU -> boys recoil @pinnaadi
   S('twist_1','twist',0.00, P.boysTwist,'MS', -14, 8, 48, {push: 1.14}),
   S('twist_2','twist',0.21, P.door,     'MS', -16, 10, 40, {push: 1.18}),
   S('twist_3','twist',0.26, P.krishTwistHead,'CU', -24, 6, 30, {push: 1.24}),
-  {name: 'twist_4', why: 'twist boys MS pullpush to warden reveal', keys: [
+  {name: 'twist_4', why: 'twist boys MS pullpush to warden + boys MS', keys: [
     K(A('twist', 0.36), [P.boysTwist], 'MS', -14, 8, 48, {ease: 'ref' as any, settle: [0.06, 0.22], push: 1.12}),
-    K(A('twist', 0.55), [P.wardenHead], 'MS', -30, 6, 38, {move: 'pullpush', bump: 0.5, lead: 0.2, dur: 0.7, ease: 'ref' as any, settle: [0, 0.01], push: 1.22})]},
-  S('twist_5','twist',0.69, P.kadhTwistHead,'CU', -34, 6, 30, {push: 1.22}),
-  S('twist_6','twist',0.85, P.wardenSpect,'ECU', -40, 2, 26, {push: 1.30, ecu: true}),
+    K(A('twist', 0.55), [P.boysTwist], 'MS', -22, 8, 44, {move: 'pullpush', bump: 0.45, lead: 0.2, dur: 0.7, ease: 'ref' as any, settle: [0, 0.01], push: 1.14})]},
+  S('twist_5','twist',0.69, P.kadhTwistHead,'CU', 26, 8, 32, {push: 1.15}),
+  S('twist_6','twist',0.85, P.wardenHead,   'CU', -24, 6, 36, {push: 1.08}),
   S('twist_7','twist',0.90, P.boysTwist, 'MS', -14, 8, 48, {push: 1.18, roll: 3}),
 
-  // [cta] 45.071..50.770 plead + subscribe @46.072 -> backpedal -> comment CU -> spectacles cliffhanger ECU @venumaa (captionless hold)
+  // [cta] 45.071..50.770 plead + subscribe @46.072 -> backpedal -> comment CU -> warden looming over boys cliffhanger MS @venumaa (captionless hold)
   S('cta_1','cta',0.00, P.boysTwist,    'MS', -14, 8, 48, {push: 1.14}),
   S('cta_2','cta',0.18, P.boysCTA,      'MS', -16, 8, 48, {push: 1.18}),
   S('cta_3','cta',0.47, P.krishCTAHead, 'CU', -10, 6, 30, {push: 1.22}),
-  S('cta_4','cta',0.60, P.wardenSpect,  'ECU', -42, 2, 27, {push: 1.28, ecu: true}),
+  S('cta_4','cta',0.60, P.boysCTA,      'MS', -18, 10, 46, {push: 1.08}),
 ];
 
 export const KICKS: Kick[] = [

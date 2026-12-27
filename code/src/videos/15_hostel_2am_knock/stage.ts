@@ -9,8 +9,8 @@ import {preloadHdFaces} from '../../engine/chars/facepack';
 
 preloadHdFaces([
   'suspicious', 'nervous', 'awkward_grin', 'laughing_fun_face', 'chill',
-  'sweat_it_out', 'classic_scared_noob', 'zomg', 'aghast', 'uh_oh',
-  'frightful', 'fearless', 'roblox_madness_face', 'happy_d_face', 'smug',
+  'sweat_it_out', 'shocked', 'absolutely_shocked', 'anguished', 'zomg', 'aghast', 'uh_oh',
+  'frightful', 'fearless', 'know_it_all_grin', 'happy_d_face', 'smug',
   'anime_surprise', 'overjoyed_smile', 'thinking',
 ]);
 
@@ -80,20 +80,15 @@ const KRISH_PATH: PathPt[] = [
 const KRISH_CUM = cumLens(KRISH_PATH);
 export function krishPosAt(t: number) { return pathEval(KRISH_PATH, KRISH_CUM, t); }
 
-// Echo Warden (custom set prop): faint behind bathroom door -> emerges at twist -> glides behind Krishnan.
+// Echo Warden (custom set prop): strictly hidden behind door (z=5.08) before twist -> emerges inside bathroom @35.294 -> glides behind boys.
 export function wardenAt(t: number): {p: [number, number, number]; ry: number; amt: number} {
   const ry = -0.45;
-  if (t < 5.535) return {p: [5.0, 1.42, 5.3], ry, amt: 0};
-  if (t < 10.147) return {p: [5.0, 1.42, 5.3], ry, amt: 0.18 + 0.35 * seg(t, 5.535, 9.8)};
-  if (t < 18.161) return {p: [5.0, 1.42, 5.3], ry, amt: 0.5};
-  if (t < 27.487) return {p: [5.0, 1.42, 5.3], ry, amt: 0};
-  if (t < 31.742) return {p: [5.0, 1.42, 5.3], ry, amt: 0.3 + 0.45 * seg(t, 29.0, 31.22)};
-  if (t < 35.294) return {p: [5.0, 1.42, 5.3], ry, amt: 0.75};
-  if (t < 36.7) { const u = seg(t, 35.294, 36.7); return {p: [lerp(5.0, 4.55, u), 1.52, lerp(5.3, 5.95, u)], ry, amt: 0.75 + 0.25 * u}; }
-  if (t < 40.0) return {p: [4.55, 1.52, 5.95], ry, amt: 1};
-  if (t < 41.2) { const u = seg(t, 40.0, 41.2); return {p: [lerp(4.55, 3.55, u), 1.5, lerp(5.95, 6.85, u)], ry, amt: 1}; }
+  if (t < 35.294) return {p: [5.0, 1.42, 5.75], ry, amt: 0};
+  if (t < 36.7) { const u = seg(t, 35.294, 36.7); return {p: [lerp(4.9, 4.55, u), 1.52, lerp(5.75, 6.05, u)], ry, amt: 0.45 + 0.55 * u}; }
+  if (t < 40.0) return {p: [4.55, 1.52, 6.05], ry, amt: 1};
+  if (t < 41.2) { const u = seg(t, 40.0, 41.2); return {p: [lerp(4.55, 3.65, u), 1.5, lerp(6.05, 6.85, u)], ry, amt: 1}; }
   const u = seg(t, 41.2, 43.5);
-  return {p: [lerp(3.55, 3.42, u), 1.52, lerp(6.85, 6.98, u)], ry, amt: 1};
+  return {p: [lerp(3.65, 3.55, u), 1.52, lerp(6.85, 6.95, u)], ry, amt: 1};
 }
 
 const kadhirMoving = (t: number) => (t > 31.742 && t < 33.801) || (t > 35.294 && t < 35.9) || (t > 45.071 && t < 49.6);
@@ -114,7 +109,7 @@ export function ROBLOX(f: number): RobloxP[] {
   if (n === 'hook') {
     const faceK = t < 2.695 ? 'hd:suspicious' : 'hd:nervous';
     const faceD = t < 2.695 ? 'hd:chill' : 'hd:suspicious';
-    P.push(krishAt(-0.38, faceK, 'worried', [
+    P.push(krishAt(-0.24, faceK, 'worried', [
       {at: c.t0, pose: {torso: [8, 0, 0], head: [4, -18, 0], armL: [18, 16, 14], armR: [18, 16, 14]}, ease: 'smooth'},
       {at: c.t0 + 2.695, pose: {torso: [14, 0, 0], head: [6, -38, 0], armL: [34, 22, 20], armR: [38, 20, 24], drop: 0.16}, ease: 'quick', loop: 'breathe_panic'}]));
     P.push(kadhirAt(-0.28, faceD, 'neutral', [
@@ -125,7 +120,7 @@ export function ROBLOX(f: number): RobloxP[] {
 
   if (n === 'price') {
     const faceK = t < 8.514 ? 'hd:nervous' : 'hd:aghast';
-    const faceD = t < 8.514 ? 'hd:sweat_it_out' : 'hd:classic_scared_noob';
+    const faceD = t < 8.514 ? 'hd:sweat_it_out' : 'hd:shocked';
     P.push(krishAt(-0.42, faceK, 'scared', [
       {at: c.t0, pose: {torso: [12, 0, 0], head: [6, -20, 0], armL: [26, 20, 18], armR: [26, 20, 18], drop: 0.12}, ease: 'quick', loop: 'breathe_panic'},
       {at: c.t0 + 2.979, pose: {torso: [4, 0, 0], head: [-6, 14, 0], armL: [58, 30, 26], armR: [58, 30, 26]}, ease: 'snap', rise: 0.08},
@@ -137,11 +132,12 @@ export function ROBLOX(f: number): RobloxP[] {
   }
 
   if (n === 'world') {
-    // Senior flashback at the bathroom door: shout at the door -> turn to camera -> glasses fall (set prop @16.415 tiles-la).
+    // Senior flashback at the bathroom door: shout -> disappears by 16.20 leaving ONLY his shattered glasses on wet tiles!
+    if (t >= 16.20) return P;
     const back = seg(t, 13.70, 14.20);
     const px = lerp(SENIOR_SPOT[0], 4.5, back), pz = lerp(SENIOR_SPOT[2], 6.85, back);
-    const face = t < 12.166 ? 'hd:fearless' : t < 13.823 ? 'hd:roblox_madness_face' : t < 16.415 ? 'hd:aghast' : 'hd:frightful';
-    P.push(animChar({who: 'dad', p: [px, 0, pz], ry: -0.45, expr: t >= 16.415 ? 'scared' : 'angry', face, t, blink: false}, t, [
+    const face = t < 12.166 ? 'hd:fearless' : t < 13.823 ? 'hd:know_it_all_grin' : 'hd:aghast';
+    P.push(animChar({who: 'dad', p: [px, 0, pz], ry: -0.45, expr: t >= 13.823 ? 'scared' : 'angry', face, t, blink: false}, t, [
       {at: c.t0, pose: {armR: [96, 10, 30], torso: [12, -8, 0], head: [4, -16, 0], drop: 0.14}, ease: 'quick'},
       {at: c.t0 + 2.02, pose: {armR: [104, 8, 36], armL: [70, 26, 30], torso: [16, 0, 0], head: [2, 0, 0]}, ease: 'snap', loop: 'breathe_panic'},
       {at: c.t0 + 6.27, pose: {armL: [66, 30, 28], armR: [66, 30, 28], torso: [-4, 0, 0], head: [-8, 0, 0], drop: 0.2}, ease: 'snap'},
@@ -178,8 +174,8 @@ export function ROBLOX(f: number): RobloxP[] {
   }
 
   if (n === 'knock') {
-    const faceK = t < 30.159 ? 'hd:classic_scared_noob' : t < 30.943 ? 'hd:zomg' : 'hd:aghast';
-    const faceD = t < 30.159 ? 'hd:uh_oh' : 'hd:classic_scared_noob';
+    const faceK = t < 30.159 ? 'hd:sweat_it_out' : t < 30.943 ? 'hd:zomg' : 'hd:aghast';
+    const faceD = t < 30.159 ? 'hd:uh_oh' : 'hd:shocked';
     P.push(krishAt(-0.38, faceK, 'scared', [
       {at: c.t0, pose: {torso: [12, 0, 0], head: [6, -40, 0], drop: 0.2}, ease: 'cut', loop: 'breathe_panic'},
       {at: c.t0 + 2.672, pose: {torso: [2, 0, 0], head: [-8, -30, 0], armL: [84, 34, 28], armR: [84, 34, 28]}, ease: 'snap', rise: 0.14},
@@ -216,7 +212,7 @@ export function ROBLOX(f: number): RobloxP[] {
   if (n === 'twist') {
     const backStep = kadhirMoving(t);
     const faceK = t < 37.818 ? 'hd:suspicious' : t < 42.066 ? 'hd:zomg' : t < 44.124 ? 'hd:aghast' : 'hd:frightful';
-    const faceD = t < 37.818 ? 'hd:suspicious' : t < 42.066 ? 'hd:uh_oh' : t < 44.124 ? 'hd:classic_scared_noob' : 'hd:sweat_it_out';
+    const faceD = t < 37.818 ? 'hd:suspicious' : t < 42.066 ? 'hd:uh_oh' : t < 44.124 ? 'hd:absolutely_shocked' : 'hd:sweat_it_out';
     P.push(krishAt(-0.38, faceK, 'scared', [
       {at: c.t0, pose: {torso: [10, 0, 0], head: [4, -12, 0], armL: [24, 18, 18], armR: [24, 18, 18], drop: 0.14}, ease: 'cut', loop: 'breathe_panic'},
       {at: c.t0 + 2.524, pose: {torso: [0, 0, 0], head: [-10, 0, 0], armL: [96, 36, 28], armR: [96, 36, 28], drop: 0.22}, ease: 'snap'},
@@ -233,8 +229,8 @@ export function ROBLOX(f: number): RobloxP[] {
 
   if (n === 'cta') {
     const walking = t < 49.6;
-    const faceK = t < 46.072 ? 'hd:uh_oh' : t < 47.756 ? 'hd:awkward_grin' : 'hd:zomg';
-    const faceD = t < 46.072 ? 'hd:classic_scared_noob' : t < 47.756 ? 'hd:aghast' : 'hd:frightful';
+    const faceK = t < 46.072 ? 'hd:uh_oh' : t < 47.756 ? 'hd:anguished' : 'hd:zomg';
+    const faceD = t < 46.072 ? 'hd:shocked' : t < 47.756 ? 'hd:aghast' : 'hd:frightful';
     P.push(krishAt(-0.42, faceK, 'scared', [
       {at: c.t0, pose: {torso: [8, 0, 0], head: [4, -10, 0], armL: [36, 22, 24], armR: [36, 22, 24]}, ease: 'quick', loop: 'breathe_panic'},
       {at: c.t0 + 1.0, pose: {torso: [14, 0, 0], head: [10, 0, 0], armL: [72, -14, 44], armR: [72, -14, 44], drop: 0.2}, ease: 'snap'},

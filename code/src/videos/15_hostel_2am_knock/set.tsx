@@ -1,7 +1,8 @@
-// Hostel 2AM Knock — procedural multi-part 3D hostel dorm study room connected through an open
-// corridor archway into a tiled bathroom zone. All props self-authored; all surfaces CanvasTexture
-// PBR (map + bumpMap + roughnessMap, anisotropy=8). Echo Warden = custom floating horizontal
-// antagonist with oversized glowing round spectacles + tattered robe (emerges behind the boys).
+// Hostel 2AM Knock — heavily engineered procedural 3D: hostel study room (bunk/desk/Maggi station/window
+// night vista) + newly-built apartment corridor zone (archway spine: caged tube lights, ROOM 204/205/206
+// doors, extinguisher, EXIT, shoe rack, receding arches) + wet tiled bathroom. All props self-authored
+// multi-part; all surfaces CanvasTexture PBR (map + bumpMap + roughnessMap, anisotropy=8). Echo Warden =
+// floating antagonist with spine ridges, long fingers, tattered hem + oversized glowing round spectacles.
 import React, {useMemo} from 'react';
 import * as THREE from 'three';
 import type {Tod} from '../../engine/look/look';
@@ -17,10 +18,10 @@ export {AUDIO};
 export const useSetData = () => useMats();
 type P = {d: Mats; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod};
 
-// Spoken knock cues (provisional WORDS; re-locks automatically when timeline is re-timed to real voice).
-const KNOCK_TS: number[] = WORDS.filter((w) => w[0].startsWith('Knock')).map((w) => w[1]);
-const THATTI_T = WORDS.find((w) => w[0].startsWith('thatti'))?.[1] ?? 32.72;
-const SHAKE_TS: number[] = [...KNOCK_TS, THATTI_T, 8.95];
+// Spoken knock cues from LOCKED WORDS (Duck! x3 @30.159/30.943/31.220, knock-back thatti, @33.801, senior shout @12.166).
+const KNOCK_TS: number[] = WORDS.filter((w) => w[0].startsWith('Duck')).map((w) => w[1]);
+const THATTI_T = WORDS.find((w) => w[0].startsWith('thatti'))?.[1] ?? 33.801;
+const SHAKE_TS: number[] = [...KNOCK_TS, THATTI_T, 12.166];
 
 const SUBJ: Record<string, THREE.Vector3> = Object.fromEntries(TAKES.map((tk) => {
   const m = /pos:([-\d.]+),([-\d.]+),([-\d.]+)/.exec(tk.keys[0].sub[0]);
@@ -141,20 +142,114 @@ function paintPoster(): HTMLCanvasElement {
   g.fillStyle = '#8a3324'; g.font = 'bold 44px sans-serif'; g.fillText('214', 128, 356);
   return c;
 }
+
+function paintWindowNight(): HTMLCanvasElement {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 320; const g = c.getContext('2d')!; const R = seeded(83);
+  const sky = g.createLinearGradient(0, 0, 0, 320); sky.addColorStop(0, '#0a1526'); sky.addColorStop(0.7, '#12233d'); sky.addColorStop(1, '#1a2f4d');
+  g.fillStyle = sky; g.fillRect(0, 0, 512, 320);
+  g.fillStyle = '#dfeaf5'; g.beginPath(); g.arc(438, 52, 17, 0, Math.PI * 2); g.fill();
+  g.fillStyle = 'rgba(223,234,245,0.25)'; g.beginPath(); g.arc(438, 52, 30, 0, Math.PI * 2); g.fill();
+  for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(230,240,255,${0.25 + R() * 0.6})`; g.fillRect(R() * 512, R() * 150, 1.6, 1.6); }
+  // exterior night apartment blocks (parallax layers) with lit windows
+  const blocks: [number, number, number, number, string][] = [[-10, 110, 130, 210, '#16283f'], [105, 70, 110, 250, '#1d3350'], [205, 130, 140, 190, '#14263e'], [335, 55, 120, 265, '#1b3049'], [445, 120, 90, 200, '#16283f']];
+  for (const [bx, by, bw, bh, col] of blocks) {
+    g.fillStyle = col; g.fillRect(bx, by, bw, bh);
+    g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(bx, by, bw, 10);
+    for (let wy = by + 16; wy < by + bh - 12; wy += 18) for (let wx = bx + 8; wx < bx + bw - 10; wx += 16) {
+      if (R() > 0.42) { g.fillStyle = R() > 0.3 ? 'rgba(255,196,110,0.92)' : 'rgba(190,220,255,0.85)'; g.fillRect(wx, wy, 8, 10); }
+    }
+  }
+  g.fillStyle = '#0b1728'; g.fillRect(0, 292, 512, 28);
+  // rain streaks on the pane
+  for (let i = 0; i < 46; i++) { const x = R() * 512, y = R() * 300, l = 14 + R() * 42; g.strokeStyle = `rgba(190,220,240,${0.10 + R() * 0.22})`; g.lineWidth = 1 + R() * 1.6; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 3, y + l); g.stroke(); }
+  return c;
+}
+function paintBoard(title: string, bar: string, rows: string[]): HTMLCanvasElement {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 340; const g = c.getContext('2d')!; const R = seeded(89);
+  g.fillStyle = '#a87f52'; g.fillRect(0, 0, 512, 340);
+  for (let i = 0; i < 2400; i++) { g.fillStyle = R() > 0.5 ? 'rgba(70,45,20,0.10)' : 'rgba(255,230,190,0.08)'; g.fillRect(R() * 512, R() * 340, 2, 2); }
+  g.fillStyle = '#f3ead2'; g.fillRect(26, 22, 460, 296);
+  g.fillStyle = 'rgba(120,90,40,0.20)'; g.fillRect(26, 292, 460, 26);
+  g.fillStyle = bar; g.fillRect(26, 22, 460, 52);
+  g.fillStyle = '#fff6e0'; g.font = 'bold 34px sans-serif'; g.textAlign = 'center'; g.fillText(title, 256, 60);
+  g.textAlign = 'left'; g.font = 'bold 25px sans-serif';
+  rows.forEach((r, i) => { g.fillStyle = i % 2 ? '#3a3f4a' : '#5a3a32'; g.fillText(r, 48, 118 + i * 34); });
+  return c;
+}
+function paintMaggi(): HTMLCanvasElement {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 320; const g = c.getContext('2d')!; const R = seeded(97);
+  g.fillStyle = '#d81f26'; g.fillRect(0, 0, 256, 320);
+  g.fillStyle = '#f7c948'; g.fillRect(0, 96, 256, 46); g.fillRect(0, 232, 256, 12);
+  g.fillStyle = '#ffffff'; g.font = 'bold 52px sans-serif'; g.textAlign = 'center'; g.fillText('MAGGI', 128, 186);
+  g.font = 'bold 19px sans-serif'; g.fillStyle = '#ffe9b0'; g.fillText('2-MIN NOODLES', 128, 214);
+  g.strokeStyle = '#f2c14e'; g.lineWidth = 5;
+  for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(128, 262, 16 + i * 9, R() * 3, R() * 3 + 4.2); g.stroke(); }
+  g.fillStyle = 'rgba(255,255,255,0.85)'; g.font = 'bold 15px sans-serif'; g.fillText('MASALA', 128, 60);
+  return c;
+}
+function paintPlaque(text: string): HTMLCanvasElement {
+  const c = document.createElement('canvas'); c.width = 384; c.height = 128; const g = c.getContext('2d')!;
+  const gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, '#c9a45c'); gr.addColorStop(0.5, '#a8843c'); gr.addColorStop(1, '#8a6a2e');
+  g.fillStyle = gr; g.fillRect(0, 0, 384, 128);
+  g.strokeStyle = '#5f4a1e'; g.lineWidth = 7; g.strokeRect(9, 9, 366, 110);
+  g.fillStyle = '#2e2410'; g.font = 'bold 56px sans-serif'; g.textAlign = 'center'; g.fillText(text, 192, 86);
+  g.fillStyle = '#e8d5a0'; [[22, 22], [362, 22], [22, 106], [362, 106]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 6, 0, Math.PI * 2); g.fill(); });
+  return c;
+}
+function paintExit(): HTMLCanvasElement {
+  const c = document.createElement('canvas'); c.width = 384; c.height = 144; const g = c.getContext('2d')!;
+  g.fillStyle = '#07301c'; g.fillRect(0, 0, 384, 144);
+  g.strokeStyle = '#39e08a'; g.lineWidth = 6; g.strokeRect(10, 10, 364, 124);
+  g.fillStyle = '#b8ffd9'; g.font = 'bold 74px sans-serif'; g.textAlign = 'center'; g.fillText('EXIT', 176, 98);
+  g.beginPath(); g.moveTo(292, 56); g.lineTo(338, 72); g.lineTo(292, 88); g.closePath(); g.fill();
+  return c;
+}
+function paintBreaker(): HTMLCanvasElement {
+  const c = document.createElement('canvas'); c.width = 320; c.height = 420; const g = c.getContext('2d')!;
+  g.fillStyle = '#707a84'; g.fillRect(0, 0, 320, 420);
+  g.strokeStyle = '#3c444c'; g.lineWidth = 8; g.strokeRect(8, 8, 304, 404);
+  g.fillStyle = '#f7c948'; g.beginPath(); g.moveTo(160, 26); g.lineTo(206, 100); g.lineTo(114, 100); g.closePath(); g.fill();
+  g.fillStyle = '#1c1c22'; g.font = 'bold 40px sans-serif'; g.textAlign = 'center'; g.fillText('!', 160, 92);
+  g.font = 'bold 27px sans-serif'; g.fillText('CAUTION 415V', 160, 140);
+  for (let r = 0; r < 4; r++) for (let i = 0; i < 3; i++) { g.fillStyle = '#2c333a'; g.fillRect(48 + i * 84, 168 + r * 52, 52, 34); g.fillStyle = '#c8ccd0'; g.fillRect(48 + i * 84 + 18, 168 + r * 52 + 8, 16, 18); }
+  g.fillStyle = '#b03030'; g.fillRect(128, 382, 64, 22);
+  return c;
+}
+function paintWetFloor(): HTMLCanvasElement {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 320; const g = c.getContext('2d')!;
+  g.fillStyle = '#f7c948'; g.fillRect(0, 0, 256, 320);
+  g.strokeStyle = '#1c1c22'; g.lineWidth = 8; g.strokeRect(8, 8, 240, 304);
+  g.beginPath(); g.moveTo(128, 44); g.lineTo(200, 168); g.lineTo(56, 168); g.closePath(); g.stroke();
+  g.strokeStyle = '#1c1c22'; g.lineWidth = 9; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(128, 84); g.lineTo(112, 126); g.lineTo(138, 122); g.lineTo(122, 152); g.moveTo(138, 122); g.lineTo(158, 148); g.stroke();
+  g.fillStyle = '#1c1c22'; g.font = 'bold 30px sans-serif'; g.textAlign = 'center'; g.fillText('WET FLOOR', 128, 216);
+  g.font = 'bold 19px sans-serif'; g.fillText('CAUTION', 128, 248);
+  g.strokeStyle = '#3a6ea8'; g.lineWidth = 5;
+  g.beginPath(); g.moveTo(56, 282); g.bezierCurveTo(96, 266, 160, 298, 200, 282); g.stroke();
+  return c;
+}
+
 function texFrom(canvas: HTMLCanvasElement, rx = 1, ry = 1): THREE.CanvasTexture {
   const t = new THREE.CanvasTexture(canvas); t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8; return t;
 }
 type TexSet = {woodFloor: THREE.CanvasTexture; wood: THREE.CanvasTexture; plaster: THREE.CanvasTexture; plasterDark: THREE.CanvasTexture;
   tileFloor: THREE.CanvasTexture; tileWall: THREE.CanvasTexture; bedding: THREE.CanvasTexture; screen: THREE.CanvasTexture;
-  clock: THREE.CanvasTexture; spect: THREE.CanvasTexture; doorSign: THREE.CanvasTexture; roomSign: THREE.CanvasTexture; poster: THREE.CanvasTexture};
+  clock: THREE.CanvasTexture; spect: THREE.CanvasTexture; doorSign: THREE.CanvasTexture; roomSign: THREE.CanvasTexture; poster: THREE.CanvasTexture;
+  windowNight: THREE.CanvasTexture; timetable: THREE.CanvasTexture; messMenu: THREE.CanvasTexture; maggi: THREE.CanvasTexture;
+  plaque204: THREE.CanvasTexture; plaque205: THREE.CanvasTexture; plaque206: THREE.CanvasTexture; exit: THREE.CanvasTexture;
+  breaker: THREE.CanvasTexture; wetFloor: THREE.CanvasTexture};
 function makeAllTex(): TexSet {
   if (typeof document === 'undefined') return {} as TexSet;
   const wood = paintWood(), plaster = paintPlaster(), plasterD = paintPlaster('#6f6250', '#55483a'), tf = paintTileFloor(), tw = paintTileWall();
   return {woodFloor: texFrom(wood, 5, 5), wood: texFrom(wood, 1, 1), plaster: texFrom(plaster, 4, 2), plasterDark: texFrom(plasterD, 3, 2),
     tileFloor: texFrom(tf, 3, 4), tileWall: texFrom(tw, 5, 2), bedding: texFrom(paintBedding(), 2, 2), screen: texFrom(paintScreen()),
     clock: texFrom(paintClock()), spect: texFrom(paintSpectacles()), doorSign: texFrom(paintSign('BATHROOM', '2 AM KNOCK ZONE')),
-    roomSign: texFrom(paintSign('HOSTEL  ROOM 214', 'STUDY  -  MAGGI  -  NO GHOSTS')), poster: texFrom(paintPoster())};
+    roomSign: texFrom(paintSign('HOSTEL  ROOM 214', 'STUDY  -  MAGGI  -  NO GHOSTS')), poster: texFrom(paintPoster()),
+    windowNight: texFrom(paintWindowNight()), timetable: texFrom(paintBoard('TIME TABLE', '#274156', ['6 AM  DSA', '9 AM  OS', '11 AM MATHS-IV', '2 PM  DBMS LAB', '6 PM  MAGGI BREAK'])),
+    messMenu: texFrom(paintBoard('MESS MENU', '#8a3324', ['MON  DOSA', 'TUE  PONGAL', 'WED  SAMBAR', 'THU  CURD RICE', 'FRI  BIRIYANI?'])),
+    maggi: texFrom(paintMaggi()), plaque204: texFrom(paintPlaque('ROOM 204')), plaque205: texFrom(paintPlaque('ROOM 205')),
+    plaque206: texFrom(paintPlaque('ROOM 206')), exit: texFrom(paintExit()), breaker: texFrom(paintBreaker()), wetFloor: texFrom(paintWetFloor())};
 }
 function makeGlowTex(): THREE.CanvasTexture | null {
   if (typeof document === 'undefined') return null;
@@ -205,13 +300,13 @@ const BathroomDoor: React.FC<{t: number; shake: number; vent: number; tex: TexSe
   </group>
 );
 
-// ---------- cracked senior spectacles (world fall @12.1, then stays on wet tiles) ----------
+// ---------- cracked senior spectacles (world fall @16.415 tiles-la, then stays on wet tiles) ----------
 const CrackedGlasses: React.FC<{t: number}> = ({t}) => {
-  const drop = Math.min(1, Math.max(0, (t - 11.95) / 0.4));
-  const bounce = t > 12.35 ? Math.abs(Math.sin((t - 12.35) * 10)) * Math.exp(-(t - 12.35) * 3) * 0.035 : 0;
-  const y = t < 8.2 ? -1 : drop < 1 ? 1.02 - drop * 0.97 : 0.05 + bounce;
+  const drop = Math.min(1, Math.max(0, (t - 16.415) / 0.4));
+  const bounce = t > 16.82 ? Math.abs(Math.sin((t - 16.82) * 10)) * Math.exp(-(t - 16.82) * 3) * 0.035 : 0;
+  const y = t < 10.147 ? -1 : drop < 1 ? 1.02 - drop * 0.97 : 0.05 + bounce;
   const tilt = drop * -Math.PI / 2 + (1 - drop) * 0.5;
-  const spin = t < 8.2 || t >= 12.35 ? 0 : (t - 11.95) * 6;
+  const spin = t < 10.147 || t >= 16.82 ? 0 : (t - 16.415) * 6;
   return (
     <group position={[4.55, y, 5.92]} rotation={[tilt, spin + 0.4, 0]}>
       {[-0.085, 0.085].map((x, i) => (<group key={i} position={[x, 0, 0]}>
@@ -260,16 +355,155 @@ const EchoWarden: React.FC<{t: number; glowTex: THREE.CanvasTexture | null; btex
       </group>
       {/* robe shoulders + reaching sleeves/hands toward camera */}
       <mesh position={[0, -0.12, -0.28]} scale={[1.25, 0.6, 1]}><sphereGeometry args={[0.3, 14, 10]} /><meshStandardMaterial color="#3d4f4b" roughness={0.95} transparent opacity={robeO} /></mesh>
+      {/* spine ridges down the robe back + torn collar */}
+      {[0, 1, 2, 3, 4].map((i) => (<mesh key={i} position={[0, -0.04 - i * 0.07, -0.42 - i * 0.17]} scale={[1, 0.62, 1]}><sphereGeometry args={[0.062 - i * 0.005, 10, 8]} /><meshStandardMaterial color="#26332f" roughness={1} transparent opacity={robeO} /></mesh>))}
+      <mesh position={[0, -0.2, -0.1]} rotation={[1.15, 0, 0]}><torusGeometry args={[0.17, 0.055, 8, 18]} /><meshStandardMaterial color="#2c3a37" roughness={1} transparent opacity={robeO} /></mesh>
       {[-1, 1].map((s, i) => (<group key={i} position={[s * 0.28, -0.14, 0.22]} rotation={[1.15, 0, s * -0.35]}>
         <mesh><cylinderGeometry args={[0.075, 0.11, 0.55, 10, 1, true]} /><meshStandardMaterial color="#42534e" roughness={0.95} transparent opacity={robeO} side={THREE.DoubleSide} /></mesh>
         <mesh position={[0, -0.34, 0]}><sphereGeometry args={[0.065, 10, 8]} /><meshStandardMaterial color="#a8bfb4" roughness={0.6} transparent opacity={amt} /></mesh>
+        {[-0.35, 0, 0.35].map((fa, fi) => (<mesh key={fi} position={[fa * 0.06, -0.42, 0.06]} rotation={[0.35, 0, fa]}><cylinderGeometry args={[0.011, 0.007, 0.17, 6]} /><meshStandardMaterial color="#a8bfb4" roughness={0.6} transparent opacity={amt} /></mesh>))}
       </group>))}
+      {/* tattered robe hem: torn cones trailing at the robe tail */}
+      {[0, 1, 2, 3, 4, 5].map((i) => { const a = i * 1.05; return (<mesh key={i} position={[Math.sin(a) * 0.3, -0.2 + Math.cos(a * 1.3) * 0.05, -1.12]} rotation={[0.7, 0, a * 0.4]}><coneGeometry args={[0.075, 0.26, 4]} /><meshStandardMaterial color="#3a4a45" roughness={1} transparent opacity={robeO} /></mesh>); })}
       {/* drifting mist puffs around the robe */}
       {mist.map((m, i) => (<mesh key={i} position={[m[0] + Math.sin(t * 0.7 + i * 1.7) * 0.08, m[1] + bob * 0.5, m[2]]}><sphereGeometry args={[0.16 + (i % 3) * 0.05, 10, 8]} /><meshBasicMaterial color="#bfe8dd" transparent opacity={0.13 * amt} depthWrite={false} /></mesh>))}
       <pointLight position={[0, 0.1, 0.5]} intensity={2.4 * amt} distance={5} decay={1.7} color="#6fe8ff" />
     </group>
   );
 };
+
+// ---------- corridor zone: newly-built apartment corridor along the archway spine ----------
+// Deep sightlines study -> archway -> bathroom, dressed on partition faces + north bathroom wall so
+// dressing always sits in backdrop (never in camera corridors south of subjects).
+const BRASS = '#b08d3e';
+const Extinguisher: React.FC<{p: [number, number, number]; ry: number; tex: THREE.Texture}> = ({p, ry, tex}) => (
+  <group position={p} rotation={[0, ry, 0]}>
+    <mesh position={[0, 0.12, -0.07]}><boxGeometry args={[0.16, 0.36, 0.04]} /><meshStandardMaterial color="#39424c" metalness={0.6} roughness={0.5} /></mesh>
+    <mesh position={[0, 0, 0]} castShadow><cylinderGeometry args={[0.072, 0.072, 0.42, 14]} /><meshStandardMaterial color="#b02a24" metalness={0.35} roughness={0.42} /></mesh>
+    <mesh position={[0, 0.22, 0]}><cylinderGeometry args={[0.03, 0.045, 0.07, 10]} /><meshStandardMaterial color={BRASS} metalness={0.85} roughness={0.3} /></mesh>
+    <mesh position={[0, 0.28, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.012, 0.012, 0.13, 8]} /><meshStandardMaterial color="#22262c" metalness={0.7} roughness={0.4} /></mesh>
+    {/* pressure gauge with white face + needle */}
+    <mesh position={[0.055, 0.2, 0.045]} rotation={[Math.PI / 2.6, 0, 0]}><cylinderGeometry args={[0.03, 0.03, 0.016, 12]} /><meshStandardMaterial color="#e8e4da" roughness={0.5} /></mesh>
+    <mesh position={[0.055, 0.205, 0.058]} rotation={[0, 0, 0.7]}><boxGeometry args={[0.004, 0.022, 0.003]} /><meshBasicMaterial color="#b03030" /></mesh>
+    {/* hose loop + nozzle */}
+    <mesh position={[-0.1, 0.08, 0.02]} rotation={[0.2, 0.4, 1.9]}><torusGeometry args={[0.085, 0.013, 8, 16, Math.PI * 0.85]} /><meshStandardMaterial color="#1c1e22" roughness={0.7} /></mesh>
+    <mesh position={[-0.13, -0.08, 0.05]} rotation={[0.4, 0, 0.3]}><coneGeometry args={[0.022, 0.07, 10]} /><meshStandardMaterial color="#39424c" metalness={0.6} /></mesh>
+    <mesh position={[0, -0.02, 0.072]}><planeGeometry args={[0.1, 0.16]} /><Mat tex={tex} c="#e8e4da" r={0.8} /></mesh>
+  </group>
+);
+
+const CorridorZone: React.FC<{t: number; tex: TexSet; flicker: number}> = ({t, tex, flicker}) => (
+  <group>
+    {/* ceiling ribs over the archway spine (z 7.5..10.1) */}
+    {[-0.6, 1.4, 3.4].map((x, i) => (<mesh key={i} position={[x, 2.9, 8.8]}><boxGeometry args={[0.14, 0.12, 2.6]} /><Mat tex={tex.wood} c="#5d4630" r={0.8} /></mesh>))}
+    {/* caged fluorescent tubes along the corridor spine */}
+    {[-0.8, 1.4, 3.6].map((x, i) => (
+      <group key={i} position={[x, 2.76, 8.8]}>
+        <mesh><boxGeometry args={[1.5, 0.06, 0.15]} /><meshStandardMaterial color="#39424c" metalness={0.5} roughness={0.5} /></mesh>
+        <mesh position={[0, -0.05, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.032, 0.032, 1.35, 12]} /><meshBasicMaterial color={i === 1 ? (flicker > 0.6 ? '#dcf4ff' : '#8fb4c9') : '#cfe8f5'} /></mesh>
+        {[-0.5, 0, 0.5].map((dx, j) => (<mesh key={j} position={[dx, -0.05, 0]} rotation={[0, Math.PI / 2, 0]}><torusGeometry args={[0.056, 0.006, 6, 18]} /><meshStandardMaterial color="#8f979e" metalness={0.8} roughness={0.35} /></mesh>))}
+        {i === 1 && (<group><pointLight position={[0, -0.35, 0.35]} intensity={1.5 * flicker} distance={7} decay={1.7} color="#cfe8ff" /><mesh position={[0, -0.05, 0.02]} rotation={[0, 0, 0]}><planeGeometry args={[1.6, 0.3]} /><meshBasicMaterial color="#bfe0ff" transparent opacity={0.18 * flicker} blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} /></mesh></group>)}
+      </group>))}
+    {/* two-tone wainscot + chair rail + skirting: partition both faces */}
+    {[6.45, 12.5].map((z, si) => { const len = si === 0 ? 2.9 : 5.6; return (<group key={si}>
+      <mesh position={[1.26, 0.55, z]}><boxGeometry args={[0.04, 1.1, len]} /><Mat tex={tex.plasterDark} c="#5d6a63" r={0.85} /></mesh>
+      <mesh position={[1.54, 0.55, z]}><boxGeometry args={[0.04, 1.1, len]} /><Mat tex={tex.plasterDark} c="#5d6a63" r={0.85} /></mesh>
+      <mesh position={[1.25, 1.12, z]}><boxGeometry args={[0.06, 0.07, len]} /><Mat tex={tex.wood} c="#5d4630" r={0.75} /></mesh>
+      <mesh position={[1.55, 1.12, z]}><boxGeometry args={[0.06, 0.07, len]} /><Mat tex={tex.wood} c="#5d4630" r={0.75} /></mesh>
+      <mesh position={[1.25, 0.07, z]}><boxGeometry args={[0.07, 0.14, len]} /><Mat tex={tex.wood} c="#4a3a28" r={0.8} /></mesh>
+      <mesh position={[1.55, 0.07, z]}><boxGeometry args={[0.07, 0.14, len]} /><Mat tex={tex.wood} c="#4a3a28" r={0.8} /></mesh>
+    </group>); })}
+    {/* north bathroom wall wainscot segments (avoid door x 4.4..5.6) */}
+    {[[3.2, 2.4], [6.5, 1.8]].map(([x, len], i) => (<group key={i}>
+      <mesh position={[x, 0.55, 5.04]}><boxGeometry args={[len, 1.1, 0.04]} /><Mat tex={tex.plasterDark} c="#5d6a63" r={0.85} /></mesh>
+      <mesh position={[x, 1.12, 5.04]}><boxGeometry args={[len, 0.07, 0.06]} /><Mat tex={tex.wood} c="#5d4630" r={0.75} /></mesh>
+    </group>))}
+    {/* south wall wainscot (corridor far wall) */}
+    <mesh position={[0.6, 0.55, 15.18]}><boxGeometry args={[14.0, 1.1, 0.04]} /><Mat tex={tex.plasterDark} c="#5d6a63" r={0.85} /></mesh>
+    {/* corridor doors on partition west face with brass plaques ROOM 206 / 204 / 205 */}
+    {([['206', 6.4, tex.plaque206], ['204', 11.0, tex.plaque204], ['205', 12.6, tex.plaque205]] as [string, number, THREE.CanvasTexture][]).map(([label, z, ptex], i) => (
+      <group key={i} position={[1.25, 0, z]}>
+        <mesh position={[0, 1.05, 0]} castShadow><boxGeometry args={[0.06, 2.1, 0.95]} /><Mat tex={tex.wood} c="#6e5638" r={0.72} b={0.4} /></mesh>
+        <mesh position={[-0.035, 1.32, 0]}><boxGeometry args={[0.015, 0.85, 0.62]} /><Mat tex={tex.wood} c="#54402a" r={0.8} /></mesh>
+        <mesh position={[-0.035, 0.45, 0]}><boxGeometry args={[0.015, 0.55, 0.62]} /><Mat tex={tex.wood} c="#54402a" r={0.8} /></mesh>
+        <mesh position={[-0.07, 1.05, 0.36]}><sphereGeometry args={[0.035, 12, 10]} /><meshStandardMaterial color={BRASS} metalness={0.9} roughness={0.25} /></mesh>
+        <mesh position={[-0.045, 1.05, 0.36]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.014, 0.014, 0.05, 8]} /><meshStandardMaterial color={BRASS} metalness={0.9} roughness={0.3} /></mesh>
+        <mesh position={[-0.05, 2.3, 0]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[0.62, 0.21]} /><meshStandardMaterial map={ptex} bumpMap={ptex} roughnessMap={ptex} bumpScale={0.3} metalness={0.55} roughness={0.45} /></mesh>
+        <mesh position={[0, 2.16, 0]}><boxGeometry args={[0.1, 0.1, 1.05]} /><Mat tex={tex.wood} c="#7d6248" r={0.7} /></mesh>
+      </group>))}
+    {/* illuminated EXIT over the archway (west face) */}
+    <group position={[1.27, 2.47, 8.8]}>
+      <mesh><boxGeometry args={[0.05, 0.26, 0.8]} /><meshStandardMaterial color="#22303a" roughness={0.6} /></mesh>
+      <mesh position={[-0.03, 0, 0]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[0.72, 0.22]} /><meshBasicMaterial map={tex.exit} color="#ffffff" /></mesh>
+      <mesh position={[-0.06, 0, 0]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[0.95, 0.42]} /><meshBasicMaterial color="#39e08a" transparent opacity={0.16} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
+    </group>
+    {/* fire extinguishers: north bathroom wall + partition east face by the arch */}
+    <Extinguisher p={[3.72, 1.15, 5.12]} ry={0} tex={tex.poster} />
+    <Extinguisher p={[1.62, 1.15, 10.05]} ry={Math.PI / 2} tex={tex.poster} />
+    {/* electrical breaker panel + conduit (study north wall) */}
+    <group position={[-4.6, 1.55, 5.04]}>
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 1.05, -0.01]}><cylinderGeometry args={[0.02, 0.02, 1.5, 8]} /><meshStandardMaterial color="#39424c" metalness={0.6} /></mesh>
+      <mesh castShadow><boxGeometry args={[0.55, 0.72, 0.07]} /><meshStandardMaterial color="#707a84" metalness={0.5} roughness={0.55} /></mesh>
+      <mesh position={[0, 0, 0.04]}><planeGeometry args={[0.5, 0.66]} /><meshStandardMaterial map={tex.breaker} bumpMap={tex.breaker} roughnessMap={tex.breaker} bumpScale={0.25} roughness={0.6} /></mesh>
+    </group>
+    {/* shoe rack against partition west face (south segment) */}
+    <group position={[1.08, 0, 11.2]}>
+      {[-0.52, 0.52].map((z, i) => (<group key={i}>{[-0.14, 0.14].map((x, j) => (<mesh key={j} position={[x, 0.27, z]}><boxGeometry args={[0.04, 0.55, 0.04]} /><Mat tex={tex.wood} c="#6e5638" r={0.8} /></mesh>))}</group>))}
+      {[0.18, 0.48].map((y, i) => (<mesh key={i} position={[0, y, 0]}><boxGeometry args={[0.3, 0.03, 1.1]} /><Mat tex={tex.wood} c="#86643f" r={0.75} /></mesh>))}
+      {([[-0.38, '#7a3b2e'], [0, '#33526b'], [0.38, '#5b3a6e']] as [number, string][]).map(([z, col], i) => (
+        <group key={i} position={[-0.02, 0.195, z]} rotation={[0, i * 0.15 - 0.1, 0]}>{[-0.06, 0.06].map((dx, j) => (<mesh key={j} position={[dx, 0, 0]} castShadow><boxGeometry args={[0.09, 0.07, 0.26]} /><meshStandardMaterial color={col} roughness={0.8} /></mesh>))}</group>))}
+      {([-0.2, '#2e5a44'], [0.22, '#8a6d2f']] as [number, string][]).map(([z, col], i) => (
+        <group key={i} position={[-0.02, 0.495, z]} rotation={[0, -i * 0.2, 0]}>{[-0.06, 0.06].map((dx, j) => (<mesh key={j} position={[dx, 0, 0]} castShadow><boxGeometry args={[0.09, 0.06, 0.24]} /><meshStandardMaterial color={col} roughness={0.85} /></mesh>))}</group>))}
+    </group>
+    {/* umbrella stand by the arch south jamb */}
+    <group position={[1.02, 0, 10.05]}>
+      <mesh position={[0, 0.25, 0]}><cylinderGeometry args={[0.14, 0.12, 0.5, 14, 1, true]} /><meshStandardMaterial color="#39424c" metalness={0.7} roughness={0.45} side={THREE.DoubleSide} /></mesh>
+      <mesh position={[0, 0.5, 0]}><torusGeometry args={[0.14, 0.012, 8, 18]} /><meshStandardMaterial color="#8f979e" metalness={0.8} /></mesh>
+      <mesh position={[0, 0.015, 0]}><cylinderGeometry args={[0.13, 0.13, 0.03, 14]} /><meshStandardMaterial color="#2c333a" metalness={0.6} /></mesh>
+      {([[-0.05, 0.16, '#6e2430'], [0.06, -0.14, '#274156']] as [number, number, string][]).map(([dx, rz, col], i) => (
+        <group key={i} position={[dx, 0.2, 0]} rotation={[0, 0, rz]}>
+          <mesh position={[0, 0.3, 0]}><cylinderGeometry args={[0.011, 0.011, 0.85, 8]} /><meshStandardMaterial color="#8f979e" metalness={0.85} /></mesh>
+          <mesh position={[0, 0.42, 0]}><coneGeometry args={[0.045, 0.52, 10]} /><meshStandardMaterial color={col} roughness={0.75} /></mesh>
+          <mesh position={[0, 0.74, 0]} rotation={[0, 0, Math.PI]}><torusGeometry args={[0.045, 0.011, 8, 14, Math.PI]} /><meshStandardMaterial color="#1c1e22" roughness={0.6} /></mesh>
+        </group>))}
+    </group>
+    {/* wet-floor A-sign (bathroom, west of the glasses spot) */}
+    <group position={[3.55, 0, 5.85]}>
+      <mesh position={[0, 0.27, 0.07]} rotation={[0.25, 0, 0]}><planeGeometry args={[0.42, 0.55]} /><meshStandardMaterial map={tex.wetFloor} bumpMap={tex.wetFloor} roughnessMap={tex.wetFloor} bumpScale={0.25} roughness={0.55} side={THREE.DoubleSide} /></mesh>
+      <mesh position={[0, 0.27, -0.07]} rotation={[-0.25, Math.PI, 0]}><planeGeometry args={[0.42, 0.55]} /><meshStandardMaterial map={tex.wetFloor} bumpMap={tex.wetFloor} roughnessMap={tex.wetFloor} bumpScale={0.25} roughness={0.55} side={THREE.DoubleSide} /></mesh>
+      <mesh position={[0, 0.55, 0]}><boxGeometry args={[0.42, 0.03, 0.06]} /><meshStandardMaterial color="#8a6d1f" roughness={0.6} /></mesh>
+    </group>
+    {/* mop bucket + wringer + leaning mop (bathroom NE corner) */}
+    <group position={[6.85, 0, 5.55]}>
+      <mesh position={[0, 0.17, 0]} castShadow><cylinderGeometry args={[0.19, 0.15, 0.34, 16]} /><meshStandardMaterial color="#d8a028" roughness={0.5} /></mesh>
+      <mesh position={[0, 0.34, 0]}><torusGeometry args={[0.185, 0.014, 8, 18]} /><meshStandardMaterial color="#b08018" roughness={0.55} /></mesh>
+      <mesh position={[-0.05, 0.42, -0.1]}><boxGeometry args={[0.24, 0.2, 0.18]} /><meshStandardMaterial color="#5a646e" metalness={0.5} roughness={0.55} /></mesh>
+      <mesh position={[0, 0.18, 0]} rotation={[0, 0, Math.PI / 2]}><torusGeometry args={[0.17, 0.012, 8, 16, Math.PI]} /><meshStandardMaterial color="#8f979e" metalness={0.8} /></mesh>
+      <group position={[0.18, 0.3, 0]} rotation={[0, 0, -0.32]}>
+        <mesh position={[0, 0.32, 0]}><cylinderGeometry args={[0.016, 0.016, 1.05, 8]} /><Mat tex={tex.wood} c="#a07c4e" r={0.7} /></mesh>
+        {[0, 1, 2].map((i) => (<mesh key={i} position={[(i - 1) * 0.035, 0.92, 0]} rotation={[0, 0, (i - 1) * 0.3]}><coneGeometry args={[0.028, 0.2, 6]} /><meshStandardMaterial color="#cfc4ae" roughness={0.95} /></mesh>))}
+      </group>
+    </group>
+    {/* receding corridor arches + stair rail silhouette (partition east face, bathroom side) */}
+    {([1.0, 0.82, 0.66] as number[]).map((sc, i) => (
+      <group key={i} position={[1.58, 0, 11.3 + i * 1.4]}>
+        {[-0.45, 0.45].map((z, j) => (<mesh key={j} position={[0, 0.95 * sc, z * sc]}><boxGeometry args={[0.05, 1.9 * sc, 0.09]} /><Mat tex={tex.plasterDark} c="#4a4238" r={0.9} /></mesh>))}
+        <mesh position={[0, 1.9 * sc, 0]} rotation={[0, Math.PI / 2, 0]}><torusGeometry args={[0.45 * sc, 0.045, 8, 18, Math.PI]} /><meshStandardMaterial color="#4a4238" roughness={0.9} /></mesh>
+      </group>))}
+    <group position={[1.66, 0, 12.5]}>
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0.95, 0]}><cylinderGeometry args={[0.025, 0.025, 4.2, 10]} /><meshStandardMaterial color="#6e5638" metalness={0.4} roughness={0.5} /></mesh>
+      {[-1.9, -1.35, -0.8, -0.25, 0.3, 0.85, 1.4, 1.95].map((z, i) => (<mesh key={i} position={[0, 0.47, z]}><cylinderGeometry args={[0.012, 0.012, 0.95, 8]} /><meshStandardMaterial color="#54402a" metalness={0.4} roughness={0.55} /></mesh>))}
+      <mesh position={[0, 0.5, 2.05]}><boxGeometry args={[0.09, 1.0, 0.09]} /><Mat tex={tex.wood} c="#5d4630" r={0.75} /></mesh>
+      <mesh position={[0, 1.04, 2.05]}><sphereGeometry args={[0.055, 10, 8]} /><meshStandardMaterial color={BRASS} metalness={0.85} roughness={0.3} /></mesh>
+    </group>
+    {/* south corridor doors (far wall dressing) */}
+    {[-2.5, 2.5].map((x, i) => (
+      <group key={i} position={[x, 0, 15.17]}>
+        <mesh><boxGeometry args={[0.95, 2.1, 0.06]} /><Mat tex={tex.wood} c="#6e5638" r={0.72} /></mesh>
+        <mesh position={[0, 1.05, -0.035]}><sphereGeometry args={[0.035, 12, 10]} /><meshStandardMaterial color={BRASS} metalness={0.9} roughness={0.25} /></mesh>
+      </group>))}
+  </group>
+);
 
 // ---------- the hostel set ----------
 const HostelRoom: React.FC<{t: number; fxT: number; tex: TexSet; glowTex: THREE.CanvasTexture | null; vent: number; spectAmt: number; flicker: number; shake: number}> =
@@ -296,6 +530,9 @@ const HostelRoom: React.FC<{t: number; fxT: number; tex: TexSet; glowTex: THREE.
     {/* skirting */}
     <mesh position={[-2.4, 0.07, 5.02]}><boxGeometry args={[7.6, 0.14, 0.05]} /><Mat tex={tex.wood} c="#5d4630" r={0.8} /></mesh>
     <mesh position={[4.4, 0.07, 5.02]}><boxGeometry args={[5.9, 0.14, 0.05]} /><meshStandardMaterial color="#7d949c" roughness={0.35} metalness={0.3} /></mesh>
+
+    {/* ---- corridor zone (archway spine dressing) ---- */}
+    <CorridorZone t={t} tex={tex} flicker={flicker} />
 
     {/* ---- study: desk, laptop, books, Maggi hotplate/kettle/bowl, bunk, shelf ---- */}
     <group position={[-2.5, 0, 6.35]}>
@@ -336,6 +573,64 @@ const HostelRoom: React.FC<{t: number; fxT: number; tex: TexSet; glowTex: THREE.
         {[0.05, -0.04, 0.0].map((dx, i) => (<mesh key={i} position={[dx, 0.062, dx * 0.6]} rotation={[Math.PI / 2, 0, i]}><torusGeometry args={[0.045 - i * 0.008, 0.009, 6, 16]} /><meshStandardMaterial color="#f2c14e" roughness={0.7} /></mesh>))}
         <mesh position={[0.1, 0.1, 0.05]} rotation={[0.7, 0, -0.5]}><boxGeometry args={[0.02, 0.012, 0.19]} /><meshStandardMaterial color="#d3d9de" metalness={0.9} roughness={0.25} /></mesh>
       </group>
+      {/* coffee mug with rising steam (fxT freezes on knock beats) */}
+      <group position={[-0.48, 0.79, 0.28]}>
+        <mesh castShadow><cylinderGeometry args={[0.045, 0.038, 0.1, 14]} /><meshStandardMaterial color="#2e7d74" roughness={0.35} /></mesh>
+        <mesh position={[0, 0.045, 0]}><cylinderGeometry args={[0.038, 0.038, 0.012, 14]} /><meshStandardMaterial color="#2a1608" roughness={0.25} /></mesh>
+        <mesh position={[0.05, 0, 0]} rotation={[0, 0, 0]}><torusGeometry args={[0.028, 0.008, 8, 14, Math.PI * 1.3]} /><meshStandardMaterial color="#2e7d74" roughness={0.35} /></mesh>
+        {[0, 1, 2].map((i) => { const ph = (fxT * 0.5 + i * 0.33) % 1; return (<mesh key={i} position={[Math.sin(fxT * 1.6 + i * 2.1) * 0.015, 0.09 + ph * 0.17, 0]}><sphereGeometry args={[0.012 + ph * 0.02, 8, 6]} /><meshBasicMaterial color="#eef6fb" transparent opacity={(1 - ph) * 0.3} depthWrite={false} /></mesh>); })}
+      </group>
+      {/* twin-bell alarm clock set to 2:00 (desk west end) */}
+      <group position={[-1.18, 0.79, 0.26]} rotation={[0, 0.35, 0]}>
+        <mesh position={[0, 0.075, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow><cylinderGeometry args={[0.072, 0.072, 0.045, 18]} /><meshStandardMaterial color="#8a3324" metalness={0.4} roughness={0.45} /></mesh>
+        <mesh position={[0, 0.075, 0.024]}><circleGeometry args={[0.064, 18]} /><meshBasicMaterial map={tex.clock} color="#ffffff" /></mesh>
+        {[-0.055, 0.055].map((x, i) => (<mesh key={i} position={[x, 0.155, 0]}><sphereGeometry args={[0.026, 10, 8]} /><meshStandardMaterial color="#c8a86a" metalness={0.85} roughness={0.3} /></mesh>))}
+        <mesh position={[0, 0.165, 0]} rotation={[0, 0, 0.4]}><cylinderGeometry args={[0.006, 0.006, 0.05, 6]} /><meshStandardMaterial color="#39424c" metalness={0.7} /></mesh>
+        {[-0.04, 0.04].map((x, i) => (<mesh key={i} position={[x, 0.012, 0.01]} rotation={[0.3, 0, x > 0 ? -0.4 : 0.4]}><cylinderGeometry args={[0.007, 0.007, 0.035, 6]} /><meshStandardMaterial color="#39424c" metalness={0.7} /></mesh>))}
+      </group>
+      {/* pen stand with pens */}
+      <group position={[0.3, 0.79, 0.3]}>
+        <mesh castShadow><cylinderGeometry args={[0.036, 0.032, 0.09, 12]} /><meshStandardMaterial color="#274156" roughness={0.5} /></mesh>
+        {([['#d8b25e', -0.25], ['#b03030', 0.15], ['#33526b', 0.35], ['#2e5a44', -0.1]] as [string, number][]).map(([col, rz], i) => (
+          <group key={i} position={[(i - 1.5) * 0.014, 0.1, (i % 2) * 0.016 - 0.008]} rotation={[rz * 0.4, 0, rz]}>
+            <mesh><cylinderGeometry args={[0.005, 0.005, 0.16, 6]} /><meshStandardMaterial color={col} roughness={0.5} /></mesh>
+            <mesh position={[0, 0.09, 0]}><coneGeometry args={[0.006, 0.025, 6]} /><meshStandardMaterial color="#c8a86a" metalness={0.8} /></mesh>
+          </group>))}
+      </group>
+      {/* coiled charger cable + plug by the laptop */}
+      <group position={[-0.6, 0.79, -0.3]}>
+        {[0, 1, 2].map((i) => (<mesh key={i} position={[0, 0.012 + i * 0.018, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.065 - i * 0.006, 0.009, 8, 20]} /><meshStandardMaterial color="#1c1e22" roughness={0.6} /></mesh>))}
+        <mesh position={[0.1, 0.015, 0.05]} rotation={[0, 0.6, 0]}><boxGeometry args={[0.07, 0.025, 0.035]} /><meshStandardMaterial color="#39424c" roughness={0.5} /></mesh>
+        <mesh position={[0.16, 0.015, 0.09]} rotation={[0, 0.6, 0]}><boxGeometry args={[0.03, 0.018, 0.02]} /><meshStandardMaterial color="#c8ccd0" metalness={0.6} /></mesh>
+      </group>
+      {/* induction hob + steel Maggi pot with steam, torn wrappers, sachet, plate + fork */}
+      <group position={[1.02, 0.79, -0.05]}>
+        <mesh position={[0, 0.013, 0]} castShadow><boxGeometry args={[0.36, 0.026, 0.3]} /><meshStandardMaterial color="#14181d" metalness={0.4} roughness={0.22} /></mesh>
+        {[0.095, 0.058].map((r, i) => (<mesh key={i} position={[0, 0.028, 0]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[r * 0.8, r, 24]} /><meshBasicMaterial color="#ff7a26" transparent opacity={0.5 + 0.3 * Math.sin(fxT * 6)} blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} /></mesh>))}
+        <mesh position={[0, 0.095, 0]} castShadow><cylinderGeometry args={[0.105, 0.095, 0.13, 20]} /><meshStandardMaterial color="#c3ccd4" metalness={0.88} roughness={0.28} /></mesh>
+        <mesh position={[0, 0.158, 0]}><torusGeometry args={[0.102, 0.01, 8, 22]} /><meshStandardMaterial color="#aeb8c2" metalness={0.88} roughness={0.3} /></mesh>
+        <mesh position={[0, 0.152, 0]}><cylinderGeometry args={[0.094, 0.094, 0.018, 20]} /><meshStandardMaterial color="#e89a2e" emissive="#8a4d08" emissiveIntensity={0.4} roughness={0.6} /></mesh>
+        {[-0.13, 0.13].map((x, i) => (<mesh key={i} position={[x, 0.11, 0]} rotation={[0, 0, i === 0 ? 1.2 : -1.2]}><torusGeometry args={[0.032, 0.008, 8, 14, Math.PI]} /><meshStandardMaterial color="#39424c" metalness={0.7} roughness={0.4} /></mesh>))}
+        {[0, 1, 2].map((i) => { const ph = (fxT * 0.42 + i * 0.37 + 0.15) % 1; return (<mesh key={i} position={[(i - 1) * 0.04, 0.2 + ph * 0.3, Math.sin(i * 2.4) * 0.03]}><sphereGeometry args={[0.02 + ph * 0.045, 10, 8]} /><meshBasicMaterial color="#eef6fb" transparent opacity={(1 - ph) * 0.2} depthWrite={false} /></mesh>); })}
+      </group>
+      <group position={[0.8, 0.79, 0.14]} rotation={[0.5, 0.4, 1.25]}>
+        <mesh><cylinderGeometry args={[0.095, 0.095, 0.014, 18]} /><meshStandardMaterial color="#aeb8c2" metalness={0.88} roughness={0.3} /></mesh>
+        <mesh position={[0, 0.018, 0]}><sphereGeometry args={[0.02, 10, 8]} /><meshStandardMaterial color="#22262c" roughness={0.6} /></mesh>
+      </group>
+      {([[0.66, -0.3, -0.3], [0.74, -0.34, 0.15], [0.58, -0.26, 0.55]] as [number, number, number][]).map(([x, rz, ry], i) => (
+        <group key={i} position={[x, 0.87, rz]} rotation={[-0.35, ry, 0]}>
+          <mesh><planeGeometry args={[0.14, 0.18]} /><meshStandardMaterial map={tex.maggi} bumpMap={tex.maggi} roughnessMap={tex.maggi} bumpScale={0.2} roughness={0.45} side={THREE.DoubleSide} /></mesh>
+        </group>))}
+      <mesh position={[0.8, 0.795, 0.24]} rotation={[0, 0.7, 0]}><boxGeometry args={[0.07, 0.008, 0.09]} /><meshStandardMaterial color="#c8b8a8" metalness={0.5} roughness={0.4} /></mesh>
+      <group position={[-0.16, 0.79, 0.28]}>
+        <mesh castShadow><cylinderGeometry args={[0.11, 0.085, 0.018, 20]} /><meshStandardMaterial color="#d3d9de" metalness={0.9} roughness={0.22} /></mesh>
+        <mesh position={[0, 0.008, 0]}><cylinderGeometry args={[0.09, 0.09, 0.008, 20]} /><meshStandardMaterial color="#e8edf0" metalness={0.7} roughness={0.3} /></mesh>
+      </group>
+      <group position={[0.02, 0.792, 0.28]} rotation={[0, 0.45, 0]}>
+        <mesh><boxGeometry args={[0.018, 0.008, 0.13]} /><meshStandardMaterial color="#d3d9de" metalness={0.9} roughness={0.25} /></mesh>
+        <mesh position={[0, 0, -0.085]}><boxGeometry args={[0.032, 0.006, 0.045]} /><meshStandardMaterial color="#d3d9de" metalness={0.9} roughness={0.25} /></mesh>
+        {[-0.011, 0, 0.011].map((x, i) => (<mesh key={i} position={[x, 0, -0.115]}><boxGeometry args={[0.005, 0.005, 0.03]} /><meshStandardMaterial color="#d3d9de" metalness={0.9} /></mesh>))}
+      </group>
     </group>
     {/* rising Maggi/kettle steam (fxT freezes on knock + twist-silence beats) */}
     {STEAM_SEEDS.map((s, i) => {
@@ -352,8 +647,22 @@ const HostelRoom: React.FC<{t: number; fxT: number; tex: TexSet; glowTex: THREE.
         <mesh position={[-0.72, y + 0.12, 0]}><boxGeometry args={[0.42, 0.1, 0.62]} /><meshStandardMaterial color="#e6ddc8" roughness={0.95} /></mesh>
         <mesh position={[0.3, y + 0.09, 0.1]}><boxGeometry args={[0.9, 0.045, 0.8]} /><meshStandardMaterial color={i === 0 ? '#8a4a3a' : '#3a5a68'} roughness={0.95} /></mesh>
       </group>))}
-      {[0.35, 0.7, 1.05, 1.4].map((y, i) => (<mesh key={i} position={[0.98, y, 0]}><cylinderGeometry args={[0.02, 0.02, 0.09, 8]} /><meshStandardMaterial color="#6a7682" metalness={0.8} /></mesh>))}
-      <mesh position={[0.98, 0.9, 0]} rotation={[0, 0, 0]}><boxGeometry args={[0.045, 1.35, 0.045]} /><meshStandardMaterial color="#6a7682" metalness={0.8} /></mesh>
+      {[-0.22, 0.22].map((z, i) => (<mesh key={i} position={[0.98, 0.9, z]} castShadow><boxGeometry args={[0.05, 1.7, 0.05]} /><meshStandardMaterial color="#6a7682" metalness={0.8} roughness={0.35} /></mesh>))}
+      {[0.35, 0.7, 1.05, 1.42].map((y, i) => (<mesh key={i} position={[0.98, y, 0]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.02, 0.02, 0.44, 8]} /><meshStandardMaterial color="#6a7682" metalness={0.8} /></mesh>))}
+      {/* rumpled blanket mounds + folded throws */}
+      {[0.42, 1.28].map((y, bi) => (<group key={bi}>
+        {[[-0.45, -0.15], [0.05, 0.18], [0.5, -0.1]].map(([x, z], i) => (<mesh key={i} position={[x, y + 0.13, z]} scale={[1.4, 0.38, 1]}><sphereGeometry args={[0.24, 12, 8]} /><Mat tex={tex.bedding} c={bi === 0 ? '#9a5a44' : '#4a6a78'} r={0.95} /></mesh>))}
+        <mesh position={[0.68, y + 0.14, 0.18]} rotation={[0, 0.3, 0]}><boxGeometry args={[0.34, 0.09, 0.4]} /><meshStandardMaterial color={bi === 0 ? '#c8a86a' : '#8a9ab0'} roughness={0.95} /></mesh>
+      </group>))}
+      {/* trolley suitcase under the lower bunk */}
+      <group position={[-0.1, 0.17, 0.05]}>
+        <mesh castShadow><boxGeometry args={[0.98, 0.3, 0.6]} /><meshStandardMaterial color="#6e2a3a" roughness={0.6} /></mesh>
+        {[-0.3, 0, 0.3].map((x, i) => (<mesh key={i} position={[x, 0, 0.305]}><boxGeometry args={[0.05, 0.3, 0.012]} /><meshStandardMaterial color="#4a1c28" roughness={0.6} /></mesh>))}
+        <mesh position={[0.32, 0.19, 0]}><boxGeometry args={[0.06, 0.08, 0.24]} /><meshStandardMaterial color="#2c2f36" roughness={0.5} /></mesh>
+        {[-0.38, 0.38].map((x, i) => (<mesh key={i} position={[x, -0.15, 0.2]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.03, 0.03, 0.035, 10]} /><meshStandardMaterial color="#1c1e22" roughness={0.6} /></mesh>))}
+      </group>
+      {/* stacked books on the lower bunk */}
+      {[0, 1].map((i) => (<mesh key={i} position={[-0.62 + i * 0.02, 0.52 + i * 0.045, 0.22]} rotation={[0, i * 0.3, 0]} castShadow><boxGeometry args={[0.3 - i * 0.03, 0.04, 0.22]} /><meshStandardMaterial color={BOOK_COLS[(i + 2) % BOOK_COLS.length]} roughness={0.85} /></mesh>))}
     </group>
     {/* bookshelf on north wall (study middle) */}
     <group position={[-0.3, 0, 5.18]}>
@@ -366,11 +675,64 @@ const HostelRoom: React.FC<{t: number; fxT: number; tex: TexSet; glowTex: THREE.
     <mesh position={[-1.2, 2.32, 5.0]}><torusGeometry args={[0.27, 0.025, 8, 28]} /><meshStandardMaterial color="#2b2b30" metalness={0.5} roughness={0.5} /></mesh>
     <mesh position={[0.55, 1.95, 5.02]}><planeGeometry args={[0.52, 0.78]} /><meshStandardMaterial color="#ffffff" map={tex.poster} bumpMap={tex.poster} roughnessMap={tex.poster} bumpScale={0.25} roughness={0.9} /></mesh>
     <mesh position={[-3.4, 2.35, 5.02]}><planeGeometry args={[1.5, 0.47]} /><meshStandardMaterial color="#ffffff" map={tex.roomSign} bumpMap={tex.roomSign} roughnessMap={tex.roomSign} bumpScale={0.3} roughness={0.55} /></mesh>
+    {/* barred window with rainy night apartment blocks outside (parallax depth behind the bunk) */}
+    <group position={[-5.05, 1.95, 5.02]}>
+      <mesh position={[0, 0, -0.02]}><boxGeometry args={[1.74, 1.09, 0.07]} /><Mat tex={tex.wood} c="#54402a" r={0.75} /></mesh>
+      <mesh position={[0, 0, 0.02]}><planeGeometry args={[1.56, 0.92]} /><meshBasicMaterial map={tex.windowNight} color="#ffffff" /></mesh>
+      <mesh position={[0, 0, 0.045]}><boxGeometry args={[0.05, 0.98, 0.03]} /><meshStandardMaterial color="#39424c" metalness={0.7} roughness={0.4} /></mesh>
+      <mesh position={[0, 0, 0.045]}><boxGeometry args={[1.6, 0.05, 0.03]} /><meshStandardMaterial color="#39424c" metalness={0.7} roughness={0.4} /></mesh>
+      {[-0.55, -0.19, 0.19, 0.55].map((x, i) => (<mesh key={i} position={[x, 0, 0.07]}><cylinderGeometry args={[0.014, 0.014, 0.98, 8]} /><meshStandardMaterial color="#2c333a" metalness={0.8} roughness={0.35} /></mesh>))}
+      <mesh position={[0, -0.58, 0.06]}><boxGeometry args={[1.86, 0.06, 0.16]} /><Mat tex={tex.wood} c="#6e5638" r={0.7} /></mesh>
+      <mesh position={[0, 0.58, 0.05]}><boxGeometry args={[1.78, 0.07, 0.09]} /><Mat tex={tex.wood} c="#6e5638" r={0.7} /></mesh>
+    </group>
+    {/* timetable + mess-menu pinboards with coloured pins (above desk / clock) */}
+    <group position={[-2.05, 1.95, 5.03]}>
+      <mesh position={[0, 0, -0.015]}><boxGeometry args={[1.0, 0.66, 0.03]} /><Mat tex={tex.wood} c="#6e5638" r={0.8} /></mesh>
+      <mesh position={[0, 0, 0.005]}><planeGeometry args={[0.94, 0.6]} /><meshStandardMaterial map={tex.timetable} bumpMap={tex.timetable} roughnessMap={tex.timetable} bumpScale={0.2} roughness={0.9} /></mesh>
+      {([['#d83a34', -0.42, 0.26], ['#2e7d74', 0.42, 0.26], ['#f7c948', -0.42, -0.26], ['#33526b', 0.42, -0.26]] as [string, number, number][]).map(([col, x, y], i) => (<mesh key={i} position={[x, y, 0.02]}><sphereGeometry args={[0.016, 8, 6]} /><meshStandardMaterial color={col} roughness={0.4} /></mesh>))}
+    </group>
+    <group position={[-1.15, 1.7, 5.03]}>
+      <mesh position={[0, 0, -0.015]}><boxGeometry args={[0.64, 0.44, 0.03]} /><Mat tex={tex.wood} c="#6e5638" r={0.8} /></mesh>
+      <mesh position={[0, 0, 0.005]}><planeGeometry args={[0.58, 0.38]} /><meshStandardMaterial map={tex.messMenu} bumpMap={tex.messMenu} roughnessMap={tex.messMenu} bumpScale={0.2} roughness={0.9} /></mesh>
+      <mesh position={[0.24, 0.15, 0.02]}><sphereGeometry args={[0.014, 8, 6]} /><meshStandardMaterial color="#d83a34" roughness={0.4} /></mesh>
+    </group>
+    {/* ceiling fan (blades spin on fxT: freeze on knock / twist beats) */}
+    <group position={[-3.4, 2.62, 9.4]}>
+      <mesh position={[0, 0.22, 0]}><cylinderGeometry args={[0.022, 0.022, 0.4, 8]} /><meshStandardMaterial color="#39424c" metalness={0.6} /></mesh>
+      <mesh><cylinderGeometry args={[0.11, 0.13, 0.09, 14]} /><meshStandardMaterial color="#54402a" metalness={0.5} roughness={0.5} /></mesh>
+      <group rotation={[0, fxT * 7, 0]}>
+        {[0, 1, 2].map((i) => (<mesh key={i} position={[Math.cos(i * 2.094) * 0.34, -0.01, Math.sin(i * 2.094) * 0.34]} rotation={[0, -i * 2.094, 0]}><boxGeometry args={[0.46, 0.015, 0.15]} /><meshStandardMaterial color="#6e5638" metalness={0.4} roughness={0.55} /></mesh>))}
+      </group>
+      <mesh position={[0, -0.09, 0]}><sphereGeometry args={[0.055, 12, 10]} /><meshBasicMaterial color="#ffe1b0" /></mesh>
+    </group>
     {/* stool by the desk */}
     <group position={[-3.3, 0, 7.5]}>
       <mesh position={[0, 0.47, 0]} castShadow><cylinderGeometry args={[0.27, 0.27, 0.05, 16]} /><Mat tex={tex.wood} c="#8a6844" r={0.7} /></mesh>
       {[-0.18, 0.18].map((x, i) => (<mesh key={i} position={[x, 0.23, 0]}><boxGeometry args={[0.05, 0.46, 0.05]} /><Mat tex={tex.wood} c="#6e5638" r={0.8} /></mesh>))}
     </group>
+    {/* backpack by the desk leg */}
+    <group position={[-3.78, 0, 7.3]} rotation={[0, 0.5, 0]}>
+      <mesh position={[0, 0.25, 0]} castShadow><boxGeometry args={[0.34, 0.5, 0.22]} /><Mat tex={tex.bedding} c="#33526b" r={0.9} /></mesh>
+      <mesh position={[0, 0.47, 0]}><boxGeometry args={[0.3, 0.1, 0.2]} /><meshStandardMaterial color="#274156" roughness={0.9} /></mesh>
+      <mesh position={[0, 0.22, 0.14]}><boxGeometry args={[0.24, 0.26, 0.07]} /><meshStandardMaterial color="#8a3324" roughness={0.9} /></mesh>
+      <mesh position={[0, 0.55, 0]}><torusGeometry args={[0.07, 0.016, 8, 14, Math.PI]} /><meshStandardMaterial color="#1c1e22" roughness={0.7} /></mesh>
+      {[-0.09, 0.09].map((x, i) => (<mesh key={i} position={[x, 0.28, -0.12]}><torusGeometry args={[0.13, 0.02, 8, 14, Math.PI]} /><meshStandardMaterial color="#1c2733" roughness={0.85} /></mesh>))}
+      <mesh position={[0.19, 0.2, 0]}><cylinderGeometry args={[0.04, 0.038, 0.16, 10]} /><meshStandardMaterial color="#d8b25e" metalness={0.6} roughness={0.4} /></mesh>
+    </group>
+    {/* water cooler jug */}
+    <group position={[-1.08, 0, 6.9]}>
+      <mesh position={[0, 0.15, 0]}><cylinderGeometry args={[0.115, 0.13, 0.28, 16]} /><meshStandardMaterial color="#5aa8d8" roughness={0.12} metalness={0.1} transparent opacity={0.55} /></mesh>
+      <mesh position={[0, 0.21, 0]}><cylinderGeometry args={[0.13, 0.14, 0.4, 16]} /><meshStandardMaterial color="#bfe3f2" roughness={0.08} metalness={0.05} transparent opacity={0.35} /></mesh>
+      <mesh position={[0, 0.44, 0]}><cylinderGeometry args={[0.045, 0.075, 0.08, 12]} /><meshStandardMaterial color="#bfe3f2" roughness={0.08} transparent opacity={0.4} /></mesh>
+      <mesh position={[0, 0.5, 0]}><cylinderGeometry args={[0.05, 0.05, 0.035, 12]} /><meshStandardMaterial color="#274156" roughness={0.5} /></mesh>
+      <mesh position={[0, 0.3, 0.145]}><boxGeometry args={[0.05, 0.07, 0.03]} /><meshStandardMaterial color="#274156" roughness={0.5} /></mesh>
+    </group>
+    {/* scattered slippers by the archway south jamb */}
+    {([[0.92, 9.5, 0.3, '#33526b'], [1.08, 9.62, -0.2, '#8a3324']] as [number, number, number, string][]).map(([x, z, ry, col], i) => (
+      <group key={i} position={[x, 0, z]} rotation={[0, ry, 0]}>
+        <mesh position={[0, 0.018, 0]} castShadow><boxGeometry args={[0.11, 0.03, 0.28]} /><meshStandardMaterial color={col} roughness={0.75} /></mesh>
+        <mesh position={[0, 0.045, -0.05]}><torusGeometry args={[0.05, 0.012, 8, 14, Math.PI]} /><meshStandardMaterial color={col} roughness={0.7} /></mesh>
+      </group>))}
     {/* warm pendant bulb over desk */}
     <group position={[-2.5, 2.92, 7.15]}>
       <mesh position={[0, -0.3, 0]}><cylinderGeometry args={[0.012, 0.012, 0.6, 6]} /><meshStandardMaterial color="#222" /></mesh>
@@ -386,6 +748,18 @@ const HostelRoom: React.FC<{t: number; fxT: number; tex: TexSet; glowTex: THREE.
       <mesh castShadow><boxGeometry args={[0.98, 1.08, 0.1]} /><meshStandardMaterial color="#7d949c" metalness={0.6} roughness={0.35} /></mesh>
       <mesh position={[0, 0, 0.056]}><planeGeometry args={[0.86, 0.96]} /><meshStandardMaterial color="#bcd8e8" metalness={0.92} roughness={0.08} /></mesh>
       <mesh position={[0, 0.05, 0.065]}><planeGeometry args={[0.7, 0.35]} /><meshBasicMaterial map={tex.spect} color="#aef2ff" transparent opacity={spectAmt * 0.85} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
+      {/* bevel trim + LED strip */}
+      {[-0.47, 0.47].map((x, i) => (<mesh key={i} position={[x, 0, 0.06]}><boxGeometry args={[0.035, 1.08, 0.02]} /><meshStandardMaterial color="#8a6d2e" metalness={0.7} roughness={0.35} /></mesh>))}
+      <mesh position={[0, 0.555, 0.06]}><boxGeometry args={[0.98, 0.035, 0.02]} /><meshStandardMaterial color="#8a6d2e" metalness={0.7} roughness={0.35} /></mesh>
+      <mesh position={[0, -0.555, 0.06]}><boxGeometry args={[0.98, 0.035, 0.02]} /><meshStandardMaterial color="#8a6d2e" metalness={0.7} roughness={0.35} /></mesh>
+      <mesh position={[0, 0.62, 0.07]}><boxGeometry args={[0.7, 0.025, 0.02]} /><meshBasicMaterial color="#dcf4ff" /></mesh>
+    </group>
+    {/* wall soap dispenser with pump */}
+    <group position={[3.68, 1.22, 5.1]}>
+      <mesh castShadow><boxGeometry args={[0.13, 0.24, 0.1]} /><meshStandardMaterial color="#e8e4da" roughness={0.45} /></mesh>
+      <mesh position={[0, 0.15, 0.01]}><cylinderGeometry args={[0.018, 0.018, 0.07, 10]} /><meshStandardMaterial color="#39424c" metalness={0.7} /></mesh>
+      <mesh position={[0.045, 0.185, 0.01]} rotation={[0, 0, -0.5]}><cylinderGeometry args={[0.011, 0.011, 0.09, 8]} /><meshStandardMaterial color="#39424c" metalness={0.7} /></mesh>
+      <mesh position={[0, -0.01, 0.052]}><planeGeometry args={[0.09, 0.13]} /><meshStandardMaterial color="#7fb069" roughness={0.6} /></mesh>
     </group>
     {/* sink + faucet + cup */}
     <group position={[3.05, 0, 5.3]}>
@@ -411,6 +785,23 @@ const HostelRoom: React.FC<{t: number; fxT: number; tex: TexSet; glowTex: THREE.
     {/* towel rail + towel (east wall) */}
     <mesh position={[7.32, 1.65, 8.6]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.018, 0.018, 1.1, 8]} /><meshStandardMaterial color="#b9c2ca" metalness={0.9} /></mesh>
     <mesh position={[7.3, 1.28, 8.6]}><boxGeometry args={[0.04, 0.72, 0.62]} /><Mat tex={tex.bedding} c="#e8b08a" r={0.95} /></mesh>
+    {/* wall exhaust vent grill with spinning fan (fxT freezes it on knock beats) */}
+    <group position={[6.3, 2.35, 5.04]}>
+      <mesh><boxGeometry args={[0.52, 0.42, 0.06]} /><meshStandardMaterial color="#7d949c" metalness={0.5} roughness={0.5} /></mesh>
+      <group position={[0, 0, 0.035]} rotation={[0, 0, fxT * 6]}>
+        {[0, 1, 2].map((i) => (<mesh key={i} position={[Math.cos(i * 2.094) * 0.09, Math.sin(i * 2.094) * 0.09, 0]} rotation={[0, 0, -i * 2.094 + 0.7]}><boxGeometry args={[0.16, 0.055, 0.012]} /><meshStandardMaterial color="#39424c" metalness={0.5} roughness={0.5} /></mesh>))}
+      </group>
+      {[0, 1, 2, 3, 4].map((i) => (<mesh key={i} position={[0, -0.16 + i * 0.08, 0.045]} rotation={[0.5, 0, 0]}><boxGeometry args={[0.46, 0.035, 0.012]} /><meshStandardMaterial color="#aebfc6" metalness={0.5} roughness={0.45} /></mesh>))}
+    </group>
+    {/* shattered glass shards + tortoiseshell temple piece (appear as the spectacles land @16.8) */}
+    {t >= 16.82 && (<group>
+      {([[4.32, 5.8, 0.4], [4.68, 6.08, 1.2], [4.78, 5.78, 2.1], [4.42, 6.14, 2.8], [4.62, 5.72, 0.9], [4.85, 5.98, 1.7], [4.25, 6.02, 2.4]] as [number, number, number][]).map(([x, z, ry], i) => (
+        <mesh key={i} position={[x, 0.022, z]} rotation={[0, ry, 0]}><coneGeometry args={[0.02 + (i % 3) * 0.007, 0.009, 3]} /><meshStandardMaterial color="#cfe4ea" metalness={0.35} roughness={0.15} transparent opacity={0.65} /></mesh>))}
+      <group position={[4.74, 0.03, 6.1]} rotation={[0, 0.7, 0]}>
+        <mesh><boxGeometry args={[0.15, 0.012, 0.022]} /><meshStandardMaterial color="#6e3a1a" roughness={0.4} /></mesh>
+        <mesh position={[0.08, 0.004, -0.02]} rotation={[0, -0.5, 0]}><boxGeometry args={[0.05, 0.012, 0.022]} /><meshStandardMaterial color="#6e3a1a" roughness={0.4} /></mesh>
+      </group>
+    </group>)}
     {/* bathroom tube light (flickers on knock shake) */}
     <group position={[4.3, 2.84, 6.9]}>
       <mesh><boxGeometry args={[1.7, 0.07, 0.16]} /><meshStandardMaterial color="#39424c" metalness={0.5} roughness={0.5} /></mesh>
@@ -427,18 +818,19 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
   const tex = useMemo(() => makeAllTex(), []);
   const glowTex = useMemo(() => makeGlowTex(), []);
   const t = f / 30;
-  // world clock: steam freezes/slows on knock (26.5..30.5) and the twist silence (34.8..35.95)
-  const ov1 = Math.max(0, Math.min(t, 30.5) - 26.5);
-  const ov2 = Math.max(0, Math.min(t, 35.95) - 34.8);
+  // world clock: steam/fan freeze on knock (27.487..31.742, 8% creep) and full-stop on twist freeze (35.294..36.30)
+  const ov1 = Math.max(0, Math.min(t, 31.742) - 27.487);
+  const ov2 = Math.max(0, Math.min(t, 36.30) - 35.294);
   const fxT = t - 0.92 * ov1 - ov2;
   let shake = 0;
   for (const kt of SHAKE_TS) { const dt = t - kt; if (dt >= 0 && dt < 0.6) shake += Math.sin(dt * 42) * Math.exp(-dt * 7) * 0.045; }
   const flicker = Math.abs(shake) > 0.012 ? (Math.sin(t * 47) > 0 ? 0.35 : 1) : 1;
   const w = wardenAt(t);
-  const vent = (t < 14.0 || (t >= 26.5 && t < 34.8)) ? w.amt : 0;
+  const vent = ((t >= 5.535 && t < 10.147) || (t >= 27.487 && t < 35.294)) ? w.amt : 0;
+  const cl01v = (x: number) => Math.min(1, Math.max(0, x));
   const spectAmt = Math.max(
-    0.75 * Math.min(1, Math.max(0, (t - 3.6) / 1.2)) * (1 - Math.min(1, Math.max(0, (t - 7.8) / 0.4))),
-    t >= 26.5 && t < 34.8 ? 0.55 : 0);
+    0.75 * cl01v((t - 5.535) / 1.2) * (1 - cl01v((t - 9.3) / 0.4)),
+    t >= 27.487 && t < 35.294 ? 0.55 : 0);
   return <>
     <hemisphereLight intensity={0.5} color="#7d94b8" groundColor="#2a2118" />
     <directionalLight position={[2, 5, 12]} intensity={0.35} color="#9db8e8" />

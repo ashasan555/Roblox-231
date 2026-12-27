@@ -1,9 +1,9 @@
-[hook] Intha hostel-la, raathiri 2 mani mela bathroom door-ai yaaravadhu thattinaa... "Yaar adhu?"-nu mattum ketkaadha!
-[price] Kettaa... ulla irukkura uruvam, unnoda own voice-laye badhil sollittu... un pinnaadi vandhu nikkum!
-[world] Pona vaaram enga senior anna... bayappadaama "Yaarudaa ulla?"-nu kathinaaru. Kaalaila avaroada kannaadi mattum tiles mela udainju kidandhuchu!
-[setup] Ippa paarunga... raathiri 2 mani! Naanum Kadhir-um hostel room-la soodaa Maggi samachuttu irukkom!
-[comedy] Naan bayathoda kadhavaiye paarthuttu irukken. Aana Kadhir sema cool-aa, "Machaan, pei kooda pass mark kekka varudhu pola!"-nu sirichu kalaaikkiraan!
-[knock] Andha second... kaathu chill-aagudhu... bathroom kadhavula... Knock... Knock... Knock!
-[prank] Kadhir vilaiyaattaa sirichukkitte, kadhavai thiruppi thatti, "Hello... yaar adhu?"-nu kettan!
-[twist] Ulla irundhu satham varala... aana Kadhir own voice-laye, "Naan thaan Kadhir!"-nu badhil kettuchu... adhum bathroom ulla irundhu mattumilla... enga rendu perukkum nera pinnaadi irundhu!
-[cta] Engalai kaappaatha ippave Subscribe panni comment-la sollunga... Part 2-la thappippomaa?!
+[hook] Enga hostel-la rendu manikku mela bathroom kadhavu thattinaa... Yaaru?-nu mattum ketkaadha!
+[price] Kettaa, unnoda own voice-laye badhil sollittu... un pinnaadi vandhu nikkum!
+[world] Pona vaaram senior anna thillaa "Yaardaa ulla?"-nu kathinaaru... Kaalaila avaroda kannaadi mattum tiles-la odanju kedandhuchu.
+[setup] Ippa night rendu mani, naanum Kadhir-um Maggi samaikkirom!
+[comedy] Naan kadhavai paarthu nadunga, Kadhir cool-aa sirichu, "Machi, pei pass mark kekka varudhu pola!"-nu kalaaikkiraan!
+[knock] Andha second... bathroom kadhavula... Duck! Duck! Duck!
+[prank] Kadhir thillaa sirichitte thiruppi thatti, "Hello... yaaru?"-nu kettan!
+[twist] Adutha second, Kadhir own voice-laye "Naan thaan Kadhir!"-nu badhil kettuchu... Bathroom-kulla irundhu illa... engalukku nera pinnaadi irundhu!
+[cta] Engalai kaappaatha odane Subscribe panni comment pannunga... Part 2 venumaa?!

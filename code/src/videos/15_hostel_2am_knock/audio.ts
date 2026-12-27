@@ -1,3 +1,2 @@
-// PROVISIONAL: no user voice.mp3 yet (voice=null). bed.mp3 synthesized original comedy-horror score (46s).
-// On voice arrival: set voice='15_hostel_2am_knock/voice.mp3' after loudnorm, re-lock timeline + mouth.
-export const AUDIO: {voice: string | null; bed: string | null} = {voice: null, bed: '15_hostel_2am_knock/bed.mp3'};
+// LOCKED: user voice.mp3 loudnormed (input_i -16.36 LUFS, mean -16.8 dB) in public/15_hostel_2am_knock/voice.mp3.
+export const AUDIO: {voice: string | null; bed: string | null} = {voice: '15_hostel_2am_knock/voice.mp3', bed: '15_hostel_2am_knock/bed.mp3'};

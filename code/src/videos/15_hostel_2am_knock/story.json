@@ -1,13 +1,13 @@
 {
-  "title": "Hostel 2AM Knock \u2014 Comedy-Horror + Subscribe CTA (PROVISIONAL pre-flight build, no render yet)",
-  "format": "9:16 vertical, 1080x1920, 30fps, TOTAL_FRAMES=1380 (46.000s provisional END_REAL=46.0 until user ElevenLabs voice.mp3 arrives)",
-  "source": "Brief beats verbatim. WORDS proportionally distributed inside each beat window with 0.22s sentence pauses (PROVISIONAL ONLY). On voice arrival: loudnorm voice, 20ms island + micro-slice listen, re-time WORDS/SHOT_REAL/END_REAL, regenerate mouth.ts, re-run gates before Render #1. bed.mp3 synthesized original comedy-horror (see audio generation).",
-  "beats": "hook 0-3.6 rule warning | price 3.6-8.2 voice mimic price | world 8.2-14 senior flashback + cracked glasses | setup 14-20.5 Maggi study room | comedy 20.5-26.5 Kadhir cool joke | knock 26.5-30.5 door knocks | prank 30.5-34.8 Kadhir knocks back Hello | twist 34.8-41.8 own-voice behind both, Echo Warden reveal | cta 41.8-46 subscribe/comment Part2",
+  "title": "Hostel 2AM Knock — Comedy-Horror (LOCKED voice build, Render #1)",
+  "format": "9:16 vertical, 1080x1920, 30fps, TOTAL_FRAMES=1524 (50.770s = voice 48.771 + 2.0 hold)",
+  "source": "User ElevenLabs voice.mp3 (48.770612s, loudnorm input_i -16.36 LUFS) LOCKED. WORDS verbatim to measured -35dB/d=0.14 speech islands + master-verified clause texts (101 words); Duck! knocks at 30.159/30.943/31.220, knock-back thatti, @33.801. CAPS pause-safe (max 2 words, never bridge gap>0.14s; breath island 40.918-41.728 carries no caption). mouth.ts regenerated pure-python RMS from voice.mp3. bed.mp3 re-synthesized 50.770s D-harmonic-minor comedy-horror ostinato + riser + wood-knock hits at Duck/thatti + tape-stop freeze 35.29 + shock stings at Naan 37.818 / pinnaadi 44.124 (mean -19.5dB standalone, sidechain mix preview -16.3dB). Set expanded to 853 lines: hostel study/bunk/Maggi station/window night blocks, corridor zone (ROOM 204/205/206, EXIT, extinguisher, shoe rack, receding arches, caged tubes), wet bathroom (exhaust fan, shards, soap dispenser). 38 takes remapped to spoken words.",
+  "beats": "hook 0-5.535 rule warning | price 5.535-10.147 voice mimic price | world 10.147-18.161 senior flashback + cracked glasses @tiles-la | setup 18.161-21.009 Maggi night | comedy 21.009-27.487 Kadhir cool joke | knock 27.487-31.742 Duck! x3 | prank 31.742-35.294 Kadhir knocks back Hello | twist 35.294-45.071 own-voice behind both, Echo Warden reveal | cta 45.071-50.77 subscribe/comment Part2 spectacles hold",
   "qaChecklist": [
     "gates PASS hard=0",
     "python solveFit camera bounds + |ry-az|<=50 pre-check (0 occluded/out-of-bounds)",
     "hooks_audit OK",
-    "timeline/mouth re-lock to real voice.mp3 before Render #1",
-    "full 1.5s contact sheet after Render #1"
+    "full 1.5s contact sheet + exact -ss stills after Render #1",
+    "sidechain -c:v copy remux + volumedetect -16..-13dB"
   ]
 }

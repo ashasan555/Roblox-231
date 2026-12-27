@@ -25,17 +25,17 @@ const P = {
   // ---- Room 1 — Main Bachelor Hall (x 0..6.5, z -3.5..+3.5) ----
   houseWide:    'pos:2.60,1.20,-0.20,0.72',
   houseWide2:   'pos:2.80,1.25,-0.50,0.72',
-  split:        'pos:0.81,1.35,0.50,1.35',       // Krishnan LEFT + Switchboard RIGHT side-by-side
-  switch:       'pos:0.12,1.42,1.90,0.26',
-  note:         'pos:0.12,1.65,1.90,0.28',
-  krishFace:    'pos:1.50,1.30,-0.90,0.30',
+  split:        'pos:0.65,1.34,1.25,1.02',       // Krishnan LEFT + Switchboard+Note RIGHT (zero edge clip)
+  switch:       'pos:0.12,1.44,2.04,0.38',       // Centered plate + uncut Tamil sticky note
+  note:         'pos:0.12,1.52,2.10,0.38',
+  krishFace:    'pos:1.15,1.28,0.40,0.32',
   kadhirFace:   'pos:2.20,0.95,0.70,0.30',
   parotta:      'pos:2.55,0.66,0.65,0.26',
   boysHall:     'pos:2.20,1.20,-0.60,0.80',
   kadhirSwitch: 'pos:0.85,1.30,1.35,0.48',
   boysOff:      'pos:1.60,1.18,-0.40,0.90',
   photo:        'pos:4.70,1.80,-3.42,0.34',
-  boysPhoto:    'pos:3.20,1.35,-1.30,0.95',
+  boysPhoto:    'pos:3.10,1.28,-0.85,1.12',
   mock:         'pos:1.70,1.28,-0.60,0.55',
   doorArch:     'pos:6.50,1.25,0.00,0.55',
   cower:        'pos:3.80,1.10,-0.20,0.75',
@@ -51,14 +51,14 @@ const P = {
   cot2Smile:    'pos:8.60,1.15,2.30,0.50',
   lamp:         'pos:9.60,1.00,2.75,0.36',
   room2Arch:    'pos:6.95,1.25,0.00,0.45',
-  lunge:        'pos:6.80,1.30,-0.20,0.70',
+  lunge:        'pos:5.40,1.25,-0.15,1.02',
   boysRoom2:    'pos:8.20,1.20,0.75,0.90',
   krishRoom2:   'pos:7.80,1.30,0.60,0.42',
-  // ---- Quicksilver freeze finale (veranda threshold, boys facing west/camera, ghost east behind) ----
-  freezeWide:   'pos:0.30,1.25,0.10,1.80',
-  freezeBoys:   'pos:-0.80,1.15,0.10,0.95',
-  freezeKrish:  'pos:-0.80,1.30,-0.30,0.48',
-  freezeKadhir: 'pos:-0.80,1.02,0.55,0.48',
+  // ---- Quicksilver freeze finale (boys facing west/camera, frozen Thatha+broom left-back, CtaCards upper-right) ----
+  freezeWide:   'pos:0.25,1.44,0.05,1.42',
+  freezeBoys:   'pos:0.10,1.36,0.10,1.28',
+  freezeKrish:  'pos:-0.35,1.32,0.18,0.72',
+  freezeKadhir: 'pos:-0.15,1.15,0.55,0.75',
 };
 
 export const TAKES: Take[] = [
@@ -75,22 +75,22 @@ export const TAKES: Take[] = [
   ]),
 
   // [switch_look 5.13..13.09] Krishnan LEFT + switchboard RIGHT, tak-tak-tak triple-cut at 10.44..12.78
-  S('switch_1', 5.13,  P.split,     'MS',  -90, 2, 62, {push: 1.02, arc: 0, smooth: 0}),
-  S('switch_2', 6.89,  P.switch,    'ECU', -90, 1, 38, {push: 1.02, arc: 0, smooth: 0}),
-  S('switch_3', 8.70,  P.note,      'ECU', -90, 0, 36, {push: 1.02, arc: 0, smooth: 0}),
-  S('switch_4', 10.44, P.krishFace, 'ECU', -85, 0, 36, {push: 1.02, arc: 0, smooth: 0}),
-  S('switch_5', 10.86, P.switch,    'ECU', -90, 1, 38, {push: 1.02, arc: 0, smooth: 0}),
-  S('switch_6', 11.28, P.krishFace, 'ECU', -85, 0, 36, {push: 1.02, arc: 0, smooth: 0}),
-  S('switch_7', 11.70, P.note,      'ECU', -90, 0, 36, {push: 1.02, arc: 0, smooth: 0}),
+  S('switch_1', 5.13,  P.split,     'MS',  -82, 2, 56, {push: 1.02, arc: 0, smooth: 0}),
+  S('switch_2', 6.89,  P.switch,    'ECU', -90, 1, 46, {push: 1.02, arc: 0, smooth: 0}),
+  S('switch_3', 8.70,  P.note,      'ECU', -90, 0, 44, {push: 1.02, arc: 0, smooth: 0}),
+  S('switch_4', 10.44, P.krishFace, 'ECU', -76, 0, 36, {push: 1.02, arc: 0, smooth: 0}),
+  S('switch_5', 10.86, P.switch,    'ECU', -90, 1, 46, {push: 1.02, arc: 0, smooth: 0}),
+  S('switch_6', 11.28, P.krishFace, 'ECU', -76, 0, 36, {push: 1.02, arc: 0, smooth: 0}),
+  S('switch_7', 11.70, P.note,      'ECU', -90, 0, 44, {push: 1.02, arc: 0, smooth: 0}),
 
   // [parotta 13.09..16.48] Kadhir deadpan parotta foil counter
   S('parotta_1', 13.09, P.kadhirFace, 'MCU',  0,  3, 42, {push: 1.03, arc: 0, smooth: 0}),
   S('parotta_2', 14.80, P.parotta,    'ECU', 10, 16, 38, {push: 1.02, arc: 0, smooth: 0}),
 
   // [flashback_owner 16.48..22.07] rbxdayin gate lane: key arc throw -> fearful sprint away
-  S('flash_1', 16.48, P.owner,  'MS', 65, 3, 50, {push: 1.02, arc: 0, smooth: 0}),
-  S('flash_2', 17.13, P.owner, 'MS', 60, 4, 54, {push: 1.02, arc: 0, smooth: 0}),
-  S('flash_3', 19.50, P.owner, 'MS', 60, 6, 54, {push: 1.04, arc: 0, smooth: 0}),
+  S('flash_1', 16.48, P.owner,  'MS', 48, 3, 52, {push: 1.02, arc: 0, smooth: 0}),
+  S('flash_2', 17.13, P.owner,  'MS', 45, 4, 54, {push: 1.02, arc: 0, smooth: 0}),
+  S('flash_3', 19.50, P.keyArc, 'MS', 35, 6, 56, {push: 1.04, arc: 0, smooth: 0}),
   S('flash_4', 20.90, P.ownerFlee, 'MS', -50, 2, 54, {push: 1.02, arc: 0, smooth: 0}),
 
   // [comedy_back 22.07..29.43] 0:22 PHOTO CLUE behind Kadhir (22.0..23.6), then bulb/micham comedy
@@ -154,34 +154,34 @@ export const TAKES: Take[] = [
   // [climax_snap 92.89..106.50] warm smile -> RED EYES (97.70) + giant Broomstick lunge -> sprint out -> FREEZE
   S('clim_1', 92.89, P.cot2Smile, 'MCU',  0,  0, 40, {push: 1.03, arc: 0, smooth: 0}),
   S('clim_2', 95.86, P.cot2Smile, 'MCU',  5,  0, 40, {push: 1.02, arc: 0, smooth: 0}),
-  S('clim_3', 98.32, P.lunge,     'MS', -25, -6, 50, {push: 1.04, arc: 0, roll: -4, smooth: 0}),
-  S('clim_4', 100.12, P.lunge,    'MS', -30, -4, 50, {push: 1.02, arc: 0, smooth: 0}),
-  S('clim_5', 102.61, P.lunge,    'MS', -35, -6, 52, {push: 1.02, arc: 0, smooth: 0}),
+  S('clim_3', 98.32, P.lunge,     'MS', -25, -4, 54, {push: 1.04, arc: 0, roll: -4, smooth: 0}),
+  S('clim_4', 100.12, P.lunge,    'MS', -30, -2, 54, {push: 1.02, arc: 0, smooth: 0}),
+  S('clim_5', 102.61, P.lunge,    'MS', -35, -3, 56, {push: 1.02, arc: 0, smooth: 0}),
   T('clim_6', [
     K(104.00, [P.chaseHall], 'MS', -60, -8, 54, {ease: 'ref', settle: [0.02, 0.25], push: 1.02, arc: 0}),
     K(105.42, [P.chaseLane], 'MS', -70, -4, 54, {move: 'dolly', dur: 1.00, smooth: 2, push: 1.02, arc: 0}),
   ]),
 
   // [cta / QUICKSILVER FREEZE 106.50..125.50] boys act outside frozen time; ghost+broom+packet+ash frozen behind;
-  // continuous arc orbit az -92..-128 weaving past the suspended broom; 0:22 / A / B / SUBSCRIBE / FOLLOW / LIKE / COMMENT cards.
+  // continuous arc orbit az -85..-110 weaving past the suspended broom; 0:22 / A / B / SUBSCRIBE / FOLLOW / LIKE / COMMENT cards visible.
   T('freeze_1', [
-    K(107.41, [P.freezeWide], 'FS', -92,  2, 54, {ease: 'ref', settle: [0.02, 0.30], push: 1.02, arc: 0}),
-    K(108.13, [P.freezeBoys], 'MS', -118, 2, 52, {move: 'arc', dur: 2.20, smooth: 2, push: 1.03, arc: 0}),
+    K(107.41, [P.freezeWide], 'FS', -88,  2, 56, {ease: 'ref', settle: [0.02, 0.30], push: 1.02, arc: 0}),
+    K(108.13, [P.freezeBoys], 'MS', -108, 2, 56, {move: 'arc', dur: 2.20, smooth: 2, push: 1.02, arc: 0}),
   ]),
-  S('freeze_2', 110.88, P.freezeBoys, 'MS',  -95, 2, 52, {push: 1.02, arc: 0, smooth: 2}),
+  S('freeze_2', 110.88, P.freezeBoys, 'MS',  -90, 2, 56, {push: 1.02, arc: 0, smooth: 2}),
   T('freeze_3', [
-    K(112.22, [P.freezeKrish], 'MCU', -85, 2, 44, {ease: 'ref', settle: [0.02, 0.25], push: 1.03, arc: 0}),
-    K(113.19, [P.freezeBoys],  'MS', -105, 2, 52, {move: 'arc', dur: 1.20, smooth: 2, push: 1.02, arc: 0}),
+    K(112.22, [P.freezeKrish], 'MS', -84, 2, 52, {ease: 'ref', settle: [0.02, 0.25], push: 1.02, arc: 0}),
+    K(113.19, [P.freezeBoys],  'MS', -102, 2, 56, {move: 'arc', dur: 1.20, smooth: 2, push: 1.02, arc: 0}),
   ]),
-  S('freeze_4', 115.06, P.freezeBoys, 'MS', -125, 3, 52, {push: 1.02, arc: 0, smooth: 2}),
+  S('freeze_4', 115.06, P.freezeBoys, 'MS', -112, 3, 56, {push: 1.02, arc: 0, smooth: 2}),
   T('freeze_5', [
-    K(117.76, [P.freezeKadhir], 'MCU', -100, 2, 44, {ease: 'ref', settle: [0.02, 0.25], push: 1.03, arc: 0}),
-    K(118.09, [P.freezeBoys],   'MS',  -88, 2, 52, {move: 'arc', dur: 1.40, smooth: 2, push: 1.02, arc: 0}),
+    K(117.76, [P.freezeKadhir], 'MS', -96, 2, 52, {ease: 'ref', settle: [0.02, 0.25], push: 1.02, arc: 0}),
+    K(118.09, [P.freezeBoys],   'MS', -88, 2, 56, {move: 'arc', dur: 1.40, smooth: 2, push: 1.02, arc: 0}),
   ]),
-  S('freeze_6', 119.97, P.freezeBoys, 'MS', -120, 3, 52, {push: 1.02, arc: 0, smooth: 2}),
+  S('freeze_6', 119.97, P.freezeBoys, 'MS', -106, 2, 56, {push: 1.02, arc: 0, smooth: 2}),
   T('freeze_7', [
-    K(123.74, [P.freezeWide],  'FS', -105, 2, 54, {ease: 'ref', settle: [0.02, 0.25], push: 1.02, arc: 0}),
-    K(124.05, [P.freezeBoys],  'MS',  -95, 2, 52, {move: 'arc', dur: 1.20, smooth: 2, push: 1.06, arc: 0}),
+    K(123.74, [P.freezeWide],  'FS', -98, 2, 56, {ease: 'ref', settle: [0.02, 0.25], push: 1.02, arc: 0}),
+    K(124.05, [P.freezeBoys],  'MS', -90, 2, 56, {move: 'arc', dur: 1.20, smooth: 2, push: 1.04, arc: 0}),
   ]),
 ];
 

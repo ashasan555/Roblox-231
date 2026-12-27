@@ -144,13 +144,13 @@ export function vibuthiAt(t: number): {
 } {
   const kp = kadhirPosAt(t);
   const ghostSide: [number, number, number] = [4.55, 1.18, -1.15];
-  if (t >= 101.50) {  // loose packet knocked flying by the broom lunge, frozen at (0.55,1.32,0.75)
+  if (t >= 101.50) {  // loose packet knocked flying by the broom lunge, frozen clearly mid-air between Thatha and boys
     const tf = frozenT(t);
     const u = seg(tf, 101.50, 104.00);
-    const px = lerp(3.10, 0.55, u) + (t >= FREEZE_T ? (t - FREEZE_T) * 0.004 : 0);
-    const py = lerp(0.62, 1.32, u) + Math.sin(Math.PI * u) * 0.45 - (t >= FREEZE_T ? (t - FREEZE_T) * 0.003 : 0);
-    const pz = lerp(0.50, 0.75, u);
-    return {packet: [px, py, pz], packetAmt: 1, cloud: [px, py - 0.15, pz], cloudAmt: 0.45 * u, smudge: 0};
+    const px = lerp(3.10, 0.28, u) + (t >= FREEZE_T ? (t - FREEZE_T) * 0.004 : 0);
+    const py = lerp(0.62, 1.44, u) + Math.sin(Math.PI * u) * 0.45 - (t >= FREEZE_T ? (t - FREEZE_T) * 0.003 : 0);
+    const pz = lerp(0.50, -0.22, u);
+    return {packet: [px, py, pz], packetAmt: 1, cloud: [px, py - 0.12, pz], cloudAmt: 0.48 * u, smudge: 0};
   }
   if (t < VIBUTHI_THROW_T) {
     return {packet: [3.10, 0.62, 0.50], packetAmt: 1, cloud: [3.10, 0.62, 0.50], cloudAmt: 0, smudge: 0};
@@ -190,10 +190,10 @@ export function ghostAt(t: number): {
     warm: 0, redEyes: 0, broom: 0, broomSwing: 0, sit: 0, photo: 0};
   if (t < GHOST_REVEAL_T) return zero;
 
-  if (t >= FREEZE_T) {  // Quicksilver freeze: broom raised toward the boys, only a whisper of creep
+  if (t >= FREEZE_T) {  // Quicksilver freeze: Thatha + raised broom suspended clearly left-rear of open doorway
     const swing0 = Math.sin((FREEZE_T - CLIMAX_FLIP_T) * 8.5) * 0.42;
     return {
-      p: [0.80, 0.52, -0.10], ry: -82, amt: 1,
+      p: [1.05, 0.46, -0.78], ry: -72, amt: 1,
       hover: 0.05 * Math.sin(FREEZE_T * 6) + Math.sin((t - FREEZE_T) * 0.40) * 0.008,
       warm: 0, redEyes: 1, broom: 1,
       broomSwing: swing0 + Math.sin((t - FREEZE_T) * 0.35) * 0.030,
@@ -287,14 +287,14 @@ function pathEval(pts: PathPt[], cum: number[], t: number): {x: number; z: numbe
 }
 
 const KRISH_PATH: PathPt[] = [
-  [0.00, -2.60, -0.35], [2.10, 0.40, -0.30], [5.13, 1.50, -0.90],
-  [13.09, 1.50, -0.90], [16.48, 1.70, -0.40], [22.07, 1.70, -0.40],
+  [0.00, -2.60, -0.35], [2.10, 0.40, -0.30], [5.13, 1.15, 0.40],
+  [13.09, 1.15, 0.40], [16.48, 1.70, -0.40], [22.07, 1.70, -0.40],
   [27.45, 2.60, -0.60], [29.43, 2.00, 1.05], [31.66, 2.00, 1.05],
   [34.38, 2.00, 1.05], [36.50, 3.40, -0.20], [44.94, 3.40, -0.20],
   [46.62, 1.70, -0.60], [48.85, 1.70, -0.60], [49.75, 7.80, 0.60],
   [59.60, 7.80, 0.60], [61.35, 2.60, -0.20], [84.92, 2.60, -0.20],
   [86.67, 7.90, 0.50], [104.00, 7.90, 0.50], [105.40, 2.50, -0.10],
-  [107.41, -0.80, -0.30], [125.50, -0.80, -0.30],
+  [107.41, -0.58, 0.18], [125.50, -0.58, 0.18],
 ];
 const KRISH_CUM = cumLens(KRISH_PATH);
 export function krishPosAt(t: number) { return pathEval(KRISH_PATH, KRISH_CUM, t); }
@@ -307,8 +307,8 @@ const KADHIR_PATH: PathPt[] = [
   [46.62, 2.50, 0.50], [48.85, 2.50, 0.50], [50.50, 8.55, 0.90],
   [59.60, 8.55, 0.90], [61.35, 3.40, 0.90], [84.92, 3.40, 0.90],
   [87.58, 9.05, 2.15], [91.52, 9.05, 2.15], [92.89, 8.95, 1.55],
-  [104.00, 8.95, 1.55], [105.50, 2.80, 0.75], [107.41, -0.80, 0.55],
-  [125.50, -0.80, 0.55],
+  [104.00, 8.95, 1.55], [105.50, 2.80, 0.75], [107.41, -0.32, 0.82],
+  [125.50, -0.32, 0.82],
 ];
 const KADHIR_CUM = cumLens(KADHIR_PATH);
 export function kadhirPosAt(t: number) { return pathEval(KADHIR_PATH, KADHIR_CUM, t); }
@@ -335,7 +335,7 @@ const kadhirMoving = (t: number) =>
 export const FACING: Record<string, {krish: number; kadhir: number; owner: number; ghost: number}> = {
   hook:            {krish: 90,  kadhir: 90,  owner: 0,   ghost: 0},
   world_house:     {krish: 25,  kadhir: 20,  owner: 0,   ghost: 0},
-  switch_look:     {krish: -90, kadhir: -80, owner: 0,   ghost: 0},
+  switch_look:     {krish: -68, kadhir: -80, owner: 0,   ghost: 0},
   parotta:         {krish: -20, kadhir: 0,   owner: 0,   ghost: 0},
   flashback_owner: {krish: 0,   kadhir: 0,   owner: 90,  ghost: 0}, // owner flips to -90 on sprint at 20.90s
   comedy_back:     {krish: 20,  kadhir: 0,   owner: 0,   ghost: 0},

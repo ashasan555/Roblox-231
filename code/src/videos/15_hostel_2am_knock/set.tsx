@@ -215,6 +215,17 @@ function paintBreaker(): HTMLCanvasElement {
   g.fillStyle = '#b03030'; g.fillRect(128, 382, 64, 22);
   return c;
 }
+function paintSubscribeCard(): HTMLCanvasElement {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 144; const g = c.getContext('2d')!;
+  g.fillStyle = '#141820'; g.fillRect(0, 0, 512, 144);
+  g.strokeStyle = '#ff3b3b'; g.lineWidth = 6; g.strokeRect(8, 8, 496, 128);
+  g.fillStyle = '#e62117'; g.fillRect(24, 28, 96, 88);
+  g.fillStyle = '#ffffff';
+  g.beginPath(); g.moveTo(60, 50); g.lineTo(96, 72); g.lineTo(60, 94); g.closePath(); g.fill();
+  g.font = 'bold 42px sans-serif'; g.textAlign = 'left'; g.fillText('SUBSCRIBE', 138, 72);
+  g.fillStyle = '#ffd166'; g.font = 'bold 28px sans-serif'; g.fillText('COMMENT FOR PART 2!', 138, 112);
+  return c;
+}
 function paintWetFloor(): HTMLCanvasElement {
   const c = document.createElement('canvas'); c.width = 256; c.height = 320; const g = c.getContext('2d')!;
   g.fillStyle = '#f7c948'; g.fillRect(0, 0, 256, 320);
@@ -238,7 +249,7 @@ type TexSet = {woodFloor: THREE.CanvasTexture; wood: THREE.CanvasTexture; plaste
   clock: THREE.CanvasTexture; spect: THREE.CanvasTexture; doorSign: THREE.CanvasTexture; roomSign: THREE.CanvasTexture; poster: THREE.CanvasTexture;
   windowNight: THREE.CanvasTexture; timetable: THREE.CanvasTexture; messMenu: THREE.CanvasTexture; maggi: THREE.CanvasTexture;
   plaque204: THREE.CanvasTexture; plaque205: THREE.CanvasTexture; plaque206: THREE.CanvasTexture; exit: THREE.CanvasTexture;
-  breaker: THREE.CanvasTexture; wetFloor: THREE.CanvasTexture};
+  breaker: THREE.CanvasTexture; wetFloor: THREE.CanvasTexture; subCard: THREE.CanvasTexture};
 function makeAllTex(): TexSet {
   if (typeof document === 'undefined') return {} as TexSet;
   const wood = paintWood(), plaster = paintPlaster(), plasterD = paintPlaster('#6f6250', '#55483a'), tf = paintTileFloor(), tw = paintTileWall();
@@ -249,7 +260,8 @@ function makeAllTex(): TexSet {
     windowNight: texFrom(paintWindowNight()), timetable: texFrom(paintBoard('TIME TABLE', '#274156', ['6 AM  DSA', '9 AM  OS', '11 AM MATHS-IV', '2 PM  DBMS LAB', '6 PM  MAGGI BREAK'])),
     messMenu: texFrom(paintBoard('MESS MENU', '#8a3324', ['MON  DOSA', 'TUE  PONGAL', 'WED  SAMBAR', 'THU  CURD RICE', 'FRI  BIRIYANI?'])),
     maggi: texFrom(paintMaggi()), plaque204: texFrom(paintPlaque('ROOM 204')), plaque205: texFrom(paintPlaque('ROOM 205')),
-    plaque206: texFrom(paintPlaque('ROOM 206')), exit: texFrom(paintExit()), breaker: texFrom(paintBreaker()), wetFloor: texFrom(paintWetFloor())};
+    plaque206: texFrom(paintPlaque('ROOM 206')), exit: texFrom(paintExit()), breaker: texFrom(paintBreaker()), wetFloor: texFrom(paintWetFloor()),
+    subCard: texFrom(paintSubscribeCard())};
 }
 function makeGlowTex(): THREE.CanvasTexture | null {
   if (typeof document === 'undefined') return null;
@@ -285,9 +297,9 @@ const BathroomDoor: React.FC<{t: number; shake: number; vent: number; tex: TexSe
     <mesh position={[0, 1.68, 0.095]}><boxGeometry args={[0.56, 0.42, 0.015]} /><meshStandardMaterial color="#cfe8e2" emissive="#9fd8cc" emissiveIntensity={0.25 + vent * 1.4} roughness={0.4} transparent opacity={0.92} /></mesh>
     {[-0.14, 0.14].map((x, i) => (<mesh key={i} position={[x, 1.68, 0.11]}><torusGeometry args={[0.085, 0.016, 8, 20]} /><meshBasicMaterial color="#8ef4ff" transparent opacity={vent * 0.95} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>))}
     <mesh position={[0, 1.68, 0.115]}><planeGeometry args={[0.62, 0.62]} /><meshBasicMaterial map={glowTex ?? undefined} color="#9fe8ff" transparent opacity={vent * 0.4} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
-    {/* latch + handle */}
+    {/* latch + independently rattling handle */}
     <mesh position={[-0.38, 1.08, 0.11]}><boxGeometry args={[0.09, 0.22, 0.03]} /><meshStandardMaterial color="#8f979e" metalness={0.85} roughness={0.3} /></mesh>
-    <mesh position={[-0.38, 1.08, 0.16]} rotation={[0, 0, 0.5]}><boxGeometry args={[0.2, 0.035, 0.035]} /><meshStandardMaterial color="#c7ced4" metalness={0.9} roughness={0.25} /></mesh>
+    <mesh position={[-0.38, 1.08, 0.16]} rotation={[0, 0, 0.5 + shake * 5.2]}><boxGeometry args={[0.2, 0.035, 0.035]} /><meshStandardMaterial color="#c7ced4" metalness={0.9} roughness={0.25} /></mesh>
     <mesh position={[-0.3, 1.08, 0.14]}><sphereGeometry args={[0.028, 10, 8]} /><meshStandardMaterial color="#39424a" metalness={0.8} roughness={0.35} /></mesh>
     {/* sign plate */}
     <mesh position={[0, 2.02, 0.1]}><boxGeometry args={[0.78, 0.24, 0.02]} /><meshStandardMaterial color="#ffffff" map={tex.doorSign} bumpMap={tex.doorSign} roughnessMap={tex.doorSign} bumpScale={0.3} roughness={0.5} /></mesh>
@@ -300,13 +312,14 @@ const BathroomDoor: React.FC<{t: number; shake: number; vent: number; tex: TexSe
   </group>
 );
 
-// ---------- cracked senior spectacles (world fall @16.415 tiles-la, then stays on wet tiles) ----------
+// ---------- cracked senior spectacles (morning drop @14.24 Kaalaila, cleared cleanly before 18.161 night Maggi) ----------
 const CrackedGlasses: React.FC<{t: number}> = ({t}) => {
-  const drop = Math.min(1, Math.max(0, (t - 16.415) / 0.4));
-  const bounce = t > 16.82 ? Math.abs(Math.sin((t - 16.82) * 10)) * Math.exp(-(t - 16.82) * 3) * 0.035 : 0;
-  const y = t < 10.147 ? -1 : drop < 1 ? 1.02 - drop * 0.97 : 0.05 + bounce;
+  if (t < 10.147 || t >= 18.161) return null;
+  const drop = Math.min(1, Math.max(0, (t - 14.08) / 0.42));
+  const bounce = t > 14.50 ? Math.abs(Math.sin((t - 14.50) * 10)) * Math.exp(-(t - 14.50) * 3.5) * 0.04 : 0;
+  const y = drop <= 0 ? 1.02 : drop < 1 ? 1.02 - drop * 0.97 : 0.05 + bounce;
   const tilt = drop * -Math.PI / 2 + (1 - drop) * 0.5;
-  const spin = t < 10.147 || t >= 16.82 ? 0 : (t - 16.415) * 6;
+  const spin = t < 14.08 || t >= 14.50 ? 0 : (t - 14.08) * 6;
   return (
     <group position={[4.55, y, 5.92]} rotation={[tilt, spin + 0.4, 0]}>
       {[-0.085, 0.085].map((x, i) => (<group key={i} position={[x, 0, 0]}>
@@ -603,15 +616,21 @@ const HostelRoom: React.FC<{t: number; fxT: number; tex: TexSet; glowTex: THREE.
         <mesh position={[0.1, 0.015, 0.05]} rotation={[0, 0.6, 0]}><boxGeometry args={[0.07, 0.025, 0.035]} /><meshStandardMaterial color="#39424c" roughness={0.5} /></mesh>
         <mesh position={[0.16, 0.015, 0.09]} rotation={[0, 0.6, 0]}><boxGeometry args={[0.03, 0.018, 0.02]} /><meshStandardMaterial color="#c8ccd0" metalness={0.6} /></mesh>
       </group>
-      {/* induction hob + steel Maggi pot with steam, torn wrappers, sachet, plate + fork */}
-      <group position={[1.02, 0.79, -0.05]}>
-        <mesh position={[0, 0.013, 0]} castShadow><boxGeometry args={[0.36, 0.026, 0.3]} /><meshStandardMaterial color="#14181d" metalness={0.4} roughness={0.22} /></mesh>
-        {[0.095, 0.058].map((r, i) => (<mesh key={i} position={[0, 0.028, 0]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[r * 0.8, r, 24]} /><meshBasicMaterial color="#ff7a26" transparent opacity={0.5 + 0.3 * Math.sin(fxT * 6)} blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} /></mesh>))}
-        <mesh position={[0, 0.095, 0]} castShadow><cylinderGeometry args={[0.105, 0.095, 0.13, 20]} /><meshStandardMaterial color="#c3ccd4" metalness={0.88} roughness={0.28} /></mesh>
-        <mesh position={[0, 0.158, 0]}><torusGeometry args={[0.102, 0.01, 8, 22]} /><meshStandardMaterial color="#aeb8c2" metalness={0.88} roughness={0.3} /></mesh>
-        <mesh position={[0, 0.152, 0]}><cylinderGeometry args={[0.094, 0.094, 0.018, 20]} /><meshStandardMaterial color="#e89a2e" emissive="#8a4d08" emissiveIntensity={0.4} roughness={0.6} /></mesh>
-        {[-0.13, 0.13].map((x, i) => (<mesh key={i} position={[x, 0.11, 0]} rotation={[0, 0, i === 0 ? 1.2 : -1.2]}><torusGeometry args={[0.032, 0.008, 8, 14, Math.PI]} /><meshStandardMaterial color="#39424c" metalness={0.7} roughness={0.4} /></mesh>))}
-        {[0, 1, 2].map((i) => { const ph = (fxT * 0.42 + i * 0.37 + 0.15) % 1; return (<mesh key={i} position={[(i - 1) * 0.04, 0.2 + ph * 0.3, Math.sin(i * 2.4) * 0.03]}><sphereGeometry args={[0.02 + ph * 0.045, 10, 8]} /><meshBasicMaterial color="#eef6fb" transparent opacity={(1 - ph) * 0.2} depthWrite={false} /></mesh>); })}
+      {/* induction hob + steel Maggi pot + actively stirring ladle & bubbling noodles (shifted SE for unobstructed cooking view) */}
+      <group position={[1.08, 0.79, 0.14]}>
+        <mesh position={[0, 0.013, 0]} castShadow><boxGeometry args={[0.38, 0.026, 0.32]} /><meshStandardMaterial color="#14181d" metalness={0.4} roughness={0.22} /></mesh>
+        {[0.105, 0.065].map((r, i) => (<mesh key={i} position={[0, 0.028, 0]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[r * 0.78, r, 24]} /><meshBasicMaterial color="#ff7a26" transparent opacity={0.6 + 0.3 * Math.sin(fxT * 6)} blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} /></mesh>))}
+        <mesh position={[0, 0.105, 0]} castShadow><cylinderGeometry args={[0.12, 0.105, 0.15, 20]} /><meshStandardMaterial color="#c3ccd4" metalness={0.88} roughness={0.28} /></mesh>
+        <mesh position={[0, 0.178, 0]}><torusGeometry args={[0.118, 0.011, 8, 22]} /><meshStandardMaterial color="#aeb8c2" metalness={0.88} roughness={0.3} /></mesh>
+        <mesh position={[0, 0.168, 0]}><cylinderGeometry args={[0.106, 0.106, 0.02, 20]} /><meshStandardMaterial color="#e89a2e" emissive="#8a4d08" emissiveIntensity={0.45} roughness={0.55} /></mesh>
+        {/* swirling golden Maggi noodle rings + active cooking ladle */}
+        {[0.03, -0.03, 0].map((dx, i) => (<mesh key={i} position={[dx, 0.184, dx * 0.7]} rotation={[Math.PI / 2, 0, t * 2.2 + i]}><torusGeometry args={[0.048 - i * 0.008, 0.01, 6, 16]} /><meshStandardMaterial color="#f5c94c" roughness={0.65} /></mesh>))}
+        <group position={[Math.cos(t * 6.5) * 0.04, 0.19, Math.sin(t * 6.5) * 0.04]} rotation={[0.45, t * 6.5 * 0.15, -0.45 + Math.sin(t * 9.5) * 0.2]}>
+          <mesh position={[0.06, 0.12, 0]} rotation={[0, 0, -0.4]}><cylinderGeometry args={[0.01, 0.01, 0.28, 8]} /><meshStandardMaterial color="#d8dfe6" metalness={0.9} roughness={0.22} /></mesh>
+          <mesh position={[0, 0.0, 0]}><sphereGeometry args={[0.028, 10, 8, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5]} /><meshStandardMaterial color="#d8dfe6" metalness={0.9} roughness={0.22} /></mesh>
+        </group>
+        {[-0.145, 0.145].map((x, i) => (<mesh key={i} position={[x, 0.12, 0]} rotation={[0, 0, i === 0 ? 1.2 : -1.2]}><torusGeometry args={[0.034, 0.009, 8, 14, Math.PI]} /><meshStandardMaterial color="#39424c" metalness={0.7} roughness={0.4} /></mesh>))}
+        {[0, 1, 2, 3].map((i) => { const ph = (fxT * 0.48 + i * 0.25 + 0.1) % 1; return (<mesh key={i} position={[(i - 1.5) * 0.035, 0.22 + ph * 0.34, Math.sin(i * 2.4) * 0.03]}><sphereGeometry args={[0.024 + ph * 0.048, 10, 8]} /><meshBasicMaterial color="#eef6fb" transparent opacity={(1 - ph) * 0.28} depthWrite={false} /></mesh>); })}
       </group>
       <group position={[0.8, 0.79, 0.14]} rotation={[0.5, 0.4, 1.25]}>
         <mesh><cylinderGeometry args={[0.095, 0.095, 0.014, 18]} /><meshStandardMaterial color="#aeb8c2" metalness={0.88} roughness={0.3} /></mesh>
@@ -793,20 +812,28 @@ const HostelRoom: React.FC<{t: number; fxT: number; tex: TexSet; glowTex: THREE.
       </group>
       {[0, 1, 2, 3, 4].map((i) => (<mesh key={i} position={[0, -0.16 + i * 0.08, 0.045]} rotation={[0.5, 0, 0]}><boxGeometry args={[0.46, 0.035, 0.012]} /><meshStandardMaterial color="#aebfc6" metalness={0.5} roughness={0.45} /></mesh>))}
     </group>
-    {/* shattered glass shards + tortoiseshell temple piece (appear as the spectacles land @16.8) */}
-    {t >= 16.82 && (<group>
+    {/* shattered glass shards + tortoiseshell temple piece + morning drag scuff (strictly morning flashback 14.52..18.161) */}
+    {t >= 14.52 && t < 18.161 && (<group>
       {([[4.32, 5.8, 0.4], [4.68, 6.08, 1.2], [4.78, 5.78, 2.1], [4.42, 6.14, 2.8], [4.62, 5.72, 0.9], [4.85, 5.98, 1.7], [4.25, 6.02, 2.4]] as [number, number, number][]).map(([x, z, ry], i) => (
-        <mesh key={i} position={[x, 0.022, z]} rotation={[0, ry, 0]}><coneGeometry args={[0.02 + (i % 3) * 0.007, 0.009, 3]} /><meshStandardMaterial color="#cfe4ea" metalness={0.35} roughness={0.15} transparent opacity={0.65} /></mesh>))}
+        <mesh key={i} position={[x, 0.022, z]} rotation={[0, ry, 0]}><coneGeometry args={[0.02 + (i % 3) * 0.007, 0.009, 3]} /><meshStandardMaterial color="#cfe4ea" metalness={0.35} roughness={0.15} transparent opacity={0.7} /></mesh>))}
       <group position={[4.74, 0.03, 6.1]} rotation={[0, 0.7, 0]}>
         <mesh><boxGeometry args={[0.15, 0.012, 0.022]} /><meshStandardMaterial color="#6e3a1a" roughness={0.4} /></mesh>
         <mesh position={[0.08, 0.004, -0.02]} rotation={[0, -0.5, 0]}><boxGeometry args={[0.05, 0.012, 0.022]} /><meshStandardMaterial color="#6e3a1a" roughness={0.4} /></mesh>
       </group>
+      {/* wet drag streak from door sill into bathroom (storytelling clue) */}
+      <mesh position={[4.72, 0.02, 5.55]} rotation={[-Math.PI / 2, 0, -0.25]}><planeGeometry args={[0.26, 0.85]} /><meshStandardMaterial color="#273642" roughness={0.15} metalness={0.2} transparent opacity={0.42} /></mesh>
     </group>)}
-    {/* bathroom tube light (flickers on knock shake) */}
+    {/* crisp glowing Subscribe card mounted above bathroom mirror during CTA (45.20..50.77) */}
+    {t >= 45.20 && (<group position={[2.88, 2.38, 5.10]}>
+      <mesh position={[0, 0, -0.02]}><boxGeometry args={[1.38, 0.40, 0.03]} /><meshStandardMaterial color="#181c24" roughness={0.5} /></mesh>
+      <mesh position={[0, 0, 0.0]}><planeGeometry args={[1.32, 0.36]} /><meshBasicMaterial map={tex.subCard} color="#ffffff" /></mesh>
+      <mesh position={[0, 0, 0.01]}><planeGeometry args={[1.55, 0.50]} /><meshBasicMaterial color="#ff4a4a" transparent opacity={0.18 + 0.08 * Math.sin(t * 7)} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
+    </group>)}
+    {/* bathroom tube light (flickers on knock shake; cool white morning lift in morning scene) */}
     <group position={[4.3, 2.84, 6.9]}>
       <mesh><boxGeometry args={[1.7, 0.07, 0.16]} /><meshStandardMaterial color="#39424c" metalness={0.5} roughness={0.5} /></mesh>
       <mesh position={[0, -0.05, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.035, 0.035, 1.55, 12]} /><meshBasicMaterial color="#dcf4ff" /></mesh>
-      <pointLight position={[0, -0.35, 0.3]} intensity={2.4 * flicker} distance={9} decay={1.6} color="#bfe0ff" />
+      <pointLight position={[0, -0.35, 0.3]} intensity={(t >= 14.24 && t < 18.161 ? 3.8 : 2.4) * flicker} distance={10} decay={1.5} color={t >= 14.24 && t < 18.161 ? '#fff4e2' : '#bfe0ff'} />
     </group>
     {/* archway warm spill */}
     <pointLight position={[1.4, 2.35, 8.8]} intensity={1.3} distance={6} decay={1.7} color="#ffcf9a" />
@@ -818,22 +845,24 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
   const tex = useMemo(() => makeAllTex(), []);
   const glowTex = useMemo(() => makeGlowTex(), []);
   const t = f / 30;
-  // world clock: steam/fan freeze on knock (27.487..31.742, 8% creep) and full-stop on twist freeze (35.294..36.30)
+  // world clock: steam/fan freeze on knock (27.487..31.742, 8% creep) and full-stop on twist silence (35.294..43.62)
   const ov1 = Math.max(0, Math.min(t, 31.742) - 27.487);
-  const ov2 = Math.max(0, Math.min(t, 36.30) - 35.294);
+  const ov2 = Math.max(0, Math.min(t, 43.62) - 35.294);
   const fxT = t - 0.92 * ov1 - ov2;
   let shake = 0;
-  for (const kt of SHAKE_TS) { const dt = t - kt; if (dt >= 0 && dt < 0.6) shake += Math.sin(dt * 42) * Math.exp(-dt * 7) * 0.045; }
+  for (const kt of SHAKE_TS) { const dt = t - kt; if (dt >= 0 && dt < 0.55) shake += Math.sin(dt * 45) * Math.exp(-dt * 8) * 0.048; }
+  const hookKnockDt = t - 2.695;
+  if (hookKnockDt >= 0 && hookKnockDt < 0.45) shake += Math.sin(hookKnockDt * 40) * Math.exp(-hookKnockDt * 8) * 0.035;
   const flicker = Math.abs(shake) > 0.012 ? (Math.sin(t * 47) > 0 ? 0.35 : 1) : 1;
-  const w = wardenAt(t);
-  const vent = ((t >= 5.535 && t < 10.147) || (t >= 27.487 && t < 35.294)) ? w.amt : 0;
+  const vent = (t >= 0.0 && t < 5.535) || (t >= 27.487 && t < 35.294) ? 0.45 : 0;
   const cl01v = (x: number) => Math.min(1, Math.max(0, x));
   const spectAmt = Math.max(
     0.75 * cl01v((t - 5.535) / 1.2) * (1 - cl01v((t - 9.3) / 0.4)),
-    t >= 27.487 && t < 35.294 ? 0.55 : 0);
+    t >= 27.487 && t < 33.8 ? 0.45 : 0);
+  const isMorning = t >= 14.24 && t < 18.161;
   return <>
-    <hemisphereLight intensity={0.5} color="#7d94b8" groundColor="#2a2118" />
-    <directionalLight position={[2, 5, 12]} intensity={0.35} color="#9db8e8" />
+    <hemisphereLight intensity={isMorning ? 1.45 : 0.5} color={isMorning ? '#eef5ff' : '#7d94b8'} groundColor={isMorning ? '#8a98a8' : '#2a2118'} />
+    <directionalLight position={[2, 5, 12]} intensity={isMorning ? 1.35 : 0.35} color={isMorning ? '#fff5e6' : '#9db8e8'} />
     <HostelRoom t={t} fxT={fxT} tex={tex} glowTex={glowTex} vent={vent} spectAmt={spectAmt} flicker={flicker} shake={shake} />
     <EchoWarden t={t} glowTex={glowTex} btex={tex.plasterDark} />
     <CrackedGlasses t={t} />

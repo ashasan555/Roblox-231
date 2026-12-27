@@ -452,7 +452,7 @@ const CorridorZone: React.FC<{t: number; tex: TexSet; flicker: number}> = ({t, t
       {[0.18, 0.48].map((y, i) => (<mesh key={i} position={[0, y, 0]}><boxGeometry args={[0.3, 0.03, 1.1]} /><Mat tex={tex.wood} c="#86643f" r={0.75} /></mesh>))}
       {([[-0.38, '#7a3b2e'], [0, '#33526b'], [0.38, '#5b3a6e']] as [number, string][]).map(([z, col], i) => (
         <group key={i} position={[-0.02, 0.195, z]} rotation={[0, i * 0.15 - 0.1, 0]}>{[-0.06, 0.06].map((dx, j) => (<mesh key={j} position={[dx, 0, 0]} castShadow><boxGeometry args={[0.09, 0.07, 0.26]} /><meshStandardMaterial color={col} roughness={0.8} /></mesh>))}</group>))}
-      {([-0.2, '#2e5a44'], [0.22, '#8a6d2f']] as [number, string][]).map(([z, col], i) => (
+      {([[-0.2, '#2e5a44'], [0.22, '#8a6d2f']] as [number, string][]).map(([z, col], i) => (
         <group key={i} position={[-0.02, 0.495, z]} rotation={[0, -i * 0.2, 0]}>{[-0.06, 0.06].map((dx, j) => (<mesh key={j} position={[dx, 0, 0]} castShadow><boxGeometry args={[0.09, 0.06, 0.24]} /><meshStandardMaterial color={col} roughness={0.85} /></mesh>))}</group>))}
     </group>
     {/* umbrella stand by the arch south jamb */}

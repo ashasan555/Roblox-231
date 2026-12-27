@@ -1,0 +1,13 @@
+{
+  "title": "Hostel 2AM Knock \u2014 Comedy-Horror + Subscribe CTA (PROVISIONAL pre-flight build, no render yet)",
+  "format": "9:16 vertical, 1080x1920, 30fps, TOTAL_FRAMES=1380 (46.000s provisional END_REAL=46.0 until user ElevenLabs voice.mp3 arrives)",
+  "source": "Brief beats verbatim. WORDS proportionally distributed inside each beat window with 0.22s sentence pauses (PROVISIONAL ONLY). On voice arrival: loudnorm voice, 20ms island + micro-slice listen, re-time WORDS/SHOT_REAL/END_REAL, regenerate mouth.ts, re-run gates before Render #1. bed.mp3 synthesized original comedy-horror (see audio generation).",
+  "beats": "hook 0-3.6 rule warning | price 3.6-8.2 voice mimic price | world 8.2-14 senior flashback + cracked glasses | setup 14-20.5 Maggi study room | comedy 20.5-26.5 Kadhir cool joke | knock 26.5-30.5 door knocks | prank 30.5-34.8 Kadhir knocks back Hello | twist 34.8-41.8 own-voice behind both, Echo Warden reveal | cta 41.8-46 subscribe/comment Part2",
+  "qaChecklist": [
+    "gates PASS hard=0",
+    "python solveFit camera bounds + |ry-az|<=50 pre-check (0 occluded/out-of-bounds)",
+    "hooks_audit OK",
+    "timeline/mouth re-lock to real voice.mp3 before Render #1",
+    "full 1.5s contact sheet after Render #1"
+  ]
+}

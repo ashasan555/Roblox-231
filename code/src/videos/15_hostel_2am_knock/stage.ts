@@ -212,7 +212,7 @@ export function ROBLOX(f: number): RobloxP[] {
     const walkingD = kadhirMoving(t);
     const ryD = kadhAtDoor ? 2.10 : turnTo(2.10, -0.45, seg(t, 35.60, 36.25));
     const faceK = t < 37.818 ? 'hd:uh_oh' : t < 43.62 ? 'hd:zomg' : 'hd:crying';
-    const faceD = t < 37.818 ? 'hd:d' : t < 43.62 ? 'hd:not_again' : 'hd:nowai';
+    const faceD = t < 37.818 ? 'hd:d' : t < 43.62 ? 'hd:not_again' : 'hd:aghast';
     P.push(krishAt(-0.32, faceK, 'scared', [
       {at: c.t0, pose: {torso: [10, 0, 0], head: [4, -14, 0], armL: [26, 18, 18], armR: [26, 18, 18], drop: 0.14}, ease: 'quick', loop: 'breathe_panic'},
       {at: c.t0 + 2.52, pose: {torso: [0, 0, 0], head: [-8, -10, 0], armL: [92, 34, 28], armR: [92, 34, 28], drop: 0.20}, ease: 'snap'},
@@ -228,7 +228,7 @@ export function ROBLOX(f: number): RobloxP[] {
   if (n === 'cta') {
     const walking = t < 49.40;
     const faceK = t < 47.756 ? 'hd:crying' : 'hd:d';
-    const faceD = t < 47.756 ? 'hd:not_again' : 'hd:nowai';
+    const faceD = t < 47.756 ? 'hd:not_again' : 'hd:crybaby';
     P.push(krishAt(-0.28, faceK, 'scared', [
       {at: c.t0, pose: {torso: [10, 0, 0], head: [-4, 20, 0], armL: [54, 24, 26], armR: [54, 24, 26]}, ease: 'quick', loop: 'breathe_panic'},
       {at: c.t0 + 1.00, pose: {torso: [12, 0, 0], head: [-2, 16, 0], armL: [74, -12, 42], armR: [74, -12, 42], drop: 0.18}, ease: 'snap'},

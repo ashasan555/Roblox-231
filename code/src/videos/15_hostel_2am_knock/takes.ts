@@ -50,7 +50,7 @@ export const TAKES: Take[] = [
   // [world] 10.147..18.161: senior cocky -> angry shout ("Yaardaa ulla?") -> bright morning fallen glasses (0 delay) -> shattered ECU
   S('world_1', 'world', 0.00, P.seniorMS,    'MS', -18,  6, 46, {push: 1.06}),
   S('world_2', 'world', 0.25, P.seniorHead,  'CU', -24,  4, 33, {push: 1.09}),
-  S('world_3', 'world', 0.51, P.glassesDrop, 'CU', -18, 32, 38, {push: 1.07}),
+  S('world_3', 'world', 0.51, P.glassesDrop, 'CU', -18, 32, 38, {push: 1.07, smooth: 0}),
   S('world_4', 'world', 0.77, P.glassesECU,  'ECU', -12, 42, 26, {push: 1.06, ecu: true}),
 
   // [setup] 18.161..21.009: IMMEDIATE tight cooking shot — Krishnan stirring Maggi pot + Kadhir watching beside induction burner!

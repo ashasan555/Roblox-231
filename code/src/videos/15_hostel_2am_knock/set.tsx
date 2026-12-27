@@ -823,11 +823,11 @@ const HostelRoom: React.FC<{t: number; fxT: number; tex: TexSet; glowTex: THREE.
       {/* wet drag streak from door sill into bathroom (storytelling clue) */}
       <mesh position={[4.72, 0.02, 5.55]} rotation={[-Math.PI / 2, 0, -0.25]}><planeGeometry args={[0.26, 0.85]} /><meshStandardMaterial color="#273642" roughness={0.15} metalness={0.2} transparent opacity={0.42} /></mesh>
     </group>)}
-    {/* crisp glowing Subscribe card mounted above bathroom mirror during CTA (45.20..50.77) */}
-    {t >= 45.20 && (<group position={[2.88, 2.38, 5.10]}>
-      <mesh position={[0, 0, -0.02]}><boxGeometry args={[1.38, 0.40, 0.03]} /><meshStandardMaterial color="#181c24" roughness={0.5} /></mesh>
-      <mesh position={[0, 0, 0.0]}><planeGeometry args={[1.32, 0.36]} /><meshBasicMaterial map={tex.subCard} color="#ffffff" /></mesh>
-      <mesh position={[0, 0, 0.01]}><planeGeometry args={[1.55, 0.50]} /><meshBasicMaterial color="#ff4a4a" transparent opacity={0.18 + 0.08 * Math.sin(t * 7)} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
+    {/* crisp glowing Subscribe card placed cleanly upper-left above Krishnan & clear of Echo Warden (45.20..50.77) */}
+    {t >= 45.20 && (<group position={[2.35, 2.72, 5.12]}>
+      <mesh position={[0, 0, -0.02]}><boxGeometry args={[1.12, 0.32, 0.03]} /><meshStandardMaterial color="#181c24" roughness={0.5} /></mesh>
+      <mesh position={[0, 0, 0.0]}><planeGeometry args={[1.08, 0.28]} /><meshBasicMaterial map={tex.subCard} color="#ffffff" /></mesh>
+      <mesh position={[0, 0, 0.01]}><planeGeometry args={[1.26, 0.38]} /><meshBasicMaterial color="#ff4a4a" transparent opacity={0.18 + 0.08 * Math.sin(t * 7)} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
     </group>)}
     {/* bathroom tube light (flickers on knock shake; cool white morning lift in morning scene) */}
     <group position={[4.3, 2.84, 6.9]}>

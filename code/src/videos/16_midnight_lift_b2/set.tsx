@@ -227,20 +227,23 @@ const RICE_SEEDS: [number, number, number][] = Array.from({length: 24}, (_, i) =
 ]);
 
 const SlidingDoors: React.FC<{open: number; tex: TexSet}> = ({open, tex}) => {
-  const shift = open * 0.86;
+  const shift = open * 0.96;
   return <group>
     {[-1, 1].map((s, i) => (
-      <group key={i} position={[s * (0.48 + shift), 0, 1.00]}>
-        <mesh castShadow receiveShadow position={[0, 1.12, 0]}><boxGeometry args={[0.96, 2.24, 0.055]} /><Mat p={tex.steel} r={0.36} m={0.86} b={0.025} /></mesh>
-        {[-0.30, -0.10, 0.10, 0.30].map((dx, j) => (
+      <group key={i} position={[s * (0.54 + shift), 0, 1.00]}>
+        <mesh castShadow receiveShadow position={[0, 1.12, 0]}><boxGeometry args={[1.08, 2.24, 0.055]} /><Mat p={tex.steel} r={0.36} m={0.86} b={0.025} /></mesh>
+        {[-0.36, -0.12, 0.12, 0.36].map((dx, j) => (
           <mesh key={j} position={[dx, 1.18, s * 0.03]}><boxGeometry args={[0.025, 1.90, 0.012]} /><Mat p={tex.steel} c="#c8d2dc" r={0.26} m={0.9} b={0.012} /></mesh>
         ))}
-        <mesh position={[0, 0.16, s * 0.032]}><boxGeometry args={[0.92, 0.30, 0.014]} /><Mat p={tex.steel} c="#6f7c8a" r={0.55} m={0.7} b={0.03} /></mesh>
-        <mesh position={[-s * 0.475, 1.12, 0.032]}><boxGeometry args={[0.025, 2.22, 0.02]} /><meshStandardMaterial color="#181d24" roughness={0.9} /></mesh>
+        <mesh position={[0, 0.16, s * 0.032]}><boxGeometry args={[1.04, 0.30, 0.014]} /><Mat p={tex.steel} c="#6f7c8a" r={0.55} m={0.7} b={0.03} /></mesh>
+        <mesh position={[-s * 0.535, 1.12, 0.032]}><boxGeometry args={[0.025, 2.22, 0.02]} /><meshStandardMaterial color="#181d24" roughness={0.9} /></mesh>
       </group>
     ))}
-    <mesh position={[0, 2.26, 1.00]}><boxGeometry args={[2.10, 0.10, 0.14]} /><Mat p={tex.steel} c="#596572" r={0.45} m={0.8} b={0.02} /></mesh>
-    <mesh position={[0, 0.015, 1.00]}><boxGeometry args={[2.10, 0.03, 0.16]} /><Mat p={tex.steel} c="#3b4552" r={0.6} m={0.65} b={0.02} /></mesh>
+    {[-1.16, 1.16].map((x, i) => (
+      <mesh key={i} position={[x, 1.12, 1.00]}><boxGeometry args={[0.10, 2.24, 0.10]} /><Mat p={tex.steel} c="#4b5664" r={0.44} m={0.8} b={0.02} /></mesh>
+    ))}
+    <mesh position={[0, 2.26, 1.00]}><boxGeometry args={[2.44, 0.10, 0.14]} /><Mat p={tex.steel} c="#596572" r={0.45} m={0.8} b={0.02} /></mesh>
+    <mesh position={[0, 0.015, 1.00]}><boxGeometry args={[2.44, 0.03, 0.16]} /><Mat p={tex.steel} c="#3b4552" r={0.6} m={0.65} b={0.02} /></mesh>
   </group>;
 };
 
@@ -265,80 +268,92 @@ const ControlPanel: React.FC<{t: number; tex: TexSet; emergency: number}> = ({t,
   const b2Lit = (t >= 4.46 && t < 12.10) || (t >= KADHIR_B2_PRESS_T + 0.25 && t < 70.30) || t >= TWIST_FLIP_T;
   const gLit = !b2Lit || t >= 70.30;
   const tapeOff = t >= KADHIR_B2_PRESS_T + 0.25 && t < 71.0;
-  return <group position={[-0.55, 1.42, -0.99]}>
-    <mesh castShadow><boxGeometry args={[0.62, 0.92, 0.06]} /><Mat p={tex.steel} c="#5a6674" r={0.45} m={0.75} b={0.025} /></mesh>
-    <mesh position={[0, 0, 0.034]}><boxGeometry args={[0.54, 0.82, 0.012]} /><Mat p={tex.cabinWall} c="#202a38" r={0.6} m={0.35} b={0.02} /></mesh>
+  return <group position={[-0.58, 1.42, -1.32]}>
+    <mesh castShadow><boxGeometry args={[0.64, 0.94, 0.06]} /><Mat p={tex.steel} c="#5a6674" r={0.42} m={0.78} b={0.025} /></mesh>
+    <mesh position={[0, 0, 0.034]}><boxGeometry args={[0.56, 0.84, 0.012]} /><Mat p={tex.cabinWall} c="#202a38" r={0.58} m={0.38} b={0.02} /></mesh>
     {(['4', '3', '2', '1', 'G'] as const).map((lab, i) => (
       <group key={lab} position={[-0.16, 0.30 - i * 0.135, 0.044]}>
-        <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.043, 0.043, 0.018, 16]} /><Mat p={tex.brass} r={0.28} m={0.88} b={0.01} /></mesh>
-        <mesh position={[0, 0, 0.011]}><circleGeometry args={[0.030, 14]} />
+        <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.044, 0.044, 0.018, 16]} /><Mat p={tex.brass} r={0.28} m={0.88} b={0.01} /></mesh>
+        <mesh position={[0, 0, 0.011]}><circleGeometry args={[0.031, 14]} />
           <meshStandardMaterial color={lab === 'G' && gLit ? '#ffe08a' : '#374d4d'} emissive={lab === 'G' && gLit ? '#ffbb44' : '#000000'} emissiveIntensity={lab === 'G' && gLit ? 1.1 : 0} roughness={0.35} /></mesh>
       </group>
     ))}
-    {/* TAPED RED B2 BUTTON at world [-0.39, 1.20, -0.94] */}
+    {/* TAPED RED B2 BUTTON at world [-0.42, 1.20, -1.27] */}
     <group position={[0.16, -0.22, 0.046]}>
-      <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.082, 0.082, 0.024, 20]} /><Mat p={tex.brass} r={0.25} m={0.9} b={0.008} /></mesh>
-      <mesh position={[0, 0, 0.014]}><circleGeometry args={[0.064, 20]} />
+      <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.086, 0.086, 0.024, 24]} /><Mat p={tex.brass} r={0.24} m={0.92} b={0.008} /></mesh>
+      <mesh position={[0, 0, 0.014]}><circleGeometry args={[0.068, 24]} />
         <meshStandardMaterial color={b2Lit ? '#ff3535' : '#b51f22'} emissive={b2Lit ? '#ff2020' : '#4a0707'}
-          emissiveIntensity={b2Lit ? 1.5 + 0.4 * Math.sin(t * 9) : 0.3} roughness={0.28} metalness={0.15} /></mesh>
-      {b2Lit && <mesh position={[0, 0, 0.020]}><planeGeometry args={[0.32, 0.32]} />
+          emissiveIntensity={b2Lit ? 1.5 + 0.4 * Math.sin(t * 9) : 0.3} roughness={0.26} metalness={0.18} /></mesh>
+      {b2Lit && <mesh position={[0, 0, 0.020]}><planeGeometry args={[0.34, 0.34]} />
         <meshBasicMaterial map={tex.glow} color="#ff2b2b" transparent opacity={0.46} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>}
       {!tapeOff && <mesh position={[0, 0.01, 0.031]} rotation={[0, 0, -0.32]}>
-        <planeGeometry args={[0.32, 0.070]} /><meshStandardMaterial map={tex.tape} bumpMap={tex.tape} roughnessMap={tex.tape} bumpScale={0.15} roughness={0.65} side={THREE.DoubleSide} />
+        <planeGeometry args={[0.34, 0.074]} /><meshStandardMaterial map={tex.tape} bumpMap={tex.tape} roughnessMap={tex.tape} bumpScale={0.15} roughness={0.65} side={THREE.DoubleSide} />
       </mesh>}
       {tapeOff && <mesh position={[0.11, -0.13, 0.035]} rotation={[0.3, 0.2, 1.2]}>
         <planeGeometry args={[0.24, 0.055]} /><meshStandardMaterial map={tex.tape} roughness={0.7} side={THREE.DoubleSide} />
       </mesh>}
     </group>
-    <mesh position={[0, 0.40, 0.045]}><boxGeometry args={[0.34, 0.032, 0.012]} />
+    <mesh position={[0, 0.40, 0.045]}><boxGeometry args={[0.36, 0.034, 0.012]} />
       <meshStandardMaterial color={emergency > 0.5 ? '#ff2020' : '#4a1a1a'} emissive={emergency > 0.5 ? '#ff1010' : '#000000'} emissiveIntensity={emergency > 0.5 ? 2.0 : 0} /></mesh>
   </group>;
 };
 
-const ElevatorCabin: React.FC<{t: number; tex: TexSet; emergency: number; powerCut: boolean; floor: string; doorOpen: number; isMorning: boolean}> =
-  ({t, tex, emergency, powerCut, floor, doorOpen, isMorning}) => {
+const ElevatorCabin: React.FC<{t: number; tex: TexSet; emergency: number; powerCut: boolean; floor: string; doorOpen: number; isMorning: boolean; cam: THREE.Vector3}> =
+  ({t, tex, emergency, powerCut, floor, doorOpen, isMorning, cam}) => {
     const redPulse = emergency * (0.72 + 0.28 * Math.sin(t * 7.5));
     const ceilOn = !powerCut && emergency < 0.5;
+    // Dynamic 4th-wall culling: hide a side wall ONLY when camera sits outside that wall looking in, keeping all other walls visible!
+    const showWest = cam.x >= -1.16;
+    const showEast = cam.x <= 1.16;
+    const showBack = cam.z >= -1.30;
     return <group>
-      <mesh position={[0, 0.006, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[2.10, 2.02]} /><Mat p={tex.tile} r={0.40} m={0.15} b={0.025} /></mesh>
-      <mesh position={[0, 2.94, 0]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[2.10, 2.02]} /><Mat p={tex.cabinWall} c="#222b37" r={0.8} m={0.15} b={0.02} /></mesh>
-      <mesh position={[0, 1.47, -1.02]} receiveShadow><planeGeometry args={[2.10, 2.94]} /><Mat p={tex.cabinWall} r={0.72} m={0.22} b={0.03} /></mesh>
-      {[-1.05, 1.05].map((x, i) => (
-        <mesh key={i} position={[x, 1.47, 0]} rotation={[0, i === 0 ? Math.PI / 2 : -Math.PI / 2, 0]} receiveShadow>
-          <planeGeometry args={[2.02, 2.94]} /><Mat p={tex.cabinWall} r={0.72} m={0.22} b={0.03} />
-        </mesh>
-      ))}
-      {[-1.02, 1.02].map((x, i) => [0.92, 1.52].map((y, j) => (
-        <group key={i * 2 + j} position={[x, y, 0]}>
-          <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.022, 0.022, 1.84, 14]} /><Mat p={tex.brass} r={0.24} m={0.92} b={0.008} /></mesh>
-          {[-0.80, 0, 0.80].map((z, k) => (<mesh key={k} position={[x > 0 ? -0.015 : 0.015, 0, z]}>
-            <boxGeometry args={[0.03, 0.055, 0.04]} /><Mat p={tex.brass} c="#a78336" r={0.35} m={0.85} b={0.006} /></mesh>))}
+      <mesh position={[0, 0.006, -0.175]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[2.40, 2.35]} /><Mat p={tex.tile} r={0.40} m={0.15} b={0.025} /></mesh>
+      <mesh position={[0, 3.28, -0.175]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[2.40, 2.35]} /><Mat p={tex.cabinWall} c="#222b37" r={0.8} m={0.15} b={0.02} /></mesh>
+      {showBack && <>
+        <mesh position={[0, 1.64, -1.35]} receiveShadow><planeGeometry args={[2.40, 3.28]} /><Mat p={tex.cabinWall} r={0.72} m={0.22} b={0.03} /></mesh>
+        {/* crisp back corner mullions & baseboard trim */}
+        {[-1.18, 1.18].map((x, i) => (<mesh key={i} position={[x, 1.64, -1.33]}>
+          <boxGeometry args={[0.05, 3.28, 0.05]} /><Mat p={tex.steel} c="#45505e" r={0.45} m={0.8} b={0.02} /></mesh>))}
+        <mesh position={[0, 0.06, -1.33]}><boxGeometry args={[2.38, 0.12, 0.035]} /><Mat p={tex.steel} c="#45505e" r={0.45} m={0.8} b={0.02} /></mesh>
+        {/* back mirror (silvered PBR glass + brass bevel frame) */}
+        <group position={[0.38, 1.48, -1.325]}>
+          <mesh><boxGeometry args={[1.08, 1.78, 0.03]} /><Mat p={tex.brass} c="#b08a3c" r={0.28} m={0.9} b={0.01} /></mesh>
+          <mesh position={[0, 0, 0.018]}><planeGeometry args={[0.98, 1.68]} />
+            <meshStandardMaterial color="#9fb0bd" metalness={0.95} roughness={0.10} envMapIntensity={1.2} /></mesh>
+          {[-0.24, 0.14, 0.30].map((dx, i) => (<mesh key={i} position={[dx, 0, 0.020]} rotation={[0, 0, 0.12]}>
+            <planeGeometry args={[0.035 + i * 0.015, 1.44]} /><meshBasicMaterial color="#e6f0f8" transparent opacity={0.08} depthWrite={false} /></mesh>))}
         </group>
-      )))}
-      {/* back mirror (silvered PBR glass + brass bevel frame) */}
-      <group position={[0.32, 1.45, -0.995]}>
-        <mesh><boxGeometry args={[1.02, 1.72, 0.03]} /><Mat p={tex.brass} c="#b08a3c" r={0.28} m={0.9} b={0.01} /></mesh>
-        <mesh position={[0, 0, 0.018]}><planeGeometry args={[0.92, 1.62]} />
-          <meshStandardMaterial color="#9fb0bd" metalness={0.95} roughness={0.10} envMapIntensity={1.2} /></mesh>
-        {[-0.24, 0.14, 0.30].map((dx, i) => (<mesh key={i} position={[dx, 0, 0.020]} rotation={[0, 0, 0.12]}>
-          <planeGeometry args={[0.035 + i * 0.015, 1.40]} /><meshBasicMaterial color="#e6f0f8" transparent opacity={0.08} depthWrite={false} /></mesh>))}
-      </group>
-      <ControlPanel t={t} tex={tex} emergency={emergency} />
+        <ControlPanel t={t} tex={tex} emergency={emergency} />
+      </>}
+      {[[-1.20, showWest], [1.20, showEast]].map(([x, vis], i) => vis ? (
+        <group key={i}>
+          <mesh position={[x as number, 1.64, -0.175]} rotation={[0, i === 0 ? Math.PI / 2 : -Math.PI / 2, 0]} receiveShadow>
+            <planeGeometry args={[2.35, 3.28]} /><Mat p={tex.cabinWall} r={0.72} m={0.22} b={0.03} />
+          </mesh>
+          {[0.92, 1.52].map((y, j) => (
+            <group key={j} position={[i === 0 ? -1.16 : 1.16, y, -0.175]}>
+              <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.022, 0.022, 2.12, 14]} /><Mat p={tex.brass} r={0.24} m={0.92} b={0.008} /></mesh>
+              {[-0.90, 0, 0.90].map((z, k) => (<mesh key={k} position={[i === 0 ? -0.015 : 0.015, 0, z]}>
+                <boxGeometry args={[0.03, 0.055, 0.04]} /><Mat p={tex.brass} c="#a78336" r={0.35} m={0.85} b={0.006} /></mesh>))}
+            </group>
+          ))}
+        </group>
+      ) : null)}
       <LedIndicator floor={floor} tex={tex} t={t} />
       <SlidingDoors open={doorOpen} tex={tex} />
-      {/* ceiling troffer: crisp white on entry & DING!; dark on powerCut */}
-      <mesh position={[0, 2.90, 0]}><boxGeometry args={[0.96, 0.05, 0.66]} /><Mat p={tex.steel} c="#566272" r={0.5} m={0.7} b={0.02} /></mesh>
-      <mesh position={[0, 2.87, 0]}><planeGeometry args={[0.86, 0.56]} />
+      {/* ceiling troffer + fan vent grille */}
+      <mesh position={[0, 3.24, -0.175]}><boxGeometry args={[1.04, 0.05, 0.72]} /><Mat p={tex.steel} c="#566272" r={0.5} m={0.7} b={0.02} /></mesh>
+      <mesh position={[0, 3.21, -0.175]}><planeGeometry args={[0.92, 0.62]} />
         <meshBasicMaterial color={ceilOn ? '#f4f8ff' : '#2a282a'} /></mesh>
-      <pointLight position={[0, 2.62, 0]} intensity={ceilOn ? (isMorning ? 2.4 : 2.1) : 0.12} distance={6.5} decay={1.4} color="#eef5ff" />
+      <pointLight position={[0, 2.86, -0.175]} intensity={ceilOn ? (isMorning ? 2.5 : 2.2) : 0.14} distance={7.2} decay={1.4} color="#eef5ff" />
       {/* red emergency light flip */}
-      <group position={[0, 2.78, 0.72]}>
+      <group position={[0, 3.12, 0.66]}>
         <mesh><cylinderGeometry args={[0.10, 0.12, 0.07, 14]} /><Mat p={tex.steel} c="#3b434e" r={0.5} m={0.7} b={0.02} /></mesh>
         <mesh position={[0, -0.05, 0]}><sphereGeometry args={[0.078, 14, 10]} />
           <meshStandardMaterial color={emergency > 0.5 ? '#ff2414' : '#4a1c18'} emissive={emergency > 0.5 ? '#ff1400' : '#000000'} emissiveIntensity={emergency > 0.5 ? 2.4 : 0} roughness={0.25} /></mesh>
         {emergency > 0.5 && <mesh position={[0, -0.05, 0.01]}><planeGeometry args={[0.64, 0.64]} />
           <meshBasicMaterial map={tex.glow} color="#ff2020" transparent opacity={0.38 * redPulse} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>}
-        {emergency > 0.5 && <pointLight position={[0, -0.20, 0]} intensity={2.6 * redPulse} distance={6.5} decay={1.4} color="#ff2818" />}
+        {emergency > 0.5 && <pointLight position={[0, -0.22, 0]} intensity={2.7 * redPulse} distance={7.0} decay={1.4} color="#ff2818" />}
       </group>
     </group>;
   };
@@ -513,7 +528,7 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
   return <>
     <hemisphereLight intensity={sun ? 1.35 : 0.62} color={sun ? '#f4f8ff' : '#8098bc'} groundColor={sun ? '#a8a294' : '#242a38'} />
     <directionalLight position={[2, 5, 9]} intensity={sun ? 1.30 : 0.36} color={sun ? '#fff5e6' : '#9cb6e8'} />
-    <ElevatorCabin t={t} tex={tex} emergency={emergency} powerCut={powerCut} floor={floor} doorOpen={doorOpen} isMorning={isMorning} />
+    <ElevatorCabin t={t} tex={tex} emergency={emergency} powerCut={powerCut} floor={floor} doorOpen={doorOpen} isMorning={isMorning} cam={cam} />
     <WatchmanWhistle t={t} tex={tex} />
     <BiryaniBox t={t} tex={tex} />
     {!isB2 && <LobbyZone t={t} tex={tex} isMorning={isMorning} escapeBright={escapeBright} emergency={emergency} />}

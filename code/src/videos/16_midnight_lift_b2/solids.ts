@@ -3,12 +3,12 @@
 // (centre-tail would false-flag); the cabin shell, door lintel, lobby shell, reception desk and B2 piers are.
 type Box = [number, number, number, number, number, number, string];
 export const SOLIDS: Box[] = [
-  // ---- elevator cabin (interior x -1.05..1.05, y 0..2.65, z -1.02..1.00; doors at z=1.00) ----
-  [-1.25, 1.25, 0, 3.0, -1.22, -1.02, 'cabin back wall'],
-  [-1.25, -1.05, 0, 3.0, -1.22, 1.20, 'cabin west wall'],
-  [1.05, 1.25, 0, 3.0, -1.22, 1.20, 'cabin east wall'],
-  [-1.25, 1.25, 2.95, 3.30, -1.22, 1.20, 'cabin ceiling'],
-  [-1.25, 1.25, 2.25, 2.95, 1.00, 1.20, 'cabin door lintel'],
+  // ---- elevator cabin (interior x -1.20..1.20, y 0..3.30, z -1.35..1.00; doors at z=1.00) ----
+  // cabin west wall is dynamically culled when cam.x < -1.16 so cutaway lift shots have zero OCCL/clamping.
+  [-1.40, 1.40, 0, 3.35, -1.55, -1.35, 'cabin back wall'],
+  [1.20, 1.40, 0, 3.35, -1.55, 1.20, 'cabin east wall'],
+  [-1.40, 1.40, 3.25, 3.55, -1.55, 1.20, 'cabin ceiling'],
+  [-1.40, 1.40, 2.25, 3.25, 1.00, 1.20, 'cabin door lintel'],
   // ---- Ground Lobby / B2 basement shared outer shell (outside x -4.8..4.8, z 1.20..9.55) ----
   [-4.8, -1.25, 0, 3.4, 1.00, 1.22, 'lobby north wall W'],
   [1.25, 4.8, 0, 3.4, 1.00, 1.22, 'lobby north wall E'],

@@ -36,8 +36,8 @@ const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const sm01 = (x: number) => { const v = cl01(x); return v * v * (3 - 2 * v); };
 const seg = (t: number, a: number, b: number) => sm01((t - a) / (b - a));
 
-// ---- world anchors (cabin x -1.05..1.05, z -1.02..1.00; doors z=1.00; lobby/B2 z 1.20..9.55) ----
-export const RED_B2_BUTTON: [number, number, number] = [-0.39, 1.30, -0.94];
+// ---- world anchors (cabin x -1.20..1.20, z -1.35..1.00; doors z=1.00; lobby/B2 z 1.20..9.55) ----
+export const RED_B2_BUTTON: [number, number, number] = [-0.42, 1.20, -1.27];
 export const LED_IN: [number, number, number] = [0.0, 2.42, 0.98];
 export const WHISTLE_FLOOR: [number, number, number] = [0.12, 0.03, 0.22];
 export const BIRYANI_IMPACT: [number, number, number] = [0.0, 0.08, 3.65];
@@ -178,33 +178,33 @@ function pathEval(pts: PathPt[], cum: number[], t: number): {x: number; z: numbe
   return {x: L[1], z: L[2], dist: cum[cum.length - 1], ang: 0};
 }
 
-// Krishnan stays at x=+0.34, z=-0.42 inside closed cabin so MS two-shot (cam.z ~ +0.70) frames BOTH boys cleanly!
+// Krishnan inside spacious cabin (x=+0.40, z=-0.74) -> clear breathy cutaway two-shots & B2 framing!
 const KRISH_PATH: PathPt[] = [
-  [0, 0.58, 0.52], [2.40, 0.58, 0.52], [2.95, 0.34, -0.42], [14.80, 0.34, -0.42],
-  [14.81, 0.42, 4.80], [16.50, 0.38, 2.80], [18.25, 0.34, -0.42],
-  [29.00, 0.34, -0.42], [29.80, 0.38, -0.34],
-  [34.90, 0.38, -0.34], [35.60, 0.24, -0.22], // steps front-right so Kadhir hides cleanly behind left!
-  [47.80, 0.24, -0.22], [48.60, 0.34, -0.42],
-  [54.20, 0.34, -0.42], [55.50, 0.46, -0.12],
+  [0, 0.56, 0.35], [2.30, 0.56, 0.35], [2.90, 0.40, -0.74], [14.80, 0.40, -0.74],
+  [14.81, 0.42, 4.80], [16.50, 0.38, 2.80], [18.25, 0.40, -0.74],
+  [29.00, 0.40, -0.74], [29.80, 0.42, -0.62],
+  [34.90, 0.42, -0.62], [35.60, 0.32, -0.45], // steps front-right so Kadhir hides clearly behind left!
+  [47.80, 0.32, -0.45], [48.60, 0.40, -0.74],
+  [54.20, 0.40, -0.74], [55.50, 0.46, -0.18],
   [57.20, 0.46, 0.45],
-  [68.30, 0.46, 0.45], [69.25, 0.40, -0.25],
-  [71.85, 0.40, -0.25], [74.10, 0.38, 2.45],
+  [68.30, 0.46, 0.45], [69.25, 0.40, -0.50],
+  [71.85, 0.40, -0.50], [74.10, 0.38, 2.45],
   [87.80, 0.38, 2.45],
 ];
 const KRISH_CUM = cumLens(KRISH_PATH);
 export function krishPosAt(t: number) { return pathEval(KRISH_PATH, KRISH_CUM, t); }
 
-// Kadhir stays at x=-0.30, z=-0.42 inside closed cabin -> steps slightly up to B2 -> hides visibly behind Krishnan!
+// Kadhir inside spacious cabin (x=-0.32, z=-0.70) -> steps to B2 button (-1.27) -> hides clearly behind Krishnan!
 const KADHIR_PATH: PathPt[] = [
-  [0, -0.58, 0.58], [14.80, -0.58, 0.58],
-  [14.81, -0.45, 5.10], [16.50, -0.40, 3.00], [18.25, -0.30, -0.42],
-  [29.00, -0.30, -0.42], [30.05, -0.32, -0.52],
-  [34.90, -0.32, -0.52], [35.75, -0.24, -0.58],
-  [47.80, -0.24, -0.58], [48.65, -0.32, -0.42],
-  [54.20, -0.32, -0.42], [55.50, -0.46, -0.12],
+  [0, -0.52, 0.38], [14.80, -0.52, 0.38],
+  [14.81, -0.45, 5.10], [16.50, -0.40, 3.00], [18.25, -0.32, -0.70],
+  [29.00, -0.32, -0.70], [30.05, -0.36, -0.86],
+  [34.90, -0.36, -0.86], [35.75, -0.26, -0.88],
+  [47.80, -0.26, -0.88], [48.65, -0.32, -0.70],
+  [54.20, -0.32, -0.70], [55.50, -0.46, -0.18],
   [57.20, -0.46, 0.45],
-  [68.30, -0.46, 0.45], [69.25, -0.40, -0.25],
-  [71.85, -0.40, -0.25], [74.10, -0.42, 2.55],
+  [68.30, -0.46, 0.45], [69.25, -0.40, -0.50],
+  [71.85, -0.40, -0.50], [74.10, -0.42, 2.55],
   [87.80, -0.42, 2.55],
 ];
 const KADHIR_CUM = cumLens(KADHIR_PATH);
@@ -234,22 +234,22 @@ export function ROBLOX(f: number): RobloxP[] {
     animChar({who: 'leo', p: [dp.x, 0, dp.z], ry, expr, face: faceSpec, t, blink: false, ...o}, t, keys);
 
   if (n === 'hook') {
-    P.push(krishAt(-0.15, face(MUTE_FACES.dreadTense, t, 1.4), 'worried', [
+    P.push(krishAt(-0.52, face(MUTE_FACES.dreadTense, t, 1.4), 'worried', [
       ...glanceThreatBeat(0.3, -46, true),
       ...scareBeat(2.90, -34, 0.9),
       ...glanceThreatBeat(3.65, -24, true),
     ]));
-    P.push(kadhirAt(0.12, face(MUTE_FACES.mockSarcastic, t, 1.2, 1), 'smile', [
+    P.push(kadhirAt(-0.20, face(MUTE_FACES.mockSarcastic, t, 1.2, 1), 'smile', [
       ...mockPointBeat(1.5, -14),
     ]));
     return P;
   }
 
   if (n === 'price') {
-    // 9.38..12.096: Watchman Uncle inside closed cabin (z=-0.42) pressing B2 button cleanly in frame!
+    // 9.38..12.096: Watchman Uncle inside closed cabin (z=-0.78) pressing B2 button cleanly in cutaway view!
     if (t >= 9.38) {
       P.push(animChar({
-        who: 'dad', p: [0.16, 0, -0.42], ry: Math.PI + 0.95,
+        who: 'dad', p: [0.10, 0, -0.78], ry: Math.PI + 0.85,
         expr: t < 10.35 ? 'worried' : 'scared',
         face: t < 10.35 ? MUTE_FACES.dreadTense[1] : MUTE_FACES.horrorPeak[2], t, blink: false,
       }, t, [
@@ -282,11 +282,11 @@ export function ROBLOX(f: number): RobloxP[] {
 
   if (n === 'comedy') {
     const wd = kadhirMoving(t);
-    const ryD = t >= 29.10 ? Math.PI - 0.55 : 0.20;
-    P.push(krishAt(-0.18, face(MUTE_FACES.dreadTense, t, 1.3), 'worried', [
-      ...glanceThreatBeat(19.50, -32, true),
-      ...glanceThreatBeat(24.00, -40, true),
-      ...scareBeat(30.35, -38, 1.0),
+    const ryD = t >= 29.10 ? Math.PI - 0.35 : -0.18;
+    P.push(krishAt(-0.55, face(MUTE_FACES.dreadTense, t, 1.3), 'worried', [
+      ...glanceThreatBeat(19.50, -28, true),
+      ...glanceThreatBeat(24.00, -34, true),
+      ...scareBeat(30.35, -32, 1.0),
     ]));
     P.push(kadhirAt(ryD, t < 30.80 ? face(MUTE_FACES.mockSarcastic, t, 1.2, 1) : MUTE_FACES.horrorPeak[3], 'smile', [
       ...mockPointBeat(22.30, -14),
@@ -301,12 +301,12 @@ export function ROBLOX(f: number): RobloxP[] {
 
   if (n === 'panic') {
     const wk = krishMoving(t), wd = kadhirMoving(t);
-    P.push(krishAt(wk ? kp.ang : -0.10, face(MUTE_FACES.horrorPeak, t, 1.4), 'scared', [
+    P.push(krishAt(wk ? kp.ang : -0.45, face(MUTE_FACES.horrorPeak, t, 1.4), 'scared', [
       ...scareBeat(32.30, -24, 1.05),
       ...glanceThreatBeat(35.00, 18, true),
       ...cowardHideBeat(38.00, -26),
     ], locomotion(kp.dist, wk, 'walk')));
-    P.push(kadhirAt(wd ? dp.ang : 0.14, face(MUTE_FACES.cowardPlead, t, 1.3), 'scared', [
+    P.push(kadhirAt(wd ? dp.ang : -0.25, face(MUTE_FACES.cowardPlead, t, 1.3), 'scared', [
       ...scareBeat(32.35, -20, 1.05),
       ...cowardHideBeat(35.10, 22),
       ...cowardHideBeat(38.50, -18),
@@ -317,11 +317,11 @@ export function ROBLOX(f: number): RobloxP[] {
 
   if (n === 'descent') {
     const wk = krishMoving(t), wd = kadhirMoving(t);
-    P.push(krishAt(wk ? kp.ang : -0.12, t < WHITE_LIGHT_T ? face(MUTE_FACES.horrorPeak, t, 1.5) : face(MUTE_FACES.dreadTense, t, 1.1), t < WHITE_LIGHT_T ? 'scared' : 'worried', [
+    P.push(krishAt(wk ? kp.ang : -0.42, t < WHITE_LIGHT_T ? face(MUTE_FACES.horrorPeak, t, 1.5) : face(MUTE_FACES.dreadTense, t, 1.1), t < WHITE_LIGHT_T ? 'scared' : 'worried', [
       ...glanceThreatBeat(42.50, 26, true),
       ...glanceThreatBeat(48.00, -14, false),
     ], locomotion(kp.dist, wk, 'walk')));
-    P.push(kadhirAt(wd ? dp.ang : 0.15, t < WHITE_LIGHT_T ? MUTE_FACES.cowardPlead[0] : face(MUTE_FACES.mockSarcastic, t, 1.3), t < WHITE_LIGHT_T ? 'scared' : 'smile', [
+    P.push(kadhirAt(wd ? dp.ang : -0.18, t < WHITE_LIGHT_T ? MUTE_FACES.cowardPlead[0] : face(MUTE_FACES.mockSarcastic, t, 1.3), t < WHITE_LIGHT_T ? 'scared' : 'smile', [
       ...cowardHideBeat(42.55, 20),
       ...mockPointBeat(49.60, -12),
       ...mockPointBeat(52.40, -16),

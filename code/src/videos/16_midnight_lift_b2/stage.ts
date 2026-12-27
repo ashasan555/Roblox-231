@@ -178,33 +178,33 @@ function pathEval(pts: PathPt[], cum: number[], t: number): {x: number; z: numbe
   return {x: L[1], z: L[2], dist: cum[cum.length - 1], ang: 0};
 }
 
-// Krishnan ALWAYS keeps right side (+x, z=-0.30) inside cabin so two-shots frame BOTH faces cleanly!
+// Krishnan stays at x=+0.34, z=-0.42 inside closed cabin so MS two-shot (cam.z ~ +0.70) frames BOTH boys cleanly!
 const KRISH_PATH: PathPt[] = [
-  [0, 0.58, 0.52], [2.40, 0.58, 0.52], [2.95, 0.40, -0.30], [14.80, 0.40, -0.30],
-  [14.81, 0.42, 4.80], [16.50, 0.38, 2.80], [18.25, 0.40, -0.30],
-  [29.00, 0.40, -0.30], [29.80, 0.46, -0.18],
-  [34.90, 0.46, -0.18], [35.60, 0.28, -0.06], // steps center-front so Kadhir hides cleanly behind left!
-  [47.80, 0.28, -0.06], [48.60, 0.44, -0.36],
-  [54.20, 0.44, -0.36], [55.50, 0.48, -0.12],
-  [57.20, 0.48, 0.45],
-  [68.30, 0.48, 0.45], [69.25, 0.42, -0.25],
-  [71.85, 0.42, -0.25], [74.10, 0.38, 2.45],
+  [0, 0.58, 0.52], [2.40, 0.58, 0.52], [2.95, 0.34, -0.42], [14.80, 0.34, -0.42],
+  [14.81, 0.42, 4.80], [16.50, 0.38, 2.80], [18.25, 0.34, -0.42],
+  [29.00, 0.34, -0.42], [29.80, 0.38, -0.34],
+  [34.90, 0.38, -0.34], [35.60, 0.24, -0.22], // steps front-right so Kadhir hides cleanly behind left!
+  [47.80, 0.24, -0.22], [48.60, 0.34, -0.42],
+  [54.20, 0.34, -0.42], [55.50, 0.46, -0.12],
+  [57.20, 0.46, 0.45],
+  [68.30, 0.46, 0.45], [69.25, 0.40, -0.25],
+  [71.85, 0.40, -0.25], [74.10, 0.38, 2.45],
   [87.80, 0.38, 2.45],
 ];
 const KRISH_CUM = cumLens(KRISH_PATH);
 export function krishPosAt(t: number) { return pathEval(KRISH_PATH, KRISH_CUM, t); }
 
-// Kadhir ALWAYS keeps left side (-x, z=-0.32) -> steps up to press B2 -> hides visibly behind left of Krishnan!
+// Kadhir stays at x=-0.30, z=-0.42 inside closed cabin -> steps slightly up to B2 -> hides visibly behind Krishnan!
 const KADHIR_PATH: PathPt[] = [
   [0, -0.58, 0.58], [14.80, -0.58, 0.58],
-  [14.81, -0.45, 5.10], [16.50, -0.40, 3.00], [18.25, -0.36, -0.32],
-  [29.00, -0.36, -0.32], [30.05, -0.34, -0.48],
-  [34.90, -0.34, -0.48], [35.75, -0.28, -0.52],
-  [47.80, -0.28, -0.52], [48.65, -0.44, -0.36],
-  [54.20, -0.44, -0.36], [55.50, -0.48, -0.12],
-  [57.20, -0.48, 0.45],
-  [68.30, -0.48, 0.45], [69.25, -0.42, -0.25],
-  [71.85, -0.42, -0.25], [74.10, -0.42, 2.55],
+  [14.81, -0.45, 5.10], [16.50, -0.40, 3.00], [18.25, -0.30, -0.42],
+  [29.00, -0.30, -0.42], [30.05, -0.32, -0.52],
+  [34.90, -0.32, -0.52], [35.75, -0.24, -0.58],
+  [47.80, -0.24, -0.58], [48.65, -0.32, -0.42],
+  [54.20, -0.32, -0.42], [55.50, -0.46, -0.12],
+  [57.20, -0.46, 0.45],
+  [68.30, -0.46, 0.45], [69.25, -0.40, -0.25],
+  [71.85, -0.40, -0.25], [74.10, -0.42, 2.55],
   [87.80, -0.42, 2.55],
 ];
 const KADHIR_CUM = cumLens(KADHIR_PATH);
@@ -246,10 +246,10 @@ export function ROBLOX(f: number): RobloxP[] {
   }
 
   if (n === 'price') {
-    // 9.38..12.096: Watchman Uncle facing 3/4 toward panel pressing red B2 button (profile/face visible)!
+    // 9.38..12.096: Watchman Uncle inside closed cabin (z=-0.42) pressing B2 button cleanly in frame!
     if (t >= 9.38) {
       P.push(animChar({
-        who: 'dad', p: [0.18, 0, -0.22], ry: Math.PI + 0.95,
+        who: 'dad', p: [0.16, 0, -0.42], ry: Math.PI + 0.95,
         expr: t < 10.35 ? 'worried' : 'scared',
         face: t < 10.35 ? MUTE_FACES.dreadTense[1] : MUTE_FACES.horrorPeak[2], t, blink: false,
       }, t, [
@@ -385,10 +385,10 @@ export function ROBLOX(f: number): RobloxP[] {
       who: 'dad', p: WATCHMAN_TWIST_POS, ry: Math.PI + 0.28,
       expr: 'smile', face: t >= 84.80 ? MUTE_FACES.villainCreep[2] : MUTE_FACES.villainCreep[0], t, blink: false,
     }, t, [
-      {at: 74.40, pose: {torso: [6, 0, 0], head: [-4, -8, 0], armL: [74, 20, 32], armR: [76, 18, 30]}, ease: 'smooth'},
-      {at: 78.20, pose: {torso: [8, 0, 0], head: [-8, 0, 0], armL: [84, 22, 28], armR: [88, 22, 28]}, ease: 'quick'},
-      {at: 81.90, pose: {torso: [4, -4, 0], head: [-10, -4, 3], armL: [76, 22, 28], armR: [82, 14, 24]}, ease: 'smooth'},
-      {at: 84.80, pose: {torso: [8, 0, 0], head: [-12, 0, 0], armL: [78, 22, 26], armR: [78, 22, 26]}, ease: 'snap'},
+      {at: 74.40, pose: {torso: [6, 0, 0], head: [-4, -8, 0], armL: [54, 16, 22], armR: [56, 14, 22]}, ease: 'smooth'},
+      {at: 78.20, pose: {torso: [8, 0, 0], head: [-8, 0, 0], armL: [62, 18, 22], armR: [64, 16, 22]}, ease: 'quick'},
+      {at: 81.90, pose: {torso: [4, -4, 0], head: [-10, -4, 3], armL: [58, 16, 20], armR: [60, 14, 20]}, ease: 'smooth'},
+      {at: 84.80, pose: {torso: [8, 0, 0], head: [-12, 0, 0], armL: [64, 18, 22], armR: [64, 18, 22]}, ease: 'snap'},
     ]));
     return P;
   }

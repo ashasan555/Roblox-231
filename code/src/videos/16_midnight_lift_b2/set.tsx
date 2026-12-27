@@ -165,8 +165,8 @@ function paintSubCard(): HTMLCanvasElement {
     const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#ff3b5c'); gr.addColorStop(0.5, '#ffb03b'); gr.addColorStop(1, '#ff3b5c');
     g.strokeStyle = gr; g.lineWidth = 8; g.strokeRect(6, 6, w - 12, h - 12);
     g.shadowColor = '#ff5c7a'; g.shadowBlur = 18; g.fillStyle = '#fff6e0';
-    g.font = 'bold 46px sans-serif'; g.textAlign = 'center'; g.fillText('SUBSCRIBE TO ESCAPE', 256, 84);
-    g.shadowBlur = 0; g.fillStyle = '#ffd166'; g.font = 'bold 24px sans-serif'; g.fillText('12 AM LIFT · B2 AMUKKAADHA!', 256, 126);
+    g.font = 'bold 38px sans-serif'; g.textAlign = 'center'; g.fillText('SUBSCRIBE TO ESCAPE', 256, 82);
+    g.shadowBlur = 0; g.fillStyle = '#ffd166'; g.font = 'bold 23px sans-serif'; g.fillText('12 AM LIFT · B2 AMUKKAADHA!', 256, 124);
   });
 }
 function paintB2Sign(): HTMLCanvasElement {

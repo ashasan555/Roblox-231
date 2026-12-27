@@ -217,13 +217,16 @@ function paintBreaker(): HTMLCanvasElement {
 }
 function paintSubscribeCard(): HTMLCanvasElement {
   const c = document.createElement('canvas'); c.width = 512; c.height = 144; const g = c.getContext('2d')!;
-  g.fillStyle = '#141820'; g.fillRect(0, 0, 512, 144);
-  g.strokeStyle = '#ff3b3b'; g.lineWidth = 6; g.strokeRect(8, 8, 496, 128);
-  g.fillStyle = '#e62117'; g.fillRect(24, 28, 96, 88);
-  g.fillStyle = '#ffffff';
-  g.beginPath(); g.moveTo(60, 50); g.lineTo(96, 72); g.lineTo(60, 94); g.closePath(); g.fill();
-  g.font = 'bold 42px sans-serif'; g.textAlign = 'left'; g.fillText('SUBSCRIBE', 138, 72);
-  g.fillStyle = '#ffd166'; g.font = 'bold 28px sans-serif'; g.fillText('COMMENT FOR PART 2!', 138, 112);
+  g.fillStyle = '#14141e'; g.fillRect(0, 0, 512, 144);
+  const gr = g.createLinearGradient(0, 0, 512, 144);
+  gr.addColorStop(0, '#f58529'); gr.addColorStop(0.5, '#dd2a7b'); gr.addColorStop(1, '#8134af');
+  g.strokeStyle = gr; g.lineWidth = 7; g.strokeRect(8, 8, 496, 128);
+  g.fillStyle = gr; g.fillRect(26, 28, 88, 88);
+  g.strokeStyle = '#ffffff'; g.lineWidth = 6; g.strokeRect(42, 44, 56, 56);
+  g.beginPath(); g.arc(70, 72, 15, 0, Math.PI * 2); g.stroke();
+  g.fillStyle = '#ffffff'; g.beginPath(); g.arc(87, 55, 4, 0, Math.PI * 2); g.fill();
+  g.font = 'bold 44px sans-serif'; g.textAlign = 'left'; g.fillText('FOLLOW ME', 136, 70);
+  g.fillStyle = '#ffd166'; g.font = 'bold 28px sans-serif'; g.fillText('TO SAVE US!  PART 2?', 136, 112);
   return c;
 }
 function paintWetFloor(): HTMLCanvasElement {
@@ -827,7 +830,7 @@ const HostelRoom: React.FC<{t: number; fxT: number; tex: TexSet; glowTex: THREE.
     {t >= 45.20 && (<group position={[2.35, 2.72, 5.12]}>
       <mesh position={[0, 0, -0.02]}><boxGeometry args={[1.12, 0.32, 0.03]} /><meshStandardMaterial color="#181c24" roughness={0.5} /></mesh>
       <mesh position={[0, 0, 0.0]}><planeGeometry args={[1.08, 0.28]} /><meshBasicMaterial map={tex.subCard} color="#ffffff" /></mesh>
-      <mesh position={[0, 0, 0.01]}><planeGeometry args={[1.26, 0.38]} /><meshBasicMaterial color="#ff4a4a" transparent opacity={0.18 + 0.08 * Math.sin(t * 7)} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
+      <mesh position={[0, 0, 0.01]}><planeGeometry args={[1.26, 0.38]} /><meshBasicMaterial color="#e1306c" transparent opacity={0.18 + 0.08 * Math.sin(t * 7)} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
     </group>)}
     {/* bathroom tube light (flickers on knock shake; cool white morning lift in morning scene) */}
     <group position={[4.3, 2.84, 6.9]}>

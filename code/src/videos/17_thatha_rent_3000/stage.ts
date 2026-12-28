@@ -124,60 +124,60 @@ export function doorCrackAt(t: number): number {
   return 1;
 }
 
+/** Dynamic locker-door throw animation (08_squeaky_locker style): wind-back leg lift -> snap leg+arm throw -> recovery. */
+function lockerThrowBeat(at: number): AnimKey[] {
+  return [
+    {at: at - 0.14, ease: 'snap', pose: {torso: [-14, 18, 0], head: [-4, 12, 0], armL: [54, 48, 24], armR: [-28, 42, 22], legR: [-38, 0], legL: [6, 0]}},
+    {at: at + 0.04, ease: 'snap', pose: {torso: [-16, -24, 0], head: [-2, -18, 0], armL: [-22, 52, 22], armR: [96, 36, 18], legR: [80, 0], legL: [-8, 0]}, rise: 0.16},
+    {at: at + 0.36, ease: 'quick', pose: {torso: [4, 0, 0], head: [2, 0, 0], armL: [28, 16, 20], armR: [36, 16, 20], legR: [0, 0], legL: [0, 0]}},
+  ];
+}
+
 /** Metallic key thrown by the House Owner in the daylight gate-lane flashback (16.48..22.07). */
 export function ownerKeyAt(t: number): {p: [number, number, number]; ry: number; amt: number; glint: number} {
   if (t < FLASH_START_T || t >= FLASH_END_T) return {p: [-10.1, 1.25, 0], ry: 0, amt: 0, glint: 0};
   if (t < OWNER_THROW_T) return {p: [-10.10, 1.25, 0.10], ry: 0.2, amt: 1, glint: 0.6};
-  if (t < OWNER_THROW_T + 1.20) {
-    const u = (t - OWNER_THROW_T) / 1.20;
+  if (t < OWNER_THROW_T + 1.00) {
+    const u = (t - OWNER_THROW_T) / 1.00;
     return {
-      p: [lerp(-10.10, -2.40, u), lerp(1.25, 0.06, u) + Math.sin(Math.PI * u) * 1.35, lerp(0.10, 0.15, u)],
+      p: [lerp(-10.10, -7.90, u), lerp(1.25, 0.08, u) + Math.sin(Math.PI * u) * 0.95, lerp(0.10, 0.15, u)],
       ry: u * 12, amt: 1, glint: 1.0,
     };
   }
-  return {p: [-2.40, 0.06, 0.15], ry: 0.4, amt: 1, glint: 0.8};
+  return {p: [-7.90, 0.08, 0.15], ry: 0.4, amt: 1, glint: 0.8};
 }
 
-/** Vibuthi packet: hurled at the ghost (bursts, ash drifts onto Kadhir + face smudges), then a loose
- *  packet kicked airborne during the broom lunge that freezes mid-air inside Room 1 in the Quicksilver finale. */
+/** Vibuthi packet: snapped swiftly off-frame by Krishnan (61.15), slams straight onto Kadhir (61.68)
+ *  with ThathaGhost menacing right behind Kadhir, then suspended mid-air in the Quicksilver finale. */
 export function vibuthiAt(t: number): {
   packet: [number, number, number]; packetAmt: number;
   cloud: [number, number, number]; cloudAmt: number; smudge: number;
 } {
   const kp = kadhirPosAt(t);
-  const ghostSide: [number, number, number] = [4.55, 1.18, -1.15];
   if (t >= 101.50) {  // loose packet knocked flying by broom lunge, frozen mid-air inside Room 1 between Thatha & boys
     const tf = frozenT(t);
     const u = seg(tf, 101.50, 105.60);
-    const px = lerp(3.10, 2.42, u) + (t >= FREEZE_T ? (t - FREEZE_T) * 0.003 : 0);
-    const py = lerp(0.62, 1.42, u) + Math.sin(Math.PI * u) * 0.42 - (t >= FREEZE_T ? (t - FREEZE_T) * 0.002 : 0);
+    const px = lerp(3.10, 2.02, u) + (t >= FREEZE_T ? (t - FREEZE_T) * 0.003 : 0);
+    const py = lerp(0.62, 1.48, u) + Math.sin(Math.PI * u) * 0.42 - (t >= FREEZE_T ? (t - FREEZE_T) * 0.002 : 0);
     const pz = lerp(0.50, -1.05, u);
     return {packet: [px, py, pz], packetAmt: 1, cloud: [px, py - 0.12, pz], cloudAmt: 0.52 * u, smudge: 0};
   }
-  if (t < VIBUTHI_THROW_T) {
-    return {packet: [3.10, 0.62, 0.50], packetAmt: 1, cloud: [3.10, 0.62, 0.50], cloudAmt: 0, smudge: 0};
+  if (t < 61.15) {
+    return {packet: [2.70, 0.85, -0.10], packetAmt: 1, cloud: [2.70, 0.85, -0.10], cloudAmt: 0, smudge: 0};
   }
-  if (t < VIBUTHI_THROW_T + 0.55) {  // packet arcs Krishnan -> ghost-side, bursts there
-    const u = (t - VIBUTHI_THROW_T) / 0.55;
+  if (t < 61.68) {  // snappy 0.53s arc straight onto Kadhir foreground face [3.85, 1.02, 0.35]
+    const u = (t - 61.15) / 0.53;
     return {
-      packet: [lerp(2.75, ghostSide[0], u), lerp(0.85, ghostSide[1], u) + Math.sin(Math.PI * u) * 0.38, lerp(0.0, ghostSide[2], u)],
-      packetAmt: 1 - seg(t, VIBUTHI_THROW_T + 0.40, VIBUTHI_THROW_T + 0.55),
-      cloud: [lerp(2.75, ghostSide[0], u), lerp(0.85, ghostSide[1], u), lerp(0.0, ghostSide[2], u)],
-      cloudAmt: 0.35 * u, smudge: 0,
+      packet: [lerp(2.65, 3.85, u), lerp(0.95, 1.05, u) + Math.sin(Math.PI * u) * 0.35, lerp(-0.15, 0.35, u)],
+      packetAmt: 1 - seg(t, 61.55, 61.68),
+      cloud: [lerp(2.65, 3.85, u), lerp(0.95, 1.05, u), lerp(-0.15, 0.35, u)],
+      cloudAmt: 0.45 * u, smudge: 0,
     };
   }
-  if (t < VIBUTHI_HIT_T) {  // ash poof drifts ghost-side -> Kadhir face ("paei mela padaama...")
-    const u = seg(t, VIBUTHI_THROW_T + 0.55, VIBUTHI_HIT_T);
-    return {
-      packet: [ghostSide[0], 0.06, ghostSide[2]], packetAmt: 0,
-      cloud: [lerp(ghostSide[0], kp.x + 0.06, u), lerp(ghostSide[1], 0.98, u), lerp(ghostSide[2], kp.z + 0.18, u)],
-      cloudAmt: 0.35 + 0.65 * u, smudge: 0.35 * u,
-    };
-  }
-  const fade = 1 - seg(t, VIBUTHI_HIT_T + 0.55, VIBUTHI_HIT_T + 1.30);
+  const fade = 1 - seg(t, 64.20, 65.40);
   return {
-    packet: [kp.x + 0.35, 0.06, kp.z + 0.35], packetAmt: 0,
-    cloud: [kp.x + 0.06, 0.98, kp.z + 0.18], cloudAmt: fade,
+    packet: [3.85, 0.06, 0.50], packetAmt: 0,
+    cloud: [kp.x + 0.04, 1.00, kp.z + 0.18], cloudAmt: Math.max(0, fade),
     smudge: 1 - seg(t, 90.00, 91.80),
   };
 }
@@ -234,21 +234,23 @@ export function ghostAt(t: number): GhostState {
       headTilt: -0.04, headYaw: 0.10 * Math.sin(t * 1.6), squash: 1.0 + 0.03 * Math.sin(t * 2.4), armL: -0.22, armR: -0.22,
     };
   }
-  // 56.50..69.38: hovers ghost-side during vibuthi throw & comedy aftermath (turns slightly -10 toward Room 1 boys/cam)
+  // 56.50..69.38: hovers cleanly BEHIND Kadhir (4.55,-1.35), never passing inside characters
   if (t < 69.38) {
-    const gr = lerp(20, -10, seg(t, 57.50, 59.50));
+    const gr = lerp(20, -14, seg(t, 57.50, 59.50));
     return {
-      ...zero, p: [4.55, 0.30, -1.15], ry: gr, amt: 1, hover: 0.07 * Math.sin(t * 2.0),
+      ...zero, p: [4.55, 0.30, -1.35], ry: gr, amt: 1, hover: 0.07 * Math.sin(t * 2.0),
       brow: -0.65, mouth: 0.10, mouthMood: 'neutral', blink: gBlink,
       headTilt: 0.04 * Math.sin(t * 1.4), headYaw: 0.14 * Math.sin(t * 1.2), armL: -0.12, armR: -0.12,
     };
   }
-  // 69.38..72.75: drifts gently toward switchboard & switches warm light BACK ON ("Medhuvaa poi...")
+  // 69.38..72.75: drifts around NORTH-WEST arc clear of boys ([2.45,-0.25], [3.85,+0.35]) to switchboard
   if (t < LIGHT_ON_T) {
     const u = seg(t, 69.38, 72.55);
     const reach = seg(t, 71.90, 72.65);
+    const gx = u < 0.5 ? lerp(4.55, 1.35, u * 2) : lerp(1.35, 1.15, (u - 0.5) * 2);
+    const gz = u < 0.5 ? lerp(-1.35, -1.25, u * 2) : lerp(-1.25, 1.45, (u - 0.5) * 2);
     return {
-      ...zero, p: [lerp(4.55, 1.30, u), 0.24, lerp(-1.15, 1.45, u)], ry: lerp(-10, 38, u),
+      ...zero, p: [gx, 0.24, gz], ry: lerp(-14, 38, u),
       amt: 1, hover: 0.04 * Math.sin(t * 1.8),
       brow: lerp(-0.4, 0.65, u), mouth: 0.08, mouthMood: 'sad', blink: gBlink,
       headTilt: 0.08, headYaw: -0.12 * reach, armR: -0.75 * reach,
@@ -287,14 +289,14 @@ export function ghostAt(t: number): GhostState {
       armL: -0.15, armR: -0.25,
     };
   }
-  // 95.85..102.61: RED-EYE SNAP -> roaring warning ("Raathiri 12 manikku mela... maatten daa!!") + broom lunge
+  // 95.85..102.61: RED-EYE SNAP on Cot 2 -> boys bolt FIRST (97.90+), Thatha launches BEHIND them toward arch
   if (t < 102.61) {
-    const snapU = seg(t, CLIMAX_FLIP_T, 97.60);
-    const moveU = seg(t, 97.60, 102.20);
-    const ryTurn = t < 97.60 ? -150 : lerp(-150, -88, seg(t, 97.60, 99.60));
+    const snapU = seg(t, CLIMAX_FLIP_T, 98.10);
+    const moveU = seg(t, 98.40, 102.61);
+    const ryTurn = t < 98.10 ? -150 : lerp(-150, -88, seg(t, 98.10, 99.90));
     return {
       ...zero,
-      p: [lerp(8.60, 5.80, moveU), lerp(0.05, 0.38, moveU), lerp(2.45, -0.30, moveU)],
+      p: [lerp(8.60, 6.95, moveU), lerp(0.05, 0.38, moveU), lerp(2.45, -0.30, moveU)],
       ry: ryTurn, amt: 1, hover: moveU > 0.05 ? 0.05 * Math.sin(t * 5) : 0,
       warm: 0, redEyes: 1, broom: 1, broomSwing: Math.sin((t - CLIMAX_FLIP_T) * 8.5) * 0.42,
       sit: 1 - snapU, photo: 0,
@@ -303,12 +305,12 @@ export function ghostAt(t: number): GhostState {
       squash: 1.09 - 0.06 * snapU, armL: 0.15, armR: 0.15,
     };
   }
-  // 102.61..FREEZE_T: giant broom lunge West through Room 1, pivoting smoothly alongside camera arc
-  const lu = seg(t, 102.61, 106.70);
-  const pivot = seg(t, 104.80, 106.90);
+  // 102.61..FREEZE_T: giant broom lunge West BEHIND running boys, arriving cleanly at left-rear Room 1
+  const lu = seg(t, 102.61, 107.15);
+  const pivot = seg(t, 105.20, 107.15);
   return {
     ...zero,
-    p: [lerp(5.80, 1.28, lu), lerp(0.38, 0.46, seg(t, 102.61, 103.50)), lerp(-0.30, -1.75, lu)],
+    p: [lerp(6.95, 1.28, lu), lerp(0.38, 0.46, seg(t, 102.61, 103.50)), lerp(-0.30, -1.75, lu)],
     ry: lerp(-82, 22, pivot), amt: 1, hover: 0.05 * Math.sin(t * 6),
     warm: 0, redEyes: 1, broom: 1, broomSwing: Math.sin((t - CLIMAX_FLIP_T) * 8.5) * 0.42,
     sit: 0, photo: 0,
@@ -346,27 +348,29 @@ function pathEval(pts: PathPt[], cum: number[], t: number): {x: number; z: numbe
 
 // Entry cleanly passes through West doorway z∈[-0.85..-0.15]; room crosses stay inside Room 1/2 arch z∈[-0.85..+0.85].
 const KRISH_PATH: PathPt[] = [
-  [0.00, -1.90, -0.78], [2.10, 0.85, -0.68], [5.13, 1.45, -0.25],
-  [5.13, 1.15, 1.15], [13.09, 1.15, 1.15], [16.48, 1.75, 0.45],
-  [22.07, 3.20, -1.75], [27.45, 2.65, -0.80], [29.43, 2.05, 0.90],
-  [34.38, 2.05, 0.90], [36.50, 3.30, -1.55], [44.94, 3.30, -1.55],
-  [46.62, 2.10, -0.45], [48.85, 5.20, -0.15], [49.75, 7.90, 0.05],
-  [59.95, 7.90, 0.05], [60.35, 2.60, -0.15], [84.92, 2.60, -0.15],
-  [86.67, 7.80, 0.15], [104.00, 7.80, 0.15], [105.00, 3.60, -0.15],
-  [105.65, 2.42, -0.25], [125.50, 2.42, -0.25],
+  [0.00, -1.55, -0.52], [2.10, 1.65, -0.45], [4.35, 1.55, -0.35],
+  [5.13, 1.25, 0.85], [13.09, 1.25, 0.85], [16.48, 1.75, 0.25],
+  [22.07, 3.10, -1.75], [27.45, 2.35, -0.45], [29.43, 1.85, -0.35],
+  [34.38, 1.85, -0.35], [35.30, 2.50, -0.95], [36.50, 3.05, -1.55],
+  [44.94, 3.05, -1.55], [46.62, 2.10, -0.45], [48.60, 5.10, -0.42],
+  [49.75, 7.80, -0.35], [59.80, 7.80, -0.35], [60.35, 2.45, -0.25],
+  [84.13, 2.45, -0.25], [85.65, 6.45, -0.35], [86.67, 7.20, -0.38],
+  [88.50, 7.45, -0.85], [97.90, 7.45, -0.85], [100.10, 6.45, -0.35],
+  [103.65, 3.35, -0.30], [104.55, 2.42, -0.25], [125.50, 2.42, -0.25],
 ];
 const KRISH_CUM = cumLens(KRISH_PATH);
 export function krishPosAt(t: number) { return pathEval(KRISH_PATH, KRISH_CUM, t); }
 
 const KADHIR_PATH: PathPt[] = [
-  [0.00, -2.35, -0.22], [2.10, 0.55, -0.12], [5.13, 2.45, 0.10],
-  [13.09, 2.45, 0.45], [16.48, 2.45, 0.65], [22.07, 3.85, -1.85],
-  [27.45, 2.40, 0.70], [29.43, 2.25, 0.85], [31.66, 0.95, 1.45],
-  [34.38, 0.95, 1.45], [36.50, 3.95, -1.68], [44.94, 3.95, -1.68],
-  [46.62, 2.95, -0.35], [48.85, 5.60, 0.25], [50.50, 8.80, 0.15],
-  [59.95, 8.80, 0.15], [60.35, 3.45, 0.30], [84.92, 3.45, 0.30],
-  [87.58, 9.15, 2.05], [91.52, 8.75, 0.15], [92.89, 8.75, 0.15],
-  [104.00, 8.75, 0.15], [105.00, 4.00, -0.05], [105.65, 3.15, -0.18],
+  [0.00, -2.55, -0.48], [2.10, 0.85, -0.40], [3.10, 1.20, 0.45],
+  [5.13, 2.45, 0.45], [13.09, 2.45, 0.45], [16.48, 2.65, 0.65],
+  [22.07, 3.95, -1.75], [27.45, 3.15, 0.12], [29.43, 2.55, 0.35],
+  [31.66, 0.95, 1.75], [34.38, 0.95, 1.75], [35.30, 3.30, 0.40],
+  [36.50, 4.15, -1.55], [44.94, 4.15, -1.55], [46.62, 3.05, -0.35],
+  [48.60, 5.65, 0.42], [50.50, 8.75, 0.42], [59.80, 8.75, 0.42],
+  [60.35, 3.85, 0.35], [84.13, 3.85, 0.35], [85.65, 6.45, 0.38],
+  [87.58, 9.15, 1.85], [91.52, 8.20, 0.15], [97.90, 8.20, 0.15],
+  [100.10, 6.45, 0.38], [103.65, 3.95, 0.20], [104.55, 3.15, -0.18],
   [125.50, 3.15, -0.18],
 ];
 const KADHIR_CUM = cumLens(KADHIR_PATH);
@@ -375,18 +379,18 @@ export function kadhirPosAt(t: number) { return pathEval(KADHIR_PATH, KADHIR_CUM
 export const OWNER_POS: [number, number, number] = [-10.50, 0, 0.00];
 export function ownerPosAt(t: number): {x: number; z: number; dist: number; ang: number; moving: boolean} {
   if (t < OWNER_SPRINT_T) return {x: OWNER_POS[0], z: OWNER_POS[2], dist: 0, ang: 50 * RAD, moving: false};
-  const u = seg(t, OWNER_SPRINT_T, 21.90);
-  return {x: lerp(-10.50, -17.50, u), z: 0, dist: 7.0 * u, ang: -90 * RAD, moving: true};
+  const u = seg(t, OWNER_SPRINT_T, 22.02);
+  return {x: lerp(-10.50, -15.20, u), z: 0, dist: 4.7 * u, ang: -90 * RAD, moving: true};
 }
 
 const krishMoving = (t: number) =>
   (t > 0.05 && t < 5.13) || (t > 13.09 && t < 22.07) || (t > 24.80 && t < 29.43) ||
-  (t > 34.38 && t < 36.50) || (t > 44.94 && t < 49.75) || (t > 59.60 && t < 61.35) ||
-  (t > 84.92 && t < 86.67) || (t > 104.00 && t < 107.41);
+  (t > 34.38 && t < 36.50) || (t > 44.94 && t < 49.75) || (t > 59.80 && t < 60.45) ||
+  (t > 84.13 && t < 88.50) || (t > 97.90 && t < 104.55);
 const kadhirMoving = (t: number) =>
   (t > 0.05 && t < 5.13) || (t > 16.48 && t < 22.07) || (t > 25.55 && t < 31.66) ||
-  (t > 34.38 && t < 36.50) || (t > 44.94 && t < 50.50) || (t > 59.60 && t < 61.35) ||
-  (t > 84.92 && t < 91.52) || (t > 104.00 && t < 107.41);
+  (t > 34.38 && t < 36.50) || (t > 44.94 && t < 50.50) || (t > 59.80 && t < 60.45) ||
+  (t > 84.13 && t < 91.52) || (t > 97.90 && t < 104.55);
 
 /** Beat-locked hero facing in DEGREES (converted to radians for Roblox; matches camera az within <= 48 deg). */
 export const FACING: Record<string, {krish: number; kadhir: number; owner: number; ghost: number}> = {
@@ -462,16 +466,16 @@ export function ROBLOX(f: number): RobloxP[] {
   // Daylight House Owner flashback ONLY (unmounted after 22.07s)
   if (n === 'flashback_owner') {
     const op = ownerPosAt(t);
-    const throwing = t >= OWNER_THROW_T - 0.10 && t < OWNER_THROW_T + 0.75;
+    const throwing = t >= OWNER_THROW_T - 0.14 && t < OWNER_THROW_T + 0.55;
     const fleeing = t >= OWNER_SPRINT_T;
     P.push(animChar({
-      who: 'dad', p: [op.x, 0, op.z], ry: (fleeing ? -90 : 50) * RAD,
+      who: 'dad', p: [op.x, 0, op.z], ry: (fleeing ? -90 : 44) * RAD,
       expr: fleeing ? 'scared' : (throwing ? 'worried' : 'neutral'),
       face: fleeing ? 'hd:sweat_it_out' : (throwing ? 'hd:nervous' : 'hd:thinking'),
       t, blink: true,
     }, t, [
       {at: 16.48, ease: 'quick', pose: {torso: [4, 0, 0], armL: [26, 16, 18], armR: [34, 14, 20]}},
-      ...throwActionBeat(OWNER_THROW_T),
+      ...lockerThrowBeat(OWNER_THROW_T),
       ...glanceThreatBeat(OWNER_SPRINT_T - 0.25, 28, true),
       ...scareBeat(OWNER_SPRINT_T, -18, 0.9),
     ], locomotion(op.dist, op.moving, 'sprint')));
@@ -529,13 +533,13 @@ export function ROBLOX(f: number): RobloxP[] {
     dFace = 'hd:absolutely_shocked'; dExpr = 'scared';
     dKeys = [...scareBeat(GHOST_REVEAL_T + 0.12, 10, 1.20)];
   } else if (n === 'coward_vibuthi') {
-    kFace = face(MUTE_FACES.cowardPlead, t, 1.5); kExpr = 'scared';
+    kFace = t < 61.10 ? face(MUTE_FACES.cowardPlead, t, 1.5) : 'hd:shocked'; kExpr = 'scared';
     kKeys = [...cowardHideBeat(54.59, -18),
       {at: 55.33, ease: 'snap', pose: {torso: [6, 0, 0], head: [4, 16, 0], armL: [84, 24, 36], armR: [86, 22, 36]}, loop: 'breathe_panic'},
-      ...throwActionBeat(VIBUTHI_THROW_T), ...cowardHideBeat(64.27, 16)];
-    dFace = t < VIBUTHI_HIT_T ? 'hd:sweat_it_out' : face(MUTE_FACES.angryShout, t, 1.6);
-    dExpr = t < VIBUTHI_HIT_T ? 'scared' : 'angry';
-    dKeys = [...scareBeat(54.71, 14, 1.1), ...scareBeat(VIBUTHI_HIT_T, 16, 1.25),
+      ...lockerThrowBeat(61.15), ...cowardHideBeat(64.27, 16)];
+    dFace = t < 61.65 ? 'hd:sweat_it_out' : face(MUTE_FACES.angryShout, t, 1.6);
+    dExpr = t < 61.65 ? 'scared' : 'angry';
+    dKeys = [...scareBeat(54.71, 14, 1.1), ...scareBeat(61.68, 16, 1.25),
       {at: 64.27, ease: 'snap', pose: {torso: [12, 0, 0], head: [6, -14, 0], armL: [96, 24, 44], armR: [98, 22, 42]}, loop: 'breathe_panic'}];
   } else if (n === 'emotion_light') {
     kFace = face(['sad', 'big_sad_eyes', 'uh_oh'], t, 0.9); kExpr = 'sad';
@@ -559,20 +563,18 @@ export function ROBLOX(f: number): RobloxP[] {
     dKeys = [...scareBeat(CLIMAX_FLIP_T + 0.08, 18, 1.35), ...glanceThreatBeat(102.71, 28, true)];
   }
 
-  const sprinting = t >= 104.00 && t < FREEZE_T;
-  const fleeing = (n === 'coward_vibuthi' && t >= 59.60 && t < 61.50);
+  const sprinting = t >= 97.90 && t < FREEZE_T;
+  const fleeing = (n === 'coward_vibuthi' && t >= 59.80 && t < 60.50);
   const mode = sprinting ? 'sprint' as const : (fleeing ? 'run' as const : 'walk' as const);
   const kLoco = locomotion(kp.dist, kW, mode);
   const dLoco = locomotion(dp.dist, dW, mode);
 
   // ROBLOX takes RADIANS! Walk/sprint locomotion keeps kp.ang/dp.ang radians; dramatic beats convert F.* degrees -> RAD.
-  const kTurnEnd = t >= 105.00 && t < FREEZE_T ? lerp(kp.ang, FACING.cta.krish * RAD, seg(t, 105.00, 106.80)) : null;
-  const dTurnEnd = t >= 105.00 && t < FREEZE_T ? lerp(dp.ang, FACING.cta.kadhir * RAD, seg(t, 105.00, 106.80)) : null;
-  const emotPreTurnK = t >= 69.00 && t < 69.40 ? lerp(F.krish, FACING.emotion_light.krish, seg(t, 69.00, 69.38)) * RAD : null;
-  const emotPreTurnD = t >= 69.00 && t < 69.40 ? lerp(F.kadhir, FACING.emotion_light.kadhir, seg(t, 69.00, 69.38)) * RAD : null;
+  const kTurnEnd = t >= 103.65 && t < FREEZE_T ? lerp(-84, FACING.cta.krish, seg(t, 103.65, 104.70)) * RAD : null;
+  const dTurnEnd = t >= 103.65 && t < FREEZE_T ? lerp(-84, FACING.cta.kadhir, seg(t, 103.65, 104.70)) * RAD : null;
   const storyKadhirRy = (n === 'emotion_story' && t >= 86.67 && t < 89.19) ? -142 * RAD : null;
-  const kRy = kTurnEnd ?? emotPreTurnK ?? ((kW && (n === 'hook' || sprinting || t >= 48.50 && t < 49.75)) ? kp.ang : F.krish * RAD);
-  const dRy = dTurnEnd ?? emotPreTurnD ?? storyKadhirRy ?? ((dW && (n === 'hook' || sprinting || t >= 48.50 && t < 49.75)) ? dp.ang : F.kadhir * RAD);
+  const kRy = kTurnEnd ?? ((kW && (n === 'hook' || sprinting || (t >= 48.50 && t < 49.75) || (t >= 84.13 && t < 86.67))) ? kp.ang : F.krish * RAD);
+  const dRy = dTurnEnd ?? storyKadhirRy ?? ((dW && (n === 'hook' || sprinting || (t >= 48.50 && t < 49.75) || (t >= 84.13 && t < 86.67))) ? dp.ang : F.kadhir * RAD);
 
   P.push(krishAt(kRy, kFace, kExpr, kKeys, kLoco));
   P.push(kadhirAt(dRy, dFace, dExpr, dKeys, dLoco));

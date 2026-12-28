@@ -755,7 +755,7 @@ const HouseShell: React.FC<{t: number; tex: TexSet; cam: THREE.Vector3}> = ({t, 
     {/* floors */}
     <mesh position={[6.0, 0.006, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[12.0, 7.0]} /><Mat p={tex.mosaic} r={0.38} m={0.18} b={0.03} /></mesh>
     <mesh position={[6.75, 0.006, 5.35]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[5.50, 3.70]} /><Mat p={tex.mosaic} c="#a89078" r={0.45} m={0.14} b={0.03} /></mesh>
-    <mesh position={[-7.0, 0.004, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[14.0, 12.0]} /><Mat p={tex.mosaic} c="#8a7a68" r={0.52} m={0.10} b={0.03} /></mesh>
+    <mesh position={[-12.0, 0.004, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[24.0, 14.0]} /><Mat p={tex.mosaic} c="#8a7a68" r={0.52} m={0.10} b={0.03} /></mesh>
     {/* ceilings + wooden beams */}
     <mesh position={[6.0, 3.24, 0]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[12.0, 7.0]} /><Mat p={tex.plaster} c="#b8a888" r={0.9} m={0.02} b={0.02} /></mesh>
     <mesh position={[6.75, 3.24, 5.35]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[5.50, 3.70]} /><Mat p={tex.plaster} c="#b8a888" r={0.9} m={0.02} b={0.02} /></mesh>
@@ -821,16 +821,26 @@ const VerandaLane: React.FC<{t: number; tex: TexSet}> = ({t, tex}) => {
     {[[-1.50, -2.55], [-1.50, 2.55]].map(([x, z], i) => (
       <mesh key={i} castShadow position={[x, 1.18, z]}><boxGeometry args={[0.16, 2.36, 0.16]} /><Mat p={tex.plaster} c="#b8a888" r={0.85} m={0.02} b={0.04} /></mesh>
     ))}
-    {/* iron gate at lane far end (x=-14) — owner sprints past it */}
+    {/* open compound gate at lane far end (x=-13.80): center z∈[-1.15,+1.15] wide open with swung leaves */}
     <group position={[-13.80, 0, 0]}>
-      {[-2.2, 2.2].map((z, i) => (
+      {[-2.2, -1.15, 1.15, 2.2].map((z, i) => (
         <mesh key={i} castShadow position={[0, 1.05, z]}><boxGeometry args={[0.18, 2.10, 0.18]} /><Mat p={tex.plaster} c="#8a7a64" r={0.85} m={0.02} b={0.04} /></mesh>
       ))}
-      <mesh position={[0, 2.10, 0]} rotation={[Math.PI / 2, 0, 0]}><boxGeometry args={[0.10, 4.40, 0.10]} />
+      <mesh position={[0, 2.15, 0]} rotation={[Math.PI / 2, 0, 0]}><boxGeometry args={[0.12, 4.50, 0.12]} />
         <meshStandardMaterial color="#2a2e36" metalness={0.7} roughness={0.45} /></mesh>
-      {[-1.55, -0.95, -0.35, 0.35, 0.95, 1.55].map((z, i) => (
+      {[-1.90, -1.52, 1.52, 1.90].map((z, i) => (
         <mesh key={i} position={[0, 1.02, z]}><boxGeometry args={[0.045, 2.02, 0.045]} />
           <meshStandardMaterial color="#2a2e36" metalness={0.7} roughness={0.45} /></mesh>
+      ))}
+      {[-1, 1].map((s, wi) => (
+        <group key={`wing-${wi}`} position={[0, 0, s * 1.15]} rotation={[0, s * -1.35, 0]}>
+          {[-0.25, -0.55, -0.85].map((dx, bi) => (
+            <mesh key={bi} position={[dx, 0.98, 0]}><boxGeometry args={[0.04, 1.90, 0.04]} />
+              <meshStandardMaterial color="#2a2e36" metalness={0.7} roughness={0.45} /></mesh>
+          ))}
+          <mesh position={[-0.50, 1.85, 0]}><boxGeometry args={[1.00, 0.05, 0.05]} />
+            <meshStandardMaterial color="#2a2e36" metalness={0.7} roughness={0.45} /></mesh>
+        </group>
       ))}
     </group>
     {/* wall lantern on veranda (day: faint, night: warm) */}

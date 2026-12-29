@@ -7,7 +7,7 @@ on:
         description: 'Video folder (e.g. 18_paper_plane_town)'
         required: true
       frames:
-        description: 'Comma-separated frame numbers (empty = auto ~56 frames across video)'
+        description: 'Comma-separated frame numbers (empty = auto 56 frames across video)'
         required: false
         default: ''
 
@@ -48,6 +48,7 @@ jobs:
       - name: Render keyframe contact sheet
         env:
           VIDEO: ${{ inputs.video }}
+          REMOTION_LOOK: lite
           FRAMES_IN: ${{ inputs.frames }}
         run: |
           TOTAL=$(python3 -c "import re; s=open('src/videos/$VIDEO/timeline.ts').read(); m=re.search(r'TOTAL_FRAMES\s*=\s*(\d+)', s); print(m.group(1) if m else 1800)")
@@ -55,26 +56,46 @@ jobs:
             FRAMES_IN=$(python3 -c "t=int('$TOTAL'); n=56; print(','.join(str(min(t-1, round(i*(t-1)/(n-1)))) for i in range(n)))")
           fi
           mkdir -p out/stills
-          echo "Bundling $VIDEO (total=$TOTAL)..."
-          VIDEO="$VIDEO" REMOTION_LOOK=lite npx remotion bundle src/index.ts out/bundle
+          cat << 'MJS' > _sheet_render.mjs
+          import {bundle} from '@remotion/bundler';
+          import {openBrowser, renderStill, selectComposition} from '@remotion/renderer';
+          import path from 'path';
+          import webpackOverride from './webpack.mjs';
+
+          const frames = process.env.FRAMES_IN.split(',').map((s) => Number(s.trim())).filter((n) => !Number.isNaN(n));
+          const serveUrl = await bundle({entryPoint: path.resolve('src/index.ts'), webpackOverride});
+          const browser = await openBrowser('chrome-headless-shell', {chromiumOptions: {gl: 'swangle'}});
+          try {
+            const composition = await selectComposition({
+              serveUrl, id: 'Video', puppeteerInstance: browser, inputProps: {voice: false}, timeoutInMilliseconds: 120000,
+            });
+            for (let i = 0; i < frames.length; i++) {
+              const f = frames[i];
+              const out = `out/stills/f_${String(i).padStart(3, '0')}.jpg`;
+              const t0 = Date.now();
+              await renderStill({
+                composition, serveUrl, output: out, frame: f,
+                puppeteerInstance: browser, imageFormat: 'jpeg', jpegQuality: 85,
+                inputProps: {voice: false}, timeoutInMilliseconds: 120000,
+              });
+              console.log(`still ${i + 1}/${frames.length} f=${f} (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
+            }
+          } finally {
+            await browser.close({silent: true});
+          }
+          MJS
+          FRAMES_IN="$FRAMES_IN" node _sheet_render.mjs
+          rm -f _sheet_render.mjs
           python3 - << 'PY'
           import os, subprocess
-          env = os.environ.copy()
-          env['REMOTION_LOOK'] = 'lite'
           frames = [int(x.strip()) for x in os.environ['FRAMES_IN'].split(',') if x.strip()]
           for idx, f in enumerate(frames):
-            out = f"out/stills/f_{idx:03d}.jpg"
-            cmd = [
-              "npx", "remotion", "still", "out/bundle", "Video", out,
-              f"--frame={f}", "--image-format=jpeg", "--jpeg-quality=85",
-              "--props={\"voice\":false}", "--timeout=120000"
-            ]
-            subprocess.check_call(cmd, env=env)
+            inp = f"out/stills/f_{idx:03d}.jpg"
             ts = f / 30.0
             mm, ss = int(ts // 60), ts % 60
-            label = f"{mm:02d}:{ss:05.2f} f{f}"
+            label = f"{mm:02d}\\:{ss:05.2f} f{f}"
             subprocess.check_call([
-              "ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", out,
+              "ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", inp,
               "-vf", f"scale=270:480,drawbox=x=0:y=0:w=270:h=24:color=black@0.7:t=fill,drawtext=text='{label}':x=6:y=5:fontsize=16:fontcolor=yellow",
               f"out/stills/t_{idx:03d}.jpg"
             ])

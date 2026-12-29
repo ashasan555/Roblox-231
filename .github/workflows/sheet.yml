@@ -12,17 +12,41 @@ on:
         default: ''
 
 jobs:
-  sheet:
+  prepare:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 10
+    outputs:
+      frames: ${{ steps.prep.outputs.frames }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Resolve frame list
+        id: prep
+        env:
+          VIDEO: ${{ inputs.video }}
+          FRAMES_IN: ${{ inputs.frames }}
+        run: |
+          if [ -n "$FRAMES_IN" ]; then
+            echo "frames=$FRAMES_IN" >> "$GITHUB_OUTPUT"
+          else
+            F=$(python3 -c "import re; s=open('code/src/videos/$VIDEO/timeline.ts').read(); m=re.search(r'TOTAL_FRAMES\s*=\s*(\d+)', s); t=int(m.group(1)) if m else 1800; n=56; print(','.join(str(min(t-1, round(i*(t-1)/(n-1)))) for i in range(n)))")
+            echo "frames=$F" >> "$GITHUB_OUTPUT"
+          fi
+
+  shard:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
     defaults:
       run:
         working-directory: code
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -32,12 +56,12 @@ jobs:
       - name: Install system deps (ffmpeg + Chrome libs)
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg \
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core \
             libnss3 libatk1.0-0t64 libatk-bridge2.0-0t64 libcups2t64 libdrm2 \
             libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 \
             libpango-1.0-0 libcairo2 libasound2t64 libxshmfence1 libxfixes3 \
             libx11-xcb1 libxcb-dri3-0 || \
-          sudo apt-get install -y -qq ffmpeg libnss3 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libpango-1.0-0 libcairo2 libasound2 libxshmfence1
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core libnss3 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libpango-1.0-0 libcairo2 libasound2 libxshmfence1
 
       - name: Install project deps
         run: npm install --no-audit --no-fund
@@ -45,16 +69,13 @@ jobs:
       - name: Install Remotion browser
         run: npx remotion browser ensure
 
-      - name: Render keyframe contact sheet
+      - name: Render shard ${{ matrix.shard }} keyframes
         env:
           VIDEO: ${{ inputs.video }}
           REMOTION_LOOK: lite
-          FRAMES_IN: ${{ inputs.frames }}
+          FRAMES_IN: ${{ needs.prepare.outputs.frames }}
+          SHARD: ${{ matrix.shard }}
         run: |
-          TOTAL=$(python3 -c "import re; s=open('src/videos/$VIDEO/timeline.ts').read(); m=re.search(r'TOTAL_FRAMES\s*=\s*(\d+)', s); print(m.group(1) if m else 1800)")
-          if [ -z "$FRAMES_IN" ]; then
-            FRAMES_IN=$(python3 -c "t=int('$TOTAL'); n=56; print(','.join(str(min(t-1, round(i*(t-1)/(n-1)))) for i in range(n)))")
-          fi
           mkdir -p out/stills
           cat << 'MJS' > _sheet_render.mjs
           import {bundle} from '@remotion/bundler';
@@ -62,30 +83,63 @@ jobs:
           import path from 'path';
           import webpackOverride from './webpack.mjs';
 
-          const frames = process.env.FRAMES_IN.split(',').map((s) => Number(s.trim())).filter((n) => !Number.isNaN(n));
+          const allFrames = process.env.FRAMES_IN.split(',').map((s) => Number(s.trim())).filter((n) => !Number.isNaN(n));
+          const shard = Number(process.env.SHARD);
+          const pairs = allFrames.map((f, idx) => ({f, idx})).filter(({idx}) => idx % 4 === shard);
           const serveUrl = await bundle({entryPoint: path.resolve('src/index.ts'), webpackOverride});
           const browser = await openBrowser('chrome-headless-shell', {chromiumOptions: {gl: 'swangle'}});
           try {
             const composition = await selectComposition({
               serveUrl, id: 'Video', puppeteerInstance: browser, inputProps: {voice: false}, timeoutInMilliseconds: 120000,
             });
-            for (let i = 0; i < frames.length; i++) {
-              const f = frames[i];
-              const out = `out/stills/f_${String(i).padStart(3, '0')}.jpg`;
+            for (let k = 0; k < pairs.length; k++) {
+              const {f, idx} = pairs[k];
+              const out = `out/stills/f_${String(idx).padStart(3, '0')}.jpg`;
               const t0 = Date.now();
               await renderStill({
-                composition, serveUrl, output: out, frame: f,
+                composition, serveUrl, output: out, frame: f, scale: 0.5,
                 puppeteerInstance: browser, imageFormat: 'jpeg', jpegQuality: 85,
                 inputProps: {voice: false}, timeoutInMilliseconds: 120000,
               });
-              console.log(`still ${i + 1}/${frames.length} f=${f} (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
+              console.log(`shard ${shard} [${k + 1}/${pairs.length}] idx=${idx} f=${f} (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
             }
           } finally {
             await browser.close({silent: true});
           }
           MJS
-          FRAMES_IN="$FRAMES_IN" node _sheet_render.mjs
+          node _sheet_render.mjs
           rm -f _sheet_render.mjs
+
+      - name: Upload shard ${{ matrix.shard }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: sheet-shard-${{ matrix.shard }}-${{ github.run_id }}
+          path: code/out/stills/f_*.jpg
+          if-no-files-found: error
+
+  assemble:
+    needs: [prepare, shard]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          mkdir -p code/out/stills code/out/tiles
+
+      - name: Download shard stills
+        uses: actions/download-artifact@v4
+        with:
+          pattern: sheet-shard-*-${{ github.run_id }}
+          path: code/out/stills
+          merge-multiple: true
+
+      - name: Build labeled contact sheet
+        working-directory: code
+        env:
+          FRAMES_IN: ${{ needs.prepare.outputs.frames }}
+        run: |
           python3 - << 'PY'
           import os, subprocess
           frames = [int(x.strip()) for x in os.environ['FRAMES_IN'].split(',') if x.strip()]
@@ -97,13 +151,13 @@ jobs:
             subprocess.check_call([
               "ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", inp,
               "-vf", f"scale=270:480,drawbox=x=0:y=0:w=270:h=24:color=black@0.7:t=fill,drawtext=text='{label}':x=6:y=5:fontsize=16:fontcolor=yellow",
-              f"out/stills/t_{idx:03d}.jpg"
+              f"out/tiles/t_{idx:03d}.jpg"
             ])
           PY
           COLS=8
-          CNT=$(ls out/stills/t_*.jpg | wc -l)
+          CNT=$(ls out/tiles/t_*.jpg | wc -l)
           ROWS=$(( (CNT + COLS - 1) / COLS ))
-          ffmpeg -hide_banner -loglevel error -y -pattern_type glob -i "out/stills/t_*.jpg" \
+          ffmpeg -hide_banner -loglevel error -y -pattern_type glob -i "out/tiles/t_*.jpg" \
             -vf "tile=${COLS}x${ROWS}:padding=4:color=black" -q:v 3 "out/qa_preflight_sheet.jpg"
           ls -lh out/qa_preflight_sheet.jpg
 

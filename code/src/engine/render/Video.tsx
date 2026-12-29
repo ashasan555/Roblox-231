@@ -221,7 +221,7 @@ export const Video: React.FC = () => {
   return <Inner f={warp(f / 30) * 30} rt={f / 30} width={width} height={height} />;
 };
 const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = ({f, rt, width, height}) => {
-  const fl = flashAt(rt), mem = memoryAt(rt), vel = velocities(f, st);
+  const d = useSetData(), st = stage(f), cc = camAt(rt), cam = cc.p, k = moodAt(f), fl = flashAt(rt), mem = memoryAt(rt), vel = velocities(f, st);
   const tod = todAt(f), FG = LOOK_FOG[tod];   // LOOK
   setCharTint(new THREE.Color(LOOK_CHAR_TINT[tod]).lerp(new THREE.Color('#a3aedb'), k));
   { const sh = shotAt(f), sw = st.extra.includes('sunsweep') ? (sh.t - 0.5) * 2 : 0; setFaceLight(tod, k, sunOffset(LOOK_LIGHT[tod].sunOff, sw)); }   // engine v2

@@ -214,6 +214,24 @@ export function fakeCryAt(t: number): number {
   return Math.sin(Math.PI * cl01((t - FAKECRY_T) / (45.20 - FAKECRY_T)));
 }
 
+/** 4 soft pastel neighbour planes gliding diagonally OVER/PAST Stone-Heart Krishnan (y=1.7..2.2m), never touching him. */
+export function passingPlanesAt(t: number): PlaneFlight[] {
+  if (t < 22.50 || t >= 29.40) return [];
+  return Array.from({length: 4}, (_, i) => {
+    const u = (t - (22.50 + i * 1.50)) / 2.80;
+    if (u < 0 || u > 1) return {p: [0, 0, 0], ry: 0, roll: 0, amt: 0, glow: 0};
+    return {
+      p: [lerp(-3.40 + i * 0.55, 3.60 - i * 0.35, u),
+          1.72 + i * 0.15 + Math.sin(Math.PI * u) * 0.12,
+          lerp(2.00 - i * 0.20, -0.65 + i * 0.15, u)],
+      ry: Math.atan2(7.0 - i * 0.9, -2.65 + i * 0.35),
+      roll: -0.08 + Math.sin(u * 5 + i) * 0.12,
+      amt: Math.min(seg(u, 0, 0.12), 1 - seg(u, 0.86, 1)),
+      glow: 0.08,
+    };
+  }).filter((pl) => pl.amt > 0.01);
+}
+
 /** Watchman Thatha brass torch/key + bag placed on booth desk (36.90..40.40). */
 export function thathaDeskAt(t: number): number {
   return t >= 36.90 && t < 40.40 ? 1 : 0;
@@ -249,16 +267,17 @@ const KRISH_PATH: PathPt[] = [
   [0.00, -2.00, 0.80], [21.50, -2.00, 0.80], [22.80, 0.50, 0.80], [29.60, 0.50, 0.80],
   [30.90, -1.20, 0.40], [36.90, -1.20, 0.40], [40.40, -0.40, 1.00], [45.20, 0.00, 0.80],
   [50.20, 0.00, 0.80], [52.80, -5.85, 3.45], [57.90, -5.85, 3.45], [58.30, -4.80, 1.20], [61.30, -4.80, 1.20],
-  [67.70, -4.00, 1.00], [79.50, -0.60, 0.88], [88.60, -0.60, 0.88], [89.10, -0.35, 1.20], [95.67, -0.35, 1.20],
+  [67.70, -4.00, 1.00], [79.50, -0.60, 0.88], [84.30, -0.25, 0.85], [88.80, -0.25, 0.85], [89.10, -0.35, 1.20], [95.67, -0.35, 1.20],
 ];
 const KADHIR_PATH: PathPt[] = [
   [0.00, 3.20, -0.80], [13.90, 3.20, -0.80], [17.20, 3.20, -0.80], [21.50, 3.20, -0.80],
   [29.60, 3.20, -1.20], [40.40, 1.80, 1.00], [45.20, 1.80, 1.00], [50.60, 1.80, 1.00],
-  [73.90, 2.20, 0.80], [79.50, 2.20, 0.80], [84.20, 4.20, -1.60], [87.20, 4.20, -1.60], [89.10, 0.55, 1.20], [95.67, 0.55, 1.20],
+  [73.90, 2.20, 0.80], [79.50, 2.20, 0.80], [82.20, 1.95, 0.45], [84.30, 1.65, -0.35],
+  [87.20, 2.25, -0.95], [89.10, 0.55, 1.20], [95.67, 0.55, 1.20],
 ];
 const THATHA_PATH: PathPt[] = [
-  [0.00, -8.00, 4.20], [50.60, -8.00, 4.20], [51.70, -6.35, 3.85], [52.80, -6.35, 2.30], [53.40, -6.60, 3.55],
-  [57.90, -6.60, 3.55], [58.30, -6.70, 3.86], [74.50, -6.70, 3.86], [89.10, -1.55, -1.60], [95.67, -1.55, -1.60],
+  [0.00, -8.00, 4.20], [50.60, -8.00, 4.20], [51.70, -6.95, 3.60], [52.80, -6.35, 2.30], [53.40, -6.60, 3.55],
+  [57.90, -6.60, 3.55], [58.30, -6.70, 3.86], [74.50, -6.70, 3.86], [89.10, -1.05, -1.65], [95.67, -1.05, -1.65],
 ];
 
 function animFor(t: number, who: string): AnimKey[] {
@@ -269,23 +288,24 @@ function animFor(t: number, who: string): AnimKey[] {
       {at: 3.0, ease: 'smooth', pose: {torso: [2, 4, 0], head: [0, 4, 0], armL: [20, 10, 14], armR: [28, 12, 18]}},
     ];
     if (t >= 21.5 && t < 29.6) return [
-      {at: 21.8, ease: 'quick', pose: {torso: [2, 0, 0], head: [-2, -6, 0], armL: [-8, 38, 60], armR: [-8, 38, 60]}},
-      {at: 25.0, ease: 'smooth', pose: {torso: [4, 4, 0], head: [2, 6, 2], armL: [-6, 36, 58], armR: [18, 18, 28]}},
-      {at: 27.5, ease: 'smooth', pose: {torso: [2, -2, 0], head: [-2, -4, 0], armL: [-8, 38, 60], armR: [-8, 38, 60]}},
+      {at: 21.8, ease: 'quick', pose: {torso: [2, 0, 0], head: [-2, -6, 0], armL: [46, -24, 62], armR: [46, -24, 62]}},
+      {at: 25.0, ease: 'smooth', pose: {torso: [4, 4, 0], head: [2, 6, 2], armL: [46, -24, 62], armR: [46, -24, 62]}},
+      {at: 27.5, ease: 'smooth', pose: {torso: [2, -2, 0], head: [-2, -4, 0], armL: [46, -24, 62], armR: [46, -24, 62]}},
     ];
     if (t >= 45.2 && t < 50.6) return [
       {at: 45.4, ease: 'quick', pose: {torso: [4, 0, 0], head: [4, 0, 0], armL: [24, 14, 24], armR: [86, 10, 14]}},
       {at: 47.8, ease: 'smooth', pose: {torso: [2, 4, 0], head: [0, 6, 0], armL: [20, 12, 20], armR: [40, 16, 24]}},
     ];
-    if (t >= 57.90 && t < 61.30) return [
+    if (t >= 57.90 && t < 62.20) return [
       {at: 57.90, ease: 'quick', drop: 0.10, pose: {torso: [10, 0, 0], head: [10, 0, 0], armL: [24, 10, 20], armR: [92, -18, 78]}},
       {at: 58.90, ease: 'smooth', pose: {torso: [8, 0, 0], head: [12, 2, 0], armL: [22, 10, 18], armR: [98, -14, 82]}},
       {at: 60.10, ease: 'smooth', pose: {torso: [6, 0, 0], head: [8, 0, 0], armL: [20, 8, 16], armR: [88, -12, 74]}},
+      {at: 61.80, ease: 'smooth', pose: {torso: [4, -4, 0], head: [4, -6, 0], armL: [22, 10, 18], armR: [76, -10, 70]}},
     ];
-    if (t >= 61.30 && t < 64.80) return [
-      {at: 61.35, ease: 'quick', pose: {torso: [6, -8, 0], head: [2, -10, 0], armL: [28, 14, 20], armR: [56, 18, 36]}},
-      ...throwActionBeat(61.60),
-      {at: 63.2, ease: 'smooth', pose: {torso: [2, 0, 0], head: [-2, 0, 0], armL: [20, 10, 16], armR: [34, 14, 20]}},
+    if (t >= 62.20 && t < 64.80) return [
+      {at: 62.25, ease: 'quick', pose: {torso: [6, -8, 0], head: [2, -10, 0], armL: [28, 14, 20], armR: [56, 18, 36]}},
+      ...throwActionBeat(62.40),
+      {at: 63.4, ease: 'smooth', pose: {torso: [2, 0, 0], head: [-2, 0, 0], armL: [20, 10, 16], armR: [34, 14, 20]}},
     ];
     if (t >= 84.30 && t < 89.10) return [
       {at: 84.4, ease: 'quick', pose: {torso: [4, 8, 0], head: [-4, 10, 0], armL: [20, 14, 18], armR: [92, 10, 14]}},
@@ -363,9 +383,11 @@ function animFor(t: number, who: string): AnimKey[] {
   }
   if (who === 'maya') {
     if (t >= 0 && t < 8.6) return [
-      {at: 0.5, ease: 'smooth', pose: {torso: [2, -6, 0], head: [0, -8, 0], armL: [20, 12, 18], armR: [24, 14, 20]}},
-      {at: 4.2, ease: 'quick', pose: {torso: [0, 4, 0], head: [-4, 10, 0], armL: [28, 16, 22], armR: [42, 20, 24]}},
-      {at: 6.8, ease: 'smooth', pose: {torso: [2, 0, 0], head: [-2, 2, 0], armL: [22, 14, 18], armR: [30, 16, 20]}},
+      // 0.5s: subtle impatient glance down at her wristwatch, before the plane arrives at 4.0s.
+      {at: 0.50, ease: 'quick', pose: {torso: [2, -6, 0], head: [14, -18, 0], armL: [22, 12, 18], armR: [72, -22, 52]}},
+      {at: 1.45, ease: 'smooth', pose: {torso: [2, -6, 0], head: [0, -8, 0], armL: [20, 12, 18], armR: [24, 14, 20]}},
+      {at: 4.15, ease: 'quick', pose: {torso: [0, 4, 0], head: [-6, 10, 0], armL: [28, 16, 22], armR: [42, 20, 24]}},
+      {at: 6.80, ease: 'smooth', pose: {torso: [2, 0, 0], head: [-2, 2, 0], armL: [22, 14, 18], armR: [30, 16, 20]}},
     ];
     if (t >= 89.1) return [
       {at: 89.2, ease: 'smooth', pose: {torso: [0, -2, 0], head: [-2, -4, 0], armL: [24, 16, 18], armR: [34, 18, 22]}},
@@ -385,9 +407,9 @@ function animFor(t: number, who: string): AnimKey[] {
 /** Primary camera azimuth per SHOT_REAL beat (degrees); every rig faces the lens, zero back-of-head shots. */
 const BEAT_AZ: [number, number][] = [
   [0.00, 14], [4.00, 12], [8.53, -8], [13.90, -14], [17.20, 6],
-  [21.50, -38], [29.60, 175], [36.90, 178], [40.40, 8], [45.20, 24],
-  [50.60, 175], [57.90, -16], [61.30, 8], [64.80, 175], [67.70, 0],
-  [71.25, 175], [73.90, -14], [79.50, -22], [84.30, 10], [89.10, -14],
+  [21.50, -16], [29.60, 176], [36.90, 178], [40.40, 8], [45.20, 22],
+  [50.60, 178], [57.90, -14], [61.30, 8], [64.80, 174], [67.70, 0],
+  [71.25, 174], [73.90, -14], [79.50, -18], [84.30, 6], [89.10, -14],
 ];
 function beatAz(t: number): number {
   let a = BEAT_AZ[0][1];
@@ -407,10 +429,10 @@ function faceFor(who: 'kid' | 'leo' | 'dad' | 'husband' | 'maya' | 'sam', t: num
   if (who === 'kid') {
     if (t < 8.53) return faceCycle(t, ['chill', 'friendly_smile', 'thinking'], 1.2, 0);
     if (t < 21.50) return faceCycle(t, ['friendly_smile', 'smug', 'chill'], 1.3, 0);
-    if (t < 29.60) return faceCycle(t, ['smug', 'unimpressed', 'chill'], 1.25, 0);
+    if (t < 29.60) return faceCycle(t, ['smug', 'unimpressed'], 1.25, 0);
     if (t < 50.60) return faceCycle(t, ['thinking', 'suspicious', 'nervous'], 1.2, 0);
     if (t < 57.90) return faceCycle(t, ['friendly_smile', 'happy_d_face'], 1.4, 0);
-    if (t < 61.30) return faceCycle(t, ['big_sad_eyes', 'nervous', 'tired_face'], 1.2, 0);
+    if (t < 62.20) return faceCycle(t, ['big_sad_eyes', 'nervous', 'tired_face'], 1.2, 0);
     if (t < 67.70) return faceCycle(t, ['anime_surprise', 'joyous_surprise', 'happy_d_face'], 1.1, 0);
     if (t < 84.30) return faceCycle(t, ['happy_d_face', 'super_happy_joy', 'friendly_smile'], 1.2, 0);
     return faceCycle(t, ['hilarious', 'laughing_fun_face', 'super_happy_joy'], 1.05, 0);
@@ -462,7 +484,7 @@ function spec(
     waveT: t,
     talk: spk,
     face,
-    blink: blink && !(t >= 57.90 && t < 61.30) && !(t >= 61.30 && t < 67.70) && !(t >= 71.25 && t < 73.90) && !(t >= 82.0 && t < 83.2),
+    blink: blink && !(t >= 57.90 && t < 67.70) && !(t >= 71.25 && t < 73.90) && !(t >= 82.0 && t < 83.2),
     expr: 'smile',
     t,
     ...(ev ? {anim: ev.anim} : {}),
@@ -481,9 +503,9 @@ export function ROBLOX(f: number): RobloxP[] {
   const t = f / 30;
   const rain = rainAmtAt(t) > 0.1;
   const mayaPos: [number, number, number] =
-    t < 8.60 ? [-0.85, 0, 1.55] : (t >= 89.10 ? [1.85, 0, -1.50] : [-14.00, 0, 3.20]);
+    t < 8.60 ? [-0.85, 0, 1.55] : (t >= 89.10 ? [1.20, 0, -1.60] : [-14.00, 0, 3.20]);
   const husbandPos: [number, number, number] =
-    t < 14.00 ? [0.50, 0, 2.20] : [16.00, 0, 3.20];
+    t >= 8.40 && t < 14.00 ? [0.50, 0, 2.20] : [16.00, 0, 3.20];
   const samPos: [number, number, number] = [5.80, 0, -4.10];
   const dadSpec = spec('dad', t, THATHA_PATH);
   const kidSpec = spec('kid', t, KRISH_PATH);
@@ -504,18 +526,19 @@ export function ROBLOX(f: number): RobloxP[] {
     dadSpec,
     // Maya in opening & outro only (soft midground in outro).
     ...(t < 8.60 || t >= 89.10 ? [{
-      who: 'maya' as const, p: mayaPos, ry: (t < 8.60 ? 0 : 0) * D2R, talk: 0, expr: 'smile' as const,
+      who: 'maya' as const, p: mayaPos, ry: 0, talk: 0, expr: 'smile' as const,
       face: faceFor('maya', t),
       blink: true, t,
       ...(t >= 4.00 && t < 8.53 ? {wave: 0.55, waveT: t} : {}),
+      ...(t < 8.60 ? {anim: evalAnim(t, animFor(t, 'maya'), {walking: false, sitting: false}).anim} : {}),
       ...(t >= 89.10 ? {wave: 0.18 + 0.06 * Math.sin(t * 1.6), waveT: t} : {}),
       ...(t >= 89.10 ? {anim: evalAnim(t, [
         {at: 89.2, ease: 'smooth', pose: {torso: [0, -4, 0], head: [-2, -6, 0], armL: [22, 14, 18], armR: [30, 16, 22]}},
         {at: 92.5, ease: 'smooth', pose: {torso: [1, 4, 0], head: [-2, 4, 0], armL: [24, 16, 18], armR: [26, 14, 20]}},
       ], {walking: false, sitting: false}).anim} : {}),
     }] : []),
-    // Husband in office beat only.
-    ...(t < 14.00 ? [{
+    // Husband in office beat only (never photobombs the 4.5s hook).
+    ...(t >= 8.40 && t < 14.00 ? [{
       who: 'husband' as const, p: husbandPos, ry: 0, talk: 0, expr: 'smile' as const,
       face: faceFor('husband', t),
       blink: true, t,

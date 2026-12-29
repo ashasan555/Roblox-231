@@ -15,8 +15,8 @@ import {MOUTH} from './mouth';
 import {TAKES} from './takes';
 import {setupAt} from '../../engine/camera/camera';
 import {
-  ROBLOX, posAt, type Stage, hookPlaneAt, officePlanesAt, swarm15At, goldenPlaneAt, goldenSwarmAt,
-  bonkPlaneAt, fakeCryAt, thathaDeskAt, windowsOnAt, rainAmtAt,
+  ROBLOX, posAt, type Stage, hookPlaneAt, officePlanesAt, swarm15At, passingPlanesAt,
+  goldenPlaneAt, goldenSwarmAt, bonkPlaneAt, fakeCryAt, thathaDeskAt, windowsOnAt, rainAmtAt,
   FLASHBACK_START_T, FLASHBACK_END_T, GOLDEN_HOUR_T,
   HOOK_LAUNCH_T, BONK_LAUNCH_T, BONK_HIT_T, GOLDEN_LAUNCH_T,
 } from './stage';
@@ -201,11 +201,39 @@ function paintAwning(): HTMLCanvasElement {
     g.fillStyle = 'rgba(40,20,12,0.12)'; for (let i = 0; i < 8; i++) g.fillRect(i * 32 + 28, 0, 4, h);
   });
 }
+/** Sticky yellow "MISS YOU" note beside the husband's briefcase (show-dont-tell subtext). */
+function paintNote(): HTMLCanvasElement {
+  return canvas(256, 192, (g, w, h) => {
+    g.fillStyle = '#f8e27a'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#d4b244'; g.lineWidth = 6; g.strokeRect(6, 6, w - 12, h - 12);
+    g.fillStyle = '#5c4626'; g.font = 'bold 44px "Archivo Black", sans-serif'; g.textAlign = 'center';
+    g.fillText('MISS', w / 2, 82); g.fillText('YOU', w / 2, 138);
+  });
+}
+/** Faded sepia family portrait framed on the retiring watchman's booth wall. */
+function paintSepiaPhoto(): HTMLCanvasElement {
+  return canvas(256, 320, (g, w, h) => {
+    g.fillStyle = '#d6c39e'; g.fillRect(0, 0, w, h);
+    const gr = g.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, 180);
+    gr.addColorStop(0, 'rgba(255,244,214,0.45)'); gr.addColorStop(1, 'rgba(96,70,42,0.42)');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    // two soft sepia silhouettes (dad + young son) under an umbrella
+    g.fillStyle = '#7a5c3c';
+    g.beginPath(); g.arc(96, 132, 26, 0, 7); g.fill();
+    g.fillRect(64, 160, 64, 110);
+    g.beginPath(); g.arc(168, 168, 18, 0, 7); g.fill();
+    g.fillRect(150, 188, 38, 82);
+    g.strokeStyle = '#5c4228'; g.lineWidth = 8;
+    g.beginPath(); g.arc(132, 100, 92, Math.PI, 0); g.stroke();
+    g.strokeStyle = 'rgba(255,248,230,0.35)'; g.lineWidth = 2; g.strokeRect(12, 12, w - 24, h - 24);
+  });
+}
 
 type TexSet = {
   asphalt: Pb; plaza: Pb; kerb: Pb; plaster: Pb; plaster2: Pb; plaster3: Pb;
   wood: Pb; roof: Pb; brick: Pb;
   glow: THREE.CanvasTexture; signBakery: THREE.CanvasTexture; signStreet: THREE.CanvasTexture; awning: THREE.CanvasTexture;
+  note: THREE.CanvasTexture; sepia: THREE.CanvasTexture;
 };
 function makeAllTex(): TexSet {
   return {
@@ -222,6 +250,8 @@ function makeAllTex(): TexSet {
     signBakery: tex(paintSign('அண்ணாச்சி பரோட்டா', 'ANNACHI PAROTTA BAKERY')),
     signStreet: tex(paintSign('காகித விமான தெரு', 'PAPER PLANE STREET', '#2f5b63')),
     awning: tex(paintAwning(), 4, 1),
+    note: tex(paintNote()),
+    sepia: tex(paintSepiaPhoto()),
   };
 }
 
@@ -709,6 +739,34 @@ const CompoundGate: React.FC<{tex: TexSet; t: number}> = ({tex, t}) => {
         <boxGeometry args={[0.32, 0.28, 0.22]} />
         <Mat p={tex.wood} c="#c9a06a" r={0.88} /></mesh>
     </group>}
+    {/* Retiring Watchman subtext: cold white teacup on saucer, faded sepia photo, taped moving box */}
+    <group position={[-9.40, 0.83, 6.72]}>
+      <mesh position={[0, 0.005, 0]}><cylinderGeometry args={[0.095, 0.085, 0.014, 14]} />
+        <meshStandardMaterial color="#f2f0ea" roughness={0.35} /></mesh>
+      <mesh position={[0, 0.055, 0]}><cylinderGeometry args={[0.052, 0.042, 0.095, 14]} />
+        <meshStandardMaterial color="#fbf9f2" roughness={0.28} /></mesh>
+      <mesh position={[0, 0.102, 0]}><cylinderGeometry args={[0.044, 0.044, 0.006, 14]} />
+        <meshStandardMaterial color="#8b5a34" roughness={0.3} /></mesh>
+      <mesh position={[0.055, 0.058, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.024, 0.006, 6, 10, Math.PI]} />
+        <meshStandardMaterial color="#fbf9f2" roughness={0.3} /></mesh>
+    </group>
+    {/* framed faded sepia family photograph on the booth back wall */}
+    <group position={[-9.68, 1.82, 7.44]}>
+      <mesh castShadow><boxGeometry args={[0.42, 0.50, 0.04]} />
+        <meshStandardMaterial color="#6b4728" roughness={0.65} /></mesh>
+      <mesh position={[0, 0, 0.025]}><planeGeometry args={[0.34, 0.42]} />
+        <meshStandardMaterial map={tex.sepia} roughness={0.85} /></mesh>
+    </group>
+    {/* packed taped cardboard moving box on the floor beside the booth chair */}
+    <group position={[-9.72, 0.24, 7.04]}>
+      <mesh castShadow receiveShadow><boxGeometry args={[0.46, 0.42, 0.42]} />
+        <Mat p={tex.wood} c="#c9a06a" r={0.92} b={0.05} /></mesh>
+      <mesh position={[0, 0.215, 0]}><boxGeometry args={[0.47, 0.012, 0.09]} />
+        <meshStandardMaterial color="#dfd2ae" roughness={0.6} /></mesh>
+      <mesh position={[0, 0.215, 0]}><boxGeometry args={[0.09, 0.012, 0.43]} />
+        <meshStandardMaterial color="#dfd2ae" roughness={0.6} /></mesh>
+    </group>
   </group>;
 };
 
@@ -799,6 +857,43 @@ const OfficeBriefcase: React.FC<{tex: TexSet; p: [number, number, number]}> = ({
   </group>
 );
 
+// Show-Dont-Tell: Maya's wristwatch band on her left wrist (0.5s impatient glance).
+const MayaWristwatch: React.FC<{p: [number, number, number]; ry: number}> = ({p, ry}) => (
+  <group position={[p[0] - Math.cos(ry) * 0.19, 0.90, p[2] + Math.sin(ry) * 0.19]} rotation={[0, ry, 0]}>
+    <mesh><cylinderGeometry args={[0.058, 0.058, 0.045, 12]} />
+      <meshStandardMaterial color="#483a2a" roughness={0.75} /></mesh>
+    <mesh position={[0, 0.028, 0]}><cylinderGeometry args={[0.052, 0.052, 0.012, 12]} />
+      <meshStandardMaterial color="#e8d8b4" roughness={0.35} metalness={0.2} /></mesh>
+  </group>
+);
+
+// Show-Dont-Tell: small steel tiffin carrier (dabba) left beside the husband's briefcase.
+const SteelDabba: React.FC<{tex: TexSet; p: [number, number, number]}> = ({tex, p}) => (
+  <group position={p}>
+    {[0, 0.085, 0.17].map((y, i) => (
+      <mesh key={i} position={[0, y, 0]}><cylinderGeometry args={[0.085, 0.085, 0.078, 14]} />
+        <meshStandardMaterial color="#c4ccd2" metalness={0.82} roughness={0.26} /></mesh>
+    ))}
+    <mesh position={[0, 0.225, 0]} rotation={[0, 0, Math.PI / 2]}>
+      <torusGeometry args={[0.045, 0.009, 6, 12, Math.PI]} />
+      <meshStandardMaterial color="#8f989f" metalness={0.85} roughness={0.28} /></mesh>
+    <mesh position={[0, 0.218, 0]}><cylinderGeometry args={[0.088, 0.088, 0.012, 14]} />
+      <meshStandardMaterial color="#d7dde2" metalness={0.85} roughness={0.24} /></mesh>
+  </group>
+);
+
+// Show-Dont-Tell: warm paper-wrapped Parotta parcel in Kadhir's right hand (comedy_two).
+const ParottaParcel: React.FC<{tex: TexSet; p: [number, number, number]; ry: number}> = ({tex, p, ry}) => (
+  <group position={[p[0] + Math.sin(ry) * 0.28, 0.84, p[2] + Math.cos(ry) * 0.28]} rotation={[0, ry, -0.18]}>
+    <mesh castShadow><boxGeometry args={[0.26, 0.20, 0.16]} />
+      <Mat p={tex.plaster} c="#f3e2bd" r={0.9} b={0.02} /></mesh>
+    <mesh position={[0, 0, 0.082]}><boxGeometry args={[0.05, 0.21, 0.008]} />
+      <meshStandardMaterial color="#b85c3a" roughness={0.7} /></mesh>
+    <mesh position={[0, 0, 0.082]}><boxGeometry args={[0.27, 0.045, 0.008]} />
+      <meshStandardMaterial color="#b85c3a" roughness={0.7} /></mesh>
+  </group>
+);
+
 // Watchman uniform: security peak cap + brass whistle lanyard + swinging packed cloth bag.
 const WatchmanUniform: React.FC<{p: [number, number, number]; ry: number; bagPos?: [number, number, number]}> =
   ({p, ry, bagPos}) => (
@@ -856,13 +951,27 @@ const RainMemory: React.FC<{t: number; tex: TexSet; amt: number}> = ({t, tex, am
       <mesh position={[0, -0.78, 0]}><cylinderGeometry args={[0.018, 0.018, 1.15, 6]} />
         <meshStandardMaterial color="#6a4a28" roughness={0.7} /></mesh>
     </group>
+    {/* warm golden lamp oasis beneath the umbrella vs cooler desaturated rain outside */}
+    <group position={[cx, 1.92, cz]}>
+      <mesh><cylinderGeometry args={[0.055, 0.04, 0.14, 10]} />
+        <meshStandardMaterial color="#d4a11c" metalness={0.65} roughness={0.3} /></mesh>
+      <mesh position={[0, -0.06, 0]}><sphereGeometry args={[0.09, 12, 10]} />
+        <meshStandardMaterial color="#fff4c8" emissive="#ffc65a" emissiveIntensity={2.4 * amt} /></mesh>
+      <mesh position={[0, -0.06, 0]}>
+        <planeGeometry args={[1.10, 1.10]} />
+        <meshBasicMaterial map={tex.glow} color="#ffd27a" transparent opacity={0.48 * amt}
+          blending={THREE.AdditiveBlending} depthWrite={false} />
+      </mesh>
+    </group>
     {/* warm glow beneath umbrella */}
     <mesh position={[cx, 1.65, cz]}>
       <coneGeometry args={[1.25, 1.60, 16, 1, true]} />
-      <meshBasicMaterial map={tex.glow} color="#ffe09a" transparent opacity={0.20 * amt}
+      <meshBasicMaterial map={tex.glow} color="#ffe09a" transparent opacity={0.30 * amt}
         blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} />
     </mesh>
-    <pointLight position={[cx, 2.0, cz]} intensity={1.2 * amt} distance={4.6} decay={1.7} color="#ffd48a" />
+    <pointLight position={[cx, 2.0, cz]} intensity={2.0 * amt} distance={4.6} decay={1.7} color="#ffd48a" />
+    {/* cool desaturated blue rain fill outside the warm oasis */}
+    <pointLight position={[cx + 2.2, 2.6, cz - 1.5]} intensity={0.90 * amt} distance={8.0} decay={1.6} color="#7ea3dc" />
     {/* clearly visible slanted translucent rain streaks */}
     {Array.from({length: 96}, (_, i) => {
       const x = -12 + (i * 1.93) % 24 + ((t * 2.2) % 1.5);
@@ -870,7 +979,7 @@ const RainMemory: React.FC<{t: number; tex: TexSet; amt: number}> = ({t, tex, am
       const z = -3.5 + (i * 1.41) % 9.5;
       return <mesh key={i} position={[x, y, z]} rotation={[0, 0, -0.16]}>
         <boxGeometry args={[0.016, 0.48, 0.016]} />
-        <meshBasicMaterial color="#d7e8ff" transparent opacity={0.48 * amt} depthWrite={false} />
+        <meshBasicMaterial color="#d7e8ff" transparent opacity={0.54 * amt} depthWrite={false} />
       </mesh>;
     })}
     {/* glistening memory puddle + animated white splash ripples */}
@@ -894,13 +1003,17 @@ const RainMemory: React.FC<{t: number; tex: TexSet; amt: number}> = ({t, tex, am
 // ---------------------------------------------------------------- Fake-cry pffft smoke puff (Kadhir waist/pocket seam)
 const FakeCryPuff: React.FC<{t: number; amt: number}> = ({t, amt}) => {
   const kp = posAt('leo', t);
+  const cl01 = (x: number) => Math.min(1, Math.max(0, x));
   return <group>
     {Array.from({length: 7}, (_, i) => {
       const a = i * 0.90;
-      const spread = (t - 43.80) * (0.55 + i * 0.08);
-      return <mesh key={i} position={[kp[0] + Math.cos(a) * spread, 0.52 + spread * 0.32, kp[2] + 0.16 + Math.sin(a) * spread * 0.6]}>
-        <sphereGeometry args={[0.13 + spread * 0.28, 10, 8]} />
-        <meshBasicMaterial color="#e2e5ea" transparent opacity={0.62 * amt} depthWrite={false} />
+      const spread = Math.max(0, t - 43.80) * (0.42 + i * 0.06);
+      const y = 0.44 + spread * 0.16;
+      // fade out above y=0.62 so Kadhir's goofy straining face stays 100% clear.
+      const fadeAbove = 1 - cl01((y - 0.54) / 0.08);
+      return <mesh key={i} position={[kp[0] + Math.cos(a) * spread, y, kp[2] + 0.22 + Math.sin(a) * spread * 0.45]}>
+        <sphereGeometry args={[0.08 + spread * 0.16, 10, 8]} />
+        <meshBasicMaterial color="#e2e5ea" transparent opacity={0.56 * amt * fadeAbove} depthWrite={false} />
       </mesh>;
     })}
   </group>;
@@ -933,7 +1046,7 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
     <SunBeams tex={tex} strength={beamPower} blue={night} />
     <DustMotes t={t} glowTex={tex.glow} warm={night ? 0.1 : golden ? 1.0 : 0.55} />
     {rain > 0 && t >= FLASHBACK_START_T && t < FLASHBACK_END_T && <RainMemory t={t} tex={tex} amt={rain} />}
-    <FaceKey n={setupAt(t).shot} cam={cam} i={t >= 57.90 && t < 61.30 ? 2.65 : 2.0 + winOn * 0.5} c="#ffdca4" />
+    <FaceKey n={setupAt(t).shot} cam={cam} i={t >= 57.90 && t < 62.20 ? 2.65 : 2.0 + winOn * 0.5} c="#ffdca4" />
   </>;
 };
 
@@ -949,6 +1062,7 @@ export const SetAfter: React.FC<P> = ({f}) => {
   const chars = ROBLOX(f);
   const hook = hookPlaneAt(t);
   const office = officePlanesAt(t);
+  const passing = passingPlanesAt(t);
   const swarm15 = swarm15At(t);
   const golden = goldenPlaneAt(t);
   const swarm120 = goldenSwarmAt(t);
@@ -968,8 +1082,21 @@ export const SetAfter: React.FC<P> = ({f}) => {
           c.p[2] + Math.sin(c.ry) * 0.35 + Math.cos(c.ry) * 0.08,
         ] : undefined} />
     ))}
-    {/* Office briefcase in husband's left hand */}
-    {t < 14.0 && <OfficeBriefcase tex={tex} p={[0.86, 0.44, 2.28]} />}
+    {/* Maya's wristwatch band (0.5s impatient glance, before the plane lands) */}
+    {t < 8.60 && chars.filter((c) => c.who === 'maya').map((c, i) => (
+      <MayaWristwatch key={`mw-${i}`} p={c.p} ry={c.ry} />
+    ))}
+    {/* Office briefcase in husband's left hand + steel tiffin dabba + sticky yellow note (8.4..14.0) */}
+    {t >= 8.40 && t < 14.00 && <OfficeBriefcase tex={tex} p={[0.86, 0.44, 2.28]} />}
+    {t >= 8.40 && t < 14.00 && <SteelDabba tex={tex} p={[1.18, 0.11, 2.22]} />}
+    {t >= 8.40 && t < 14.00 && <group position={[1.32, 0.62, 2.30]} rotation={[0, -0.12, 0.06]}>
+      <mesh><boxGeometry args={[0.20, 0.15, 0.008]} />
+        <meshStandardMaterial map={tex.note} roughness={0.78} /></mesh>
+    </group>}
+    {/* Warm paper-wrapped Parotta parcel in Kadhir's right hand during comedy_two */}
+    {t >= 84.60 && t < 89.10 && chars.filter((c) => c.who === 'leo').map((c, i) => (
+      <ParottaParcel key={`par-${i}`} tex={tex} p={c.p} ry={c.ry} />
+    ))}
     {/* Pocket seam glint while hook / bonk / golden plane peeks or launches */}
     {(t < HOOK_LAUNCH_T || (t >= BONK_LAUNCH_T && t < BONK_HIT_T) || (t >= GOLDEN_LAUNCH_T && t < GOLDEN_LAUNCH_T + 0.9)) && (() => {
       const kidRy = chars.find((c) => c.who === 'kid')?.ry ?? 0;
@@ -981,6 +1108,10 @@ export const SetAfter: React.FC<P> = ({f}) => {
     {/* 2 office planes onto husband's shoulders */}
     {office.map((pl, i) => pl.amt > 0.01 && <PaperPlane key={`off-${i}`} p={pl.p} ry={pl.ry} roll={pl.roll}
       scale={0.58} color={i ? '#ffe0ec' : '#d8ecff'} emissive={i ? '#ffb4d0' : '#9ccfff'} ei={0.18} edge />)}
+    {/* 4 soft pastel neighbour planes gliding diagonally OVER/PAST Stone-Heart Krishnan (never touching) */}
+    {passing.map((pl, i) => pl.amt > 0.01 && <PaperPlane key={`pass-${i}`} p={pl.p} ry={pl.ry} roll={pl.roll}
+      scale={0.50} color={['#ffe0ec', '#e4e6ff', '#fff2d6', '#d9f5e6'][i % 4]}
+      emissive={['#ffbdd5', '#bcc4ff', '#ffdf9a', '#a8ebcc'][i % 4]} ei={0.14} edge />)}
     {/* 15-plane comic swarm onto Parotta Master */}
     {swarm15.map((pl, i) => pl.amt > 0.01 && <PaperPlane key={`sw15-${i}`} p={pl.p} ry={pl.ry} roll={pl.roll}
       scale={0.48} color={i % 3 === 0 ? '#fff0cf' : '#f4f8ff'} emissive="#ffd69a" ei={0.16} edge />)}

@@ -19,6 +19,18 @@ import {setFaceLight, sunOffset} from '../chars/faceLight';   // engine v2: face
 import * as TimelineMod from '@story/timeline';
 const {WORDS, CAPS} = TimelineMod;
 const HOOK_BANNER = (TimelineMod as any).HOOK_BANNER as {text: string; end?: number} | undefined;
+const MEMORY_WINDOWS = ((TimelineMod as any).MEMORY_WINDOWS ?? []) as [number, number][];
+function memoryAt(t: number): number {
+  let m = 0;
+  for (const [a, b] of MEMORY_WINDOWS) {
+    if (t >= a && t <= b) {
+      const fi = Math.min(1, Math.max(0, (t - a) / 0.45));
+      const fo = Math.min(1, Math.max(0, (b - t) / 0.45));
+      m = Math.max(m, Math.min(fi, fo));
+    }
+  }
+  return m;
+}
 import {INTERIOR} from '@story/look';
 import {AUDIO, SetBefore, SetAfter, useSetData} from '@story/set';
 import {moodAt} from '../kits/grocery/store';
@@ -209,17 +221,18 @@ export const Video: React.FC = () => {
   return <Inner f={warp(f / 30) * 30} rt={f / 30} width={width} height={height} />;
 };
 const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = ({f, rt, width, height}) => {
-  const d = useSetData(), st = stage(f), cc = camAt(rt), cam = cc.p, k = moodAt(f), fl = flashAt(rt), vel = velocities(f, st);
+  const fl = flashAt(rt), mem = memoryAt(rt), vel = velocities(f, st);
   const tod = todAt(f), FG = LOOK_FOG[tod];   // LOOK
   setCharTint(new THREE.Color(LOOK_CHAR_TINT[tod]).lerp(new THREE.Color('#a3aedb'), k));
   { const sh = shotAt(f), sw = st.extra.includes('sunsweep') ? (sh.t - 0.5) * 2 : 0; setFaceLight(tod, k, sunOffset(LOOK_LIGHT[tod].sunOff, sw)); }   // engine v2
   const bg = new THREE.Color(LOOK_BG[tod]).lerp(new THREE.Color('#1a2350'), k), fogC = new THREE.Color(FG.color).lerp(new THREE.Color('#1a2350'), k);
   const voice = (getInputProps() as any).voice !== false;
+  const barH = Math.round(height * 0.082 * mem);
   return (
     <AbsoluteFill style={{backgroundColor: '#000'}}>
       {voice && AUDIO.voice && <Audio src={staticFile(AUDIO.voice)} />}
       {AUDIO.bed && <Audio src={staticFile(AUDIO.bed)} />}
-      <div style={{position: 'absolute', inset: 0, filter: cc.blur > 0.5 ? `blur(${cc.blur}px)` : undefined, transform: cc.blur > 0.5 ? `scale(${1 + cc.blur * 0.004})` : undefined}}>
+      <div style={{position: 'absolute', inset: 0, filter: [cc.blur > 0.5 ? `blur(${cc.blur}px)` : '', mem > 0.01 ? `sepia(${(0.28 * mem).toFixed(3)}) saturate(${(1 - 0.18 * mem).toFixed(3)})` : ''].filter(Boolean).join(' ') || undefined, transform: cc.blur > 0.5 ? `scale(${1 + cc.blur * 0.004})` : undefined}}>
       <ThreeCanvas width={width} height={height} shadows="percentage" gl={{antialias: false}} camera={{fov: 38, near: 0.05, far: 450}}>
         <color attach="background" args={[bg]} />
         {!X('nofog') && <fog attach="fog" args={[fogC, FG.near, FG.far]} />}
@@ -232,6 +245,11 @@ const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = 
         <Post k={k} focus={cc.focus} cInf={cc.cInf} tod={tod} anchor={cc.anchor} />
       </ThreeCanvas>
       </div>
+      {mem > 0.01 && <AbsoluteFill style={{pointerEvents: 'none', background: `radial-gradient(ellipse at center, rgba(255,214,148,0) 45%, rgba(28,18,8,${(0.52 * mem).toFixed(3)}) 100%)`}} />}
+      {barH > 0 && <>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: barH, backgroundColor: '#060508', pointerEvents: 'none'}} />
+        <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: barH, backgroundColor: '#060508', pointerEvents: 'none'}} />
+      </>}
       {fl > 0 && <AbsoluteFill style={{backgroundColor: '#fff', opacity: fl}} />}
       <HookBanner f={f} width={width} height={height} />
       <Caption f={f} width={width} height={height} />

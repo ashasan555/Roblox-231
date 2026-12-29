@@ -1,0 +1,94 @@
+name: Pre-render contact sheet
+
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        description: 'Video folder (e.g. 18_paper_plane_town)'
+        required: true
+      frames:
+        description: 'Comma-separated frame numbers (empty = auto ~56 frames across video)'
+        required: false
+        default: ''
+
+jobs:
+  sheet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: code
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install system deps (ffmpeg + Chrome libs)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg \
+            libnss3 libatk1.0-0t64 libatk-bridge2.0-0t64 libcups2t64 libdrm2 \
+            libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 \
+            libpango-1.0-0 libcairo2 libasound2t64 libxshmfence1 libxfixes3 \
+            libx11-xcb1 libxcb-dri3-0 || \
+          sudo apt-get install -y -qq ffmpeg libnss3 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libpango-1.0-0 libcairo2 libasound2 libxshmfence1
+
+      - name: Install project deps
+        run: npm install --no-audit --no-fund
+
+      - name: Install Remotion browser
+        run: npx remotion browser ensure
+
+      - name: Render keyframe contact sheet
+        env:
+          VIDEO: ${{ inputs.video }}
+          FRAMES_IN: ${{ inputs.frames }}
+        run: |
+          TOTAL=$(python3 -c "import re; s=open('src/videos/$VIDEO/timeline.ts').read(); m=re.search(r'TOTAL_FRAMES\s*=\s*(\d+)', s); print(m.group(1) if m else 1800)")
+          if [ -z "$FRAMES_IN" ]; then
+            FRAMES_IN=$(python3 -c "t=int('$TOTAL'); n=56; print(','.join(str(min(t-1, round(i*(t-1)/(n-1)))) for i in range(n)))")
+          fi
+          mkdir -p out/stills
+          echo "Bundling $VIDEO (total=$TOTAL)..."
+          VIDEO="$VIDEO" REMOTION_LOOK=lite npx remotion bundle src/index.ts out/bundle
+          python3 - << 'PY'
+          import os, subprocess
+          env = os.environ.copy()
+          env['REMOTION_LOOK'] = 'lite'
+          frames = [int(x.strip()) for x in os.environ['FRAMES_IN'].split(',') if x.strip()]
+          for idx, f in enumerate(frames):
+            out = f"out/stills/f_{idx:03d}.jpg"
+            cmd = [
+              "npx", "remotion", "still", "out/bundle", "Video", out,
+              f"--frame={f}", "--image-format=jpeg", "--jpeg-quality=85",
+              "--props={\"voice\":false}", "--timeout=120000"
+            ]
+            subprocess.check_call(cmd, env=env)
+            ts = f / 30.0
+            mm, ss = int(ts // 60), ts % 60
+            label = f"{mm:02d}:{ss:05.2f} f{f}"
+            subprocess.check_call([
+              "ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", out,
+              "-vf", f"scale=270:480,drawbox=x=0:y=0:w=270:h=24:color=black@0.7:t=fill,drawtext=text='{label}':x=6:y=5:fontsize=16:fontcolor=yellow",
+              f"out/stills/t_{idx:03d}.jpg"
+            ])
+          PY
+          COLS=8
+          CNT=$(ls out/stills/t_*.jpg | wc -l)
+          ROWS=$(( (CNT + COLS - 1) / COLS ))
+          ffmpeg -hide_banner -loglevel error -y -pattern_type glob -i "out/stills/t_*.jpg" \
+            -vf "tile=${COLS}x${ROWS}:padding=4:color=black" -q:v 3 "out/qa_preflight_sheet.jpg"
+          ls -lh out/qa_preflight_sheet.jpg
+
+      - name: Upload preflight contact sheet
+        uses: actions/upload-artifact@v4
+        with:
+          name: preflight-sheet-${{ inputs.video }}-${{ github.run_id }}
+          path: code/out/qa_preflight_sheet.jpg
+          if-no-files-found: error

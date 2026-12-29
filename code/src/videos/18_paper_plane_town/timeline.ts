@@ -13,3 +13,5 @@ export const END_REAL = 95.67;
 export const VOICE_END = 95.67;
 export const WARP: [number, number][] = [[0,0],[95.67,95.67]];
 export const warp = (t: number) => t;
+// Movie-style silent-flashback window: Video.tsx applies cinema letterbox bars + warm sepia dream vignette.
+export const MEMORY_WINDOWS: [number, number][] = [[52.80, 57.80]];

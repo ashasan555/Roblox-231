@@ -15,9 +15,10 @@ import {MOUTH} from './mouth';
 import {TAKES} from './takes';
 import {setupAt} from '../../engine/camera/camera';
 import {
-  ROBLOX, type Stage, hookPlaneAt, officePlanesAt, swarm15At, goldenPlaneAt, goldenSwarmAt,
+  ROBLOX, posAt, type Stage, hookPlaneAt, officePlanesAt, swarm15At, goldenPlaneAt, goldenSwarmAt,
   bonkPlaneAt, fakeCryAt, thathaDeskAt, windowsOnAt, rainAmtAt,
   FLASHBACK_START_T, FLASHBACK_END_T, GOLDEN_HOUR_T,
+  HOOK_LAUNCH_T, BONK_LAUNCH_T, BONK_HIT_T, GOLDEN_LAUNCH_T,
 } from './stage';
 
 export {AUDIO};
@@ -204,7 +205,7 @@ function paintAwning(): HTMLCanvasElement {
 type TexSet = {
   asphalt: Pb; plaza: Pb; kerb: Pb; plaster: Pb; plaster2: Pb; plaster3: Pb;
   wood: Pb; roof: Pb; brick: Pb;
-  glow: THREE.CanvasTexture; signBakery: THREE.CanvasTexture; awning: THREE.CanvasTexture;
+  glow: THREE.CanvasTexture; signBakery: THREE.CanvasTexture; signStreet: THREE.CanvasTexture; awning: THREE.CanvasTexture;
 };
 function makeAllTex(): TexSet {
   return {
@@ -219,6 +220,7 @@ function makeAllTex(): TexSet {
     brick: pbrOf(tileMaps('#a6543c', '#6a3224'), 3, 1),
     glow: tex(paintGlow()),
     signBakery: tex(paintSign('அண்ணாச்சி பரோட்டா', 'ANNACHI PAROTTA BAKERY')),
+    signStreet: tex(paintSign('காகித விமான தெரு', 'PAPER PLANE STREET', '#2f5b63')),
     awning: tex(paintAwning(), 4, 1),
   };
 }
@@ -244,13 +246,13 @@ const Ground: React.FC<{tex: TexSet}> = ({tex}) => {
     {/* dark weathered asphalt road (z in [-2.4, +2.4]) */}
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.001, 0]} receiveShadow>
       <planeGeometry args={[70, 4.8]} />
-      <Mat p={tex.asphalt} c="#bfc4cc" r={0.62} m={0.10} b={0.07} />
+      <Mat p={tex.asphalt} c="#bfc4cc" r={0.56} m={0.12} b={0.09} />
     </mesh>
     {/* wet specular puddles on the asphalt */}
     {puddles.map(([x, z, sx, sz], i) => (
       <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.007, z]} scale={[sx * 2, sz * 2, 1]}>
         <circleGeometry args={[0.5, 20]} />
-        <meshStandardMaterial color="#2a3546" roughness={0.07} metalness={0.62} transparent opacity={0.72} />
+        <meshStandardMaterial color="#233041" roughness={0.04} metalness={0.72} transparent opacity={0.78} />
       </mesh>
     ))}
     {/* crisp brick zebra crossing near the gate */}
@@ -318,17 +320,107 @@ const Lamp: React.FC<{x: number; z: number; glowTex: THREE.CanvasTexture; warm: 
 
 const DustMotes: React.FC<{t: number; glowTex: THREE.CanvasTexture; warm: number}> = ({t, glowTex, warm}) => (
   <group>
-    {Array.from({length: 34}, (_, i) => {
-      const x = -14 + (i * 2.71) % 28 + Math.sin(t * 0.32 + i * 1.7) * 0.35;
-      const y = 0.55 + (i * 0.41) % 3.1 + Math.sin(t * 0.55 + i * 2.3) * 0.18;
-      const z = -4.2 + (i * 1.37) % 8.4 + Math.cos(t * 0.28 + i) * 0.20;
+    {Array.from({length: 85}, (_, i) => {
+      const x = -14 + (i * 1.71) % 30 + Math.sin(t * 0.28 + i * 1.7) * 0.45;
+      const y = 0.35 + (i * 0.31) % 4.2 + Math.sin(t * 0.45 + i * 2.1) * 0.22;
+      const z = -4.8 + (i * 0.87) % 9.6 + Math.cos(t * 0.24 + i) * 0.24;
+      const gold = warm > 0.25;
       return <mesh key={i} position={[x, y, z]}>
-        <planeGeometry args={[0.075, 0.075]} />
-        <meshBasicMaterial map={glowTex} color={warm > 0.4 ? '#ffdf96' : '#d7e4ff'} transparent
-          opacity={(0.18 + 0.18 * Math.sin(t * 1.4 + i)) * (0.5 + warm * 0.6)}
+        <planeGeometry args={[0.06, 0.06]} />
+        <meshBasicMaterial map={glowTex} color={gold ? '#ffd97a' : '#cfe0ff'} transparent
+          opacity={(0.16 + 0.20 * Math.sin(t * 1.2 + i * 0.7)) * (0.55 + warm * 0.75)}
           blending={THREE.AdditiveBlending} depthWrite={false} />
       </mesh>;
     })}
+  </group>
+);
+
+// Diagonal volumetric crepuscular sunbeams aligned to low raking side sun.
+const SunBeams: React.FC<{tex: TexSet; strength: number; blue?: boolean}> = ({tex, strength, blue = false}) => {
+  if (strength <= 0.01) return null;
+  const color = blue ? '#9eb8ff' : '#ffc978';
+  const beams: [number, number, number, number, number, number][] = [
+    [-10, 3.4, -1.5, 0.18, 0.55, -0.10],
+    [-4.5, 3.2, 1.8, 0.12, 0.58, -0.12],
+    [1.5, 3.6, -1.2, 0.20, 0.52, -0.08],
+    [7.5, 3.2, 1.2, 0.14, 0.56, -0.10],
+    [13.5, 3.8, -0.8, 0.16, 0.54, -0.12],
+    [-16, 3.0, 0.8, 0.10, 0.60, -0.08],
+  ];
+  return <group>
+    {beams.map((b, i) => (
+      <mesh key={i} position={[b[0], b[1], b[2]]} rotation={[b[3], b[4], b[5]]}>
+        <planeGeometry args={[2.2, 8.5]} />
+        <meshBasicMaterial map={tex.glow} color={color} transparent opacity={(blue ? 0.05 : 0.075) * strength}
+          blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} />
+      </mesh>
+    ))}
+  </group>;
+};
+
+// ---------------------------------------------------------------- Rich foreground/street-side 3D depth dressing (clear of center corridor)
+const StreetDressing: React.FC<{tex: TexSet}> = ({tex}) => (
+  <group>
+    {/* Planter trees / bushes on kerbs (x clear of center action lanes) */}
+    {[
+      [-14.5, 4.9], [-10.5, -4.9], [-2.8, 4.9], [10.2, -4.9], [14.8, 4.9],
+    ].map(([x, z], i) => (
+      <group key={`planter-${i}`} position={[x, 0.11, z]}>
+        <mesh position={[0, 0.24, 0]} castShadow receiveShadow>
+          <cylinderGeometry args={[0.34, 0.28, 0.48, 10]} />
+          <Mat p={tex.kerb} c="#c98a6a" r={0.8} b={0.06} />
+        </mesh>
+        <mesh position={[0, 0.78, 0]} castShadow>
+          <sphereGeometry args={[0.52, 12, 10]} />
+          <meshStandardMaterial color={i % 2 ? '#4f7a3a' : '#6a8f45'} roughness={0.95} />
+        </mesh>
+        <mesh position={[0.08, 0.96, 0.06]} castShadow>
+          <sphereGeometry args={[0.28, 10, 8]} />
+          <meshStandardMaterial color="#7aa052" roughness={0.95} />
+        </mesh>
+      </group>
+    ))}
+    {/* Parked colourful retro scooter by apartment kerb (south side, clear of action) */}
+    <group position={[12.2, 0.11, 4.75]} rotation={[0, -0.35, 0]}>
+      <mesh position={[0, 0.42, 0]} castShadow><boxGeometry args={[1.15, 0.42, 0.42]} />
+        <meshStandardMaterial color="#2f8ea0" metalness={0.35} roughness={0.45} /></mesh>
+      <mesh position={[0.25, 0.72, 0]} castShadow><boxGeometry args={[0.55, 0.24, 0.40]} />
+        <meshStandardMaterial color="#e8dbc8" metalness={0.2} roughness={0.55} /></mesh>
+      <mesh position={[-0.38, 0.62, 0]} castShadow><boxGeometry args={[0.18, 0.46, 0.34]} />
+        <meshStandardMaterial color="#2f8ea0" metalness={0.35} roughness={0.45} /></mesh>
+      {[-0.52, 0.56].map((x, i) => (
+        <mesh key={i} position={[x, 0.20, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+          <torusGeometry args={[0.20, 0.06, 10, 18]} />
+          <meshStandardMaterial color="#2a2c30" metalness={0.2} roughness={0.8} />
+        </mesh>
+      ))}
+      <mesh position={[0.56, 0.78, 0]} rotation={[0, 0, -0.35]}><cylinderGeometry args={[0.03, 0.03, 0.45, 8]} />
+        <meshStandardMaterial color="#8f9aa3" metalness={0.7} roughness={0.3} /></mesh>
+      <mesh position={[-0.18, 0.52, 0]} castShadow><boxGeometry args={[0.42, 0.16, 0.36]} />
+        <meshStandardMaterial color="#3b4b56" roughness={0.8} /></mesh>
+      <mesh position={[0.48, 0.36, 0]}><sphereGeometry args={[0.07, 10, 8]} />
+        <meshStandardMaterial color="#fff3c8" emissive="#ffe28a" emissiveIntensity={0.8} /></mesh>
+    </group>
+    {/* Iron bench on north kerb, clear of action */}
+    <group position={[-13.8, 0.11, -4.85]}>
+      <mesh position={[0, 0.28, 0]} castShadow><boxGeometry args={[1.2, 0.08, 0.42]} />
+        <meshStandardMaterial color="#6e4a33" roughness={0.8} /></mesh>
+      <mesh position={[0, 0.56, -0.16]} castShadow><boxGeometry args={[1.2, 0.42, 0.08]} />
+        <meshStandardMaterial color="#6e4a33" roughness={0.8} /></mesh>
+      {[-0.52, 0.52].map((x, i) => <mesh key={i} position={[x, 0.18, 0]} castShadow>
+        <boxGeometry args={[0.08, 0.36, 0.38]} />
+        <meshStandardMaterial color="#2f3a40" metalness={0.65} roughness={0.45} />
+      </mesh>)}
+    </group>
+    {/* Tamil street signboard detail on north side */}
+    <group position={[-3.8, 0.11, -5.25]}>
+      <mesh position={[0, 1.0, 0]} castShadow><cylinderGeometry args={[0.04, 0.05, 2.0, 8]} />
+        <meshStandardMaterial color="#3a4348" metalness={0.6} roughness={0.45} /></mesh>
+      <mesh position={[0, 1.85, 0.02]} castShadow><boxGeometry args={[1.3, 0.48, 0.08]} />
+        <meshStandardMaterial color="#2f5b63" roughness={0.7} /></mesh>
+      <mesh position={[0, 1.85, 0.065]}><planeGeometry args={[1.16, 0.36]} />
+        <meshStandardMaterial map={tex.signStreet} roughness={0.7} /></mesh>
+    </group>
   </group>
 );
 
@@ -675,18 +767,86 @@ const GlowMote: React.FC<{p: [number, number, number]; r: number; glowTex: THREE
     </mesh>
   );
 
+// Warm glowing pocket-opening crease/glint while a plane peeks/launches.
+const PocketSeamGlint: React.FC<{p: [number, number, number]; glowTex: THREE.CanvasTexture; t: number}> = ({p, glowTex, t}) => (
+  <group position={p}>
+    <mesh position={[0, 0.01, 0.02]}>
+      <boxGeometry args={[0.28, 0.012, 0.018]} />
+      <meshBasicMaterial color="#ffe7a8" transparent opacity={0.75 + 0.18 * Math.sin(t * 7)} />
+    </mesh>
+    <mesh position={[0, 0.02, 0.01]}>
+      <planeGeometry args={[0.46, 0.30]} />
+      <meshBasicMaterial map={glowTex} color="#ffd17a" transparent opacity={0.42}
+        blending={THREE.AdditiveBlending} depthWrite={false} />
+    </mesh>
+  </group>
+);
+
+// Detailed leather office briefcase aligned to husband's left hand (0.86, 0.44, 2.28).
+const OfficeBriefcase: React.FC<{tex: TexSet; p: [number, number, number]}> = ({tex, p}) => (
+  <group position={p}>
+    <mesh castShadow><boxGeometry args={[0.42, 0.28, 0.12]} />
+      <Mat p={tex.wood} c="#5a3520" r={0.42} m={0.08} b={0.04} /></mesh>
+    <mesh position={[0, 0.155, 0]}><boxGeometry args={[0.43, 0.03, 0.13]} />
+      <meshStandardMaterial color="#3f2416" roughness={0.5} /></mesh>
+    <mesh position={[-0.11, 0.06, 0.066]}><boxGeometry args={[0.035, 0.03, 0.012]} />
+      <meshStandardMaterial color="#d8b35a" metalness={0.85} roughness={0.28} /></mesh>
+    <mesh position={[0.11, 0.06, 0.066]}><boxGeometry args={[0.035, 0.03, 0.012]} />
+      <meshStandardMaterial color="#d8b35a" metalness={0.85} roughness={0.28} /></mesh>
+    <mesh position={[0, 0.22, 0]} rotation={[0, 0, Math.PI / 2]}>
+      <torusGeometry args={[0.055, 0.010, 6, 12, Math.PI]} />
+      <meshStandardMaterial color="#3f2416" roughness={0.55} /></mesh>
+  </group>
+);
+
+// Watchman uniform: security peak cap + brass whistle lanyard + swinging packed cloth bag.
+const WatchmanUniform: React.FC<{p: [number, number, number]; ry: number; bagPos?: [number, number, number]}> =
+  ({p, ry, bagPos}) => (
+    <group>
+      <group position={[p[0], 1.82, p[2]]} rotation={[0, ry, 0]}>
+        <mesh castShadow><cylinderGeometry args={[0.18, 0.20, 0.10, 12]} />
+          <meshStandardMaterial color="#2b3f52" roughness={0.75} /></mesh>
+        <mesh position={[0, -0.025, 0.16]} castShadow>
+          <boxGeometry args={[0.28, 0.025, 0.16]} />
+          <meshStandardMaterial color="#1e2c3a" roughness={0.7} /></mesh>
+        <mesh position={[0, 0.04, 0.165]}>
+          <boxGeometry args={[0.07, 0.04, 0.015]} />
+          <meshStandardMaterial color="#e2bc5c" metalness={0.8} roughness={0.3} /></mesh>
+      </group>
+      {/* brass whistle lanyard across chest */}
+      <group position={[p[0], 1.15, p[2]]} rotation={[0, ry, 0]}>
+        <mesh position={[0, 0, 0.185]} rotation={[0.08, 0, -0.45]}>
+          <boxGeometry args={[0.014, 0.30, 0.012]} />
+          <meshStandardMaterial color="#d9b45c" metalness={0.75} roughness={0.35} /></mesh>
+        <mesh position={[0, -0.14, 0.20]}>
+          <cylinderGeometry args={[0.022, 0.022, 0.055, 8]} />
+          <meshStandardMaterial color="#f0c95c" metalness={0.88} roughness={0.25} /></mesh>
+      </group>
+      {bagPos && <group position={bagPos}>
+        <mesh castShadow><boxGeometry args={[0.26, 0.30, 0.20]} />
+          <meshStandardMaterial color="#8a6038" roughness={0.92} /></mesh>
+        <mesh position={[0, 0.18, 0]} rotation={[0, 0, 0]}>
+          <torusGeometry args={[0.065, 0.012, 6, 10, Math.PI]} />
+          <meshStandardMaterial color="#6b4626" roughness={0.9} /></mesh>
+        <mesh position={[0, 0.04, 0.105]}><boxGeometry args={[0.20, 0.04, 0.015]} />
+          <meshStandardMaterial color="#6b4626" roughness={0.9} /></mesh>
+      </group>}
+    </group>
+  );
+
 // ---------------------------------------------------------------- Rain umbrella flashback overlay (52.80..57.80s only)
 const RainMemory: React.FC<{t: number; tex: TexSet; amt: number}> = ({t, tex, amt}) => {
-  const cx = -6.30, cz = 3.55;
+  // Centered directly over BOTH dad (-6.60, 3.55) and kid (-5.85, 3.45).
+  const cx = -6.22, cz = 3.50;
   return <group>
-    {/* bright yellow umbrella held over Krishnan outside the open gate */}
-    <group position={[cx, 2.32, cz]}>
-      <mesh castShadow><coneGeometry args={[0.98, 0.52, 16, 1, true]} />
+    {/* bright yellow umbrella */}
+    <group position={[cx, 2.36, cz]}>
+      <mesh castShadow><coneGeometry args={[1.08, 0.54, 16, 1, true]} />
         <meshStandardMaterial color="#f5c72e" emissive="#ffb830" emissiveIntensity={0.35}
           roughness={0.55} side={THREE.DoubleSide} /></mesh>
       {[0, 1, 2, 3, 4, 5].map((i) => {
         const a = i * Math.PI / 3;
-        return <mesh key={i} position={[Math.cos(a) * 0.48, -0.10, Math.sin(a) * 0.48]}
+        return <mesh key={i} position={[Math.cos(a) * 0.52, -0.10, Math.sin(a) * 0.52]}
           rotation={[0, -a, -1.20]}>
           <boxGeometry args={[0.025, 0.98, 0.025]} />
           <meshStandardMaterial color="#d4a11c" roughness={0.6} /></mesh>;
@@ -698,42 +858,53 @@ const RainMemory: React.FC<{t: number; tex: TexSet; amt: number}> = ({t, tex, am
     </group>
     {/* warm glow beneath umbrella */}
     <mesh position={[cx, 1.65, cz]}>
-      <coneGeometry args={[1.15, 1.60, 16, 1, true]} />
-      <meshBasicMaterial map={tex.glow} color="#ffe09a" transparent opacity={0.18 * amt}
+      <coneGeometry args={[1.25, 1.60, 16, 1, true]} />
+      <meshBasicMaterial map={tex.glow} color="#ffe09a" transparent opacity={0.20 * amt}
         blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} />
     </mesh>
     <pointLight position={[cx, 2.0, cz]} intensity={1.2 * amt} distance={4.6} decay={1.7} color="#ffd48a" />
-    {/* delicate slanted translucent rain streaks */}
-    {Array.from({length: 64}, (_, i) => {
+    {/* clearly visible slanted translucent rain streaks */}
+    {Array.from({length: 96}, (_, i) => {
       const x = -12 + (i * 1.93) % 24 + ((t * 2.2) % 1.5);
       const y = 0.4 + ((i * 0.73 - t * 5.4 + 100) % 3.8);
       const z = -3.5 + (i * 1.41) % 9.5;
       return <mesh key={i} position={[x, y, z]} rotation={[0, 0, -0.16]}>
-        <boxGeometry args={[0.008, 0.30, 0.008]} />
-        <meshBasicMaterial color="#bfd8ff" transparent opacity={0.34 * amt} depthWrite={false} />
+        <boxGeometry args={[0.016, 0.48, 0.016]} />
+        <meshBasicMaterial color="#d7e8ff" transparent opacity={0.48 * amt} depthWrite={false} />
       </mesh>;
     })}
-    {/* glistening memory puddle */}
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-5.4, 0.012, 3.0]}>
-      <circleGeometry args={[1.35, 24]} />
-      <meshStandardMaterial color="#3b5670" roughness={0.05} metalness={0.7} transparent opacity={0.72 * amt} />
+    {/* glistening memory puddle + animated white splash ripples */}
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[cx + 0.3, 0.012, cz - 0.25]}>
+      <circleGeometry args={[1.55, 24]} />
+      <meshStandardMaterial color="#35506a" roughness={0.04} metalness={0.72} transparent opacity={0.78 * amt} />
     </mesh>
+    {Array.from({length: 9}, (_, i) => {
+      const phase = (t * 1.3 + i * 0.21) % 1;
+      const rx = cx - 1.1 + (i * 0.49) % 2.4;
+      const rz = cz - 1.0 + (i * 0.37) % 2.0;
+      return <mesh key={`rip-${i}`} rotation={[-Math.PI / 2, 0, 0]} position={[rx, 0.018, rz]}
+        scale={[0.12 + phase * 0.55, 0.12 + phase * 0.55, 1]}>
+        <ringGeometry args={[0.72, 1, 20]} />
+        <meshBasicMaterial color="#eaf4ff" transparent opacity={(1 - phase) * 0.55 * amt} depthWrite={false} />
+      </mesh>;
+    })}
   </group>;
 };
 
-// ---------------------------------------------------------------- Fake-cry pffft smoke puff
-const FakeCryPuff: React.FC<{t: number; amt: number}> = ({t, amt}) => (
-  <group>
+// ---------------------------------------------------------------- Fake-cry pffft smoke puff (Kadhir waist/pocket seam)
+const FakeCryPuff: React.FC<{t: number; amt: number}> = ({t, amt}) => {
+  const kp = posAt('leo', t);
+  return <group>
     {Array.from({length: 7}, (_, i) => {
       const a = i * 0.90;
       const spread = (t - 43.80) * (0.55 + i * 0.08);
-      return <mesh key={i} position={[1.80 + Math.cos(a) * spread, 0.95 + spread * 0.35, 1.20 + Math.sin(a) * spread * 0.6]}>
-        <sphereGeometry args={[0.09 + spread * 0.22, 10, 8]} />
-        <meshBasicMaterial color="#c8c9cc" transparent opacity={0.42 * amt} depthWrite={false} />
+      return <mesh key={i} position={[kp[0] + Math.cos(a) * spread, 0.52 + spread * 0.32, kp[2] + 0.16 + Math.sin(a) * spread * 0.6]}>
+        <sphereGeometry args={[0.13 + spread * 0.28, 10, 8]} />
+        <meshBasicMaterial color="#e2e5ea" transparent opacity={0.62 * amt} depthWrite={false} />
       </mesh>;
     })}
-  </group>
-);
+  </group>;
+};
 
 // ---------------------------------------------------------------- SetBefore / SetAfter
 export const SetBefore: React.FC<P> = ({f, cam}) => {
@@ -742,19 +913,27 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
   const winOn = windowsOnAt(t);
   const rain = rainAmtAt(t);
   const twilight = t >= 29.60 && t < 67.70 ? 1 : (t >= 67.70 ? 0.65 : 0.22);
+  const night = t >= 50.60 && t < 61.30;
+  const golden = t >= 61.30;
+  const beamPower = night ? 0.55 : golden ? 1.35 : 0.95;
   return <>
-    <hemisphereLight intensity={0.42 + twilight * 0.35} color="#c8d8f2" groundColor="#5c4d42" />
-    <directionalLight position={[8, 11, 7]} intensity={0.75 + winOn * 0.35} color="#fff1dc" castShadow />
+    {/* cool blue-lavender sky fill + warm golden bounce */}
+    <hemisphereLight intensity={night ? 0.48 : 0.72} color={night ? '#7d95db' : '#b9c9f5'} groundColor="#6a4d38" />
+    {/* low oblique raking golden side sun (long sculptural shadows) */}
+    <directionalLight position={[16, 6.2, 5.2]} intensity={night ? 0.65 : 2.35} color="#ffbe6b" castShadow />
+    <directionalLight position={[-12, 3.5, -5]} intensity={night ? 0.35 : 0.90} color="#ffcf90" />
     <Ground tex={tex} />
     <ApartmentRow tex={tex} winOn={winOn} />
     <ParottaBakery tex={tex} t={t} />
     <CompoundGate tex={tex} t={t} />
-    {[-12, -5, 2, 9, 16].map((x, i) => <Lamp key={i} x={x} z={i % 2 ? -4.4 : 4.4}
-      glowTex={tex.glow} warm={twilight} />)}
-    <DustMotes t={t} glowTex={tex.glow} warm={twilight} />
+    <StreetDressing tex={tex} />
+    {/* Streetlamps along both kerbs; x=-0.5,z=-4.4 relocated away from center sightlines */}
+    {([[ -16.0, -4.4], [-13.5, 4.4], [-0.5, -4.4], [9.5, 4.4], [16.0, -4.4]] as [number, number][])
+      .map(([x, z], i) => <Lamp key={i} x={x} z={z} glowTex={tex.glow} warm={twilight} />)}
+    <SunBeams tex={tex} strength={beamPower} blue={night} />
+    <DustMotes t={t} glowTex={tex.glow} warm={night ? 0.1 : golden ? 1.0 : 0.55} />
     {rain > 0 && t >= FLASHBACK_START_T && t < FLASHBACK_END_T && <RainMemory t={t} tex={tex} amt={rain} />}
-    <FaceKey n={setupAt(t).shot} cam={cam} i={1.45 + winOn * 0.5}
-      c={t >= 61.30 ? '#ffe0a8' : '#ffe8cc'} />
+    <FaceKey n={setupAt(t).shot} cam={cam} i={t >= 57.90 && t < 61.30 ? 2.65 : 2.0 + winOn * 0.5} c="#ffdca4" />
   </>;
 };
 
@@ -775,12 +954,31 @@ export const SetAfter: React.FC<P> = ({f}) => {
   const swarm120 = goldenSwarmAt(t);
   const bonk = bonkPlaneAt(t);
   const cry = fakeCryAt(t);
+  const tp = posAt('dad', t);
+  const kp = posAt('leo', t);
+  const kpKid = posAt('kid', t);
   return <>
     {chars.map((c, i) => <Roblox key={i} c={{...c, talk: talkAt(c.who, f)}} />)}
+    {/* Watchman cap + brass whistle lanyard (always), swinging cloth bag during departure */}
+    {chars.filter((c) => c.who === 'dad').map((c, i) => (
+      <WatchmanUniform key={`uni-${i}`} p={c.p} ry={c.ry}
+        bagPos={t >= 50.60 && t < 52.80 ? [
+          c.p[0] - Math.cos(c.ry) * 0.35 + Math.sin(c.ry) * 0.08,
+          0.48 + Math.sin(t * 7) * 0.03,
+          c.p[2] + Math.sin(c.ry) * 0.35 + Math.cos(c.ry) * 0.08,
+        ] : undefined} />
+    ))}
+    {/* Office briefcase in husband's left hand */}
+    {t < 14.0 && <OfficeBriefcase tex={tex} p={[0.86, 0.44, 2.28]} />}
+    {/* Pocket seam glint while hook / bonk / golden plane peeks or launches */}
+    {(t < HOOK_LAUNCH_T || (t >= BONK_LAUNCH_T && t < BONK_HIT_T) || (t >= GOLDEN_LAUNCH_T && t < GOLDEN_LAUNCH_T + 0.9)) && (() => {
+      const kidRy = chars.find((c) => c.who === 'kid')?.ry ?? 0;
+      return <PocketSeamGlint p={[kpKid[0] + Math.sin(kidRy) * 0.17, 0.77, kpKid[2] + Math.cos(kidRy) * 0.17]} glowTex={tex.glow} t={t} />;
+    })()}
     {/* Hook blue citizen paper plane + golden wake */}
     {hook.amt > 0.01 && <PaperPlane p={hook.p} ry={hook.ry} roll={hook.roll}
       scale={0.66} color="#e9f5ff" emissive="#81c6ff" ei={0.28 + hook.glow} edge />}
-    {/* 2 office planes onto Mrs Green's shoulders */}
+    {/* 2 office planes onto husband's shoulders */}
     {office.map((pl, i) => pl.amt > 0.01 && <PaperPlane key={`off-${i}`} p={pl.p} ry={pl.ry} roll={pl.roll}
       scale={0.58} color={i ? '#ffe0ec' : '#d8ecff'} emissive={i ? '#ffb4d0' : '#9ccfff'} ei={0.18} edge />)}
     {/* 15-plane comic swarm onto Parotta Master */}
@@ -798,14 +996,14 @@ export const SetAfter: React.FC<P> = ({f}) => {
           r={0.30 * (1 - k * 0.5)} o={0.70 * (1 - k)} />;
       })}
     </group>}
-    {/* 120 golden planes pouring from windows/balconies across town (67.70s+ aerial) */}
+    {/* 120 golden planes rising vertically in 3D vortex out of apartment windows into sky */}
     {swarm120.map((pl, i) => <PaperPlane key={`sw120-${i}`} p={pl.p} ry={pl.ry} roll={pl.roll}
       scale={i % 4 === 0 ? 0.66 : 0.48} color="#fff0b6" emissive="#ffbd3a" ei={i % 3 === 0 ? 1.45 : 0.95} edge />)}
-    {t >= GOLDEN_HOUR_T && Array.from({length: 22}, (_, i) => {
+    {t >= GOLDEN_HOUR_T && Array.from({length: 28}, (_, i) => {
       const a = i * 2.39996 + t * 0.5;
-      const baseH = t >= 73.90 ? 2.65 : 1.45;
+      const baseH = t >= 73.90 ? 3.2 : 5.2;
       return <GlowMote key={`aer-${i}`} glowTex={tex.glow}
-        p={[-6.70 + Math.cos(a) * (2.0 + (i % 5) * 1.2), baseH + (i % 4) * 0.65, 3.86 + Math.sin(a) * (1.6 + (i % 4) * 0.9)]}
+        p={[tp[0] + Math.cos(a) * (2.0 + (i % 6) * 1.3), baseH + (i % 7) * 0.65, tp[2] + Math.sin(a) * (1.6 + (i % 5) * 0.9)]}
         r={0.38} o={0.45} />;
     })}
     {/* Comic nose-bonk plane */}

@@ -1,124 +1,183 @@
-// 18_paper_plane_town — visual-storytelling-first fixed cameras (subtle settle/push).
-// Every beat follows exactly what the narrator says; low-angle emotional MCUs + true high top-down aerial climax.
+// 18_paper_plane_town — visual-storytelling-first dynamic cameras (dolly/arc/pullpush, zero static holds).
+// Every beat follows exactly what the narrator says; calibrated DOF for depth, zero backs/occlusions.
 import {K, type Take, type Kick, type Whip, type Flash, type Props} from '../../engine/camera/takes_api';
 
 export const PROPS: Props = {};
 
-const S = (name: string, at: number, sub: string, size: 'ECU'|'CU'|'MCU'|'MS'|'FS'|'WS',
-  az: number, el: number, fov: number, o: Partial<Take['keys'][number]> = {}): Take =>
-  ({name, why: `${at.toFixed(2)}s: ${name}`, keys: [K(at, [sub], size, az, el, fov,
-    {ease: 'ref' as any, settle: [0.08, 0.18], push: 1.10, smooth: 0, arc: 0, ...o})]});
-
 // Literal world anchors (x, y, z, bounding radius) matching stage.ts paths & plane flights.
 const P = {
   // Krishnan (purple hoodie, Stone Heart)
-  krishPocket:  'pos:-2.00,1.10,0.92,0.62',
-  krishHook:    'pos:-2.00,1.24,0.80,0.56',
-  krishStone:   'pos:0.50,1.24,0.80,0.52',
+  krishPocket:  'pos:-2.00,0.84,0.96,0.44',
+  krishPocketHi:'pos:-1.95,0.92,0.96,0.52',
+  krishStone:   'pos:0.50,1.22,0.80,0.52',
   krishTruth:   'pos:0.00,1.22,0.80,0.56',
-  krishHeart:   'pos:-4.80,1.22,1.20,0.56',
-  krishGold:    'pos:-4.70,0.98,1.28,0.48',
-  krishBonk:    'pos:-0.60,1.02,0.88,0.48',
-  krishOutro:   'pos:-0.45,1.25,1.35,2.30',
+  krishHeart:   'pos:-4.80,1.20,1.20,0.52',
+  krishGold:    'pos:-4.68,0.90,1.42,0.46',
+  krishBonk:    'pos:-0.60,0.98,0.88,0.46',
+  krishOutro:   'pos:-0.35,1.02,1.20,0.62',
+  kadhirOutro:  'pos:0.55,1.00,1.20,0.58',
+  outroTwo:     'pos:0.10,1.02,1.20,0.78',
   // Maya (hook shoulder landing, clear to the right of Krishnan)
-  mayaShoulder: 'pos:-0.78,1.22,1.55,0.56',
-  // Mrs Green (2 office planes onto shoulders, clear of gate pillars)
-  officeWide:   'pos:0.50,1.85,2.20,1.45',
-  officeLand:   'pos:0.50,1.26,2.20,0.68',
+  mayaShoulder: 'pos:-0.62,0.98,1.50,0.50',
+  // Husband (office planes onto shoulders)
+  officeWide:   'pos:0.50,1.70,2.20,1.35',
+  officeLand:   'pos:0.50,1.32,2.20,0.62',
   // Kadhir (hungry + fake-cry + tease + bonk)
-  kadhirHungry: 'pos:3.20,1.02,-0.80,0.48',
-  kadhirCry:    'pos:1.80,1.02,1.00,0.46',
-  kadhirTease:  'pos:2.20,1.02,0.80,0.46',
-  kadhirBonk:   'pos:3.45,1.02,-0.65,0.46',
+  kadhirHungry: 'pos:3.20,1.00,-0.80,0.48',
+  kadhirCry:    'pos:1.80,1.00,1.00,0.46',
+  kadhirPocket: 'pos:1.80,0.68,1.08,0.38',
+  kadhirTease:  'pos:2.20,1.00,0.80,0.46',
+  kadhirBonk:   'pos:3.45,0.90,-0.65,0.44',
   // Sam (Annachi Parotta Master)
-  parottaSwarm: 'pos:4.50,1.25,-2.50,2.10',
-  parottaHit:   'pos:5.80,1.20,-4.10,0.90',
+  parottaSwarm: 'pos:4.50,1.18,-2.40,1.95',
+  parottaHit:   'pos:5.80,1.10,-3.95,0.88',
   // Watchman Thatha + Security Booth
-  thathaGate:   'pos:-7.60,1.25,3.30,2.20',
+  thathaGate:   'pos:-7.60,1.25,3.30,2.10',
   thathaLonely: 'pos:-8.00,1.24,4.20,0.55',
-  boothDesk:    'pos:-9.10,0.95,6.70,0.85',
-  thathaDepart: 'pos:-7.40,1.22,4.20,1.60',
-  rainMemory:   'pos:-6.00,1.42,3.45,1.70',
-  rainSmile:    'pos:-6.40,1.45,3.55,1.05',
-  goldenFlight: 'pos:-5.20,1.35,2.10,0.95',
-  goldenNear:   'pos:-6.25,1.65,3.05,1.15',
-  thathaLand:   'pos:-6.55,1.38,3.86,0.68',
-  aerialTown:   'pos:-4.00,0.60,1.20,4.60',
-  thathaJoy:    'pos:-6.70,1.36,3.86,0.58',
+  boothDesk:    'pos:-9.10,0.95,6.70,0.82',
+  thathaDepart: 'pos:-6.80,1.10,3.20,1.10',
+  rainMemory:   'pos:-6.22,1.28,3.50,1.45',
+  rainSmile:    'pos:-6.22,1.30,3.50,1.00',
+  goldenFlight: 'pos:-5.10,1.35,2.25,0.95',
+  goldenNear:   'pos:-6.25,1.58,3.85,1.10',
+  thathaLand:   'pos:-6.25,1.38,3.83,0.64',
+  aerialTown:   'pos:-2.00,2.20,0.00,5.60',
+  thathaJoy:    'pos:-6.70,1.34,4.15,0.56',
   // Nose-bonk flight + comedy two-shot
-  bonkFlight:   'pos:1.00,1.05,0.70,1.50',
-  comedyTwo:    'pos:1.80,1.10,-0.20,2.00',
-  comedyTwoB:   'pos:1.10,1.10,0.45,2.00',
+  bonkFlight:   'pos:1.00,0.95,0.65,1.35',
+  comedyTwo:    'pos:1.80,1.02,-0.30,1.80',
 };
 
 export const TAKES: Take[] = [
-  // 0.00-4.00: Pocket -> blue paper plane launches (Krishnan + Maya unobstructed)
-  S('hook_1', 0.00, P.krishPocket,  'MCU',  -6, -2, 54, {push: 1.12}),
-  S('hook_2', 1.80, 'pos:-1.35,1.12,1.25,1.05', 'MS', 8, 4, 64, {push: 1.08}),
-  S('hook_3', 3.15, P.mayaShoulder, 'MCU',  -8, -2, 52, {push: 1.10}),
-  // 4.00-8.53: Shoulder landing MCU
-  S('land_1', 4.00, P.mayaShoulder, 'MCU',  0, -3, 50, {push: 1.12}),
-  S('land_2', 6.30, P.mayaShoulder, 'MCU', 12, -3, 48, {push: 1.10}),
-  // 8.53-13.90: 2 office planes descending onto shoulders
-  S('off_1',  8.53, P.officeWide,   'MS',   0, 12, 74, {push: 1.08}),
-  S('off_2', 10.80, P.officeLand,   'MCU',  8, -4, 52, {push: 1.12}),
+  // 0.00-4.00: Pocket -> blue paper plane launches (Krishnan pocket seam, no early cutaway)
+  {name: 'hook_1', why: '0.00s: hook_pocket dolly', keys: [
+    K(0.00, [P.krishPocket], 'MCU', 14, -3, 44, {ease: 'ref' as any, settle: [0.05, 0.22], push: 1.04, smooth: 5, dof: 24, move: 'dolly', dur: 1.8}),
+    K(1.80, [P.krishPocketHi], 'MCU', 18, -1, 46, {ease: 'ref' as any, push: 1.08, smooth: 5, dof: 22, move: 'arc', dur: 1.4}),
+    K(3.20, ['pos:-1.35,1.02,1.18,0.95'], 'MS', 24, 2, 58, {ease: 'ref' as any, push: 1.06, smooth: 5, dof: 14}),
+  ]},
+
+  // 4.00-8.53: Shoulder landing MCU on Maya
+  {name: 'hook_2', why: '4.00s: hook_land arc', keys: [
+    K(4.00, [P.mayaShoulder], 'MCU', 12, -3, 48, {ease: 'ref' as any, settle: [0.04, 0.18], push: 1.06, smooth: 5, dof: 24, move: 'arc', dur: 2.2}),
+    K(6.30, [P.mayaShoulder], 'MCU', 18, -2, 46, {ease: 'ref' as any, push: 1.10, smooth: 5, dof: 24}),
+  ]},
+
+  // 8.53-13.90: Husband office planes (wide -> MCU)
+  {name: 'off_1', why: '8.53s: world_husband dolly', keys: [
+    K(8.53, [P.officeWide], 'MS', -8, 5, 64, {ease: 'ref' as any, settle: [0.04, 0.20], push: 1.04, smooth: 5, dof: 12, move: 'dolly', dur: 2.2}),
+    K(10.80, [P.officeLand], 'MCU', -12, -3, 50, {ease: 'ref' as any, push: 1.10, smooth: 5, dof: 24}),
+    K(12.70, [P.officeLand], 'MCU', -14, -2, 48, {ease: 'ref' as any, push: 1.12, smooth: 5, dof: 24, move: 'arc', dur: 1.1}),
+  ]},
+
   // 13.90-17.20: Hungry Kadhir outside Annachi Parotta Stall
-  S('hun_1', 13.90, P.kadhirHungry, 'MCU',  0, -4, 48, {push: 1.12}),
-  S('hun_2', 15.60, P.kadhirHungry, 'MCU', 10, -4, 46, {push: 1.10}),
+  {name: 'hun_1', why: '13.90s: kadhir_hungry dolly', keys: [
+    K(13.90, [P.kadhirHungry], 'MCU', -14, -4, 48, {ease: 'ref' as any, settle: [0.05, 0.18], push: 1.06, smooth: 5, dof: 24, move: 'dolly', dur: 1.7}),
+    K(15.60, [P.kadhirHungry], 'MCU', -6, -3, 46, {ease: 'ref' as any, push: 1.10, smooth: 5, dof: 24}),
+  ]},
+
   // 17.20-21.50: 15-plane swarm onto Parotta Master
-  S('swm_1', 17.20, P.parottaSwarm, 'MS',   0,  6, 72, {push: 1.06}),
-  S('swm_2', 19.10, P.parottaHit,   'MCU',  0, -4, 56, {push: 1.14}),
-  S('swm_3', 20.30, P.parottaHit,   'MS',   8,  2, 60, {push: 1.08}),
-  // 21.50-29.60: LOW-ANGLE Hero MCU (el -9) on Stone-Heart Krishnan
-  S('sto_1', 21.50, P.krishHook,    'MCU', -9, -9, 48, {push: 1.12}),
-  S('sto_2', 23.00, P.krishStone,   'MCU', -9, -9, 48, {push: 1.14}),
-  S('sto_3', 26.50, P.krishStone,   'MCU', -6, -9, 46, {push: 1.12}),
+  {name: 'swm_1', why: '17.20s: parotta_swarm', keys: [
+    K(17.20, [P.parottaSwarm], 'MS', 6, 4, 68, {ease: 'ref' as any, settle: [0.04, 0.18], push: 1.04, smooth: 5, dof: 10, move: 'dolly', dur: 1.8}),
+    K(19.10, [P.parottaHit], 'MCU', 10, -2, 50, {ease: 'ref' as any, push: 1.12, smooth: 5, dof: 20, move: 'arc', dur: 1.1}),
+    K(20.30, [P.parottaHit], 'MCU', -2, -2, 48, {ease: 'ref' as any, push: 1.10, smooth: 5, dof: 22}),
+  ]},
+
+  // 21.50-29.60: LOW-ANGLE Hero dolly/arc on Stone-Heart Krishnan
+  {name: 'sto_1', why: '21.50s: hero_stone dynamic', keys: [
+    K(21.50, ['pos:-2.00,1.20,0.80,0.56'], 'MCU', -36, -8, 50, {ease: 'ref' as any, settle: [0.05, 0.20], push: 1.05, smooth: 5, dof: 24, move: 'dolly', dur: 2.5}),
+    K(24.20, [P.krishStone], 'MCU', -36, -8, 48, {ease: 'ref' as any, push: 1.10, smooth: 5, dof: 24, move: 'arc', dur: 2.6}),
+    K(27.00, [P.krishStone], 'MCU', -40, -8, 46, {ease: 'ref' as any, push: 1.12, smooth: 5, dof: 24}),
+  ]},
+
   // 29.60-36.90: Twilight Watchman Thatha by open gate booth
-  S('wat_1', 29.60, P.thathaGate,   'MS', 180,  4, 68, {push: 1.06}),
-  S('wat_2', 31.40, P.thathaLonely, 'MCU',180, -3, 50, {push: 1.12}),
-  S('wat_3', 34.30, P.thathaLonely, 'MCU',172, -3, 48, {push: 1.10}),
+  {name: 'wat_1', why: '29.60s: watchman_lonely', keys: [
+    K(29.60, [P.thathaGate], 'MS', 175, 4, 66, {ease: 'ref' as any, settle: [0.04, 0.20], push: 1.04, smooth: 5, dof: 12, move: 'dolly', dur: 2.0}),
+    K(31.60, [P.thathaLonely], 'MCU', 180, -3, 50, {ease: 'ref' as any, push: 1.10, smooth: 5, dof: 24}),
+    K(34.30, [P.thathaLonely], 'MCU', 170, -3, 48, {ease: 'ref' as any, push: 1.10, smooth: 5, dof: 24, move: 'arc', dur: 2.2}),
+  ]},
+
   // 36.90-40.40: Booth Desk & Bag CU -> last-day departure
-  S('dsk_1', 36.90, P.boothDesk,    'MS', 180,  6, 54, {push: 1.10}),
-  S('dsk_2', 39.00, P.thathaLonely, 'MCU',180, -3, 48, {push: 1.12}),
-  // 40.40-45.20: Comedy Fake-Cry MCU on Kadhir (*pffft*, zero planes)
-  S('cry_1', 40.40, P.kadhirCry,    'MCU',  6, -4, 48, {push: 1.12}),
-  S('cry_2', 43.50, P.kadhirCry,    'MCU',  6, -4, 46, {push: 1.14}),
+  {name: 'dsk_1', why: '36.90s: gate_depart desk', keys: [
+    K(36.90, [P.boothDesk], 'MS', 178, 5, 54, {ease: 'ref' as any, settle: [0.04, 0.18], push: 1.06, smooth: 5, dof: 18, move: 'dolly', dur: 1.8}),
+    K(38.80, [P.thathaLonely], 'MCU', 175, -3, 48, {ease: 'ref' as any, push: 1.10, smooth: 5, dof: 24}),
+  ]},
+
+  // 40.40-45.20: Comedy Fake-Cry MCU -> pocket pffft punch
+  {name: 'cry_1', why: '40.40s: kadhir_fakecry', keys: [
+    K(40.40, [P.kadhirCry], 'MCU', 8, -4, 48, {ease: 'ref' as any, settle: [0.04, 0.18], push: 1.06, smooth: 5, dof: 24, move: 'dolly', dur: 2.0}),
+    K(43.40, [P.kadhirPocket], 'MCU', 8, -3, 44, {ease: 'ref' as any, push: 1.14, smooth: 5, dof: 22, move: 'pullpush', dur: 0.9, bump: 0.22}),
+    K(44.40, [P.kadhirCry], 'MCU', 6, -4, 46, {ease: 'ref' as any, push: 1.10, smooth: 5, dof: 24}),
+  ]},
+
   // 45.20-50.60: Low-angle serious Krishnan MCU
-  S('tru_1', 45.20, P.krishTruth,   'MCU',  0, -6, 48, {push: 1.12}),
-  S('tru_2', 47.50, 'pos:0.00,1.24,0.80,0.65', 'MS', 4, -5, 54, {push: 1.08}),
-  // 50.60-57.90: Gate departure -> warm rain umbrella flashback
-  S('dep_1', 50.60, P.thathaDepart, 'MS', 180,  4, 66, {push: 1.06}),
-  S('ran_1', 52.80, P.rainMemory,   'MS', 180, -4, 64, {push: 1.08}),
-  S('ran_2', 55.20, P.rainSmile,    'MCU',172, -5, 56, {push: 1.12}),
-  // 57.90-61.30: LOW-ANGLE EMOTIONAL CLOSE-UP on Krishnan (el -11)
-  S('hrt_1', 57.90, P.krishHeart,   'MCU',-11,-11, 46, {push: 1.16}),
-  S('hrt_2', 59.30, P.krishHeart,   'MCU',-11,-11, 44, {push: 1.14}),
-  // 61.30-64.80: TIGHT pocket-to-sky Golden Plane launch
-  S('gld_1', 61.30, P.krishGold,    'MCU', -8, -6, 48, {push: 1.14}),
-  S('gld_2', 62.20, P.goldenFlight, 'MS',  10, 10, 60, {push: 1.10}),
-  S('gld_3', 63.50, P.goldenNear,   'MS', 150,  6, 62, {push: 1.08}),
-  // 64.80-67.70: Thatha shoulder landing MCU
-  S('gl2_1', 64.80, P.thathaLand,   'MCU',180, -4, 50, {push: 1.14}),
-  S('gl2_2', 66.20, P.thathaLand,   'MCU',172, -5, 48, {push: 1.12}),
-  // 67.70-71.25: TRUE HIGH TOP-DOWN BIRD'S-EYE AERIAL (el +72, y~20m) over rooftops & 100+ golden planes
-  S('aer_1', 67.70, P.aerialTown,   'WS',   0, 72, 76, {push: 1.04, settle: [0.04, 0.20]}),
-  S('aer_2', 69.40, P.aerialTown,   'WS',  18, 72, 76, {push: 1.04}),
-  // 71.25-73.90: LOW-ANGLE JOYFUL CLOSE-UP on beaming Thatha (el -10)
-  S('joy_1', 71.25, P.thathaJoy,    'MCU',180,-10, 48, {push: 1.14}),
-  S('joy_2', 72.60, P.thathaJoy,    'MCU',172,-10, 46, {push: 1.12}),
+  {name: 'tru_1', why: '45.20s: truth_line', keys: [
+    K(45.20, [P.krishTruth], 'MCU', 24, -6, 48, {ease: 'ref' as any, settle: [0.05, 0.18], push: 1.06, smooth: 5, dof: 24, move: 'dolly', dur: 2.2}),
+    K(47.60, ['pos:0.00,1.22,0.80,0.62'], 'MS', 26, -4, 56, {ease: 'ref' as any, push: 1.08, smooth: 5, dof: 16}),
+  ]},
+
+  // 50.60-57.90: Thatha departure walk (side 3/4) -> warm rain umbrella 2-shot
+  {name: 'dep_1', why: '50.60s: rain_memory departure+umbrella', keys: [
+    K(50.60, ['pos:-7.40,1.08,4.10,0.95'], 'MS', 210, -2, 62, {ease: 'ref' as any, settle: [0.04, 0.18], push: 1.04, smooth: 5, dof: 14, move: 'dolly', dur: 2.0}),
+    K(52.60, ['pos:-6.45,1.10,2.90,0.95'], 'MS', 195, -2, 60, {ease: 'ref' as any, push: 1.06, smooth: 5, dof: 14}),
+    K(52.90, [P.rainMemory], 'MS', 175, -2, 56, {ease: 'ref' as any, push: 1.06, smooth: 5, dof: 16, move: 'dolly', dur: 2.4}),
+    K(55.40, [P.rainSmile], 'MCU', 172, -4, 50, {ease: 'ref' as any, push: 1.10, smooth: 5, dof: 22}),
+  ]},
+
+  // 57.90-61.30: LOW-ANGLE EMOTIONAL CLOSE-UP on Krishnan (el -10)
+  {name: 'hrt_1', why: '57.90s: heart_pain', keys: [
+    K(57.90, [P.krishHeart], 'MCU', -16, -10, 46, {ease: 'ref' as any, settle: [0.05, 0.20], push: 1.06, smooth: 5, dof: 24, move: 'dolly', dur: 1.8}),
+    K(59.70, [P.krishHeart], 'CU', -10, -11, 42, {ease: 'ref' as any, push: 1.14, smooth: 5, dof: 24}),
+  ]},
+
+  // 61.30-64.80: TIGHT pocket-to-sky Golden Plane launch (front 3/4, unobstructed street side)
+  {name: 'gld_1', why: '61.30s: golden_launch', keys: [
+    K(61.30, [P.krishGold], 'MCU', 8, -5, 48, {ease: 'ref' as any, settle: [0.04, 0.18], push: 1.08, smooth: 5, dof: 24, move: 'dolly', dur: 1.2}),
+    K(62.50, [P.goldenFlight], 'MS', 14, 5, 58, {ease: 'ref' as any, push: 1.08, smooth: 5, dof: 16, move: 'arc', dur: 1.4}),
+    K(63.90, [P.goldenNear], 'MS', 165, 3, 58, {ease: 'ref' as any, push: 1.06, smooth: 5, dof: 14}),
+  ]},
+
+  // 64.80-67.70: Thatha shoulder landing MCU (from -z street looking +z toward Thatha & gate arch)
+  {name: 'gl2_1', why: '64.80s: golden_land', keys: [
+    K(64.80, [P.thathaLand], 'MCU', 175, -3, 50, {ease: 'ref' as any, settle: [0.04, 0.18], push: 1.06, smooth: 5, dof: 24, move: 'dolly', dur: 1.4}),
+    K(66.20, [P.thathaLand], 'MCU', 168, -4, 48, {ease: 'ref' as any, push: 1.12, smooth: 5, dof: 24, move: 'arc', dur: 1.2}),
+  ]},
+
+  // 67.70-71.25: TRUE HIGH TOP-DOWN BIRD'S-EYE AERIAL (el +68, smooth orbit, no roll)
+  {name: 'aer_1', why: '67.70s: aerial_swarm', keys: [
+    K(67.70, [P.aerialTown], 'WS', 0, 68, 72, {ease: 'ref' as any, settle: [0.03, 0.22], push: 1.02, smooth: 6, dof: 7, move: 'arc', dur: 2.0}),
+    K(69.70, [P.aerialTown], 'WS', 22, 70, 72, {ease: 'ref' as any, push: 1.02, smooth: 6, dof: 7}),
+  ]},
+
+  // 71.25-73.90: LOW-ANGLE JOYFUL CLOSE-UP on beaming Thatha (el -9, front -z street view)
+  {name: 'joy_1', why: '71.25s: thatha_joy', keys: [
+    K(71.25, [P.thathaJoy], 'MCU', 175, -9, 48, {ease: 'ref' as any, settle: [0.04, 0.18], push: 1.06, smooth: 5, dof: 24, move: 'dolly', dur: 1.3}),
+    K(72.60, [P.thathaJoy], 'MCU', 168, -10, 46, {ease: 'ref' as any, push: 1.12, smooth: 5, dof: 24}),
+  ]},
+
   // 73.90-79.50: Golden Hour Kadhir wiping tear MCU
-  S('ts_1',  73.90, P.kadhirTease,  'MCU',  0, -4, 48, {push: 1.12}),
-  S('ts_2',  76.80, P.kadhirTease,  'MCU',  8, -4, 46, {push: 1.10}),
-  // 79.50-84.30: Nose-bonk tracking cut CU -> MCU
-  S('bnk_1', 79.50, P.krishBonk,    'MCU',  0, -4, 48, {push: 1.14}),
-  S('bnk_2', 80.60, P.bonkFlight,   'MS',   0, 10, 74, {push: 1.06}),
-  S('bnk_3', 82.20, P.kadhirBonk,   'MCU',  0, -5, 46, {push: 1.16}),
-  // 84.30-89.10: Comedy two-shot
-  S('two_1', 84.30, P.comedyTwo,    'MS',   0, 12, 76, {push: 1.08}),
-  S('two_2', 86.60, P.comedyTwoB,   'MS',   0, 12, 76, {push: 1.08}),
-  // 89.10-95.67: Warm town group smile outro
-  S('out_1', 89.10, P.krishOutro,   'FS',   0, 10, 76, {push: 1.06}),
-  S('out_2', 92.20, P.krishOutro,   'FS',  -8, 10, 76, {push: 1.05}),
+  {name: 'ts_1', why: '73.90s: kadhir_tease', keys: [
+    K(73.90, [P.kadhirTease], 'MCU', -14, -4, 48, {ease: 'ref' as any, settle: [0.04, 0.18], push: 1.06, smooth: 5, dof: 24, move: 'dolly', dur: 2.0}),
+    K(76.80, [P.kadhirTease], 'MCU', -6, -4, 46, {ease: 'ref' as any, push: 1.10, smooth: 5, dof: 24, move: 'arc', dur: 1.8}),
+  ]},
+
+  // 79.50-84.30: Nose-bonk tracking cut CU -> MCU (nose height)
+  {name: 'bnk_1', why: '79.50s: nose_bonk', keys: [
+    K(79.50, [P.krishBonk], 'MCU', -22, -4, 48, {ease: 'ref' as any, settle: [0.04, 0.16], push: 1.08, smooth: 5, dof: 24, move: 'dolly', dur: 1.0}),
+    K(80.60, [P.bonkFlight], 'MS', -20, 5, 66, {ease: 'ref' as any, push: 1.04, smooth: 5, dof: 14}),
+    K(82.20, [P.kadhirBonk], 'CU', -22, -4, 44, {ease: 'ref' as any, push: 1.16, smooth: 5, dof: 24, move: 'pullpush', dur: 0.7, bump: 0.35}),
+  ]},
+
+  // 84.30-89.10: Comedy two-shot (unobstructed street, no pole)
+  {name: 'two_1', why: '84.30s: comedy_two', keys: [
+    K(84.30, [P.comedyTwo], 'MS', 10, 5, 62, {ease: 'ref' as any, settle: [0.04, 0.18], push: 1.05, smooth: 5, dof: 14, move: 'dolly', dur: 2.4}),
+    K(86.80, ['pos:1.10,1.02,0.20,1.85'], 'MS', 2, 4, 60, {ease: 'ref' as any, push: 1.06, smooth: 5, dof: 14}),
+  ]},
+
+  // 89.10-95.67: Warm cozy foreground 2-shot outro (Krishnan+Kadhir front, Thatha+Maya midground behind)
+  {name: 'out_1', why: '89.10s: outro cozy 2shot', keys: [
+    K(89.10, [P.outroTwo], 'MCU', -14, 2, 48, {ease: 'ref' as any, settle: [0.04, 0.20], push: 1.06, smooth: 5, dof: 22, move: 'dolly', dur: 3.2}),
+    K(92.40, [P.outroTwo], 'MCU', -22, 1, 46, {ease: 'ref' as any, push: 1.10, smooth: 5, dof: 22}),
+  ]},
 ];
 
 export const KICKS: Kick[] = [

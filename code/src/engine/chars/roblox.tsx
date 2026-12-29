@@ -14,9 +14,9 @@ import type {AnimFrame} from './anim';
 
 // v5 (2026-11-29): character DATABASE — 9 characters (leo, kid, maya, sam, nina, dad, ollie, mom, mrsgreen) + 5 base expressions for everyone
 // (neutral, smile, scared, angry, sad). kid / dad / mom unchanged apart from the laugh/grin mouth outline fix.
-export type RWho = 'kid' | 'dad' | 'mom' | 'leo' | 'maya' | 'sam' | 'nina' | 'ollie' | 'mrsgreen' | 'icecream' | 'shadow';
+export type RWho = 'kid' | 'dad' | 'mom' | 'leo' | 'maya' | 'sam' | 'nina' | 'ollie' | 'mrsgreen' | 'icecream' | 'shadow' | 'husband';
 export type RExpr = 'laugh' | 'smile' | 'grin' | 'wow' | 'neutral' | 'scared' | 'angry' | 'sad' | 'sleep' | 'blank' | 'worried' | 'trance';   // blank = no face (2026-11-29)   // sleep (2026-11-29): closed eyes
-export const RWHO: RWho[] = ['leo', 'kid', 'maya', 'sam', 'nina', 'dad', 'ollie', 'mom', 'mrsgreen', 'icecream', 'shadow'];
+export const RWHO: RWho[] = ['leo', 'kid', 'maya', 'sam', 'nina', 'dad', 'ollie', 'mom', 'mrsgreen', 'icecream', 'shadow', 'husband'];
 export const REXPR_BASE: RExpr[] = ['neutral', 'smile', 'scared', 'angry', 'sad'];
 export type RobloxP = {ikWalk?: boolean; who: RWho; p: [number, number, number]; ry: number;
   talk?: number;   // v7 (2026-11-30) lip sync: mouth opening 0..1 this frame (0 closed .. 1 wide); eyes + brows keep the expression
@@ -712,6 +712,26 @@ const SPECS: Record<RWho, Spec> = {
       dressLimbs(b, {sleeve: card, cuff: rib, cuffH: 0.2, pants: fab('#d9b9a0', 'cotton', 2, 0.005), shoe: fab('#6a3a4a', 'leather', 1, 0.008), sole: '#3a2a2a', shoeToe: '#5a2e3c'});
       for (const t of b.thigh) for (const o of t.children) if ((o as THREE.Mesh).isMesh) o.scale.set(0.84, 1, 0.88);   // slimmer thighs stay inside the long skirt
     }},
+  husband: {stud: 0.335, legH: 1.98, torsoH: 2.02, torsoW: 2.02, depth: 1.0, arm: 0.98, headW: 1.26, headD: 1.16, headH: 1.32, lowH: 0.26, hipSway: 0.6,
+    skin: '#c48d68', stepLen: 0.54, face: {mustache: '#261a14', brow: '#261a14'},
+    hair: {color: '#1e1612', front: 0.64, side: 0.44, back: -0.35, thick: 0.03, clumps: 42, clumpAmp: 0.02, lift: 0.14, part: 0.5},
+    head: ({head, hairM, s, Hh}) => {
+      head.add(mesh(cached('hpart', () => loft(capsRings(s.headW * 0.4, 0.28, 0.2, 0.08, 0.09), 2.4, 36)), hairM, 0.05, Hh + 0.02, s.headD * 0.14, 0.26, 0, -0.05));
+    },
+    build: (b) => {
+      const {chest, hips, s} = b, W = s.torsoW, D = s.depth, upH = s.torsoH - s.lowH;
+      const shirt = fab('#dbe9f8', 'cotton', 2, 0.01), pants = fab('#2e3440', 'twill', 2, 0.015), tie = fab('#b6353b', 'twill', 1, 0.012);
+      chest.add(mesh(rb(W, upH + 0.1, D, 0.1), shirt, 0, upH / 2 - 0.05, 0));
+      for (const sx of [-1, 1]) chest.add(mesh(rb(0.32, 0.06, 0.24, 0.02), shirt, sx * 0.22, upH + 0.02, D / 2 - 0.06, 0.32, sx * 0.45, 0));
+      chest.add(mesh(rb(0.16, 0.14, 0.08, 0.02), tie, 0, upH - 0.08, D / 2 + 0.04));
+      chest.add(mesh(rb(0.14, upH * 0.68, 0.05, 0.02), tie, 0, upH * 0.48, D / 2 + 0.04));
+      chest.add(mesh(rb(0.38, 0.34, 0.05, 0.02), fab('#c6d9ee', 'cotton', 1, 0.01), W * 0.28, upH * 0.56, D / 2 + 0.025));
+      hips.add(mesh(rb(W * 0.99, s.lowH + 0.06, D * 0.97, 0.06), pants, 0, s.lowH / 2 - 0.03, 0));
+      hips.add(mesh(rb(W * 1.0, 0.13, D * 0.98, 0.03), mat('#241a14', 0.4), 0, s.lowH - 0.02, 0));
+      hips.add(mesh(rb(0.22, 0.13, 0.04, 0.015), mat('#d4b15e', 0.28), 0, s.lowH - 0.02, D * 0.49 + 0.02));
+      dressLimbs(b, {sleeve: shirt, cuff: fab('#eef5fc', 'cotton', 1, 0.01), cuffH: 0.16, pants,
+        shoe: fab('#231b16', 'leather', 1, 0.008), sole: '#181310', shoeToe: '#2e241d'});
+    }},
 };
 
 export type Rig = ReturnType<typeof buildRoblox>;
@@ -832,7 +852,7 @@ const GS: Gait = {duty: 0.7, heelEnd: 0.2, heelOff: 0.62, a0: 0.1, b1: 0.25, lif
   comp: 0, air: 0, lean: -0.05, yaw: 0.06, chestYaw: 0.05, roll: 0.035, sway: 0.13, armAmp: 0.05, armFwd: 0, elbow0: 0.3, elbowAmp: 0, abd: 0.15, toeOut: 0.12, bob: 0.02, lag: 0.12};
 const mixGait = (run: number, slp: number) => { const o = {} as Gait; for (const key of Object.keys(GW) as (keyof Gait)[]) o[key] = lerpN(lerpN(GW[key], GR[key], run), GS[key], slp); return o; };
 /** idle seeds per character so a group does not breathe in sync */
-const SEED: Record<string, number> = {kid: 0.1, dad: 0.55, mom: 0.3, leo: 0.8, maya: 0.45, sam: 0.67, nina: 0.22, ollie: 0.9, mrsgreen: 0.37, icecream: 0.61, shadow: 0.77};
+const SEED: Record<string, number> = {kid: 0.1, dad: 0.55, mom: 0.3, leo: 0.8, maya: 0.45, sam: 0.67, nina: 0.22, ollie: 0.9, mrsgreen: 0.37, icecream: 0.61, shadow: 0.77, husband: 0.42};
 
 /** poses a rig from RobloxP fields (pure function of the props → deterministic per frame) */
 export function poseRoblox(rig: Rig, c: RobloxP) {

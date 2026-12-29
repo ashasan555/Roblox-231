@@ -1,11 +1,10 @@
 import type {Tod} from '../../engine/look/look';
 
-// Warm golden town evening -> soft rain memory blue -> golden emotional uplift
+// Minecraft-shader outdoor realism: roblox/rbxnight drive outdoor sun/sky/DOF/bloom in engine.
 export const TOD: [number, Tod][] = [
-  [0, 'rbxdayin'],
+  [0, 'roblox'],
   [50.60, 'rbxnight'],   // rain memory / twilight emotional dip
-  [61.30, 'rbxkitchen'], // golden plane warm uplift
-  [67.70, 'rbxdayin'],   // aerial golden hour celebration
+  [61.30, 'roblox'],     // golden uplift through finale
 ];
 
 export const INTERIOR = {

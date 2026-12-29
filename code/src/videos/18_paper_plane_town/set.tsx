@@ -187,11 +187,11 @@ function paintGlow(): HTMLCanvasElement {
   });
 }
 function paintSign(t1: string, t2: string, bg = '#7c2b23'): HTMLCanvasElement {
-  return canvas(512, 160, (g, w, h) => {
+  return canvas(768, 220, (g, w, h) => {
     g.fillStyle = bg; g.fillRect(0, 0, w, h);
-    g.strokeStyle = '#f2cf88'; g.lineWidth = 8; g.strokeRect(8, 8, w - 16, h - 16);
-    g.fillStyle = '#fff3d4'; g.font = 'bold 50px "Noto Sans Tamil", sans-serif'; g.textAlign = 'center'; g.fillText(t1, w / 2, 70);
-    g.fillStyle = '#ffd98e'; g.font = 'bold 32px "Archivo Black", sans-serif'; g.fillText(t2, w / 2, 128);
+    g.strokeStyle = '#f2cf88'; g.lineWidth = 10; g.strokeRect(10, 10, w - 20, h - 20);
+    g.fillStyle = '#fff3d4'; g.font = 'bold 46px "Noto Sans Tamil", sans-serif'; g.textAlign = 'center'; g.fillText(t1, w / 2, 92, w - 56);
+    g.fillStyle = '#ffd98e'; g.font = 'bold 28px "Archivo Black", sans-serif'; g.fillText(t2, w / 2, 162, w - 56);
   });
 }
 function paintAwning(): HTMLCanvasElement {
@@ -803,13 +803,14 @@ export const SetAfter: React.FC<P> = ({f}) => {
       scale={i % 4 === 0 ? 0.66 : 0.48} color="#fff0b6" emissive="#ffbd3a" ei={i % 3 === 0 ? 1.45 : 0.95} edge />)}
     {t >= GOLDEN_HOUR_T && Array.from({length: 22}, (_, i) => {
       const a = i * 2.39996 + t * 0.5;
+      const baseH = t >= 73.90 ? 2.65 : 1.45;
       return <GlowMote key={`aer-${i}`} glowTex={tex.glow}
-        p={[-6.70 + Math.cos(a) * (2.0 + (i % 5) * 1.2), 1.35 + (i % 4) * 0.7, 3.86 + Math.sin(a) * (1.6 + (i % 4) * 0.9)]}
+        p={[-6.70 + Math.cos(a) * (2.0 + (i % 5) * 1.2), baseH + (i % 4) * 0.65, 3.86 + Math.sin(a) * (1.6 + (i % 4) * 0.9)]}
         r={0.38} o={0.45} />;
     })}
     {/* Comic nose-bonk plane */}
     {bonk.amt > 0.01 && <PaperPlane p={bonk.p} ry={bonk.ry} roll={bonk.roll}
-      scale={0.56} color="#fff4ea" emissive="#ff8a5c" ei={0.35} edge />}
+      scale={0.38} color="#fff4ea" emissive="#ff8a5c" ei={0.35} edge />}
     {/* Fake-cry pffft gray smoke */}
     {cry > 0.01 && <FakeCryPuff t={t} amt={cry} />}
   </>;

@@ -12,19 +12,19 @@ const S = (name: string, at: number, sub: string, size: 'ECU'|'CU'|'MCU'|'MS'|'F
 // Literal world anchors (x, y, z, bounding radius) matching stage.ts paths & plane flights.
 const P = {
   // Krishnan (purple hoodie, Stone Heart)
-  krishPocket:  'pos:-1.90,0.90,1.05,0.30',
-  krishHook:    'pos:-2.00,1.24,0.80,0.50',
-  krishStone:   'pos:0.50,1.24,0.80,0.48',
-  krishTruth:   'pos:0.00,1.24,0.80,0.48',
-  krishHeart:   'pos:-4.80,1.26,1.20,0.44',
-  krishGold:    'pos:-4.70,0.90,1.28,0.34',
-  krishBonk:    'pos:-0.60,0.90,0.88,0.34',
-  krishOutro:   'pos:-0.60,1.15,1.40,2.15',
-  // Maya (hook shoulder landing)
-  mayaShoulder: 'pos:-1.90,1.18,2.35,0.52',
-  // Mrs Green (2 office planes onto shoulders)
-  officeWide:   'pos:-4.80,2.00,3.40,1.45',
-  officeLand:   'pos:-3.40,1.26,3.05,0.72',
+  krishPocket:  'pos:-2.00,1.10,0.92,0.62',
+  krishHook:    'pos:-2.00,1.24,0.80,0.56',
+  krishStone:   'pos:0.50,1.24,0.80,0.52',
+  krishTruth:   'pos:0.00,1.22,0.80,0.56',
+  krishHeart:   'pos:-4.80,1.22,1.20,0.56',
+  krishGold:    'pos:-4.70,0.98,1.28,0.48',
+  krishBonk:    'pos:-0.60,1.02,0.88,0.48',
+  krishOutro:   'pos:-0.45,1.25,1.35,2.30',
+  // Maya (hook shoulder landing, clear to the right of Krishnan)
+  mayaShoulder: 'pos:-0.78,1.22,1.55,0.56',
+  // Mrs Green (2 office planes onto shoulders, clear of gate pillars)
+  officeWide:   'pos:0.50,1.85,2.20,1.45',
+  officeLand:   'pos:0.50,1.26,2.20,0.68',
   // Kadhir (hungry + fake-cry + tease + bonk)
   kadhirHungry: 'pos:3.20,1.02,-0.80,0.48',
   kadhirCry:    'pos:1.80,1.02,1.00,0.46',
@@ -42,9 +42,9 @@ const P = {
   rainSmile:    'pos:-6.40,1.45,3.55,1.05',
   goldenFlight: 'pos:-5.20,1.35,2.10,0.95',
   goldenNear:   'pos:-6.25,1.65,3.05,1.15',
-  thathaLand:   'pos:-6.70,1.38,3.86,0.68',
+  thathaLand:   'pos:-6.55,1.38,3.86,0.68',
   aerialTown:   'pos:-4.00,0.60,1.20,4.60',
-  thathaJoy:    'pos:-6.70,1.34,3.86,0.54',
+  thathaJoy:    'pos:-6.70,1.36,3.86,0.58',
   // Nose-bonk flight + comedy two-shot
   bonkFlight:   'pos:1.00,1.05,0.70,1.50',
   comedyTwo:    'pos:1.80,1.10,-0.20,2.00',
@@ -52,10 +52,10 @@ const P = {
 };
 
 export const TAKES: Take[] = [
-  // 0.00-4.00: Pocket -> blue paper plane launches
-  S('hook_1', 0.00, P.krishPocket,  'MCU',  -4, -4, 50, {push: 1.16}),
-  S('hook_2', 1.80, 'pos:-1.90,1.12,1.70,0.85', 'MS', 6, 4, 62, {push: 1.10}),
-  S('hook_3', 3.15, P.mayaShoulder, 'MCU',  0, -2, 50, {push: 1.12}),
+  // 0.00-4.00: Pocket -> blue paper plane launches (Krishnan + Maya unobstructed)
+  S('hook_1', 0.00, P.krishPocket,  'MCU',  -6, -2, 54, {push: 1.12}),
+  S('hook_2', 1.80, 'pos:-1.35,1.12,1.25,1.05', 'MS', 8, 4, 64, {push: 1.08}),
+  S('hook_3', 3.15, P.mayaShoulder, 'MCU',  -8, -2, 52, {push: 1.10}),
   // 4.00-8.53: Shoulder landing MCU
   S('land_1', 4.00, P.mayaShoulder, 'MCU',  0, -3, 50, {push: 1.12}),
   S('land_2', 6.30, P.mayaShoulder, 'MCU', 12, -3, 48, {push: 1.10}),

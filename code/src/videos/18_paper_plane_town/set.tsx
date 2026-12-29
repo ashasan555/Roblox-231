@@ -1,0 +1,816 @@
+// 18_paper_plane_town — "The Paper Plane Town" richly layered PBR Tamil town street & plaza.
+// Multi-layer CanvasTexture (map + bumpMap + roughnessMap, anisotropy=8), wet road speculars,
+// Annachi Parotta Bakery (open doorway + furnished kitchen), Apartment Compound Gate & Security Booth
+// (swung-open gates + open doorway + full interior), apartment skyline with glowing windows at 67.70s+,
+// additive volumetric streetlamp cones + dust motes + rain umbrella flashback (52.80..57.80s only),
+// and true multi-wing folded origami 3D PaperPlane meshes for every flight beat.
+// HOOK RULE: ALL React hooks live at the top of SetBefore/SetAfter BEFORE any conditional return.
+import React, {useMemo} from 'react';
+import * as THREE from 'three';
+import type {Tod} from '../../engine/look/look';
+import {useMats, type Mats} from '../../engine/kits/grocery/store';
+import {Roblox} from '../../engine/chars/roblox';
+import {AUDIO} from './audio';
+import {MOUTH} from './mouth';
+import {TAKES} from './takes';
+import {setupAt} from '../../engine/camera/camera';
+import {
+  ROBLOX, type Stage, hookPlaneAt, officePlanesAt, swarm15At, goldenPlaneAt, goldenSwarmAt,
+  bonkPlaneAt, fakeCryAt, thathaDeskAt, windowsOnAt, rainAmtAt,
+  FLASHBACK_START_T, FLASHBACK_END_T, GOLDEN_HOUR_T,
+} from './stage';
+
+export {AUDIO};
+export const useSetData = () => useMats();
+type P = {d: Mats; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod};
+
+const SUBJ: Record<string, THREE.Vector3> = Object.fromEntries(TAKES.map((tk) => {
+  const m = /pos:([-\d.]+),([-\d.]+),([-\d.]+)/.exec(tk.keys[0].sub[0]);
+  return [tk.name, m ? new THREE.Vector3(+m[1], +m[2], +m[3]) : new THREE.Vector3()];
+}));
+const FaceKey: React.FC<{n: string; cam: THREE.Vector3; i?: number; c?: string}> = ({n, cam, i = 1.9, c = '#ffe3ba'}) => {
+  const s = SUBJ[n]; if (!s) return null;
+  const d = new THREE.Vector3(cam.x - s.x, 0, cam.z - s.z);
+  if (d.lengthSq() < 1e-6) d.set(0, 0, 1);
+  d.normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.55);
+  return <pointLight position={[s.x + d.x * 1.25, s.y + 0.65, s.z + d.z * 1.25]} intensity={i} distance={5.2} decay={1.6} color={c} />;
+};
+
+// ---------------------------------------------------------------- PBR texture factory
+function seeded(seed0: number) { let s = seed0 >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+const shade = (hex: string, k: number) => { const c = new THREE.Color(hex); c.offsetHSL(0, 0, k); return '#' + c.getHexString(); };
+function canvas(w: number, h: number, paint: (g: CanvasRenderingContext2D, w: number, h: number) => void): HTMLCanvasElement {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d')!, w, h); return c;
+}
+function tex(c: HTMLCanvasElement, rx = 1, ry = 1, srgb = true): THREE.CanvasTexture {
+  const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8; return t;
+}
+type Pb = {map: THREE.CanvasTexture; bump: THREE.CanvasTexture; rough: THREE.CanvasTexture};
+const pbrOf = (maps: [HTMLCanvasElement, HTMLCanvasElement, HTMLCanvasElement], rx = 1, ry = 1): Pb =>
+  ({map: tex(maps[0], rx, ry), bump: tex(maps[1], rx, ry, false), rough: tex(maps[2], rx, ry, false)});
+
+function asphaltMaps(): [HTMLCanvasElement, HTMLCanvasElement, HTMLCanvasElement] {
+  const R = seeded(301);
+  const map = canvas(512, 512, (g, w, h) => {
+    g.fillStyle = '#3a3c41'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 9000; i++) {
+      const v = Math.round(42 + R() * 58);
+      g.fillStyle = `rgba(${v},${v + 1},${v + 4},${0.20 + R() * 0.35})`;
+      g.fillRect(R() * w, R() * h, 1 + R() * 2.6, 1 + R() * 2.6);
+    }
+    for (let i = 0; i < 22; i++) {
+      g.fillStyle = `rgba(20,22,28,${0.14 + R() * 0.20})`;
+      g.beginPath(); g.ellipse(R() * w, R() * h, 16 + R() * 46, 8 + R() * 20, R() * 3, 0, 7); g.fill();
+    }
+    g.strokeStyle = 'rgba(18,19,24,0.38)'; g.lineWidth = 1.2;
+    for (let i = 0; i < 9; i++) {
+      g.beginPath(); let x = R() * w, y = R() * h; g.moveTo(x, y);
+      for (let j = 0; j < 5; j++) { x += (R() - 0.5) * 80; y += 18 + R() * 34; g.lineTo(x, y); }
+      g.stroke();
+    }
+  });
+  const bump = canvas(256, 256, (g, w, h) => {
+    g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 4200; i++) { const v = Math.round(70 + R() * 90); g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(R() * w, R() * h, 2, 2); }
+  });
+  const rough = canvas(256, 256, (g, w, h) => {
+    g.fillStyle = '#c8c8c8'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(42,42,42,${0.25 + R() * 0.4})`; g.beginPath(); g.ellipse(R() * w, R() * h, 14 + R() * 38, 7 + R() * 18, R(), 0, 7); g.fill(); }
+  });
+  return [map, bump, rough];
+}
+function tileMaps(hex = '#b67a5c', grout = '#6b4433'): [HTMLCanvasElement, HTMLCanvasElement, HTMLCanvasElement] {
+  const R = seeded(317);
+  const map = canvas(512, 512, (g, w, h) => {
+    g.fillStyle = grout; g.fillRect(0, 0, w, h);
+    for (let ty = 0; ty < 4; ty++) for (let tx = 0; tx < 4; tx++) {
+      g.fillStyle = shade(hex, (R() - 0.5) * 0.10);
+      g.fillRect(tx * 128 + 3, ty * 128 + 3, 122, 122);
+      for (let i = 0; i < 220; i++) {
+        g.fillStyle = R() > 0.5 ? 'rgba(255,240,220,0.06)' : 'rgba(40,20,10,0.08)';
+        g.fillRect(tx * 128 + 4 + R() * 118, ty * 128 + 4 + R() * 118, 2 + R() * 3, 2);
+      }
+    }
+  });
+  const bump = canvas(256, 256, (g, w, h) => {
+    g.fillStyle = '#909090'; g.fillRect(0, 0, w, h); g.strokeStyle = '#383838'; g.lineWidth = 4;
+    for (let i = 0; i <= 4; i++) {
+      g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64, h); g.stroke();
+      g.beginPath(); g.moveTo(0, i * 64); g.lineTo(w, i * 64); g.stroke();
+    }
+  });
+  const rough = canvas(256, 256, (g, w, h) => {
+    g.fillStyle = '#9c9c9c'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 24; i++) { g.fillStyle = `rgba(58,58,58,${0.18 + R() * 0.22})`; g.beginPath(); g.ellipse(R() * w, R() * h, 14 + R() * 30, 8 + R() * 18, R(), 0, 7); g.fill(); }
+  });
+  return [map, bump, rough];
+}
+function plasterMaps(hex = '#d8c3a5'): [HTMLCanvasElement, HTMLCanvasElement, HTMLCanvasElement] {
+  const R = seeded(331);
+  const map = canvas(512, 512, (g, w, h) => {
+    g.fillStyle = hex; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 5600; i++) {
+      g.fillStyle = R() > 0.55 ? 'rgba(255,250,235,0.07)' : 'rgba(88,66,44,0.09)';
+      g.fillRect(R() * w, R() * h, 2 + R() * 4, 2 + R() * 3);
+    }
+    for (let i = 0; i < 16; i++) {
+      g.fillStyle = `rgba(116,88,60,${0.08 + R() * 0.12})`;
+      g.beginPath(); g.ellipse(R() * w, R() * h, 18 + R() * 44, 10 + R() * 24, R() * 3, 0, 7); g.fill();
+    }
+    g.strokeStyle = 'rgba(110,86,60,0.15)'; g.lineWidth = 1.1;
+    for (let i = 0; i < 10; i++) {
+      g.beginPath(); let x = R() * w, y = R() * h; g.moveTo(x, y);
+      for (let j = 0; j < 4; j++) { x += (R() - 0.5) * 70; y += R() * 34; g.lineTo(x, y); }
+      g.stroke();
+    }
+  });
+  const bump = canvas(256, 256, (g, w, h) => {
+    g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 3200; i++) { const v = Math.round(96 + R() * 70); g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(R() * w, R() * h, 3, 3); }
+  });
+  const rough = canvas(256, 256, (g, w, h) => {
+    g.fillStyle = '#b2b2b2'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(200,200,200,${0.14 + R() * 0.2})`; g.beginPath(); g.ellipse(R() * w, R() * h, 16 + R() * 38, 10 + R() * 22, R(), 0, 7); g.fill(); }
+  });
+  return [map, bump, rough];
+}
+function woodMaps(hex = '#7a5330'): [HTMLCanvasElement, HTMLCanvasElement, HTMLCanvasElement] {
+  const R = seeded(347);
+  const map = canvas(512, 512, (g, w, h) => {
+    g.fillStyle = hex; g.fillRect(0, 0, w, h);
+    for (let p = 0; p < 6; p++) {
+      const y = p * 86; g.fillStyle = shade(hex, (R() - 0.5) * 0.12); g.fillRect(0, y, w, 84);
+      for (let i = 0; i < 38; i++) {
+        g.strokeStyle = `rgba(${38 + R() * 50},${22 + R() * 28},${8 + R() * 14},${0.24 + R() * 0.34})`;
+        g.lineWidth = 0.8 + R() * 1.8;
+        g.beginPath(); const yy = y + 8 + R() * 68; g.moveTo(0, yy); g.bezierCurveTo(170, yy + (R() - 0.5) * 8, 340, yy + (R() - 0.5) * 8, w, yy); g.stroke();
+      }
+      g.fillStyle = 'rgba(20,12,5,0.65)'; g.fillRect(0, y + 84, w, 2);
+    }
+  });
+  const bump = canvas(256, 256, (g, w, h) => {
+    g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 700; i++) { const v = Math.round(100 + R() * 55); g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(0, R() * h, w, 1); }
+  });
+  const rough = canvas(256, 256, (g, w, h) => {
+    g.fillStyle = '#9a9a9a'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(70,70,70,${0.15 + R() * 0.2})`; g.fillRect(0, i * 6.4, w, 2); }
+  });
+  return [map, bump, rough];
+}
+function roofMaps(): [HTMLCanvasElement, HTMLCanvasElement, HTMLCanvasElement] {
+  const R = seeded(359);
+  const map = canvas(512, 512, (g, w, h) => {
+    g.fillStyle = '#6b3428'; g.fillRect(0, 0, w, h);
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+      const ox = (y % 2) * 32;
+      g.fillStyle = shade('#9c4b34', (R() - 0.5) * 0.10);
+      g.beginPath(); g.moveTo(x * 64 + ox + 2, y * 64 + 3); g.lineTo(x * 64 + ox + 62, y * 64 + 3);
+      g.lineTo(x * 64 + ox + 62, y * 64 + 60); g.lineTo(x * 64 + ox + 2, y * 64 + 60); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(40,16,10,0.35)'; g.lineWidth = 2; g.stroke();
+    }
+  });
+  const bump = canvas(256, 256, (g, w, h) => {
+    g.fillStyle = '#808080'; g.fillRect(0, 0, w, h); g.strokeStyle = '#303030'; g.lineWidth = 4;
+    for (let i = 0; i <= 8; i++) { g.beginPath(); g.moveTo(0, i * 32); g.lineTo(w, i * 32); g.stroke(); }
+    for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64, h); g.stroke(); }
+  });
+  const rough = canvas(256, 256, (g, w, h) => { g.fillStyle = '#7a7a7a'; g.fillRect(0, 0, w, h); for (let i = 0; i < 120; i++) { const v = Math.round(85 + R() * 60); g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(R() * w, R() * h, 14, 6); } });
+  return [map, bump, rough];
+}
+function paintGlow(): HTMLCanvasElement {
+  return canvas(128, 128, (g, w, h) => {
+    const gr = g.createRadialGradient(64, 64, 1, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.28, 'rgba(255,236,190,0.55)'); gr.addColorStop(1, 'rgba(255,200,140,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  });
+}
+function paintSign(t1: string, t2: string, bg = '#7c2b23'): HTMLCanvasElement {
+  return canvas(512, 160, (g, w, h) => {
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#f2cf88'; g.lineWidth = 8; g.strokeRect(8, 8, w - 16, h - 16);
+    g.fillStyle = '#fff3d4'; g.font = 'bold 50px "Noto Sans Tamil", sans-serif'; g.textAlign = 'center'; g.fillText(t1, w / 2, 70);
+    g.fillStyle = '#ffd98e'; g.font = 'bold 32px "Archivo Black", sans-serif'; g.fillText(t2, w / 2, 128);
+  });
+}
+function paintAwning(): HTMLCanvasElement {
+  return canvas(256, 128, (g, w, h) => {
+    for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#f6e7c8' : '#b83b2c'; g.fillRect(i * 32, 0, 32, h); }
+    g.fillStyle = 'rgba(40,20,12,0.12)'; for (let i = 0; i < 8; i++) g.fillRect(i * 32 + 28, 0, 4, h);
+  });
+}
+
+type TexSet = {
+  asphalt: Pb; plaza: Pb; kerb: Pb; plaster: Pb; plaster2: Pb; plaster3: Pb;
+  wood: Pb; roof: Pb; brick: Pb;
+  glow: THREE.CanvasTexture; signBakery: THREE.CanvasTexture; awning: THREE.CanvasTexture;
+};
+function makeAllTex(): TexSet {
+  return {
+    asphalt: pbrOf(asphaltMaps(), 16, 4),
+    plaza: pbrOf(tileMaps('#b88968', '#75503c'), 14, 6),
+    kerb: pbrOf(tileMaps('#c27b58', '#6b3c2a'), 18, 2),
+    plaster: pbrOf(plasterMaps('#dcc9ab'), 2, 2),
+    plaster2: pbrOf(plasterMaps('#d9bfa8'), 2, 2),
+    plaster3: pbrOf(plasterMaps('#c8d2c4'), 2, 2),
+    wood: pbrOf(woodMaps('#7c5532'), 1, 1),
+    roof: pbrOf(roofMaps(), 3, 2),
+    brick: pbrOf(tileMaps('#a6543c', '#6a3224'), 3, 1),
+    glow: tex(paintGlow()),
+    signBakery: tex(paintSign('அண்ணாச்சி பரோட்டா', 'ANNACHI PAROTTA BAKERY')),
+    awning: tex(paintAwning(), 4, 1),
+  };
+}
+
+const Mat: React.FC<{p: Pb; c?: string; r?: number; m?: number; b?: number; e?: string; ei?: number; o?: number}> =
+  ({p, c = '#ffffff', r = 0.78, m = 0.04, b = 0.05, e, ei = 0, o = 1}) => (
+    <meshStandardMaterial map={p.map} bumpMap={p.bump} roughnessMap={p.rough} bumpScale={b}
+      roughness={r} metalness={m} color={c} emissive={e ?? '#000000'} emissiveIntensity={ei}
+      transparent={o < 1} opacity={o} />);
+
+// ---------------------------------------------------------------- Street & plaza ground
+const Ground: React.FC<{tex: TexSet}> = ({tex}) => {
+  const puddles: [number, number, number, number][] = [
+    [-9.2, 0.6, 1.8, 0.55], [-3.4, -1.2, 1.4, 0.48], [1.1, 1.1, 1.9, 0.52],
+    [6.6, -0.9, 1.5, 0.44], [11.0, 1.2, 1.3, 0.42], [-13.0, -0.7, 2.0, 0.55],
+  ];
+  return <group>
+    {/* broad ground base: zero horizon void on low-angle or top-down shots */}
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.03, 0]} receiveShadow>
+      <planeGeometry args={[110, 110]} />
+      <meshStandardMaterial color="#5f6a5a" roughness={0.95} />
+    </mesh>
+    {/* dark weathered asphalt road (z in [-2.4, +2.4]) */}
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.001, 0]} receiveShadow>
+      <planeGeometry args={[70, 4.8]} />
+      <Mat p={tex.asphalt} c="#bfc4cc" r={0.62} m={0.10} b={0.07} />
+    </mesh>
+    {/* wet specular puddles on the asphalt */}
+    {puddles.map(([x, z, sx, sz], i) => (
+      <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.007, z]} scale={[sx * 2, sz * 2, 1]}>
+        <circleGeometry args={[0.5, 20]} />
+        <meshStandardMaterial color="#2a3546" roughness={0.07} metalness={0.62} transparent opacity={0.72} />
+      </mesh>
+    ))}
+    {/* crisp brick zebra crossing near the gate */}
+    {Array.from({length: 8}, (_, i) => (
+      <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[-7.0 + i * 0.52, 0.009, 0]} receiveShadow>
+        <planeGeometry args={[0.34, 4.5]} />
+        <Mat p={tex.brick} c="#f2dec0" r={0.78} b={0.04} />
+      </mesh>
+    ))}
+    {/* raised terracotta footpaths z in [+/-2.4, +/-4.8] + wide plaza to the facades */}
+    {[-1, 1].map((s) => <group key={s}>
+      <mesh position={[0, 0.055, s * 3.60]} receiveShadow castShadow>
+        <boxGeometry args={[70, 0.11, 2.40]} />
+        <Mat p={tex.kerb} r={0.72} b={0.06} />
+      </mesh>
+      <mesh position={[0, 0.095, s * 2.42]} receiveShadow>
+        <boxGeometry args={[70, 0.19, 0.10]} />
+        <meshStandardMaterial color="#e3c29c" roughness={0.75} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, s * 6.90]} receiveShadow>
+        <planeGeometry args={[70, 4.20]} />
+        <Mat p={tex.plaza} r={0.66} b={0.06} />
+      </mesh>
+    </group>)}
+    {/* road centre dashes + drain grates */}
+    {Array.from({length: 13}, (_, i) => (
+      <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[-20 + i * 3.4, 0.006, 0]}>
+        <planeGeometry args={[1.2, 0.10]} />
+        <meshStandardMaterial color="#e8d9a8" roughness={0.8} />
+      </mesh>
+    ))}
+    {[-11, -2, 8, 16].map((x, i) => (
+      <mesh key={i} position={[x, 0.015, 2.25]}>
+        <boxGeometry args={[0.55, 0.03, 0.26]} />
+        <meshStandardMaterial color="#3a3d42" metalness={0.6} roughness={0.5} />
+      </mesh>
+    ))}
+  </group>;
+};
+
+// ---------------------------------------------------------------- Streetlamps + volumetric cones + dust
+const Lamp: React.FC<{x: number; z: number; glowTex: THREE.CanvasTexture; warm: number}> = ({x, z, glowTex, warm}) => (
+  <group position={[x, 0.11, z]}>
+    <mesh position={[0, 1.85, 0]} castShadow><cylinderGeometry args={[0.055, 0.09, 3.70, 10]} />
+      <meshStandardMaterial color="#29343a" metalness={0.75} roughness={0.42} /></mesh>
+    <mesh position={[0, 0.16, 0]}><cylinderGeometry args={[0.14, 0.18, 0.32, 10]} />
+      <meshStandardMaterial color="#22292e" metalness={0.7} roughness={0.5} /></mesh>
+    <mesh position={[0, 3.72, z > 0 ? -0.35 : 0.35]}><boxGeometry args={[0.06, 0.06, 0.72]} />
+      <meshStandardMaterial color="#29343a" metalness={0.75} roughness={0.42} /></mesh>
+    <group position={[0, 3.60, z > 0 ? -0.68 : 0.68]}>
+      <mesh><cylinderGeometry args={[0.18, 0.26, 0.16, 12]} />
+        <meshStandardMaterial color="#30363c" metalness={0.6} roughness={0.45} /></mesh>
+      <mesh position={[0, -0.10, 0]}><sphereGeometry args={[0.10, 12, 10]} />
+        <meshStandardMaterial color="#ffe8b8" emissive="#ffca70" emissiveIntensity={0.65 + warm * 1.6} roughness={0.3} /></mesh>
+      {/* additive volumetric scattering cone */}
+      <mesh position={[0, -1.72, 0]}>
+        <coneGeometry args={[1.35, 3.35, 20, 1, true]} />
+        <meshBasicMaterial map={glowTex} color="#ffd28a" transparent opacity={0.09 + warm * 0.13}
+          blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} />
+      </mesh>
+      {warm > 0.2 && <pointLight position={[0, -0.20, 0]} intensity={0.55 + warm * 0.85} distance={6.5} decay={1.7} color="#ffca78" />}
+    </group>
+  </group>
+);
+
+const DustMotes: React.FC<{t: number; glowTex: THREE.CanvasTexture; warm: number}> = ({t, glowTex, warm}) => (
+  <group>
+    {Array.from({length: 34}, (_, i) => {
+      const x = -14 + (i * 2.71) % 28 + Math.sin(t * 0.32 + i * 1.7) * 0.35;
+      const y = 0.55 + (i * 0.41) % 3.1 + Math.sin(t * 0.55 + i * 2.3) * 0.18;
+      const z = -4.2 + (i * 1.37) % 8.4 + Math.cos(t * 0.28 + i) * 0.20;
+      return <mesh key={i} position={[x, y, z]}>
+        <planeGeometry args={[0.075, 0.075]} />
+        <meshBasicMaterial map={glowTex} color={warm > 0.4 ? '#ffdf96' : '#d7e4ff'} transparent
+          opacity={(0.18 + 0.18 * Math.sin(t * 1.4 + i)) * (0.5 + warm * 0.6)}
+          blending={THREE.AdditiveBlending} depthWrite={false} />
+      </mesh>;
+    })}
+  </group>
+);
+
+// ---------------------------------------------------------------- Multi-story apartment skyline
+const Apartment: React.FC<{
+  x: number; z: number; w: number; d: number; h: number; p: Pb; roof: Pb; wood: Pb;
+  glowTex: THREE.CanvasTexture; winOn: number; side: number;
+}> = ({x, z, w, d, h, p, roof, wood, glowTex, winOn, side}) => {
+  const floors = Math.max(2, Math.round(h / 2.35));
+  const cols = Math.max(2, Math.round(w / 2.1));
+  const frontZ = z - side * (d / 2 + 0.01); // side=+1 north row faces -z; side=-1 south row faces +z
+  return <group position={[x, 0, z]}>
+    {/* main facade mass */}
+    <mesh position={[0, h / 2, 0]} castShadow receiveShadow>
+      <boxGeometry args={[w, h, d]} />
+      <Mat p={p} r={0.84} b={0.06} />
+    </mesh>
+    {/* cornice + trim moldings (zero bare plastic boxes) */}
+    <mesh position={[0, h + 0.10, 0]} castShadow><boxGeometry args={[w + 0.24, 0.20, d + 0.24]} />
+      <meshStandardMaterial color="#efe0c4" roughness={0.72} /></mesh>
+    <mesh position={[0, 0.16, frontZ - z]}><boxGeometry args={[w + 0.08, 0.28, 0.12]} />
+      <meshStandardMaterial color="#9d6a4c" roughness={0.78} /></mesh>
+    {/* pitched terracotta tiled roof + parapet + rooftop water tank (top-view richness) */}
+    <mesh position={[0, h + 0.42, 0]} rotation={[0, 0, 0]} castShadow>
+      <boxGeometry args={[w + 0.16, 0.50, d * 0.52]} />
+      <Mat p={roof} c="#d9a48a" r={0.74} b={0.08} />
+    </mesh>
+    <mesh position={[w * 0.28, h + 0.72, -side * 0.4]} castShadow>
+      <cylinderGeometry args={[0.34, 0.34, 0.62, 12]} />
+      <meshStandardMaterial color="#4a6d82" roughness={0.55} metalness={0.25} />
+    </mesh>
+    <mesh position={[0, h + 0.24, frontZ - z]}><boxGeometry args={[w + 0.10, 0.42, 0.12]} />
+      <meshStandardMaterial color="#e6d3b4" roughness={0.75} /></mesh>
+    {/* windows, balconies, AC boxes, railings */}
+    {Array.from({length: floors}, (_, fl) => Array.from({length: cols}, (_, cl) => {
+      const wx = -w / 2 + (cl + 0.5) * (w / cols);
+      const wy = 1.45 + fl * ((h - 1.6) / Math.max(1, floors));
+      const lit = winOn > 0.02 && ((fl * 7 + cl * 3 + Math.round(x)) % 5 !== 0);
+      return <group key={`${fl}-${cl}`} position={[wx, wy, frontZ - z]}>
+        {/* recessed frame + sill */}
+        <mesh position={[0, 0, 0.01]}><boxGeometry args={[1.06, 1.16, 0.10]} />
+          <meshStandardMaterial color="#efe2c8" roughness={0.78} /></mesh>
+        <mesh position={[0, 0, 0.065]}>
+          <planeGeometry args={[0.86, 0.96]} />
+          <meshStandardMaterial color={lit ? '#ffd88c' : '#2c4354'} emissive={lit ? '#ffb952' : '#000000'}
+            emissiveIntensity={lit ? 1.35 * winOn : 0} roughness={0.28} metalness={0.25} />
+        </mesh>
+        <mesh position={[0, 0, 0.075]}><boxGeometry args={[0.035, 0.98, 0.025]} />
+          <meshStandardMaterial color="#6c4e36" roughness={0.7} /></mesh>
+        <mesh position={[0, 0, 0.075]}><boxGeometry args={[0.88, 0.035, 0.025]} />
+          <meshStandardMaterial color="#6c4e36" roughness={0.7} /></mesh>
+        <mesh position={[0, -0.60, 0.10]}><boxGeometry args={[1.18, 0.09, 0.24]} />
+          <meshStandardMaterial color="#e2cba8" roughness={0.78} /></mesh>
+        {lit && <mesh position={[0, 0, 0.22]}>
+          <planeGeometry args={[1.5, 1.5]} />
+          <meshBasicMaterial map={glowTex} color="#ffc26c" transparent opacity={0.22 * winOn}
+            blending={THREE.AdditiveBlending} depthWrite={false} />
+        </mesh>}
+        {/* balcony on alternating floors */}
+        {fl > 0 && cl % 2 === 0 && <group position={[0, -0.75, 0.50]}>
+          <mesh><boxGeometry args={[1.45, 0.10, 0.95]} />
+            <meshStandardMaterial color="#c9b59a" roughness={0.82} /></mesh>
+          {[-0.68, 0.68].map((bx, bi) => <mesh key={bi} position={[bx, 0.38, 0.44]}>
+            <boxGeometry args={[0.045, 0.76, 0.045]} />
+            <meshStandardMaterial color="#2c3a40" metalness={0.65} roughness={0.45} /></mesh>)}
+          <mesh position={[0, 0.74, 0.44]}><boxGeometry args={[1.42, 0.045, 0.045]} />
+            <meshStandardMaterial color="#2c3a40" metalness={0.65} roughness={0.45} /></mesh>
+          {[-0.4, 0, 0.4].map((bx, bi) => <mesh key={bi} position={[bx, 0.37, 0.44]}>
+            <boxGeometry args={[0.025, 0.70, 0.025]} />
+            <meshStandardMaterial color="#2c3a40" metalness={0.65} roughness={0.45} /></mesh>)}
+        </group>}
+        {/* AC outdoor box */}
+        {cl % 2 === 1 && <mesh position={[0.72, -0.36, 0.14]}>
+          <boxGeometry args={[0.42, 0.32, 0.24]} />
+          <meshStandardMaterial color="#d8d8d0" roughness={0.72} /></mesh>}
+      </group>;
+    }))}
+    {/* wood plank door on ground floor */}
+    <mesh position={[0, 1.06, frontZ - z + 0.01]}><boxGeometry args={[0.94, 2.0, 0.08]} />
+      <Mat p={wood} r={0.76} b={0.06} /></mesh>
+  </group>;
+};
+
+const ApartmentRow: React.FC<{tex: TexSet; winOn: number}> = ({tex, winOn}) => {
+  const blocks: [number, number, number, number, Pb][] = [
+    [-15.5, 11.0, 6.0, 4.0, tex.plaster],
+    [-9.0, 11.0, 6.2, 4.0, tex.plaster2],
+    [-2.4, 11.0, 6.2, 4.0, tex.plaster3],
+    [4.2, 11.0, 6.4, 4.0, tex.plaster],
+    [11.0, 11.0, 6.4, 4.0, tex.plaster2],
+    [17.6, 11.0, 6.4, 4.0, tex.plaster3],
+    [-15.5, -11.0, 6.0, 4.0, tex.plaster2],
+    [-9.0, -11.0, 6.2, 4.0, tex.plaster3],
+    [-2.4, -11.0, 6.2, 4.0, tex.plaster],
+    [4.2, -11.0, 6.4, 4.0, tex.plaster2],
+    [11.0, -11.0, 6.4, 4.0, tex.plaster],
+    [17.6, -11.0, 6.4, 4.0, tex.plaster3],
+  ];
+  return <group>
+    {blocks.map(([x, z, w, d, p], i) => (
+      <Apartment key={i} x={x} z={z} w={w} d={d} h={6.4 + (i % 3) * 0.7}
+        p={p} roof={tex.roof} wood={tex.wood} glowTex={tex.glow}
+        winOn={winOn} side={z > 0 ? 1 : -1} />
+    ))}
+  </group>;
+};
+
+// ---------------------------------------------------------------- Annachi Parotta Bakery (open doorway + full furnished interior)
+const ParottaBakery: React.FC<{tex: TexSet; t: number}> = ({tex, t}) => {
+  const shake = t >= 19.05 && t < 19.75 ? Math.sin((t - 19.05) * 28) * 0.06 : 0;
+  return <group>
+    {/* structural walls: back z=-9.0, sides x=3.0 & 9.0; front z=-5.6 open counter + doorway x 4.3..5.6 */}
+    <mesh position={[6.0, 1.60, -8.95]} castShadow receiveShadow><boxGeometry args={[6.0, 3.2, 0.20]} />
+      <Mat p={tex.brick} r={0.84} b={0.06} /></mesh>
+    {[3.05, 8.95].map((x, i) => <mesh key={i} position={[x, 1.60, -7.30]} castShadow receiveShadow>
+      <boxGeometry args={[0.20, 3.2, 3.5]} /><Mat p={tex.plaster2} r={0.82} b={0.06} /></mesh>)}
+    <mesh position={[6.0, 3.28, -7.30]} castShadow><boxGeometry args={[6.2, 0.18, 3.6]} />
+      <Mat p={tex.wood} r={0.75} b={0.05} /></mesh>
+    <mesh position={[6.0, 3.55, -7.30]} rotation={[0.10, 0, 0]} castShadow><boxGeometry args={[6.3, 0.36, 3.8]} />
+      <Mat p={tex.roof} c="#d9a48a" r={0.74} b={0.08} /></mesh>
+    {/* front counter + open doorway (gap x 4.30..5.55) */}
+    <mesh position={[3.65, 0.52, -5.65]} castShadow><boxGeometry args={[1.30, 1.04, 0.34]} />
+      <Mat p={tex.wood} r={0.72} b={0.06} /></mesh>
+    <mesh position={[7.30, 0.52, -5.65]} castShadow><boxGeometry args={[3.40, 1.04, 0.34]} />
+      <Mat p={tex.wood} r={0.72} b={0.06} /></mesh>
+    <mesh position={[3.65, 1.07, -5.65]}><boxGeometry args={[1.42, 0.08, 0.46]} />
+      <meshStandardMaterial color="#d8b58a" roughness={0.55} /></mesh>
+    <mesh position={[7.30, 1.07, -5.65]}><boxGeometry args={[3.52, 0.08, 0.46]} />
+      <meshStandardMaterial color="#d8b58a" roughness={0.55} /></mesh>
+    {/* upper facade band & shop signboard */}
+    <mesh position={[6.0, 2.52, -5.65]}><boxGeometry args={[6.0, 1.05, 0.18]} />
+      <Mat p={tex.plaster} r={0.84} b={0.05} /></mesh>
+    <mesh position={[6.0, 2.55, -5.53]}><planeGeometry args={[3.30, 0.94]} />
+      <meshStandardMaterial map={tex.signBakery} roughness={0.72} /></mesh>
+    {/* striped cloth awning */}
+    <mesh position={[6.0, 2.05, -5.10]} rotation={[-0.30, 0, 0]} castShadow>
+      <boxGeometry args={[5.9, 0.05, 1.35]} />
+      <meshStandardMaterial map={tex.awning} roughness={0.88} side={THREE.DoubleSide} />
+    </mesh>
+    {/* FURNISHED INTERIOR: hot stone tawa, parotta stack, salna pot, shelves, glass jars, pendant bulb */}
+    <mesh position={[7.20, 0.92, -6.55]} castShadow><boxGeometry args={[2.40, 0.86, 1.10]} />
+      <Mat p={tex.brick} r={0.82} b={0.06} /></mesh>
+    <mesh position={[7.20, 1.39, -6.55]}><cylinderGeometry args={[0.62, 0.60, 0.07, 22]} />
+      <meshStandardMaterial color="#3b3a38" emissive="#ff6a26" emissiveIntensity={0.42} roughness={0.45} metalness={0.55} /></mesh>
+    {[0, 1, 2, 3].map((i) => (
+      <mesh key={i} position={[7.85, 1.45 + i * 0.045, -6.55]}>
+        <cylinderGeometry args={[0.21, 0.21, 0.035, 16]} />
+        <meshStandardMaterial color="#f3ddb4" roughness={0.82} />
+      </mesh>
+    ))}
+    <mesh position={[6.35, 1.56, -6.70]}><cylinderGeometry args={[0.25, 0.22, 0.34, 16]} />
+      <meshStandardMaterial color="#9c6634" metalness={0.55} roughness={0.40} /></mesh>
+    {[0, 1, 2].map((i) => (
+      <mesh key={i} position={[6.35 + Math.sin(t * 2 + i) * 0.06, 1.92 + i * 0.22 + (t * 0.35) % 0.3, -6.70]}>
+        <sphereGeometry args={[0.11 + i * 0.04, 10, 8]} />
+        <meshBasicMaterial color="#fff2dc" transparent opacity={0.22} depthWrite={false} />
+      </mesh>
+    ))}
+    {/* back shelves with jars */}
+    {[0.95, 1.55, 2.15].map((y, si) => (
+      <group key={si}>
+        <mesh position={[6.0, y, -8.72]}><boxGeometry args={[4.6, 0.06, 0.28]} />
+          <Mat p={tex.wood} r={0.72} b={0.05} /></mesh>
+        {[-1.7, -0.9, -0.1, 0.7, 1.5].map((jx, ji) => (
+          <mesh key={ji} position={[6.0 + jx, y + 0.17, -8.70]}>
+            <cylinderGeometry args={[0.10, 0.10, 0.28, 10]} />
+            <meshStandardMaterial color={['#d9a04e', '#b85c3a', '#e8d49a', '#8d6030', '#c98c42'][(si + ji) % 5]}
+              roughness={0.28} metalness={0.1} />
+          </mesh>
+        ))}
+      </group>
+    ))}
+    {/* pendant bulb + warm additive cone + practical light */}
+    <mesh position={[6.0, 2.62, -6.90]}><cylinderGeometry args={[0.012, 0.012, 0.90, 6]} />
+      <meshStandardMaterial color="#3a3028" /></mesh>
+    <mesh position={[6.0, 2.14, -6.90]}><sphereGeometry args={[0.10, 12, 10]} />
+      <meshStandardMaterial color="#fff1c8" emissive="#ffbe55" emissiveIntensity={2.0} roughness={0.3} /></mesh>
+    <mesh position={[6.0, 1.08, -6.90]}>
+      <coneGeometry args={[1.15, 2.05, 16, 1, true]} />
+      <meshBasicMaterial map={tex.glow} color="#ffd28a" transparent opacity={0.14}
+        blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} />
+    </mesh>
+    <pointLight position={[6.0, 2.05, -6.80]} intensity={1.25} distance={5.8} decay={1.7} color="#ffc470" />
+    {/* Annachi's helper NPC behind the tawa */}
+    <group position={[7.15, 0, -7.65 + shake]}>
+      <Roblox c={{who: 'nina', p: [0, 0, 0], ry: 0.15, expr: 'smile', face: 'hd:friendly_smile',
+        t, blink: true, wave: t >= 19.1 && t < 20.4 ? 0.5 : 0, waveT: t}} />
+    </group>
+  </group>;
+};
+
+// ---------------------------------------------------------------- Apartment Compound Gate + Security Booth (full open interior)
+const CompoundGate: React.FC<{tex: TexSet; t: number}> = ({tex, t}) => {
+  const amt = thathaDeskAt(t);
+  return <group>
+    {/* low compound wall flanking the gate (never hides the street view) */}
+    {[[-13.5, 2.9], [-3.6, 3.2]].map(([cx, cw], i) => (
+      <mesh key={i} position={[cx, 0.46, 5.40]} castShadow receiveShadow>
+        <boxGeometry args={[cw, 0.92, 0.24]} /><Mat p={tex.brick} r={0.84} b={0.06} /></mesh>
+    ))}
+    {/* gate pillars at x=-7.6 and -5.0 with terracotta caps */}
+    {[-7.60, -5.00].map((px, i) => <group key={i} position={[px, 0, 5.40]}>
+      <mesh position={[0, 1.25, 0]} castShadow receiveShadow><boxGeometry args={[0.42, 2.50, 0.42]} />
+        <Mat p={tex.plaster2} r={0.82} b={0.06} /></mesh>
+      <mesh position={[0, 2.58, 0]} castShadow><boxGeometry args={[0.56, 0.16, 0.56]} />
+        <Mat p={tex.kerb} r={0.72} b={0.05} /></mesh>
+      <mesh position={[0, 2.32, -0.23]}><sphereGeometry args={[0.085, 10, 8]} />
+        <meshStandardMaterial color="#ffe0a2" emissive="#ffb95c" emissiveIntensity={0.9} /></mesh>
+    </group>)}
+    {/* swung-open iron gate leaves (opened ~105 deg inward, clear walk-through) */}
+    {[-7.38, -5.22].map((hx, i) => (
+      <group key={i} position={[hx, 0, 5.40]} rotation={[0, i === 0 ? -1.82 : 1.82, 0]}>
+        <mesh position={[0, 1.05, 0]} castShadow><boxGeometry args={[0.06, 2.10, 0.06]} />
+          <meshStandardMaterial color="#26343a" metalness={0.72} roughness={0.40} /></mesh>
+        <mesh position={[i === 0 ? -0.58 : 0.58, 1.05, 0]}><boxGeometry args={[0.05, 2.05, 0.05]} />
+          <meshStandardMaterial color="#26343a" metalness={0.72} roughness={0.40} /></mesh>
+        {[0.30, 0.80, 1.30, 1.80].map((y, bi) => (
+          <mesh key={bi} position={[i === 0 ? -0.58 : 0.58, y, 0]}><boxGeometry args={[1.16, 0.045, 0.045]} />
+            <meshStandardMaterial color="#26343a" metalness={0.72} roughness={0.40} /></mesh>
+        ))}
+      </group>
+    ))}
+    {/* SECURITY CABIN x -10.4..-7.8, z 5.6..7.6: open doorway + clear glass window */}
+    <mesh position={[-9.10, 1.38, 7.56]} castShadow receiveShadow><boxGeometry args={[2.60, 2.76, 0.18]} />
+      <Mat p={tex.plaster3} r={0.82} b={0.06} /></mesh>
+    <mesh position={[-10.36, 1.38, 6.60]} castShadow receiveShadow><boxGeometry args={[0.18, 2.76, 2.00]} />
+      <Mat p={tex.plaster3} r={0.82} b={0.06} /></mesh>
+    <mesh position={[-7.84, 1.38, 6.60]} castShadow receiveShadow><boxGeometry args={[0.18, 2.76, 2.00]} />
+      <Mat p={tex.plaster3} r={0.82} b={0.06} /></mesh>
+    {/* front wall split: doorway x -9.65..-8.55 (fully open), window x -8.45..-7.95 (clear glass) */}
+    <mesh position={[-10.02, 1.38, 5.64]} castShadow><boxGeometry args={[0.68, 2.76, 0.16]} />
+      <Mat p={tex.plaster3} r={0.82} b={0.06} /></mesh>
+    <mesh position={[-9.10, 2.40, 5.64]} castShadow><boxGeometry args={[1.10, 0.72, 0.16]} />
+      <Mat p={tex.plaster3} r={0.82} b={0.06} /></mesh>
+    <mesh position={[-8.20, 1.38, 5.64]} castShadow><boxGeometry args={[0.50, 2.76, 0.16]} />
+      <Mat p={tex.plaster3} r={0.82} b={0.06} /></mesh>
+    <mesh position={[-8.20, 1.48, 5.64]}><boxGeometry args={[0.68, 0.86, 0.03]} />
+      <meshStandardMaterial color="#b8d8e0" transparent opacity={0.26} roughness={0.08} metalness={0.15} /></mesh>
+    <mesh position={[-8.20, 1.48, 5.64]}><boxGeometry args={[0.72, 0.04, 0.05]} />
+      <meshStandardMaterial color="#544032" roughness={0.7} /></mesh>
+    {/* sloped tin roof + overhang */}
+    <mesh position={[-9.10, 2.92, 6.62]} rotation={[0.12, 0, 0]} castShadow>
+      <boxGeometry args={[2.95, 0.12, 2.35]} />
+      <meshStandardMaterial color="#546268" metalness={0.55} roughness={0.45} /></mesh>
+    {/* FURNISHED INTERIOR: desk, chair, key rack, thermos, brass lamp, register, brass torch + bag */}
+    <mesh position={[-9.10, 0.78, 6.80]} castShadow><boxGeometry args={[1.90, 0.08, 0.72]} />
+      <Mat p={tex.wood} r={0.70} b={0.06} /></mesh>
+    {[-9.90, -8.30].map((lx, i) => <mesh key={i} position={[lx, 0.38, 6.80]}>
+      <boxGeometry args={[0.08, 0.76, 0.66]} /><Mat p={tex.wood} r={0.72} b={0.05} /></mesh>)}
+    {/* watchman chair */}
+    <mesh position={[-9.10, 0.46, 7.20]}><boxGeometry args={[0.48, 0.07, 0.46]} />
+      <Mat p={tex.wood} r={0.75} /></mesh>
+    <mesh position={[-9.10, 0.92, 7.42]}><boxGeometry args={[0.48, 0.85, 0.07]} />
+      <Mat p={tex.wood} r={0.75} /></mesh>
+    {/* key rack on back wall */}
+    <mesh position={[-9.10, 1.75, 7.42]}><boxGeometry args={[0.92, 0.44, 0.05]} />
+      <Mat p={tex.wood} r={0.72} /></mesh>
+    {[-0.32, -0.10, 0.12, 0.34].map((kx, i) => (
+      <mesh key={i} position={[-9.10 + kx, 1.68, 7.36]}>
+        <torusGeometry args={[0.045, 0.012, 6, 10]} />
+        <meshStandardMaterial color="#d9b45c" metalness={0.82} roughness={0.32} />
+      </mesh>
+    ))}
+    {/* thermos flask + register */}
+    <mesh position={[-9.75, 1.02, 6.75]}><cylinderGeometry args={[0.075, 0.085, 0.40, 12]} />
+      <meshStandardMaterial color="#3e6f7c" metalness={0.55} roughness={0.32} /></mesh>
+    <mesh position={[-8.60, 0.84, 6.78]}><boxGeometry args={[0.34, 0.05, 0.26]} />
+      <meshStandardMaterial color="#e8d7b4" roughness={0.78} /></mesh>
+    {/* warm amber desk lamp + volumetric cone */}
+    <mesh position={[-8.30, 1.10, 6.78]}><cylinderGeometry args={[0.06, 0.10, 0.55, 10]} />
+      <meshStandardMaterial color="#b58b40" metalness={0.75} roughness={0.35} /></mesh>
+    <mesh position={[-8.30, 1.42, 6.78]}><sphereGeometry args={[0.075, 10, 8]} />
+      <meshStandardMaterial color="#ffe9b8" emissive="#ffb955" emissiveIntensity={2.0} /></mesh>
+    <mesh position={[-8.30, 0.95, 6.78]}>
+      <coneGeometry args={[0.78, 0.90, 14, 1, true]} />
+      <meshBasicMaterial map={tex.glow} color="#ffcf82" transparent opacity={0.15}
+        blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} />
+    </mesh>
+    <pointLight position={[-8.70, 1.55, 6.60]} intensity={1.30} distance={4.8} decay={1.7} color="#ffc678" />
+    {/* Thatha's brass torch/key + cloth bag on desk during 36.90..40.40 */}
+    {amt > 0 && <group>
+      <mesh position={[-8.95, 0.87, 6.80]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[0.035, 0.045, 0.30, 10]} />
+        <meshStandardMaterial color="#e5c066" metalness={0.85} roughness={0.28} /></mesh>
+      <mesh position={[-9.45, 0.90, 6.80]}>
+        <boxGeometry args={[0.32, 0.28, 0.22]} />
+        <Mat p={tex.wood} c="#c9a06a" r={0.88} /></mesh>
+    </group>}
+  </group>;
+};
+
+// ---------------------------------------------------------------- True folded origami 3D PaperPlane
+const PLANE_GEO = (() => {
+  const g = new THREE.BufferGeometry();
+  // nose at +z, tail at -z, raised central spine + folded delta wings + underside keel
+  const v = new Float32Array([
+    // left upper wing
+    0, 0.015, 0.34,   -0.26, -0.005, -0.24,   0, 0.075, -0.24,
+    // right upper wing
+    0, 0.015, 0.34,    0, 0.075, -0.24,       0.26, -0.005, -0.24,
+    // left keel fold
+    0, 0.015, 0.34,    0, -0.075, -0.20,     -0.09, -0.025, -0.22,
+    // right keel fold
+    0, 0.015, 0.34,    0.09, -0.025, -0.22,   0, -0.075, -0.20,
+    // tail closure left
+    0, 0.075, -0.24,  -0.26, -0.005, -0.24,  -0.09, -0.025, -0.22,
+    // tail closure right
+    0, 0.075, -0.24,   0.09, -0.025, -0.22,   0.26, -0.005, -0.24,
+  ]);
+  g.setAttribute('position', new THREE.BufferAttribute(v, 3));
+  g.computeVertexNormals();
+  return g;
+})();
+
+const PaperPlane: React.FC<{
+  p: [number, number, number]; ry: number; roll: number; scale?: number;
+  color: string; emissive?: string; ei?: number; edge?: boolean;
+}> = ({p, ry, roll, scale = 0.62, color, emissive = '#000000', ei = 0, edge = false}) => (
+  <group position={p} rotation={[roll * 0.4, ry, roll]} scale={scale}>
+    <mesh geometry={PLANE_GEO} castShadow>
+      <meshStandardMaterial color={color} emissive={emissive} emissiveIntensity={ei}
+        roughness={0.44} metalness={emissive !== '#000000' ? 0.28 : 0.02} side={THREE.DoubleSide} />
+    </mesh>
+    {/* crisp emissive leading edges */}
+    {(edge || ei > 0.3) && <group>
+      <mesh position={[-0.125, 0.012, 0.055]} rotation={[0, -0.48, 0]}>
+        <boxGeometry args={[0.012, 0.010, 0.62]} />
+        <meshBasicMaterial color={emissive === '#000000' ? '#fff4d4' : emissive} />
+      </mesh>
+      <mesh position={[0.125, 0.012, 0.055]} rotation={[0, 0.48, 0]}>
+        <boxGeometry args={[0.012, 0.010, 0.62]} />
+        <meshBasicMaterial color={emissive === '#000000' ? '#fff4d4' : emissive} />
+      </mesh>
+    </group>}
+  </group>
+);
+
+const GlowMote: React.FC<{p: [number, number, number]; r: number; glowTex: THREE.CanvasTexture; o: number}> =
+  ({p, r, glowTex, o}) => (
+    <mesh position={p}>
+      <planeGeometry args={[r, r]} />
+      <meshBasicMaterial map={glowTex} color="#ffd98a" transparent opacity={o}
+        blending={THREE.AdditiveBlending} depthWrite={false} />
+    </mesh>
+  );
+
+// ---------------------------------------------------------------- Rain umbrella flashback overlay (52.80..57.80s only)
+const RainMemory: React.FC<{t: number; tex: TexSet; amt: number}> = ({t, tex, amt}) => {
+  const cx = -6.30, cz = 3.55;
+  return <group>
+    {/* bright yellow umbrella held over Krishnan outside the open gate */}
+    <group position={[cx, 2.32, cz]}>
+      <mesh castShadow><coneGeometry args={[0.98, 0.52, 16, 1, true]} />
+        <meshStandardMaterial color="#f5c72e" emissive="#ffb830" emissiveIntensity={0.35}
+          roughness={0.55} side={THREE.DoubleSide} /></mesh>
+      {[0, 1, 2, 3, 4, 5].map((i) => {
+        const a = i * Math.PI / 3;
+        return <mesh key={i} position={[Math.cos(a) * 0.48, -0.10, Math.sin(a) * 0.48]}
+          rotation={[0, -a, -1.20]}>
+          <boxGeometry args={[0.025, 0.98, 0.025]} />
+          <meshStandardMaterial color="#d4a11c" roughness={0.6} /></mesh>;
+      })}
+      <mesh position={[0, 0.34, 0]}><sphereGeometry args={[0.05, 8, 6]} />
+        <meshStandardMaterial color="#c58f18" /></mesh>
+      <mesh position={[0, -0.78, 0]}><cylinderGeometry args={[0.018, 0.018, 1.15, 6]} />
+        <meshStandardMaterial color="#6a4a28" roughness={0.7} /></mesh>
+    </group>
+    {/* warm glow beneath umbrella */}
+    <mesh position={[cx, 1.65, cz]}>
+      <coneGeometry args={[1.15, 1.60, 16, 1, true]} />
+      <meshBasicMaterial map={tex.glow} color="#ffe09a" transparent opacity={0.18 * amt}
+        blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} />
+    </mesh>
+    <pointLight position={[cx, 2.0, cz]} intensity={1.2 * amt} distance={4.6} decay={1.7} color="#ffd48a" />
+    {/* delicate slanted translucent rain streaks */}
+    {Array.from({length: 64}, (_, i) => {
+      const x = -12 + (i * 1.93) % 24 + ((t * 2.2) % 1.5);
+      const y = 0.4 + ((i * 0.73 - t * 5.4 + 100) % 3.8);
+      const z = -3.5 + (i * 1.41) % 9.5;
+      return <mesh key={i} position={[x, y, z]} rotation={[0, 0, -0.16]}>
+        <boxGeometry args={[0.008, 0.30, 0.008]} />
+        <meshBasicMaterial color="#bfd8ff" transparent opacity={0.34 * amt} depthWrite={false} />
+      </mesh>;
+    })}
+    {/* glistening memory puddle */}
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-5.4, 0.012, 3.0]}>
+      <circleGeometry args={[1.35, 24]} />
+      <meshStandardMaterial color="#3b5670" roughness={0.05} metalness={0.7} transparent opacity={0.72 * amt} />
+    </mesh>
+  </group>;
+};
+
+// ---------------------------------------------------------------- Fake-cry pffft smoke puff
+const FakeCryPuff: React.FC<{t: number; amt: number}> = ({t, amt}) => (
+  <group>
+    {Array.from({length: 7}, (_, i) => {
+      const a = i * 0.90;
+      const spread = (t - 43.80) * (0.55 + i * 0.08);
+      return <mesh key={i} position={[1.80 + Math.cos(a) * spread, 0.95 + spread * 0.35, 1.20 + Math.sin(a) * spread * 0.6]}>
+        <sphereGeometry args={[0.09 + spread * 0.22, 10, 8]} />
+        <meshBasicMaterial color="#c8c9cc" transparent opacity={0.42 * amt} depthWrite={false} />
+      </mesh>;
+    })}
+  </group>
+);
+
+// ---------------------------------------------------------------- SetBefore / SetAfter
+export const SetBefore: React.FC<P> = ({f, cam}) => {
+  const tex = useMemo(() => makeAllTex(), []);
+  const t = f / 30;
+  const winOn = windowsOnAt(t);
+  const rain = rainAmtAt(t);
+  const twilight = t >= 29.60 && t < 67.70 ? 1 : (t >= 67.70 ? 0.65 : 0.22);
+  return <>
+    <hemisphereLight intensity={0.42 + twilight * 0.35} color="#c8d8f2" groundColor="#5c4d42" />
+    <directionalLight position={[8, 11, 7]} intensity={0.75 + winOn * 0.35} color="#fff1dc" castShadow />
+    <Ground tex={tex} />
+    <ApartmentRow tex={tex} winOn={winOn} />
+    <ParottaBakery tex={tex} t={t} />
+    <CompoundGate tex={tex} t={t} />
+    {[-12, -5, 2, 9, 16].map((x, i) => <Lamp key={i} x={x} z={i % 2 ? -4.4 : 4.4}
+      glowTex={tex.glow} warm={twilight} />)}
+    <DustMotes t={t} glowTex={tex.glow} warm={twilight} />
+    {rain > 0 && t >= FLASHBACK_START_T && t < FLASHBACK_END_T && <RainMemory t={t} tex={tex} amt={rain} />}
+    <FaceKey n={setupAt(t).shot} cam={cam} i={1.45 + winOn * 0.5}
+      c={t >= 61.30 ? '#ffe0a8' : '#ffe8cc'} />
+  </>;
+};
+
+const talkAt = (who: string, f: number) => {
+  const m = MOUTH[Math.min(MOUTH.length - 1, Math.max(0, f))] ?? 0;
+  const t = f / 30;
+  return who === 'kid' ? m : (who === 'leo' && t >= 40.40 && t < 45.20 ? m * 0.7 : 0);
+};
+
+export const SetAfter: React.FC<P> = ({f}) => {
+  const tex = useMemo(() => makeAllTex(), []);
+  const t = f / 30;
+  const chars = ROBLOX(f);
+  const hook = hookPlaneAt(t);
+  const office = officePlanesAt(t);
+  const swarm15 = swarm15At(t);
+  const golden = goldenPlaneAt(t);
+  const swarm120 = goldenSwarmAt(t);
+  const bonk = bonkPlaneAt(t);
+  const cry = fakeCryAt(t);
+  return <>
+    {chars.map((c, i) => <Roblox key={i} c={{...c, talk: talkAt(c.who, f)}} />)}
+    {/* Hook blue citizen paper plane + golden wake */}
+    {hook.amt > 0.01 && <PaperPlane p={hook.p} ry={hook.ry} roll={hook.roll}
+      scale={0.66} color="#e9f5ff" emissive="#81c6ff" ei={0.28 + hook.glow} edge />}
+    {/* 2 office planes onto Mrs Green's shoulders */}
+    {office.map((pl, i) => pl.amt > 0.01 && <PaperPlane key={`off-${i}`} p={pl.p} ry={pl.ry} roll={pl.roll}
+      scale={0.58} color={i ? '#ffe0ec' : '#d8ecff'} emissive={i ? '#ffb4d0' : '#9ccfff'} ei={0.18} edge />)}
+    {/* 15-plane comic swarm onto Parotta Master */}
+    {swarm15.map((pl, i) => pl.amt > 0.01 && <PaperPlane key={`sw15-${i}`} p={pl.p} ry={pl.ry} roll={pl.roll}
+      scale={0.48} color={i % 3 === 0 ? '#fff0cf' : '#f4f8ff'} emissive="#ffd69a" ei={0.16} edge />)}
+    {/* Luminous hero Golden Plane + glowing wake motes */}
+    {golden.amt > 0.01 && <group>
+      <PaperPlane p={golden.p} ry={golden.ry} roll={golden.roll}
+        scale={0.84} color="#fff0b0" emissive="#ffbf39" ei={1.65} edge />
+      <pointLight position={golden.p} intensity={1.45} distance={3.6} decay={1.8} color="#ffc654" />
+      {Array.from({length: 12}, (_, i) => {
+        const k = (i + 1) / 13;
+        return <GlowMote key={i} glowTex={tex.glow}
+          p={[golden.p[0] + k * 0.55, golden.p[1] + Math.sin(i * 1.7 + t * 3) * 0.09, golden.p[2] - k * 0.55]}
+          r={0.30 * (1 - k * 0.5)} o={0.70 * (1 - k)} />;
+      })}
+    </group>}
+    {/* 120 golden planes pouring from windows/balconies across town (67.70s+ aerial) */}
+    {swarm120.map((pl, i) => <PaperPlane key={`sw120-${i}`} p={pl.p} ry={pl.ry} roll={pl.roll}
+      scale={i % 4 === 0 ? 0.66 : 0.48} color="#fff0b6" emissive="#ffbd3a" ei={i % 3 === 0 ? 1.45 : 0.95} edge />)}
+    {t >= GOLDEN_HOUR_T && Array.from({length: 22}, (_, i) => {
+      const a = i * 2.39996 + t * 0.5;
+      return <GlowMote key={`aer-${i}`} glowTex={tex.glow}
+        p={[-6.70 + Math.cos(a) * (2.0 + (i % 5) * 1.2), 1.35 + (i % 4) * 0.7, 3.86 + Math.sin(a) * (1.6 + (i % 4) * 0.9)]}
+        r={0.38} o={0.45} />;
+    })}
+    {/* Comic nose-bonk plane */}
+    {bonk.amt > 0.01 && <PaperPlane p={bonk.p} ry={bonk.ry} roll={bonk.roll}
+      scale={0.56} color="#fff4ea" emissive="#ff8a5c" ei={0.35} edge />}
+    {/* Fake-cry pffft gray smoke */}
+    {cry > 0.01 && <FakeCryPuff t={t} amt={cry} />}
+  </>;
+};

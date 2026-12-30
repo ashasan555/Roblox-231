@@ -279,6 +279,7 @@ function HorizonWorld({tex, twist}: {tex: TexSet; twist: number}) {
         ))}
       </group>
     ))}
+  </group>;
 }
 
 // ---------------------------------------------------------------- Annachi Bakery Counter + Stray Pup Silhouette

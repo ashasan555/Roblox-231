@@ -266,3 +266,22 @@ Follow this exact operational sequence to keep credit usage minimal, eliminate s
    - **Hidden Environmental Subtext ("Show, Don't Tell" Props Every Beat):** Treat every frame as visual storytelling so muted viewers understand inner motive & backstory instantly from props alone: waiting character checks wristwatch, office husband carries briefcase + steel tiffin dabba + desk `"MISS YOU"` note, aloof Stone-Heart hero walks past flying neighbor planes with sealed pocket & aloof posture, retiring watchman sits beside cold tea + faded wall photo + stacked packing carton + key rack before quietly picking up his heavy cloth bag alone.
    - **Cast & Prop Parity (`100%` Match):** Match every spoken Tamil word to its exact rig/prop (`husband` -> male office shirt+tie rig, NEVER `mrsgreen`; `bag` -> visibly centered swung bag in hand; `FakeCryPuff` -> puffs out near waist `y=0.45` without obscuring Kadhir's face; `bonkPlaneAt` -> exact `leo` nose `y=0.91`), keep aerial climax swarms rising vertically from lit windows (`y = 2..14 m`), and close on a spacious **2-shot (`MS`, `r=1.05`)** keeping all friends & outer arms inside margins (`nx ∈ [-0.82, +0.82]`).
    - **Pre-Render Pixel Contact Sheet Check (`sheet.yml`):** Before committing to a `6`-chunk master render (`~1h15m`), run `.github/workflows/sheet.yml` (`~3` min) to extract real rendered keyframes across every cut and confirm visually that zero frames are clipped, missing, or off-beat!
+
+---
+
+## 9. 360° Full-Horizon Open Worlds, Indianized Cast & Crisp "Thin" Staging (Video 19–20 Upgrades)
+
+*"Every angle the camera turns, it should look rendered till the horizon — never like a box."*
+
+1. **Full 360° Horizon Open World (Zero Box Walls or Voids):**
+   - Extend outdoor ground planes cleanly to **`200 m × 200 m`** (`planeGeometry`), enclosed inside a seamless **`SkyDome` (`r >= 96 m`, `BackSide`)** painted with a twilight/golden gradient + soft cloud bands blending right through the horizon band (`y = 0`) into ground haze.
+   - Add a glowing **`HorizonSun` / `Moon` orb + additive corona halo** positioned cleanly on the western/dusk horizon, plus **360° surrounding silhouette rings** (`coastal hills @ 76 m`, `pastel stepped town skyline @ 36 m`, `coconut palms @ 28 m`) so ANY camera orbit, low angle, or whip pan sees genuine horizon depth on all sides.
+2. **Video 18+ Shader Depth, Sunbeams & Camera Language Across All Worlds:**
+   - Combine `'roblox'` golden-hour contrast with **raking oblique golden `directionalLight` (`~20°`) + cool sky fill + additive crepuscular `SunBeams` + drifting glowing `DustMotes`**, PBR `CanvasTexture` triplets (`map` + `bumpMap` + `roughnessMap`, `anisotropy=8`), and `LensBlur` DOF separation.
+   - Keep camera directing crisp & intentional (`S(...)` calm creeping `push: 1.03–1.05`, `smooth: 0`, elevated `+10..+24°` hero angles so counter/table/ground props never disappear, plus rare intentional `dolly`/`arc`/`whip` moves where lanes stay open `>= 2.8 m`!).
+3. **Indianized Character Generation (`nair`, `arjun`, + Recurring `kid` & `leo`):**
+   - Keep recurring heroes **`Krishnan` (`kid`)** and **`Kulla Kadhir` (`leo`)** recognizable across episodes, while generating authentic **Indianized supporting characters** cleanly in `code/src/engine/chars/roblox.tsx` + `set.tsx`:
+     - **`nair`** (Midnight Tea Kadai Tea Master): South Indian complexion, thick Tamil-cinema curled mustache, cream short-sleeve cotton shirt + chest pen pocket, folded white cotton **shoulder *thundu* towel**, and animated checkered blue-white **lungi skirt**.
+     - **`arjun`** (Indian Village Schoolboy): compact height (`stud: 0.235`), sky-blue cotton collared Tamil school shirt, navy shorts, white socks + black strap school shoes, and a faded patched blue **school backpack**.
+4. **Crisp "Thin" Visual Staging (Avoid Muddy 3D Complexity):**
+   - Prefer clean **open-air sunlit plazas/tea stalls + bold unmistakable hand/counter props** (cash notes, brass tea boiler/tumbler, biscuit, hot vada plates, framed photo, broom) paired with rapid `1.2–2.2 s` reaction cuts over cramped multi-room interiors, foreground-blocking veranda pillars, or hard-to-read floor gimmicks (`ActShadow`). Simple open geometry + expressive lighting + crisp `hd:` reaction faces render razor-sharp on Render #1!

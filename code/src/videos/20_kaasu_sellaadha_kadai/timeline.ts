@@ -96,5 +96,5 @@ export const END_REAL = 64.75;
 export const VOICE_END = 64.75;
 export const WARP: [number, number][] = [[0, 0], [64.75, 64.75]];
 export const warp = (t: number) => t;
-// Subtle warm sepia memory highlight over Nair's framed childhood photo shelf.
-export const MEMORY_WINDOWS: [number, number][] = [[39.00, 43.60]];
+// Warm sepia 3D flashback window showing Young Annachi hungry outside an old stall doorway.
+export const MEMORY_WINDOWS: [number, number][] = [[38.90, 43.80]];

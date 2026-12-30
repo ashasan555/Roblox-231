@@ -14,9 +14,9 @@ import type {AnimFrame} from './anim';
 
 // v5 (2026-11-29): character DATABASE — 9 characters (leo, kid, maya, sam, nina, dad, ollie, mom, mrsgreen) + 5 base expressions for everyone
 // (neutral, smile, scared, angry, sad). kid / dad / mom unchanged apart from the laugh/grin mouth outline fix.
-export type RWho = 'kid' | 'dad' | 'mom' | 'leo' | 'maya' | 'sam' | 'nina' | 'ollie' | 'mrsgreen' | 'icecream' | 'shadow' | 'husband' | 'nair' | 'arjun';
+export type RWho = 'kid' | 'dad' | 'mom' | 'leo' | 'maya' | 'sam' | 'nina' | 'ollie' | 'mrsgreen' | 'icecream' | 'shadow' | 'husband' | 'nair' | 'arjun' | 'young_nair';
 export type RExpr = 'laugh' | 'smile' | 'grin' | 'wow' | 'neutral' | 'scared' | 'angry' | 'sad' | 'sleep' | 'blank' | 'worried' | 'trance';   // blank = no face (2026-11-29)   // sleep (2026-11-29): closed eyes
-export const RWHO: RWho[] = ['leo', 'kid', 'maya', 'sam', 'nina', 'dad', 'ollie', 'mom', 'mrsgreen', 'icecream', 'shadow', 'husband', 'nair', 'arjun'];
+export const RWHO: RWho[] = ['leo', 'kid', 'maya', 'sam', 'nina', 'dad', 'ollie', 'mom', 'mrsgreen', 'icecream', 'shadow', 'husband', 'nair', 'arjun', 'young_nair'];
 export const REXPR_BASE: RExpr[] = ['neutral', 'smile', 'scared', 'angry', 'sad'];
 export type RobloxP = {ikWalk?: boolean; who: RWho; p: [number, number, number]; ry: number;
   talk?: number;   // v7 (2026-11-30) lip sync: mouth opening 0..1 this frame (0 closed .. 1 wide); eyes + brows keep the expression
@@ -772,31 +772,44 @@ const SPECS: Record<RWho, Spec> = {
         shoe: fab('#4c3120', 'leather', 1, 0.008), sole: '#2a1c12', shoeToe: '#3b2416'});
       for (const t of b.thigh) for (const o of t.children) if ((o as THREE.Mesh).isMesh) o.scale.set(0.84, 1, 0.88);
     }},
-  // Indianized Village Schoolboy (Little Arjun: sky-blue school uniform, navy shorts, faded blue torn-patch backpack)
+  // Indianized Poor Village Boy (Little Arjun: weathered faded dusty shirt, worn shorts, old torn backpack, dusty sandals)
   arjun: {stud: 0.235, legH: 1.72, torsoH: 1.48, torsoW: 1.80, depth: 0.94, arm: 0.88, headW: 1.40, headD: 1.24, headH: 1.38, lowH: 0.24, hipSway: 1.1,
-    skin: '#986244', stepLen: 0.37, ankle: 0.26, face: {brow: '#18100c', eyeK: 1.08},
-    hair: {color: '#1a1412', front: 0.56, side: 0.24, back: -0.42, thick: 0.05, clumps: 34, clumpAmp: 0.03, lift: 0.06, part: 0.38},
+    skin: '#8d583c', stepLen: 0.37, ankle: 0.26, face: {brow: '#18100c', eyeK: 1.05},
+    hair: {color: '#1a1412', front: 0.48, side: 0.20, back: -0.45, thick: 0.06, clumps: 30, clumpAmp: 0.04, lift: 0.04, part: 0.35},
     build: (b) => {
       const {chest, hips, s} = b, W = s.torsoW, D = s.depth, upH = s.torsoH - s.lowH;
-      const shirt = fab('#b7d8f2', 'cotton', 2, 0.01), collar = fab('#9cc4e6', 'cotton', 1, 0.01), shorts = fab('#1f3054', 'twill', 2, 0.015);
-      const bag = fab('#2e5888', 'denim', 2, 0.02), bagFlap = fab('#264a74', 'denim', 1, 0.02);
+      const shirt = fab('#6c7988', 'cotton', 2, 0.018), collar = fab('#5b6774', 'cotton', 1, 0.015), shorts = fab('#2b303a', 'twill', 2, 0.018);
+      const bag = fab('#364352', 'denim', 2, 0.025), bagFlap = fab('#2d3745', 'denim', 1, 0.025);
       chest.add(mesh(rb(W, upH + 0.1, D, 0.1), shirt, 0, upH / 2 - 0.05, 0));
       for (const sx of [-1, 1]) chest.add(mesh(rb(0.30, 0.06, 0.22, 0.02), collar, sx * 0.20, upH + 0.02, D / 2 - 0.05, 0.32, sx * 0.45, 0));
       chest.add(mesh(rb(0.34, 0.34, 0.04, 0.02), collar, W * 0.26, upH * 0.56, D / 2 + 0.02));
-      for (let i = 0; i < 3; i++) chest.add(mesh(cached('abtn', () => new THREE.SphereGeometry(0.04, 10, 8)), mat('#ffffff', 0.4), 0, upH * (0.78 - i * 0.24), D / 2 + 0.03));
-      // school backpack on back + shoulder straps + sewn patch
-      chest.add(mesh(rb(W * 0.78, upH * 0.92, 0.54, 0.12), bag, 0, upH * 0.44, -D / 2 - 0.26));
-      chest.add(mesh(rb(W * 0.80, upH * 0.42, 0.58, 0.10), bagFlap, 0, upH * 0.68, -D / 2 - 0.27));
-      chest.add(mesh(rb(0.28, 0.22, 0.05, 0.02), fab('#d89c4a', 'tweed', 1), -0.18, upH * 0.32, -D / 2 - 0.54, 0, 0, 0.14)); // stitched patch on bag
+      chest.add(mesh(rb(0.32, 0.24, 0.03, 0.02), fab('#565b61', 'tweed', 1), -W * 0.24, upH * 0.34, D / 2 + 0.02, 0, 0, -0.14)); // stitched mend patch on front shirt
+      for (let i = 0; i < 3; i++) chest.add(mesh(cached('abtn', () => new THREE.SphereGeometry(0.04, 10, 8)), mat('#9e9a92', 0.6), 0, upH * (0.78 - i * 0.24), D / 2 + 0.03));
+      // worn frayed school backpack on back + shoulder straps + tear patch
+      chest.add(mesh(rb(W * 0.76, upH * 0.90, 0.50, 0.12), bag, 0, upH * 0.44, -D / 2 - 0.24));
+      chest.add(mesh(rb(W * 0.78, upH * 0.40, 0.54, 0.10), bagFlap, 0, upH * 0.68, -D / 2 - 0.25));
+      chest.add(mesh(rb(0.28, 0.22, 0.05, 0.02), fab('#8d6c47', 'tweed', 1), -0.18, upH * 0.32, -D / 2 - 0.50, 0, 0, 0.18));
       for (const sx of [-1, 1]) {
-        chest.add(mesh(rb(0.16, upH * 0.95, 0.06, 0.02), bagFlap, sx * W * 0.26, upH * 0.48, D / 2 + 0.03));
-        chest.add(mesh(rb(0.16, 0.06, D + 0.08, 0.02), bagFlap, sx * W * 0.26, upH + 0.03, 0));
+        chest.add(mesh(rb(0.15, upH * 0.95, 0.06, 0.02), bagFlap, sx * W * 0.26, upH * 0.48, D / 2 + 0.03));
+        chest.add(mesh(rb(0.15, 0.06, D + 0.08, 0.02), bagFlap, sx * W * 0.26, upH + 0.03, 0));
       }
       hips.add(mesh(rb(W * 0.99, s.lowH + 0.08, D * 0.98, 0.06), shorts, 0, s.lowH / 2 - 0.02, 0));
-      hips.add(mesh(rb(W * 1.0, 0.11, D * 0.99, 0.03), mat('#1a1410', 0.4), 0, s.lowH + 0.01, 0));
-      hips.add(mesh(rb(0.18, 0.11, 0.04, 0.015), mat('#c8c4b8', 0.3), 0, s.lowH + 0.01, D * 0.495 + 0.02));
-      dressLimbs(b, {sleeve: shirt, sleeveL: 0.48, sleeveHem: collar, pants: shorts, shortsL: 0.62, shortsHem: fab('#182644', 'twill', 1),
-        sock: fab('#f4f4ef', 'rib', 2, 0.02), shoe: fab('#1b1918', 'leather', 1, 0.008), sole: '#121010', shoeToe: '#262322', laces: '#1b1918'});
+      hips.add(mesh(rb(W * 1.0, 0.11, D * 0.99, 0.03), mat('#211c18', 0.6), 0, s.lowH + 0.01, 0));
+      dressLimbs(b, {sleeve: shirt, sleeveL: 0.48, sleeveHem: collar, pants: shorts, shortsL: 0.62, shortsHem: fab('#232730', 'twill', 1),
+        shoe: fab('#473f3a', 'leather', 1, 0.012), sole: '#2d2825', shoeToe: '#574e48'});
+    }},
+  // Young starving childhood Nair for emotional shop-doorway flashback (ragged earthy vest/shirt, worn shorts, no school bag)
+  young_nair: {stud: 0.24, legH: 1.72, torsoH: 1.50, torsoW: 1.82, depth: 0.94, arm: 0.88, headW: 1.38, headD: 1.22, headH: 1.36, lowH: 0.24, hipSway: 1.0,
+    skin: '#8c563a', stepLen: 0.38, ankle: 0.26, face: {brow: '#18100c', eyeK: 1.05},
+    hair: {color: '#1b1410', front: 0.46, side: 0.18, back: -0.45, thick: 0.07, clumps: 28, clumpAmp: 0.05, lift: 0.05, part: 0.45},
+    build: (b) => {
+      const {chest, hips, s} = b, W = s.torsoW, D = s.depth, upH = s.torsoH - s.lowH;
+      const shirt = fab('#87745f', 'cotton', 2, 0.02), collar = fab('#73624f', 'cotton', 1, 0.02), shorts = fab('#453d36', 'twill', 2, 0.02);
+      chest.add(mesh(rb(W, upH + 0.1, D, 0.1), shirt, 0, upH / 2 - 0.05, 0));
+      chest.add(mesh(rb(0.36, 0.28, 0.03, 0.02), fab('#675949', 'tweed', 1), W * 0.22, upH * 0.42, D / 2 + 0.02, 0, 0, 0.12));
+      hips.add(mesh(rb(W * 0.99, s.lowH + 0.08, D * 0.98, 0.06), shorts, 0, s.lowH / 2 - 0.02, 0));
+      dressLimbs(b, {sleeve: shirt, sleeveL: 0.46, sleeveHem: collar, pants: shorts, shortsL: 0.60, shortsHem: fab('#38322c', 'twill', 1),
+        shoe: fab('#524236', 'leather', 1, 0.015), sole: '#3a2f26', shoeToe: '#625042'});
     }},
 };
 

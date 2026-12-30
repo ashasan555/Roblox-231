@@ -375,15 +375,15 @@ const NairTeaStall: React.FC<{tex: TexSet; t: number}> = ({tex, t}) => (
   </group>
 );
 
-// ---------------------------------------------------------------- Wooden Plaza Bench + Street Lamps
+// ---------------------------------------------------------------- Perpendicular Wooden Bench in front of Tea Stall (seat top y=0.36)
 const PlazaBench: React.FC<{tex: TexSet}> = ({tex}) => (
-  <group position={[-4.25, 0, -5.25]}>
-    <mesh position={[0, 0.44, 0]} castShadow receiveShadow><boxGeometry args={[1.95, 0.08, 0.58]} />
+  <group position={[-2.25, 0, -3.35]} rotation={[0, Math.PI / 2, 0]}>
+    <mesh position={[0, 0.33, 0]} castShadow receiveShadow><boxGeometry args={[1.85, 0.06, 0.56]} />
       <Mat p={tex.wood} r={0.72} /></mesh>
-    <mesh position={[0, 0.78, -0.25]} castShadow><boxGeometry args={[1.95, 0.36, 0.07]} />
+    <mesh position={[0, 0.62, -0.25]} castShadow><boxGeometry args={[1.85, 0.32, 0.06]} />
       <Mat p={tex.wood} r={0.72} /></mesh>
-    {[-0.82, 0.82].map((lx, i) => <mesh key={i} position={[lx, 0.22, 0]} castShadow>
-      <boxGeometry args={[0.10, 0.44, 0.50]} /><meshStandardMaterial color="#2b313a" metalness={0.6} roughness={0.5} />
+    {[-0.78, 0.78].map((lx, i) => <mesh key={i} position={[lx, 0.16, 0]} castShadow>
+      <boxGeometry args={[0.09, 0.32, 0.48]} /><meshStandardMaterial color="#2b313a" metalness={0.6} roughness={0.5} />
     </mesh>)}
   </group>
 );
@@ -427,20 +427,49 @@ export const SetAfter: React.FC<P> = ({f}) => {
   const chars = ROBLOX(f);
   const cashSlide = Math.max(0, Math.min(1, (t - 1.35) / 0.85));
   const arjunWalk = Math.max(0, Math.min(1, (t - 25.30) / 5.50));
-  const vayaOut = Math.max(0, Math.min(1, (t - 49.30) / 1.30));
+  const vadaOut = Math.max(0, Math.min(1, (t - 49.30) / 1.30));
   const sweepPhase = Math.sin(Math.max(0, Math.min(1, (t - 54.70) / 1.55)) * Math.PI);
-  const kadhirSweepX = 0.75 + (-0.65 - 0.75) * sweepPhase;
+  const kadhirSweepX = 0.75 + (-0.55 - 0.75) * sweepPhase;
+  const dustPuffAmt = t >= 17.92 && t < 18.85 ? Math.max(0, 1 - (t - 17.92) / 0.90) : 0;
   return <>
     {chars.map((c, i) => <Roblox key={i} c={{...c, talk: talkAt(c.who, f)}} />)}
-    {/* 0-3.79s: Crisp green Rs 50 note slammed on counter then flicked off */}
+    {/* 0-3.79s: Crisp green Rs 50 note offered & flicked off counter */}
     {t < 3.79 && <mesh position={[-0.22 - cashSlide * 0.12, 0.945 + cashSlide * 0.14, -5.32 + cashSlide * 0.65]}
       rotation={[-Math.PI / 2 + cashSlide * 0.5, 0.12 + cashSlide * 0.8, 0]}>
       <boxGeometry args={[0.24, 0.12, 0.008]} /><meshStandardMaterial color="#3c9e52" roughness={0.65} />
     </mesh>}
-    {/* 3.79-14.30s: Upside-down newspaper held in front of Krishnan */}
-    {t >= 3.79 && t < 14.30 && <mesh position={[-3.45, 0.94, -4.08]} rotation={[-0.35, 0.14, Math.PI]}>
-      <boxGeometry args={[0.42, 0.30, 0.012]} /><meshStandardMaterial map={tex.paper} roughness={0.8} />
-    </mesh>}
+    {/* 3.79-14.30s: Large V-folded two-handed broadsheet newspaper held up reading from behind */}
+    {t >= 3.79 && t < 14.30 && (() => {
+      const k = chars.find((c) => c.who === 'kid');
+      if (!k) return null;
+      const distFwd = 0.42;
+      const px = k.p[0] + Math.sin(k.ry) * distFwd;
+      const pz = k.p[2] + Math.cos(k.ry) * distFwd;
+      return <group position={[px, 1.04, pz]} rotation={[0.16, k.ry, 0]}>
+        <mesh position={[-0.17, 0, 0.04]} rotation={[0, 0.28, 0]}>
+          <boxGeometry args={[0.36, 0.46, 0.010]} /><meshStandardMaterial map={tex.paper} roughness={0.85} />
+        </mesh>
+        <mesh position={[0.17, 0, 0.04]} rotation={[0, -0.28, 0]}>
+          <boxGeometry args={[0.36, 0.46, 0.010]} /><meshStandardMaterial map={tex.paper} roughness={0.85} />
+        </mesh>
+      </group>;
+    })()}
+    {/* 14.30-18.02s: Visible pale dust speck on perpendicular bench plank before Kadhir flicks it */}
+    {t >= 14.30 && t < 18.02 && <group position={[-2.08, 0.366, -3.25]}>
+      <mesh><dodecahedronGeometry args={[0.028, 0]} /><meshStandardMaterial color="#d2c3a4" roughness={0.95} /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.002, 0]}>
+        <ringGeometry args={[0.038, 0.055, 16]} /><meshBasicMaterial color="#e8dbc0" transparent opacity={0.48} />
+      </mesh>
+    </group>}
+    {/* 17.92-18.85s: Tiny bright dust puff rising off bench as Kadhir brushes/flicks it away */}
+    {dustPuffAmt > 0.02 && <group position={[-2.08 - (1 - dustPuffAmt) * 0.22, 0.42 + (1 - dustPuffAmt) * 0.28, -3.25]}>
+      {[[-0.04, 0, 0.02], [0.05, 0.04, -0.02], [0, -0.03, 0.04], [-0.02, 0.06, -0.03]].map(([dx, dy, dz], i) => (
+        <mesh key={i} position={[dx, dy, dz]}>
+          <sphereGeometry args={[0.028 * dustPuffAmt + 0.012, 8, 6]} />
+          <meshBasicMaterial color="#f4ecd8" transparent opacity={0.65 * dustPuffAmt} depthWrite={false} />
+        </mesh>
+      ))}
+    </group>}
     {/* 18.45-25.10s: Giant silver plate + single tiny half-biscuit */}
     {t >= 18.45 && t < 25.10 && (() => {
       const k = chars.find((c) => c.who === 'leo');
@@ -451,14 +480,16 @@ export const SetAfter: React.FC<P> = ({f}) => {
           <meshStandardMaterial color="#d29c56" roughness={0.75} /></mesh>}
       </group>;
     })()}
-    {/* 25.10-34.50s: Shiny Rs 10 gold/silver coin in Little Arjun's hand */}
+    {/* 25.10-34.50s: Shiny Rs 10 coin held timidly by Arjun */}
     {t >= 25.10 && t < 34.50 && <mesh position={[
-      -5.65 + arjunWalk * 4.10, 0.66, -4.18 - arjunWalk * 0.22,
+      -5.10 + arjunWalk * 3.65, 0.62, -4.25 - arjunWalk * 0.12,
     ]} rotation={[Math.PI / 2, 0, t * 2.5]}>
       <cylinderGeometry args={[0.055, 0.055, 0.016, 16]} /><meshStandardMaterial color="#f5cf58" metalness={0.82} roughness={0.25} />
     </mesh>}
-    {/* 49.15-64.75s: Heaped hot golden vada plate for beaming Arjun */}
-    {t >= 49.15 && <group position={[-4.10 + vayaOut * 2.45, 0.66, -4.85 + vayaOut * 0.55]}>
+    {/* 38.90-43.80s: Warm moody lantern focus over Young Annachi flashback */}
+    {t >= 38.90 && t < 43.80 && <pointLight position={[-0.35, 1.85, -4.90]} intensity={1.8} distance={5.5} decay={1.7} color="#ffc978" />}
+    {/* 49.15-64.75s: Heaped hot golden vada plate carried warmly by beaming Arjun */}
+    {t >= 49.15 && <group position={[-1.92 + vadaOut * 0.68, 0.64, -3.35 - vadaOut * 0.90]}>
       <mesh><cylinderGeometry args={[0.20, 0.16, 0.024, 18]} /><meshStandardMaterial color="#e0e6ec" metalness={0.82} roughness={0.22} /></mesh>
       {[[-0.06, 0.02], [0.07, 0.02], [0, -0.06], [0, 0.07]].map(([vx, vz], i) => (
         <mesh key={i} position={[vx, 0.032 + (i === 3 ? 0.03 : 0), vz]} rotation={[Math.PI / 2, 0, i]}>
@@ -466,7 +497,7 @@ export const SetAfter: React.FC<P> = ({f}) => {
         </mesh>
       ))}
     </group>}
-    {/* 54.65-56.30s: Kadhir sweeping clean with wooden broom */}
+    {/* 54.65-56.30s: Kadhir sweeping courtyard sparkling clean with broom */}
     {t >= 54.65 && t < 56.30 && <group position={[kadhirSweepX + 0.16, 0.44, -3.72]} rotation={[0.24, 0, Math.sin(t * 12) * 0.35]}>
       <mesh position={[0, 0.42, 0]}><cylinderGeometry args={[0.022, 0.022, 1.05, 8]} /><meshStandardMaterial color="#7a522c" roughness={0.85} /></mesh>
       <mesh position={[0, -0.14, 0]}><coneGeometry args={[0.16, 0.32, 10]} /><meshStandardMaterial color="#d2ab58" roughness={0.92} /></mesh>

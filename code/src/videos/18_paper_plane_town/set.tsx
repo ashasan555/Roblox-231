@@ -15,8 +15,9 @@ import {MOUTH} from './mouth';
 import {TAKES} from './takes';
 import {setupAt} from '../../engine/camera/camera';
 import {
-  ROBLOX, posAt, type Stage, hookPlaneAt, officePlanesAt, swarm15At, passingPlanesAt,
-  goldenPlaneAt, goldenSwarmAt, bonkPlaneAt, fakeCryAt, thathaDeskAt, windowsOnAt, rainAmtAt,
+  ROBLOX, posAt, type Stage, hookPlaneAt, officePlanesAt, kadhirPocketPlanesAt, swarm15At,
+  passingPlanesAt, siraguPlanesAt, goldenPlaneAt, goldenSwarmAt, bonkPlaneAt, fakeCryAt,
+  thathaDeskAt, windowsOnAt, rainAmtAt,
   FLASHBACK_START_T, FLASHBACK_END_T, GOLDEN_HOUR_T,
   HOOK_LAUNCH_T, BONK_LAUNCH_T, BONK_HIT_T, GOLDEN_LAUNCH_T,
 } from './stage';
@@ -393,7 +394,7 @@ const StreetDressing: React.FC<{tex: TexSet}> = ({tex}) => (
   <group>
     {/* Planter trees / bushes on kerbs (x clear of center action lanes) */}
     {[
-      [-14.5, 4.9], [-10.5, -4.9], [-2.8, 4.9], [10.2, -4.9], [14.8, 4.9],
+      [-14.5, 4.9], [-10.5, -4.9], [-3.2, 5.65], [10.2, -4.9], [14.8, 4.9],
     ].map(([x, z], i) => (
       <group key={`planter-${i}`} position={[x, 0.11, z]}>
         <mesh position={[0, 0.24, 0]} castShadow receiveShadow>
@@ -773,20 +774,20 @@ const CompoundGate: React.FC<{tex: TexSet; t: number}> = ({tex, t}) => {
 // ---------------------------------------------------------------- True folded origami 3D PaperPlane
 const PLANE_GEO = (() => {
   const g = new THREE.BufferGeometry();
-  // nose at +z, tail at -z, raised central spine + folded delta wings + underside keel
+  // Iconic V-wing origami profile: lifted wingtips (+0.085), crisp central fold (+0.02), deep underside keel (-0.095).
   const v = new Float32Array([
     // left upper wing
-    0, 0.015, 0.34,   -0.26, -0.005, -0.24,   0, 0.075, -0.24,
+    0, 0.020, 0.36,   -0.28, 0.085, -0.25,    0, 0.020, -0.25,
     // right upper wing
-    0, 0.015, 0.34,    0, 0.075, -0.24,       0.26, -0.005, -0.24,
+    0, 0.020, 0.36,    0, 0.020, -0.25,       0.28, 0.085, -0.25,
     // left keel fold
-    0, 0.015, 0.34,    0, -0.075, -0.20,     -0.09, -0.025, -0.22,
+    0, 0.020, 0.36,    0, -0.095, -0.21,     -0.09, -0.015, -0.23,
     // right keel fold
-    0, 0.015, 0.34,    0.09, -0.025, -0.22,   0, -0.075, -0.20,
+    0, 0.020, 0.36,    0.09, -0.015, -0.23,   0, -0.095, -0.21,
     // tail closure left
-    0, 0.075, -0.24,  -0.26, -0.005, -0.24,  -0.09, -0.025, -0.22,
+    0, 0.020, -0.25,  -0.28, 0.085, -0.25,   -0.09, -0.015, -0.23,
     // tail closure right
-    0, 0.075, -0.24,   0.09, -0.025, -0.22,   0.26, -0.005, -0.24,
+    0, 0.020, -0.25,   0.09, -0.015, -0.23,   0.28, 0.085, -0.25,
   ]);
   g.setAttribute('position', new THREE.BufferAttribute(v, 3));
   g.computeVertexNormals();
@@ -800,17 +801,21 @@ const PaperPlane: React.FC<{
   <group position={p} rotation={[roll * 0.4, ry, roll]} scale={scale}>
     <mesh geometry={PLANE_GEO} castShadow>
       <meshStandardMaterial color={color} emissive={emissive} emissiveIntensity={ei}
-        roughness={0.44} metalness={emissive !== '#000000' ? 0.28 : 0.02} side={THREE.DoubleSide} />
+        roughness={0.40} metalness={emissive !== '#000000' ? 0.25 : 0.04} side={THREE.DoubleSide} />
     </mesh>
-    {/* crisp emissive leading edges */}
-    {(edge || ei > 0.3) && <group>
-      <mesh position={[-0.125, 0.012, 0.055]} rotation={[0, -0.48, 0]}>
-        <boxGeometry args={[0.012, 0.010, 0.62]} />
+    {/* crisp contrasting leading edges so planes read sharply against any sky/shirt/wall */}
+    {(edge || ei > 0.2) && <group>
+      <mesh position={[-0.14, 0.052, 0.055]} rotation={[0.10, -0.45, 0.22]}>
+        <boxGeometry args={[0.018, 0.016, 0.67]} />
         <meshBasicMaterial color={emissive === '#000000' ? '#fff4d4' : emissive} />
       </mesh>
-      <mesh position={[0.125, 0.012, 0.055]} rotation={[0, 0.48, 0]}>
-        <boxGeometry args={[0.012, 0.010, 0.62]} />
+      <mesh position={[0.14, 0.052, 0.055]} rotation={[0.10, 0.45, -0.22]}>
+        <boxGeometry args={[0.018, 0.016, 0.67]} />
         <meshBasicMaterial color={emissive === '#000000' ? '#fff4d4' : emissive} />
+      </mesh>
+      <mesh position={[0, 0.025, 0.055]}>
+        <boxGeometry args={[0.014, 0.020, 0.61]} />
+        <meshBasicMaterial color="#1f2933" />
       </mesh>
     </group>}
   </group>
@@ -1000,22 +1005,25 @@ const RainMemory: React.FC<{t: number; tex: TexSet; amt: number}> = ({t, tex, am
   </group>;
 };
 
-// ---------------------------------------------------------------- Fake-cry pffft smoke puff (Kadhir waist/pocket seam)
+// ---------------------------------------------------------------- Fake-cry pffft wispy gray pocket smoke + tiny falling paper dud
 const FakeCryPuff: React.FC<{t: number; amt: number}> = ({t, amt}) => {
   const kp = posAt('leo', t);
-  const cl01 = (x: number) => Math.min(1, Math.max(0, x));
+  const dt = Math.max(0, t - 43.75);
   return <group>
-    {Array.from({length: 7}, (_, i) => {
-      const a = i * 0.90;
-      const spread = Math.max(0, t - 43.80) * (0.42 + i * 0.06);
-      const y = 0.44 + spread * 0.16;
-      // fade out above y=0.62 so Kadhir's goofy straining face stays 100% clear.
-      const fadeAbove = 1 - cl01((y - 0.54) / 0.08);
-      return <mesh key={i} position={[kp[0] + Math.cos(a) * spread, y, kp[2] + 0.22 + Math.sin(a) * spread * 0.45]}>
-        <sphereGeometry args={[0.08 + spread * 0.16, 10, 8]} />
-        <meshBasicMaterial color="#e2e5ea" transparent opacity={0.56 * amt * fadeAbove} depthWrite={false} />
+    {Array.from({length: 6}, (_, i) => {
+      const a = (i - 2.5) * 0.45;
+      const spread = dt * (0.28 + (i % 3) * 0.07);
+      const y = 0.46 + (i % 2) * 0.04 + dt * 0.14;
+      return <mesh key={i} position={[kp[0] + Math.sin(a) * spread * 0.65, y, kp[2] + 0.24 + spread * 0.35]}>
+        <sphereGeometry args={[0.038 + spread * 0.075, 8, 6]} />
+        <meshBasicMaterial color="#bfc6ce" transparent opacity={0.44 * amt} depthWrite={false} />
       </mesh>;
     })}
+    {/* tiny crumpled paper wad dropping straight onto the street */}
+    <mesh position={[kp[0], Math.max(0.06, 0.44 - dt * dt * 0.85), kp[2] + 0.28]} rotation={[dt * 5, dt * 3, 0]}>
+      <dodecahedronGeometry args={[0.045, 0]} />
+      <meshStandardMaterial color="#e8e2d4" roughness={0.9} />
+    </mesh>
   </group>;
 };
 
@@ -1046,7 +1054,7 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
     <SunBeams tex={tex} strength={beamPower} blue={night} />
     <DustMotes t={t} glowTex={tex.glow} warm={night ? 0.1 : golden ? 1.0 : 0.55} />
     {rain > 0 && t >= FLASHBACK_START_T && t < FLASHBACK_END_T && <RainMemory t={t} tex={tex} amt={rain} />}
-    <FaceKey n={setupAt(t).shot} cam={cam} i={t >= 57.90 && t < 62.20 ? 2.65 : 2.0 + winOn * 0.5} c="#ffdca4" />
+    <FaceKey n={setupAt(t).shot} cam={cam} i={t >= 50.60 && t < 62.20 ? 2.75 : 2.0 + winOn * 0.5} c="#ffdca4" />
   </>;
 };
 
@@ -1062,7 +1070,9 @@ export const SetAfter: React.FC<P> = ({f}) => {
   const chars = ROBLOX(f);
   const hook = hookPlaneAt(t);
   const office = officePlanesAt(t);
+  const kadhirPeek = kadhirPocketPlanesAt(t);
   const passing = passingPlanesAt(t);
+  const siragu = siraguPlanesAt(t);
   const swarm15 = swarm15At(t);
   const golden = goldenPlaneAt(t);
   const swarm120 = goldenSwarmAt(t);
@@ -1104,32 +1114,38 @@ export const SetAfter: React.FC<P> = ({f}) => {
     })()}
     {/* Hook blue citizen paper plane + golden wake */}
     {hook.amt > 0.01 && <PaperPlane p={hook.p} ry={hook.ry} roll={hook.roll}
-      scale={0.66} color="#e9f5ff" emissive="#81c6ff" ei={0.28 + hook.glow} edge />}
+      scale={0.72} color="#dff2ff" emissive="#4eb5ff" ei={0.38 + hook.glow} edge />}
     {/* 2 office planes onto husband's shoulders */}
     {office.map((pl, i) => pl.amt > 0.01 && <PaperPlane key={`off-${i}`} p={pl.p} ry={pl.ry} roll={pl.roll}
-      scale={0.58} color={i ? '#ffe0ec' : '#d8ecff'} emissive={i ? '#ffb4d0' : '#9ccfff'} ei={0.18} edge />)}
-    {/* 4 soft pastel neighbour planes gliding diagonally OVER/PAST Stone-Heart Krishnan (never touching) */}
+      scale={0.72} color={i ? '#ffd6e6' : '#cbe6ff'} emissive={i ? '#ff7aa8' : '#58aef8'} ei={0.32} edge />)}
+    {/* 3 planes peeking from Kadhir's yellow pocket right before 15-plane burst */}
+    {kadhirPeek.map((pl, i) => pl.amt > 0.01 && <PaperPlane key={`kpk-${i}`} p={pl.p} ry={pl.ry} roll={pl.roll}
+      scale={0.56} color={['#fff4d2', '#dff2ff', '#ffe2e2'][i]} emissive={['#ffc44d', '#6ec4ff', '#ff8c78'][i]} ei={0.28} edge />)}
+    {/* 5 pastel neighbour planes gliding visibly past Stone-Heart Krishnan */}
     {passing.map((pl, i) => pl.amt > 0.01 && <PaperPlane key={`pass-${i}`} p={pl.p} ry={pl.ry} roll={pl.roll}
-      scale={0.50} color={['#ffe0ec', '#e4e6ff', '#fff2d6', '#d9f5e6'][i % 4]}
-      emissive={['#ffbdd5', '#bcc4ff', '#ffdf9a', '#a8ebcc'][i % 4]} ei={0.14} edge />)}
+      scale={0.62} color={['#ffd9e8', '#dce0ff', '#fff0c8', '#cef2de'][i % 4]}
+      emissive={['#ff8cb6', '#8d9aff', '#ffd068', '#68d49c'][i % 4]} ei={0.28} edge />)}
+    {/* 2 glowing "siragu mulaikkum" planes drifting skyward in truth beat */}
+    {siragu.map((pl, i) => pl.amt > 0.01 && <PaperPlane key={`sir-${i}`} p={pl.p} ry={pl.ry} roll={pl.roll}
+      scale={0.74} color="#fff4cf" emissive="#ffc754" ei={0.85} edge />)}
     {/* 15-plane comic swarm onto Parotta Master */}
     {swarm15.map((pl, i) => pl.amt > 0.01 && <PaperPlane key={`sw15-${i}`} p={pl.p} ry={pl.ry} roll={pl.roll}
-      scale={0.48} color={i % 3 === 0 ? '#fff0cf' : '#f4f8ff'} emissive="#ffd69a" ei={0.16} edge />)}
+      scale={0.54} color={i % 3 === 0 ? '#ffe6ad' : '#e8f4ff'} emissive={i % 2 ? '#ffb85c' : '#7ec2ff'} ei={0.24} edge />)}
     {/* Luminous hero Golden Plane + glowing wake motes */}
     {golden.amt > 0.01 && <group>
       <PaperPlane p={golden.p} ry={golden.ry} roll={golden.roll}
-        scale={0.84} color="#fff0b0" emissive="#ffbf39" ei={1.65} edge />
-      <pointLight position={golden.p} intensity={1.45} distance={3.6} decay={1.8} color="#ffc654" />
-      {Array.from({length: 12}, (_, i) => {
-        const k = (i + 1) / 13;
+        scale={0.88} color="#fff0b0" emissive="#ffbf39" ei={1.55} edge />
+      <pointLight position={golden.p} intensity={1.35} distance={3.4} decay={1.8} color="#ffc654" />
+      {Array.from({length: 10}, (_, i) => {
+        const k = (i + 1) / 11;
         return <GlowMote key={i} glowTex={tex.glow}
-          p={[golden.p[0] + k * 0.55, golden.p[1] + Math.sin(i * 1.7 + t * 3) * 0.09, golden.p[2] - k * 0.55]}
-          r={0.30 * (1 - k * 0.5)} o={0.70 * (1 - k)} />;
+          p={[golden.p[0] + k * 0.45, golden.p[1] - 0.08 + Math.sin(i * 1.7 + t * 3) * 0.07, golden.p[2] - k * 0.45]}
+          r={0.22 * (1 - k * 0.5)} o={0.52 * (1 - k)} />;
       })}
     </group>}
     {/* 120 golden planes rising vertically in 3D vortex out of apartment windows into sky */}
     {swarm120.map((pl, i) => <PaperPlane key={`sw120-${i}`} p={pl.p} ry={pl.ry} roll={pl.roll}
-      scale={i % 4 === 0 ? 0.66 : 0.48} color="#fff0b6" emissive="#ffbd3a" ei={i % 3 === 0 ? 1.45 : 0.95} edge />)}
+      scale={i % 4 === 0 ? 0.80 : 0.58} color="#fff0b6" emissive="#ffbd3a" ei={i % 3 === 0 ? 1.45 : 0.95} edge />)}
     {t >= GOLDEN_HOUR_T && Array.from({length: 28}, (_, i) => {
       const a = i * 2.39996 + t * 0.5;
       const baseH = t >= 73.90 ? 3.2 : 5.2;
@@ -1137,10 +1153,10 @@ export const SetAfter: React.FC<P> = ({f}) => {
         p={[tp[0] + Math.cos(a) * (2.0 + (i % 6) * 1.3), baseH + (i % 7) * 0.65, tp[2] + Math.sin(a) * (1.6 + (i % 5) * 0.9)]}
         r={0.38} o={0.45} />;
     })}
-    {/* Comic nose-bonk plane */}
+    {/* Comic nose-bonk plane (crisp coral-orange silhouette against face) */}
     {bonk.amt > 0.01 && <PaperPlane p={bonk.p} ry={bonk.ry} roll={bonk.roll}
-      scale={0.38} color="#fff4ea" emissive="#ff8a5c" ei={0.35} edge />}
-    {/* Fake-cry pffft gray smoke */}
+      scale={0.60} color="#ff8566" emissive="#ff4f2e" ei={0.42} edge />}
+    {/* Fake-cry pffft wispy gray pocket smoke */}
     {cry > 0.01 && <FakeCryPuff t={t} amt={cry} />}
   </>;
 };

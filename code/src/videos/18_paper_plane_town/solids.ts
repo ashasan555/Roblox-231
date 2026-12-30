@@ -18,11 +18,14 @@ export const SOLIDS: Box[] = [
   [-10.45, -9.65, 0, 2.90, 5.56, 5.72, 'security cabin front west'],
   [-8.55, -7.75, 0, 2.90, 5.56, 5.72, 'security cabin front east'],
   [-9.65, -8.55, 2.04, 2.90, 5.56, 5.72, 'security cabin doorway lintel'],
-  // Gate pillars & low compound walls at z=5.40 (must never block cameras)
+  // Gate pillars, swung-open iron gate leaves, & low compound walls at z=5.40 (must never block cameras)
   [-7.81, -7.39, 0, 2.66, 5.19, 5.61, 'gate pillar west'],
   [-5.21, -4.79, 0, 2.66, 5.19, 5.61, 'gate pillar east'],
+  [-7.85, -7.25, 0, 2.15, 5.30, 6.60, 'gate leaf west'],
+  [-5.35, -4.75, 0, 2.15, 5.30, 6.60, 'gate leaf east'],
   [-14.95, -12.05, 0, 0.92, 5.28, 5.52, 'compound wall west'],
   [-5.20, -2.00, 0, 0.92, 5.28, 5.52, 'compound wall east'],
+  [-3.60, -2.80, 0, 1.25, 5.25, 6.05, 'compound kerb planter'],
 ];
 export const LOGIC_SOLIDS: Box[] = SOLIDS;
 export const GATE_WAIVERS: {key: string; kind: string; why: string}[] = [];

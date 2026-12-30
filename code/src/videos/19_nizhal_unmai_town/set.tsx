@@ -162,7 +162,7 @@ function makeAllTex(): TexSet {
   return {
     asphalt: pbrOf(asphaltMaps(), 28, 3),
     kerb: pbrOf(tileMaps('#c7835f', '#724936'), 36, 2),
-    plaza: pbrOf(tileMaps('#d6b992', '#8f7254'), 20, 8),
+    plaza: pbrOf(tileMaps('#edd4ad', '#b59368'), 20, 8),
     plaster: pbrOf(plasterMaps('#e8d4b2'), 2, 2),
     plaster2: pbrOf(plasterMaps('#d6c6d8'), 2, 2),
     plaster3: pbrOf(plasterMaps('#c7ded6'), 2, 2),
@@ -396,21 +396,25 @@ const SarlaHouse: React.FC<{tex: TexSet; ballInYard: boolean}> = ({tex, ballInYa
 function ActShadow({s}: {s: ShadowPose}) {
   const {origin, dir, pose, t, amt} = s;
   const yaw = Math.atan2(dir[0], dir[1]);
-  const shake = pose === 'tremble' ? Math.sin(t * 28) * 0.08 : 0;
-  const jump = pose === 'cheer_jump' ? Math.abs(Math.sin(t * 7.5)) * 0.34 : 0;
-  const col = '#141722';
-  const matS = <meshBasicMaterial color={col} transparent opacity={0.86 * amt} depthWrite={false} />;
+  const shake = pose === 'tremble' ? Math.sin(t * 28) * 0.09 : 0;
+  const jump = pose === 'cheer_jump' ? Math.abs(Math.sin(t * 7.5)) * 0.36 : 0;
+  const col = '#0a0d16';
+  const matS = <meshBasicMaterial color={col} transparent opacity={0.94 * amt} />;
 
-  // Stretch silhouette along sunray vector onto sunlit plaza/courtyard
+  // Living 3D Truth Shadow: semi-raised charcoal silhouette over soft warm highlight disc so it reads sharply from +14..+30 deg!
   return (
-    <group position={[origin[0] + dir[0] * 0.45, 0.03 + jump, origin[2] + dir[1] * 0.45]}
-      rotation={[0, yaw, 0]} scale={[1.05, pose === 'cheer_jump' ? 0.55 : 0.08, 1.38]}>
+    <group position={[origin[0] + dir[0] * 0.48, 0.04 + jump, origin[2] + dir[1] * 0.48]}
+      rotation={[0, yaw, 0]} scale={[1.05, pose === 'cheer_jump' ? 0.65 : 0.48, 1.24]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0.68]}>
+        <circleGeometry args={[1.08, 24]} />
+        <meshBasicMaterial color="#ffe5ac" transparent opacity={0.34 * amt} depthWrite={false} />
+      </mesh>
       {pose === 'tremble' && <group position={[shake, 0, 0.35]}>
         {/* crouching shivering shadow covering its eyes with both shadow arms! */}
-        <mesh position={[0, 0.5, 0.25]}><boxGeometry args={[0.46, 0.55, 0.55]} />{matS}</mesh>
-        <mesh position={[0, 0.7, 0.75]}><sphereGeometry args={[0.24, 12, 10]} />{matS}</mesh>
-        <mesh position={[-0.26, 0.65, 0.68]} rotation={[0.5, 0, -0.4]}><boxGeometry args={[0.14, 0.14, 0.48]} />{matS}</mesh>
-        <mesh position={[0.26, 0.65, 0.68]} rotation={[0.5, 0, 0.4]}><boxGeometry args={[0.14, 0.14, 0.48]} />{matS}</mesh>
+        <mesh position={[0, 0.52, 0.25]}><boxGeometry args={[0.48, 0.58, 0.56]} />{matS}</mesh>
+        <mesh position={[0, 0.78, 0.75]}><sphereGeometry args={[0.25, 12, 10]} />{matS}</mesh>
+        <mesh position={[-0.28, 0.72, 0.68]} rotation={[0.5, 0, -0.4]}><boxGeometry args={[0.15, 0.15, 0.50]} />{matS}</mesh>
+        <mesh position={[0.28, 0.72, 0.68]} rotation={[0.5, 0, 0.4]}><boxGeometry args={[0.15, 0.15, 0.50]} />{matS}</mesh>
       </group>}
       {pose === 'give_vada' && <group position={[0, 0, 0.40]}>
         {/* leaning forward offering a crisp golden-rimmed vada silhouette to tiny stray pup silhouette! */}
@@ -527,12 +531,18 @@ export const SetAfter: React.FC<P> = ({f}) => {
           <meshStandardMaterial color="#c99e4e" roughness={0.95} /></mesh>
       </group>
     )}
-    {/* Bright Red Cricket Ball */}
+    {/* Bright Red Cricket Ball with crisp white seam visibility */}
     {b.vis && (
-      <mesh position={b.p} castShadow>
-        <sphereGeometry args={[0.11, 14, 12]} />
-        <meshStandardMaterial color="#d42b24" emissive="#8f1812" emissiveIntensity={0.22} roughness={0.35} />
-      </mesh>
+      <group position={b.p}>
+        <mesh castShadow>
+          <sphereGeometry args={[0.16, 16, 12]} />
+          <meshStandardMaterial color="#e82e26" emissive="#a81b14" emissiveIntensity={0.28} roughness={0.32} />
+        </mesh>
+        <mesh rotation={[0.4, 0.6, 0]}>
+          <torusGeometry args={[0.162, 0.014, 6, 18]} />
+          <meshBasicMaterial color="#fff8e8" />
+        </mesh>
+      </group>
     )}
   </>;
 };

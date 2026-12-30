@@ -45,18 +45,17 @@ export function inMemoryAt(t: number): boolean {
   return t >= MEMORY_START_T && t < MEMORY_END_T;
 }
 
-/** Cricket ball trajectory: Kadhir bat (-5.20, 0.72, 0.25) -> over brick gate -> Sarla Aunty courtyard (-12.2, 0.14, -5.8). */
+/** Cricket ball trajectory: Kadhir bat (-4.40, 0.72, 0.60) -> over brick gate -> Sarla Aunty courtyard (-12.4, 0.16, -5.8). */
 export function ballAt(t: number): {p: [number, number, number]; vis: boolean; inHand: boolean} {
-  if (t < 17.80) return {p: [-5.20, 0.55, 0.25], vis: false, inHand: false};
+  if (t < 17.80) return {p: [-4.40, 0.55, 0.60], vis: false, inHand: false};
   if (t < BALL_HIT_T) {
-    // Tossed gently / held ready before whack at 23.60s.
-    const hop = Math.abs(Math.sin(t * 4.5)) * 0.16;
-    return {p: [-5.05, 0.45 + hop, 0.55], vis: true, inHand: false};
+    const hop = Math.abs(Math.sin(t * 4.5)) * 0.18;
+    return {p: [-4.25, 0.45 + hop, 0.80], vis: true, inHand: false};
   }
   if (t < BALL_LAND_T) {
     const u = (t - BALL_HIT_T) / (BALL_LAND_T - BALL_HIT_T);
     return {
-      p: [lerp(-5.05, -12.10, u), lerp(0.55, 0.16, u) + Math.sin(Math.PI * u) * 2.85, lerp(0.55, -5.60, u)],
+      p: [lerp(-4.25, -12.30, u), lerp(0.55, 0.18, u) + Math.sin(Math.PI * u) * 2.60, lerp(0.80, -5.60, u)],
       vis: true, inHand: false,
     };
   }
@@ -131,20 +130,20 @@ function pathEval(pts: PathPt[], t: number): {x: number; z: number; dist: number
   return {x: last[1], z: last[2], dist: acc, ry: 0, moving: false};
 }
 
-// Clean separation >= 1.2m across every beat; zero wall/pillar collisions.
+// Clean separation >= 1.2m across every beat; bright sunlit plaza ground under Truth Shadows; clear courtyard lane 28..58s.
 const KADHIR_PATH: PathPt[] = [
-  [0.00, 0.00, 0.30], [8.20, 0.00, 0.30], [17.80, -5.20, 0.40], [24.20, -5.20, 0.40],
-  [26.00, -9.60, -2.50], [33.80, -9.60, -2.50], [58.00, -11.00, -4.60], [67.00, -11.10, -4.60],
-  [67.50, -11.30, -4.30], [76.10, -11.30, -4.30],
+  [0.00, 0.00, 5.40], [8.20, 0.00, 5.40], [17.80, -4.40, 0.60], [24.20, -4.40, 0.60],
+  [25.80, -9.60, -2.50], [28.20, -9.60, -2.50], [28.60, -8.40, -2.00], [58.00, -8.40, -2.00],
+  [58.40, -10.20, -4.40], [67.00, -10.40, -4.40], [67.50, -11.00, -4.30], [76.10, -11.00, -4.30],
 ];
 const KRISH_PATH: PathPt[] = [
-  [0.00, -5.40, 0.50], [17.80, -5.40, 0.50], [25.50, -7.20, 0.50],
-  [26.20, -10.90, -2.60], [33.80, -10.90, -2.60], [58.00, -12.10, -4.40], [67.00, -12.10, -4.60],
-  [67.50, -12.40, -4.30], [76.10, -12.40, -4.30],
+  [0.00, -5.40, 5.40], [17.80, -5.40, 5.40], [18.20, -6.20, 0.40], [24.50, -6.20, 0.40],
+  [25.80, -10.90, -2.60], [28.20, -10.90, -2.60], [28.60, -9.30, -2.20], [58.00, -9.30, -2.20],
+  [58.40, -11.30, -4.50], [67.00, -11.40, -4.50], [67.50, -12.30, -4.30], [76.10, -12.30, -4.30],
 ];
 const SARLA_PATH: PathPt[] = [
-  [0.00, -12.40, -6.80], [28.00, -12.40, -6.80], [29.20, -12.20, -5.80], [58.00, -12.20, -5.80],
-  [62.20, -12.00, -5.60], [67.50, -11.90, -5.70], [76.10, -11.90, -5.70],
+  [0.00, -12.40, -6.80], [28.00, -12.40, -6.80], [29.20, -12.40, -5.80], [58.00, -12.40, -5.80],
+  [62.20, -12.40, -5.60], [67.50, -12.00, -5.70], [76.10, -12.00, -5.70],
 ];
 
 function faceCycle(t: number, faces: string[], period = 1.1, phase = 0): string {
@@ -224,11 +223,11 @@ const TAKE_AZ: [number, number][] = [
   [8.27, -16], [10.60, 18],
   [13.13, 18], [15.30, -22],
   [17.85, -18], [21.00, 22], [23.50, 20],
-  [25.89, 152], [28.35, 18], [30.45, 22],
-  [33.88, 18], [36.80, -24], [39.60, 16],
-  [43.08, 28], [45.00, 16], [47.80, -18],
+  [25.89, 152], [28.35, 16], [30.45, 18],
+  [33.88, 14], [36.80, -18], [39.60, 14],
+  [43.08, 28], [45.00, 6], [47.80, -4],
   [50.88, 24], [54.20, -20],
-  [58.26, 22], [60.20, -18], [62.14, 14], [64.80, -14],
+  [58.26, 22], [60.20, -24], [62.14, -12], [64.80, 12],
   [67.28, -16], [70.20, 18], [73.20, 0],
 ];
 function takeAz(t: number): number {

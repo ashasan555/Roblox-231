@@ -119,7 +119,7 @@ export function ROBLOX(f: number): RobloxP[] {
       talk: 0,
     });
   } else {
-    const kx = t >= 52.25 ? 1.25 : 2.15;
+    const kx = t >= 52.25 ? 1.85 : 2.15;
     const kz = t >= 52.25 ? -4.45 : -4.35;
     let kFace = 'hd:chill'; let kExpr: RobloxP['expr'] = 'neutral';
     let kPose: Parameters<typeof evalAnim>[1][number]['pose'] = {armR: [18, -8, 12], armL: [16, 8, -12]};
@@ -179,9 +179,9 @@ export function ROBLOX(f: number): RobloxP[] {
       const ashamed = t < 54.65;
       const swp = seg(t, 54.70, 56.25);
       const waveUp = seg(t, 56.25, 57.10);
-      lx = ashamed ? 1.25 : lerp(1.10, -1.10, Math.sin(swp * Math.PI));
-      lz = ashamed ? -4.25 : -4.05 + Math.sin(swp * Math.PI * 2) * 0.22;
-      lry = ashamed ? -0.32 : 0.18;
+      lx = ashamed ? 0.75 : lerp(0.75, -0.65, Math.sin(swp * Math.PI));
+      lz = ashamed ? -4.15 : -4.05 + Math.sin(swp * Math.PI * 2) * 0.22;
+      lry = ashamed ? -0.22 : 0.16;
       if (swp > 0.02 && swp < 0.96) {
         const loco = locomotion(swp * 3.8, true, 'walk');
         walk = loco.walk; stride = loco.stride;

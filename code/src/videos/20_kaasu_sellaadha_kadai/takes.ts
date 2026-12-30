@@ -25,10 +25,10 @@ const P = {
   arjunBench:   'pos:-4.25,0.86,-5.18,0.86',
   nairEmotion:  'pos:-0.10,1.45,-6.15,0.62',
   arjunVada:    'pos:-1.75,0.92,-4.55,0.76',
-  kadhirShame:  'pos:1.25,0.88,-4.25,0.72',
-  kadhirSweep:  'pos:-0.10,0.95,-4.15,1.32',
-  plazaLaugh:   'pos:-0.25,1.12,-4.80,1.65',
-  outroWarm:    'pos:-0.20,1.14,-4.80,1.52',
+  kadhirShame:  'pos:0.75,0.88,-4.15,0.72',
+  kadhirSweep:  'pos:0.15,0.95,-4.15,1.40',
+  plazaLaugh:   'pos:0.08,1.12,-4.75,1.88',
+  outroWarm:    'pos:0.08,1.14,-4.75,1.76',
 };
 
 export const TAKES: Take[] = [

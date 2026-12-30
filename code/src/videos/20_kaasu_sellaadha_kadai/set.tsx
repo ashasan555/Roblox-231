@@ -429,7 +429,7 @@ export const SetAfter: React.FC<P> = ({f}) => {
   const arjunWalk = Math.max(0, Math.min(1, (t - 25.30) / 5.50));
   const vayaOut = Math.max(0, Math.min(1, (t - 49.30) / 1.30));
   const sweepPhase = Math.sin(Math.max(0, Math.min(1, (t - 54.70) / 1.55)) * Math.PI);
-  const kadhirSweepX = 1.10 + (-1.10 - 1.10) * sweepPhase;
+  const kadhirSweepX = 0.75 + (-0.65 - 0.75) * sweepPhase;
   return <>
     {chars.map((c, i) => <Roblox key={i} c={{...c, talk: talkAt(c.who, f)}} />)}
     {/* 0-3.79s: Crisp green Rs 50 note slammed on counter then flicked off */}

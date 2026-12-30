@@ -59,7 +59,7 @@ export function ROBLOX(f: number): RobloxP[] {
     nairPose = {armR: [42, 0, 12], armL: [14, 10, -12]};
   } else if (t < 25.10) {
     // Deadpan dropping half biscuit onto Kadhir's giant plate
-    const drop = seg(t, 22.52, 23.85);
+    const drop = seg(t, 22.10, 23.20);
     nairFace = 'hd:unimpressed'; nairExpr = 'neutral';
     nairPose = {armR: [58 * drop + 22 * (1 - drop), -14, 18], armL: [12, 8, -12], torso: [10 * drop, 0, 0]};
   } else if (t < 38.60) {
@@ -119,8 +119,8 @@ export function ROBLOX(f: number): RobloxP[] {
       talk: 0,
     });
   } else {
-    const kx = 2.15;
-    const kz = -4.35;
+    const kx = t >= 52.25 ? 1.25 : 2.15;
+    const kz = t >= 52.25 ? -4.45 : -4.35;
     let kFace = 'hd:chill'; let kExpr: RobloxP['expr'] = 'neutral';
     let kPose: Parameters<typeof evalAnim>[1][number]['pose'] = {armR: [18, -8, 12], armL: [16, 8, -12]};
     if (t >= 19.65 && t < 25.10) {
@@ -161,10 +161,10 @@ export function ROBLOX(f: number): RobloxP[] {
         : {torso: [24 * flick, -12, 0], armR: [78 * flick, -24, 18], head: [14 * flick, 0, 0]};
     } else if (t < 25.10) {
       lx = 0.35; lz = -4.52; lry = 0.16;
-      const drop = seg(t, 23.60, 24.40);
-      lFace = drop > 0.3 ? 'hd:crying' : 'hd:happy_d_face';
-      lExpr = drop > 0.3 ? 'sad' : 'grin';
-      lPose = drop > 0.1
+      const drop = seg(t, 22.65, 23.45);
+      lFace = drop > 0.25 ? 'hd:crying' : 'hd:happy_d_face';
+      lExpr = drop > 0.25 ? 'sad' : 'grin';
+      lPose = drop > 0.08
         ? {drop: 0.32 * drop, torso: [22 * drop, 0, 0], head: [16 * drop, 0, 0], armR: [54, -22, 32], armL: [54, 22, -32]}
         : {armR: [68, -14, 14], armL: [68, 14, -14]};
     } else if (t < 52.25) {
@@ -239,8 +239,8 @@ export function ROBLOX(f: number): RobloxP[] {
       aPose = {armR: [52, -16, 20], armL: [38, 14, -16], head: [-4, 12, 4]};
     } else {
       const stepOut = seg(t, 49.30, 50.60);
-      ax = lerp(-4.25, -2.55, stepOut);
-      az = lerp(-5.18, -4.50, stepOut);
+      ax = lerp(-4.25, -1.75, stepOut);
+      az = lerp(-5.18, -4.55, stepOut);
       ary = 0.24;
       if (stepOut > 0.02 && stepOut < 0.95) {
         const loco = locomotion(stepOut * 1.8, true, 'walk');

@@ -118,10 +118,10 @@ function paintGlow(): HTMLCanvasElement {
 function paintSign(t1: string, t2: string): HTMLCanvasElement {
   return canvas(1024, 340, (g, w, h) => {
     g.fillStyle = '#7b2920'; g.fillRect(0, 0, w, h);
-    g.strokeStyle = '#f8dfaa'; g.lineWidth = 10; g.strokeRect(14, 14, w - 28, h - 28);
+    g.strokeStyle = '#f8dfaa'; g.lineWidth = 10; g.strokeRect(18, 18, w - 36, h - 36);
     g.fillStyle = '#fff5d8'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = 'bold 76px "Noto Sans Tamil","Montserrat",sans-serif'; g.fillText(t1, w / 2, h * 0.38);
-    g.fillStyle = '#ffd178'; g.font = 'bold 42px "Montserrat",sans-serif'; g.fillText(t2, w / 2, h * 0.72);
+    g.font = 'bold 60px "Noto Sans Tamil","Montserrat",sans-serif'; g.fillText(t1, w / 2, h * 0.36, w - 96);
+    g.fillStyle = '#ffd178'; g.font = 'bold 34px "Montserrat",sans-serif'; g.fillText(t2, w / 2, h * 0.72, w - 96);
   });
 }
 function paintAwning(): HTMLCanvasElement {
@@ -141,16 +141,24 @@ function paintPaper(): HTMLCanvasElement {
 function paintNairPhoto(): HTMLCanvasElement {
   return canvas(280, 340, (g, w, h) => {
     g.fillStyle = '#dfc396'; g.fillRect(0, 0, w, h);
-    const gr = g.createRadialGradient(w / 2, h / 2, 16, w / 2, h / 2, 170);
-    gr.addColorStop(0, '#ead4ac'); gr.addColorStop(1, '#9d7444');
-    g.fillStyle = gr; g.fillRect(10, 10, w - 20, h - 20);
-    // Young hungry boy looking wistfully at an empty tea cup
-    g.fillStyle = '#4e331d';
-    g.beginPath(); g.arc(w * 0.48, h * 0.38, 28, 0, 7); g.fill();
-    g.fillRect(w * 0.48 - 22, h * 0.48, 44, 96);
-    g.fillStyle = '#7b5536'; g.fillRect(w * 0.25, h * 0.80, w * 0.50, 14);
-    g.fillStyle = '#5c3c22'; g.font = 'bold 20px "Montserrat",sans-serif'; g.textAlign = 'center';
-    g.fillText('CHILDHOOD MEMORY', w / 2, h - 24);
+    const gr = g.createLinearGradient(0, 12, 0, h - 12);
+    gr.addColorStop(0, '#725c7a'); gr.addColorStop(0.55, '#e8a86d'); gr.addColorStop(1, '#9c6e46');
+    g.fillStyle = gr; g.fillRect(12, 12, w - 24, h - 24);
+    // Warm shop light glow on right side
+    const gl = g.createRadialGradient(w * 0.80, h * 0.42, 8, w * 0.80, h * 0.42, 95);
+    gl.addColorStop(0, 'rgba(255,228,150,0.9)'); gl.addColorStop(1, 'rgba(255,228,150,0)');
+    g.fillStyle = gl; g.fillRect(12, 12, w - 24, h - 24);
+    // Little young boy looking yearningly at tea cup on counter
+    g.fillStyle = '#221712'; g.beginPath(); g.arc(w * 0.42, h * 0.40, 26, 0, 7); g.fill(); // hair
+    g.fillStyle = '#9a6444'; g.beginPath(); g.arc(w * 0.42, h * 0.44, 22, 0, 7); g.fill(); // face
+    g.fillStyle = '#1b120e'; g.beginPath(); g.arc(w * 0.36, h * 0.43, 3.2, 0, 7); g.arc(w * 0.48, h * 0.43, 3.2, 0, 7); g.fill(); // eyes
+    g.fillStyle = '#92d2f6'; g.beginPath(); g.arc(w * 0.35, h * 0.48, 3.2, 0, 7); g.fill(); // tear glint
+    g.fillStyle = '#c8d6e4'; g.fillRect(w * 0.42 - 20, h * 0.52, 40, 56); // ragged shirt
+    g.fillStyle = '#384664'; g.fillRect(w * 0.42 - 18, h * 0.69, 36, 32); // shorts
+    g.fillStyle = '#5c3c22'; g.fillRect(w * 0.66, h * 0.62, 72, 12); // counter edge
+    g.fillStyle = '#fff3d2'; g.fillRect(w * 0.76, h * 0.54, 16, 16); // small steaming glass
+    g.fillStyle = '#3d2412'; g.font = 'bold 18px "Montserrat",sans-serif'; g.textAlign = 'center';
+    g.fillText('OLD MEMORY', w / 2, h - 22);
   });
 }
 
@@ -304,21 +312,21 @@ const NairTeaStall: React.FC<{tex: TexSet; t: number}> = ({tex, t}) => (
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0.4]} receiveShadow>
       <planeGeometry args={[6.4, 3.8]} /><Mat p={tex.plaza} c="#d9b489" r={0.62} b={0.04} />
     </mesh>
-    {/* back & side plaster/brick walls (front +z wide open for zero camera occlusion!) */}
-    <mesh position={[0, 1.55, -1.75]} castShadow receiveShadow><boxGeometry args={[5.6, 3.1, 0.22]} />
+    {/* back & side plaster/brick walls raised cleanly so 2.58m awning clears all head rays! */}
+    <mesh position={[0, 1.80, -1.75]} castShadow receiveShadow><boxGeometry args={[5.6, 3.6, 0.22]} />
       <Mat p={tex.brick} r={0.84} b={0.05} /></mesh>
-    {[-2.70, 2.70].map((x, i) => <mesh key={i} position={[x, 1.55, -0.25]} castShadow receiveShadow>
-      <boxGeometry args={[0.20, 3.1, 3.2]} /><Mat p={tex.plaster} r={0.82} b={0.05} /></mesh>)}
-    <mesh position={[0, 3.15, -0.25]} castShadow><boxGeometry args={[5.8, 0.18, 3.4]} />
+    {[-2.70, 2.70].map((x, i) => <mesh key={i} position={[x, 1.80, -0.25]} castShadow receiveShadow>
+      <boxGeometry args={[0.20, 3.6, 3.2]} /><Mat p={tex.plaster} r={0.82} b={0.05} /></mesh>)}
+    <mesh position={[0, 3.66, -0.25]} castShadow><boxGeometry args={[5.8, 0.18, 3.4]} />
       <Mat p={tex.wood} r={0.75} /></mesh>
-    {/* striped front awning + Tamil signboard */}
-    <mesh position={[0, 2.55, 1.68]}><planeGeometry args={[3.9, 0.96]} />
+    {/* High striped front awning (y=2.66) + crisp Tamil signboard (y=3.20) */}
+    <mesh position={[0, 3.20, 1.50]}><planeGeometry args={[3.9, 0.92]} />
       <meshStandardMaterial map={tex.signTea} roughness={0.68} /></mesh>
-    <mesh position={[0, 2.02, 2.15]} rotation={[0.28, 0, 0]}>
-      <boxGeometry args={[5.7, 0.05, 1.35]} /><meshStandardMaterial map={tex.awning} roughness={0.88} side={THREE.DoubleSide} />
+    <mesh position={[0, 2.66, 1.72]} rotation={[0.18, 0, 0]}>
+      <boxGeometry args={[5.7, 0.05, 0.86]} /><meshStandardMaterial map={tex.awning} roughness={0.88} side={THREE.DoubleSide} />
     </mesh>
-    {/* swaying hanging brass lantern */}
-    <group position={[0, 2.95, 1.72]} rotation={[0, 0, Math.sin(t * 0.95) * 0.04]}>
+    {/* swaying hanging brass lantern mounted on east side post (clear of Nair face & Tamil sign!) */}
+    <group position={[2.32, 3.42, 1.62]} rotation={[0, 0, Math.sin(t * 0.95) * 0.04]}>
       <mesh position={[0, -0.24, 0]}><cylinderGeometry args={[0.012, 0.012, 0.48, 6]} /><meshStandardMaterial color="#2a2a2a" /></mesh>
       <mesh position={[0, -0.52, 0]}><coneGeometry args={[0.14, 0.08, 8]} /><meshStandardMaterial color="#2c333a" metalness={0.75} /></mesh>
       <mesh position={[0, -0.62, 0]}><cylinderGeometry args={[0.075, 0.065, 0.16, 10]} />
@@ -360,7 +368,7 @@ const NairTeaStall: React.FC<{tex: TexSet; t: number}> = ({tex, t}) => (
       </mesh>
     ))}
     {/* Framed childhood memory photo on left counter shelf */}
-    <group position={[-1.92, 1.22, 1.20]} rotation={[0, 0.24, 0]}>
+    <group position={[-1.72, 1.22, 1.25]} rotation={[0, 0.14, 0]}>
       <mesh castShadow><boxGeometry args={[0.44, 0.52, 0.04]} /><Mat p={tex.wood} c="#5a381e" r={0.65} /></mesh>
       <mesh position={[0, 0, 0.025]}><planeGeometry args={[0.36, 0.44]} /><meshStandardMaterial map={tex.photo} roughness={0.7} /></mesh>
     </group>
@@ -419,7 +427,7 @@ export const SetAfter: React.FC<P> = ({f}) => {
   const chars = ROBLOX(f);
   const cashSlide = Math.max(0, Math.min(1, (t - 1.35) / 0.85));
   const arjunWalk = Math.max(0, Math.min(1, (t - 25.30) / 5.50));
-  const vadaOut = Math.max(0, Math.min(1, (t - 49.30) / 1.30));
+  const vayaOut = Math.max(0, Math.min(1, (t - 49.30) / 1.30));
   const sweepPhase = Math.sin(Math.max(0, Math.min(1, (t - 54.70) / 1.55)) * Math.PI);
   const kadhirSweepX = 1.10 + (-1.10 - 1.10) * sweepPhase;
   return <>
@@ -437,9 +445,9 @@ export const SetAfter: React.FC<P> = ({f}) => {
     {t >= 18.45 && t < 25.10 && (() => {
       const k = chars.find((c) => c.who === 'leo');
       if (!k) return null;
-      return <group position={[k.p[0] + 0.06, 0.66 - (t > 23.60 ? 0.22 : 0), k.p[2] + 0.32]}>
+      return <group position={[k.p[0] + 0.06, 0.66 - (t > 22.65 ? 0.22 : 0), k.p[2] + 0.32]}>
         <mesh><cylinderGeometry args={[0.22, 0.18, 0.024, 18]} /><meshStandardMaterial color="#dce2ea" metalness={0.85} roughness={0.22} /></mesh>
-        {t >= 22.80 && <mesh position={[0, 0.024, 0]}><cylinderGeometry args={[0.045, 0.045, 0.016, 10, 1, false, 0, Math.PI]} />
+        {t >= 22.50 && <mesh position={[0, 0.024, 0]}><cylinderGeometry args={[0.045, 0.045, 0.016, 10, 1, false, 0, Math.PI]} />
           <meshStandardMaterial color="#d29c56" roughness={0.75} /></mesh>}
       </group>;
     })()}
@@ -450,7 +458,7 @@ export const SetAfter: React.FC<P> = ({f}) => {
       <cylinderGeometry args={[0.055, 0.055, 0.016, 16]} /><meshStandardMaterial color="#f5cf58" metalness={0.82} roughness={0.25} />
     </mesh>}
     {/* 49.15-64.75s: Heaped hot golden vada plate for beaming Arjun */}
-    {t >= 49.15 && <group position={[-4.10 + vadaOut * 1.55, 0.66, -4.85 + vadaOut * 0.62]}>
+    {t >= 49.15 && <group position={[-4.10 + vayaOut * 2.45, 0.66, -4.85 + vayaOut * 0.55]}>
       <mesh><cylinderGeometry args={[0.20, 0.16, 0.024, 18]} /><meshStandardMaterial color="#e0e6ec" metalness={0.82} roughness={0.22} /></mesh>
       {[[-0.06, 0.02], [0.07, 0.02], [0, -0.06], [0, 0.07]].map(([vx, vz], i) => (
         <mesh key={i} position={[vx, 0.032 + (i === 3 ? 0.03 : 0), vz]} rotation={[Math.PI / 2, 0, i]}>

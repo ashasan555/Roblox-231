@@ -12,10 +12,10 @@ const P = {
   krishFlinch:  'pos:-0.75,1.06,-4.70,0.82',
   stallBoard:   'pos:0.00,1.85,-5.80,2.15',
   benchCounter: 'pos:-1.10,1.05,-4.65,1.55',
-  krishPaper:   'pos:1.35,1.06,-3.40,0.78',
-  kadhirBench:  'pos:-1.75,0.78,-3.35,0.95',
+  krishPaper:   'pos:1.45,1.02,-3.40,0.78',
+  kadhirBench:  'pos:-1.78,0.78,-3.38,0.92',
   dustSpeckCU:  'pos:-2.08,0.42,-3.25,0.38',
-  dustFlickCU:  'pos:-1.58,0.74,-3.35,0.62',
+  dustFlickCU:  'pos:-1.76,0.72,-3.35,0.68',
   kadhirRun:    'pos:-0.55,0.92,-4.00,1.25',
   biscuitPlate: 'pos:0.25,1.05,-4.95,0.88',
   kadhirKneel:  'pos:0.35,0.72,-4.52,0.68',
@@ -46,13 +46,13 @@ export const TAKES: Take[] = [
   {name: 'rl2', why: '5.75s perpendicular bench in front of stall + counter chores', keys: [S(5.75, [P.benchCounter], 'MS', 22, 10, 52)]},
   {name: 'rl3', why: '8.30s steaming vadas free', keys: [S(8.30, [P.nairScowl], 'MS', 14, 8, 48)]},
 
-  // 11.15-14.30: krishnan_paper (behind/over-shoulder reading large open newspaper with two hands!)
-  {name: 'kp1', why: '11.15s Krishnan from behind reading big open two-hand newspaper', keys: [S(11.15, [P.krishPaper], 'MS', 18, 14, 48, {push: 1.04})]},
+  // 11.15-14.30: krishnan_paper (facing camera reading big open two-hand newspaper!)
+  {name: 'kp1', why: '11.15s Krishnan facing camera reading big two-hand newspaper', keys: [S(11.15, [P.krishPaper], 'MS', 12, 14, 48, {push: 1.04})]},
 
-  // 14.30-19.65: kadhir_dust (separate tight dust macro -> separate flick/rinse reaction -> run!)
-  {name: 'kd1', why: '14.30s Kulla Kadhir plotting beside perpendicular bench', keys: [S(14.30, [P.kadhirBench], 'MS', 28, 12, 48)]},
+  // 14.30-19.65: kadhir_dust (Kadhir parallel alongside bench -> tight dust speck -> flick off -> run!)
+  {name: 'kd1', why: '14.30s Kulla Kadhir standing parallel beside bench plotting', keys: [S(14.30, [P.kadhirBench], 'MS', 22, 12, 48)]},
   {name: 'kd2', why: '16.70s tight close-up of tiny dust speck on bench plank', keys: [S(16.70, [P.dustSpeckCU], 'MCU', 34, 24, 38)]},
-  {name: 'kd2b', why: '17.90s separate shot Kadhir flicking dust puff off bench smiling', keys: [S(17.90, [P.dustFlickCU], 'MS', 40, 14, 46)]},
+  {name: 'kd2b', why: '17.90s Kadhir parallel beside bench flicking dust puff off', keys: [S(17.90, [P.dustFlickCU], 'MS', 24, 14, 46)]},
   {name: 'kd3', why: '18.85s Kadhir racing to counter with big silver plate', keys: [S(18.85, [P.kadhirRun], 'MS', 20, 14, 52)]},
 
   // 19.65-25.10: kadhir_biscuit

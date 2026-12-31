@@ -126,11 +126,11 @@ export function ROBLOX(f: number): RobloxP[] {
       anim: evalAnim(t, [{at: c.t0, pose: kPose, ease: 'smooth', loop: 'idle_breathe'}]), talk: 0,
     });
   } else if (t < 14.30) {
-    // 3.79-14.30: Standing on east plaza facing slightly North-West, holding BIG open broadsheet in BOTH hands reading
+    // 3.79-14.30: Standing facing camera holding BIG open V-folded newspaper cleanly below chin with both hands reading
     P.push({
-      who: 'kid', p: [1.45, 0, -3.55], ry: 2.55, expr: 'grin', face: 'hd:happy_d_face',
+      who: 'kid', p: [1.45, 0, -3.55], ry: 0.22, expr: 'grin', face: 'hd:happy_d_face',
       t, blink: false,
-      anim: evalAnim(t, [{at: c.t0, pose: {armR: [82, -16, 18], armL: [82, 16, -18], head: [14, 0, 0], torso: [6, 0, 0]}, ease: 'smooth', loop: 'idle_breathe'}]),
+      anim: evalAnim(t, [{at: c.t0, pose: {armR: [62, -16, 24], armL: [62, 16, -24], head: [14, -4, 4], torso: [4, 0, 0]}, ease: 'smooth', loop: t >= 11.15 ? 'laugh_bounce' : 'idle_breathe'}]),
       talk: 0,
     });
   } else {
@@ -157,18 +157,16 @@ export function ROBLOX(f: number): RobloxP[] {
 
   // ---------------------------------------------------------------- Hero 2: Kulla Kadhir (leo)
   if (t >= 14.30) {
-    let lx = -1.42; let lz = -3.35; let lry = -0.95; let walk = 0; let stride = 0; let run = 0;
+    let lx = -1.62; let lz = -3.40; let lry = 0.08; let walk = 0; let stride = 0; let run = 0;
     let lFace = 'hd:smug'; let lExpr: RobloxP['expr'] = 'grin';
     let lPose: Parameters<typeof evalAnim>[1][number]['pose'] = 'rest';
     if (t < 19.65) {
-      // Scheming -> finger dust flick off perpendicular bench -> run to stall counter
+      // Stands PARALLEL beside bench (ry=0.08 along Z), reaches right arm sideways onto bench speck -> flicks dust -> runs to stall!
       const flick = seg(t, 17.50, 18.45);
       const runTo = seg(t, 18.85, 19.60);
-      lx = lerp(-1.42, 0.35, runTo);
-      lz = lerp(-3.35, -4.52, runTo);
-      lry = runTo > 0.05 && runTo < 0.92 ? 0.55 : (flick > 0.1 && runTo < 0.05 ? -0.45 : -0.85);
-      if (runTo > 0.05 && runTo < 0.92) lry = 0.72;
-      if (runTo > 0.92) lry = 0.14;
+      lx = lerp(-1.62, 0.35, runTo);
+      lz = lerp(-3.40, -4.52, runTo);
+      lry = runTo > 0.05 && runTo < 0.92 ? 0.85 : (runTo >= 0.92 ? 0.14 : 0.08);
       if (runTo > 0.02 && runTo < 0.96) {
         const loco = locomotion(runTo * 2.25, true, 'run');
         walk = loco.walk; stride = loco.stride; run = loco.run;
@@ -176,7 +174,7 @@ export function ROBLOX(f: number): RobloxP[] {
       lFace = flick > 0.4 ? 'hd:happy_d_face' : 'hd:smug';
       lPose = runTo > 0.1
         ? {armR: [76, -12, 14], armL: [72, 12, -14], head: [-4, 0, 0]}
-        : {torso: [28 * flick, -10, 0], armR: [88 * flick, -20, 16], head: [18 * flick, 0, 0]};
+        : {torso: [14 * flick, 0, -14 * flick], armR: [40 * flick, 60 * flick, 20 * flick], armL: [14, 10, -10], head: [14 * flick, -26 * flick, 0]};
     } else if (t < 25.10) {
       lx = 0.35; lz = -4.52; lry = 0.16;
       const drop = seg(t, 22.65, 23.45);

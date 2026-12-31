@@ -14,9 +14,9 @@ import type {AnimFrame} from './anim';
 
 // v5 (2026-11-29): character DATABASE — 9 characters (leo, kid, maya, sam, nina, dad, ollie, mom, mrsgreen) + 5 base expressions for everyone
 // (neutral, smile, scared, angry, sad). kid / dad / mom unchanged apart from the laugh/grin mouth outline fix.
-export type RWho = 'kid' | 'dad' | 'mom' | 'leo' | 'maya' | 'sam' | 'nina' | 'ollie' | 'mrsgreen' | 'icecream' | 'shadow' | 'husband' | 'nair' | 'arjun' | 'young_nair' | 'karthik';
+export type RWho = 'kid' | 'dad' | 'mom' | 'leo' | 'maya' | 'sam' | 'nina' | 'ollie' | 'mrsgreen' | 'icecream' | 'shadow' | 'husband' | 'nair' | 'arjun' | 'young_nair' | 'karthik' | 'krishnan_silver' | 'kadhir_fire' | 'arjun_green' | 'karthik_zero';
 export type RExpr = 'laugh' | 'smile' | 'grin' | 'wow' | 'neutral' | 'scared' | 'angry' | 'sad' | 'sleep' | 'blank' | 'worried' | 'trance';   // blank = no face (2026-11-29)   // sleep (2026-11-29): closed eyes
-export const RWHO: RWho[] = ['leo', 'kid', 'maya', 'sam', 'nina', 'dad', 'ollie', 'mom', 'mrsgreen', 'icecream', 'shadow', 'husband', 'nair', 'arjun', 'young_nair', 'karthik'];
+export const RWHO: RWho[] = ['leo', 'kid', 'maya', 'sam', 'nina', 'dad', 'ollie', 'mom', 'mrsgreen', 'icecream', 'shadow', 'husband', 'nair', 'arjun', 'young_nair', 'karthik', 'krishnan_silver', 'kadhir_fire', 'arjun_green', 'karthik_zero'];
 export const REXPR_BASE: RExpr[] = ['neutral', 'smile', 'scared', 'angry', 'sad'];
 export type RobloxP = {ikWalk?: boolean; who: RWho; p: [number, number, number]; ry: number;
   talk?: number;   // v7 (2026-11-30) lip sync: mouth opening 0..1 this frame (0 closed .. 1 wide); eyes + brows keep the expression
@@ -828,6 +828,101 @@ const SPECS: Record<RWho, Spec> = {
       hips.add(mesh(rb(W * 1.01, s.lowH + 0.06, D * 1.02, 0.07), rib, 0, s.lowH / 2 - 0.03, 0));
       hips.add(mesh(rb(W * 0.99, 0.30, D * 0.97, 0.06), jeans, 0, -0.12, 0));
       dressLimbs(b, {sleeve: hoodie, cuff: rib, cuffH: 0.20, pants: jeans,
+        shoe: fab('#4a4e57', 'leather', 1, 0.010), sole: '#cfd4dc', shoeToe: '#d4d8e0', laces: '#e0e4ec'});
+    }},
+  // Video 22: Super-Silver Speed Suit Krishnan (Indianized brown skin + black hair, sleek metallic silver + electric cyan trim & lightning chest badge)
+  krishnan_silver: {stud: 0.285, legH: 2.15, torsoH: 1.7, torsoW: 1.92, depth: 1.0, arm: 0.98, headW: 1.36, headD: 1.2, headH: 1.36, lowH: 0.26, hipSway: 1.1,
+    skin: '#a46b49', stepLen: 0.5, face: {brow: '#181311'}, ankle: 0.3,
+    hair: {color: '#191412', front: 0.5, side: 0.16, back: -0.45, thick: 0.1, clumps: 26, clumpAmp: 0.06, lift: 0.11, spikes: 7},
+    head: ({head, hairM, s, Hh}) => { seed = 11;
+      for (let i = 0; i < (s.hair.spikes ?? 0); i++) { const a = -0.9 + (i / 8) * 1.8 + (rnd() - 0.5) * 0.2, r = 0.22 + rnd() * 0.25;
+        head.add(tuft(hairM, 0.17 + rnd() * 0.05, 0.24 + rnd() * 0.14, [Math.sin(a) * r * 1.2, Hh + 0.06, Math.cos(a) * r * 0.5 - 0.05], [Math.sin(a) * 0.6, 1, (rnd() - 0.6) * 0.8])); }
+      for (let i = 0; i < 4; i++) { const x = -0.36 + i * 0.24; head.add(tuft(hairM, 0.15, 0.24 + rnd() * 0.08, [x, Hh * 0.74, s.headD / 2 - 0.04], [x * 0.5, -1, 0.55])); }
+    },
+    build: (b) => {
+      const {chest, hips, s} = b, W = s.torsoW, D = s.depth, upH = s.torsoH - s.lowH;
+      const silver = fab('#ced8e4', 'twill', 2, 0.015), cyan = fab('#1cb8ff', 'rib', 2, 0.012), navy = fab('#1c2638', 'denim', 2, 0.018);
+      chest.add(mesh(rb(W, upH + 0.1, D, 0.1), silver, 0, upH / 2 - 0.05, 0));
+      for (const sx of [-1, 1]) chest.add(mesh(rb(0.32, 0.18, D * 0.94, 0.04), cyan, sx * (W * 0.36), upH - 0.02, 0));
+      chest.add(mesh(rb(W * 0.52, 0.11, D * 0.56, 0.04), cyan, 0, upH + 0.01, 0.02));
+      chest.add(decal('v22_bolt', W * 0.56, upH * 0.62, (g, w, h) => {
+        g.fillStyle = '#0e2847'; g.beginPath(); g.arc(w / 2, h / 2, w * 0.34, 0, 7); g.fill();
+        g.strokeStyle = '#38d2ff'; g.lineWidth = 6; g.stroke();
+        g.fillStyle = '#6ce6ff'; g.beginPath();
+        g.moveTo(w * 0.54, h * 0.18); g.lineTo(w * 0.34, h * 0.54); g.lineTo(w * 0.50, h * 0.54);
+        g.lineTo(w * 0.44, h * 0.84); g.lineTo(w * 0.66, h * 0.46); g.lineTo(w * 0.50, h * 0.46); g.closePath(); g.fill();
+      }, 0, upH * 0.50, D / 2 + 0.015));
+      hips.add(mesh(rb(W * 1.01, s.lowH + 0.06, D * 1.02, 0.06), cyan, 0, s.lowH / 2 - 0.03, 0));
+      hips.add(mesh(rb(W * 0.99, 0.30, D * 0.97, 0.06), navy, 0, -0.12, 0));
+      dressLimbs(b, {sleeve: silver, cuff: cyan, cuffH: 0.24, pants: navy, hem: fab('#27344a', 'denim', 1, 0.015),
+        shoe: fab('#dde5ef', 'leather', 1, 0.008), sole: '#ffffff', soleStripe: '#1cb8ff', shoeToe: '#1cb8ff', laces: '#1cb8ff'});
+    }},
+  // Video 22: Fire-Themed Hero Suit Kulla Kadhir (Indianized warm skin, dark crimson-charcoal + orange flame sleeves/piping + flame badge)
+  kadhir_fire: {stud: 0.245, legH: 1.62, torsoH: 1.42, torsoW: 1.84, depth: 0.98, arm: 0.92, headW: 1.46, headD: 1.28, headH: 1.44, lowH: 0.24, hipSway: 1.2,
+    skin: '#ab724e', stepLen: 0.38, ankle: 0.28, face: {brow: '#1e1410', eyeK: 1.1},
+    hair: {color: '#241712', front: 0.42, side: 0.1, back: -0.45, thick: 0.1, clumps: 22, clumpAmp: 0.075, lift: 0.1},
+    head: ({head, hairM, s, Hh}) => { seed = 31;
+      for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2 + rnd() * 0.4, r = 0.18 + rnd() * 0.3;
+        head.add(tuft(hairM, 0.16 + rnd() * 0.06, 0.30 + rnd() * 0.18, [Math.sin(a) * r * 1.1, Hh + 0.05, Math.cos(a) * r * 0.8 - 0.05], [Math.sin(a) * 0.9 + (rnd() - 0.5) * 0.6, 1, Math.cos(a) * 0.7])); }
+      for (let i = 0; i < 5; i++) { const x = -0.44 + i * 0.22; head.add(tuft(hairM, 0.14, 0.2 + rnd() * 0.09, [x, Hh * 0.72, s.headD / 2 - 0.05], [x * 0.9 + (rnd() - 0.5) * 0.5, -1, 0.6])); }
+    },
+    build: (b) => {
+      const {chest, hips, s} = b, W = s.torsoW, D = s.depth, upH = s.torsoH - s.lowH;
+      const jacket = fab('#36141a', 'twill', 2, 0.018), flame = fab('#f25c1c', 'rib', 2, 0.015), gold = fab('#e8a630', 'cotton', 1, 0.015), pants = fab('#24252d', 'denim', 2, 0.015);
+      chest.add(mesh(rb(W, upH + 0.1, D, 0.1), jacket, 0, upH / 2 - 0.05, 0));
+      chest.add(mesh(rb(W * 0.54, 0.10, D * 0.58, 0.04), gold, 0, upH + 0.01, 0.02));
+      for (const sx of [-1, 1]) chest.add(mesh(rb(0.14, upH * 0.86, 0.05, 0.02), flame, sx * 0.34, upH * 0.46, D / 2 + 0.01));
+      chest.add(decal('v22_flame', W * 0.56, upH * 0.64, (g, w, h) => {
+        g.fillStyle = '#240b0e'; g.beginPath(); g.arc(w / 2, h / 2, w * 0.34, 0, 7); g.fill();
+        g.strokeStyle = '#ff9d2e'; g.lineWidth = 5; g.stroke();
+        g.fillStyle = '#ff571a'; g.beginPath(); g.moveTo(w * 0.50, h * 0.14); g.quadraticCurveTo(w * 0.74, h * 0.48, w * 0.66, h * 0.76);
+        g.quadraticCurveTo(w * 0.50, h * 0.90, w * 0.34, h * 0.76); g.quadraticCurveTo(w * 0.26, h * 0.48, w * 0.50, h * 0.14); g.fill();
+        g.fillStyle = '#ffe052'; g.beginPath(); g.moveTo(w * 0.50, h * 0.34); g.quadraticCurveTo(w * 0.62, h * 0.56, w * 0.56, h * 0.74);
+        g.quadraticCurveTo(w * 0.50, h * 0.82, w * 0.44, h * 0.74); g.quadraticCurveTo(w * 0.38, h * 0.56, w * 0.50, h * 0.34); g.fill();
+      }, 0, upH * 0.50, D / 2 + 0.015));
+      hips.add(mesh(rb(W * 1.01, s.lowH + 0.07, D * 1.02, 0.06), gold, 0, s.lowH / 2 - 0.02, 0));
+      hips.add(mesh(rb(W * 0.99, 0.32, D * 0.97, 0.06), pants, 0, -0.12, 0));
+      dressLimbs(b, {sleeve: flame, cuff: jacket, cuffH: 0.22, pants, shoe: fab('#d83d22', 'leather', 1, 0.008), sole: '#ffe4c4', soleStripe: '#ff8a1f', shoeToe: '#f5b038'});
+    }},
+  // Video 22: Super-Strength Suit Arjun (Emerald-Green Indian hero vest + gold sash + emerald gauntlet cuffs + power chest crest)
+  arjun_green: {stud: 0.280, legH: 1.72, torsoH: 1.54, torsoW: 1.94, depth: 1.02, arm: 1.00, headW: 1.38, headD: 1.24, headH: 1.38, lowH: 0.26, hipSway: 0.95,
+    skin: '#915a3d', stepLen: 0.42, ankle: 0.26, face: {brow: '#18100c', eyeK: 1.05},
+    hair: {color: '#191311', front: 0.48, side: 0.20, back: -0.45, thick: 0.07, clumps: 30, clumpAmp: 0.04, lift: 0.05, part: 0.35},
+    build: (b) => {
+      const {chest, hips, s} = b, W = s.torsoW, D = s.depth, upH = s.torsoH - s.lowH;
+      const vest = fab('#196439', 'twill', 2, 0.018), bright = fab('#42db6e', 'rib', 2, 0.015), gold = fab('#d99c36', 'cotton', 1, 0.015), pants = fab('#212736', 'denim', 2, 0.018);
+      chest.add(mesh(rb(W, upH + 0.1, D, 0.1), vest, 0, upH / 2 - 0.05, 0));
+      for (const sx of [-1, 1]) chest.add(mesh(rb(0.32, 0.20, D * 0.98, 0.05), bright, sx * (W * 0.36), upH - 0.02, 0));
+      chest.add(mesh(rb(W * 0.48, 0.10, D * 0.56, 0.04), gold, 0, upH + 0.01, 0.02));
+      chest.add(decal('v22_power', W * 0.56, upH * 0.62, (g, w, h) => {
+        g.fillStyle = '#0d361e'; g.beginPath(); g.arc(w / 2, h / 2, w * 0.34, 0, 7); g.fill();
+        g.strokeStyle = '#68f288'; g.lineWidth = 5; g.stroke();
+        g.fillStyle = '#7eff9e'; g.fillRect(w * 0.36, h * 0.32, w * 0.28, h * 0.24);
+        g.fillRect(w * 0.42, h * 0.56, w * 0.16, h * 0.22);
+      }, 0, upH * 0.50, D / 2 + 0.015));
+      hips.add(mesh(rb(W * 1.02, s.lowH + 0.07, D * 1.03, 0.06), gold, 0, s.lowH / 2 - 0.02, 0));
+      hips.add(mesh(rb(W * 0.99, 0.30, D * 0.97, 0.06), pants, 0, -0.12, 0));
+      dressLimbs(b, {sleeve: vest, sleeveL: 0.46, cuff: bright, cuffH: 0.26, pants, shoe: fab('#2e4a38', 'leather', 1, 0.012), sole: '#d99c36', shoeToe: '#42db6e'});
+    }},
+  // Video 22: 0% Karthik (Indianized dusty faded slate kurta-hoodie with subtle maroon border trim + fixed grey 0% chest meter decal)
+  karthik_zero: {stud: 0.325, legH: 2.02, torsoH: 1.92, torsoW: 1.94, depth: 0.98, arm: 0.94, headW: 1.28, headD: 1.18, headH: 1.34, lowH: 0.26, hipSway: 0.65,
+    skin: '#9e6847', stepLen: 0.50, face: {brow: '#181210'},
+    hair: {color: '#181412', front: 0.44, side: 0.20, back: -0.46, thick: 0.09, clumps: 30, clumpAmp: 0.055, lift: 0.04, part: 0.42},
+    head: ({head, hairM, s, Hh}) => { for (let i = 0; i < 4; i++) { const x = -0.34 + i * 0.22; head.add(tuft(hairM, 0.14, 0.22, [x, Hh * 0.72, s.headD / 2 - 0.04], [x * 0.4, -1, 0.52])); } },
+    build: (b) => {
+      const {chest, hips, s} = b, W = s.torsoW, D = s.depth, upH = s.torsoH - s.lowH;
+      const hoodie = fab('#4f5764', 'knit', 3, 0.022), trim = fab('#6e444b', 'rib', 2, 0.025), jeans = fab('#28303d', 'denim', 2, 0.018);
+      chest.add(mesh(rb(W, upH + 0.1, D, 0.11), hoodie, 0, upH / 2 - 0.05, 0));
+      chest.add(mesh(rb(W * 0.52, 0.09, D * 0.52, 0.03), trim, 0, upH + 0.01, 0.02));
+      chest.add(decal('v22_zero', W * 0.56, upH * 0.48, (g, w, h) => {
+        g.fillStyle = '#737985'; g.fillRect(w * 0.16, h * 0.18, w * 0.68, h * 0.64);
+        g.strokeStyle = '#383d47'; g.lineWidth = 6; g.strokeRect(w * 0.16, h * 0.18, w * 0.68, h * 0.64);
+        g.fillStyle = '#1f232b'; g.font = 'bold 74px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText('0%', w / 2, h / 2 + 2);
+      }, 0, upH * 0.52, D / 2 + 0.025));
+      hips.add(mesh(rb(W * 1.01, s.lowH + 0.06, D * 1.02, 0.07), trim, 0, s.lowH / 2 - 0.03, 0));
+      hips.add(mesh(rb(W * 0.99, 0.30, D * 0.97, 0.06), jeans, 0, -0.12, 0));
+      dressLimbs(b, {sleeve: hoodie, cuff: trim, cuffH: 0.20, pants: jeans,
         shoe: fab('#4a4e57', 'leather', 1, 0.010), sole: '#cfd4dc', shoeToe: '#d4d8e0', laces: '#e0e4ec'});
     }},
 };

@@ -1,0 +1,8 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": "../../..",
+    "paths": {"@story/*": ["src/videos/22_border_power_cut/*"]}
+  },
+  "include": ["src/engine/**/*", "src/videos/22_border_power_cut/**/*"]
+}

@@ -1554,5 +1554,14 @@
   "ny_teary_open_smile": {
     "name": "NY Teary Open Smile",
     "file": "ny_teary_open_smile.png"
+  },
+  "p22_shock_freeze": {
+    "file": "p22_shock_freeze.png"
+  },
+  "p22_guilt_sorry": {
+    "file": "p22_guilt_sorry.png"
+  },
+  "p22_karthik_deal_grin": {
+    "file": "p22_karthik_deal_grin.png"
   }
 }

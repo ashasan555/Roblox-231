@@ -42,7 +42,7 @@ const P = {
 
 export const TAKES: Take[] = [
   // 0.00-7.10: hook_box
-  {name: 'hk1', why: '0.00s Pattaasu Box 2026->2027 hook closeup showing slot, beacon & screen header', keys: [S(0.00, [P.boxCounter], 'MS', 10, 4, 54)]},
+  {name: 'hk1', why: '0.00s Pattaasu Box 2026->2027 hook closeup showing slot, beacon & screen header', keys: [S(0.00, [P.boxCounter], 'MS', 16, 8, 52)]},
   {name: 'hk2', why: '3.20s low wide New Year plaza showing town buildings, Tea Kadai, Tower & garlands', keys: [S(3.20, [P.townWide], 'FS', 14, -6, 56)]},
 
   // 7.10-16.05: rule_gold_smoke

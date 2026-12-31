@@ -49,7 +49,7 @@ function asphaltMaps(): [HTMLCanvasElement, HTMLCanvasElement, HTMLCanvasElement
     for (let i = 0; i < 24; i++) { g.strokeStyle = 'rgba(15,18,24,0.36)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(R() * w, R() * h); g.lineTo(R() * w, R() * h); g.stroke(); }
   });
   const bump = canvas(256, 256, (g, w, h) => { g.fillStyle = '#808080'; g.fillRect(0, 0, w, h); for (let i = 0; i < 4000; i++) { const v = Math.round(72 + R() * 88); g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(R() * w, R() * h, 2, 2); } });
-  const rough = canvas(256, 256, (g, w, h) => { g.fillStyle = '#7e7e7e'; g.fillRect(0, 0, w, h); for (let i = 0; i < 36; i++) { const v = Math.round(38 + R() * 98); g.fillStyle = `rgb(${v},${v},${v})`; g.beginPath(); g.ellipse(R() * w, R() * h, 18 + R() * 34, 12 + R() * 24, R() * 3, 0, 7); g.fill(); } });
+  const rough = canvas(256, 256, (g, w, h) => { g.fillStyle = '#9e9e9e'; g.fillRect(0, 0, w, h); for (let i = 0; i < 36; i++) { const v = Math.round(78 + R() * 98); g.fillStyle = `rgb(${v},${v},${v})`; g.beginPath(); g.ellipse(R() * w, R() * h, 18 + R() * 34, 12 + R() * 24, R() * 3, 0, 7); g.fill(); } });
   return [map, bump, rough];
 }
 function tileMaps(hex = '#c4835f', grout = '#6b4532'): [HTMLCanvasElement, HTMLCanvasElement, HTMLCanvasElement] {

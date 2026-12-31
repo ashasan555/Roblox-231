@@ -438,19 +438,19 @@ export const SetAfter: React.FC<P> = ({f}) => {
       rotation={[-Math.PI / 2 + cashSlide * 0.5, 0.12 + cashSlide * 0.8, 0]}>
       <boxGeometry args={[0.24, 0.12, 0.008]} /><meshStandardMaterial color="#3c9e52" roughness={0.65} />
     </mesh>}
-    {/* 3.79-14.30s: Large V-folded two-handed broadsheet newspaper held up reading from behind */}
+    {/* 3.79-14.30s: Large V-folded two-handed broadsheet held below chin facing Krishnan reading eyes */}
     {t >= 3.79 && t < 14.30 && (() => {
       const k = chars.find((c) => c.who === 'kid');
       if (!k) return null;
       const distFwd = 0.42;
       const px = k.p[0] + Math.sin(k.ry) * distFwd;
       const pz = k.p[2] + Math.cos(k.ry) * distFwd;
-      return <group position={[px, 1.04, pz]} rotation={[0.16, k.ry, 0]}>
-        <mesh position={[-0.17, 0, 0.04]} rotation={[0, 0.28, 0]}>
-          <boxGeometry args={[0.36, 0.46, 0.010]} /><meshStandardMaterial map={tex.paper} roughness={0.85} />
+      return <group position={[px, 0.80, pz]} rotation={[0.48, k.ry, 0]}>
+        <mesh position={[-0.17, 0, 0.02]} rotation={[0, -0.25, 0]}>
+          <boxGeometry args={[0.36, 0.42, 0.010]} /><meshStandardMaterial map={tex.paper} roughness={0.85} />
         </mesh>
-        <mesh position={[0.17, 0, 0.04]} rotation={[0, -0.28, 0]}>
-          <boxGeometry args={[0.36, 0.46, 0.010]} /><meshStandardMaterial map={tex.paper} roughness={0.85} />
+        <mesh position={[0.17, 0, 0.02]} rotation={[0, 0.25, 0]}>
+          <boxGeometry args={[0.36, 0.42, 0.010]} /><meshStandardMaterial map={tex.paper} roughness={0.85} />
         </mesh>
       </group>;
     })()}

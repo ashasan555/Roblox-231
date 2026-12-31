@@ -89,8 +89,8 @@ export function ROBLOX(f: number): RobloxP[] {
         ? {torso: [26, 0, 0], head: [18, 0, 0], armR: [74, -12, 16], armL: [52, 12, -16]}
         : {armR: [44, -10, 14], armL: [44, 10, -14]};
     } else if (t >= 21.19 && t < 24.70) {
-      // bl2: Paati bench tea at familiar Tea Kadai
-      x = -4.05; z = -4.75; ry = -0.25; sit = 1;
+      // bl2: Paati bench tea at familiar Tea Kadai (bench moved slightly forward to z=-4.25)
+      x = -4.05; z = -4.25; ry = -0.25; sit = 1;
       face = 'hd:friendly_smile'; expr = 'smile';
       pose = {armR: [58, 12, -18], armL: [18, 10, -10], head: [6, -12, 0]};
     } else if (t >= 24.70 && t < 27.33) {
@@ -118,11 +118,12 @@ export function ROBLOX(f: number): RobloxP[] {
       expr = pwrOn ? 'wow' : 'scared';
       pose = {head: [0, -18, 0], armR: [32, -14, 14], armL: [24, 14, -14]};
     } else if (t >= 41.86 && t < 45.34) {
-      x = -3.75; z = -4.20; ry = -2.20;
+      // tm1: open listening triangle cleanly to right of Tea Master Nair
+      x = -2.85; z = -4.60; ry = -1.65;
       face = 'hd:thinking'; expr = 'neutral';
     } else if (t >= 45.34 && t < 53.64) {
-      // MEMORY_WINDOWS Flashback: Silent Engine soaking overload sparks cleanly!
-      x = 0.05; z = 0.10; ry = 0.15;
+      // MEMORY_WINDOWS Flashback: Silent Engine soaking overload sparks cleanly in front of trio!
+      x = 0.05; z = 0.35; ry = 0.15;
       face = t > 50.42 ? 'hd:friendly_smile' : 'hd:tired_face';
       expr = t > 50.42 ? 'smile' : 'sad';
       pose = {torso: [8, 0, 0], armR: [68, -28, 34], armL: [68, 28, -34]};
@@ -151,7 +152,7 @@ export function ROBLOX(f: number): RobloxP[] {
       x = -8.80; z = 8.20; ry = -0.10; // parked clear off-frustum so fn1/fn2 stay 100% clean
     } else if (t >= 76.10) {
       // fn3: hearty belly laugh beside Paati!
-      x = -3.85; z = -4.75; ry = 0.12; sit = 1;
+      x = -3.85; z = -4.25; ry = 0.12; sit = 1;
       face = 'hd:overjoyed_smile'; expr = 'laugh';
       pose = {head: [-10, -8, 0], armR: [62, 10, -18], armL: [46, -12, 16]};
       loop = 'laugh_bounce';
@@ -194,13 +195,13 @@ export function ROBLOX(f: number): RobloxP[] {
       x = -1.35; z = -0.40; ry = 0.15; face = 'hd:p22_shock_freeze'; expr = 'scared';
       pose = {head: [18, 0, 0], armR: [88, 12, -18], armL: [88, -12, 18]}; loop = 'breathe_panic';
     } else if (t >= 36.44 && t < 41.86) {
-      x = 2.35; z = -0.55; ry = 1.20;
+      x = 2.85; z = -0.50; ry = 1.15;
       face = pwrOn ? 'hd:joyous_surprise' : 'hd:p22_shock_freeze'; expr = pwrOn ? 'wow' : 'scared';
       pose = pwrOn ? {armR: [98, -16, 20], armL: [95, 16, -20]} : {armR: [44, 12, -14], armL: [44, -12, 14]};
     } else if (t >= 41.86 && t < 45.34) {
-      x = -4.20; z = -4.60; ry = -2.30; face = 'hd:p22_shock_freeze'; expr = 'scared';
+      x = -3.40; z = -5.10; ry = -1.35; face = 'hd:p22_shock_freeze'; expr = 'scared';
     } else if (t >= 45.34 && t < 53.64) {
-      x = -0.85; z = -0.45; ry = 0.18;
+      x = -0.95; z = -0.35; ry = 0.18;
       face = t < 49.58 ? 'hd:p22_shock_freeze' : 'hd:friendly_smile'; expr = t < 49.58 ? 'scared' : 'smile';
       pose = t < 49.58 ? {head: [-10, 0, 0], armR: [110, 14, -22], armL: [110, -14, 22]} : {armR: [36, -12, 14], armL: [36, 12, -14]};
     } else if (t >= 53.64 && t < 57.08) {
@@ -211,7 +212,7 @@ export function ROBLOX(f: number): RobloxP[] {
       pose = {torso: [16, 0, 0], head: [18, 0, 0], armR: [74, 14, -18], armL: [74, -14, 18]};
     } else if (t >= 72.75 && t < 76.10) {
       // fn2: Tea Kadai stove lighting -> POOF soot face!
-      x = -3.85; z = -6.05; ry = 0.12;
+      x = -4.10; z = -5.75; ry = 0.14;
       const poof = t >= 73.31;
       face = poof ? 'hd:ny_soot_cough' : 'hd:friendly_smile';
       expr = poof ? 'wow' : 'smile';
@@ -240,30 +241,30 @@ export function ROBLOX(f: number): RobloxP[] {
       x = 0.05; z = -0.55; ry = 0.05; face = 'hd:p22_shock_freeze'; expr = 'scared';
       pose = {armR: [48, -22, 24], armL: [48, 22, -24]}; loop = 'breathe_panic';
     } else if (t >= 9.20 && t < 10.47) {
-      // pw2: Super-Silver Speed dashing across plaza with cyan lines!
-      const u = (t - 9.20) / 1.50;
-      x = Math.sin(u * Math.PI * 2.2) * 0.95; z = -0.25;
-      ry = Math.cos(u * Math.PI * 2.2) >= 0 ? 1.55 : -1.55;
+      // pw2: Super-Silver Speed dashing center-stage with cyan lines!
+      const u = (t - 9.20) / 1.27;
+      x = Math.sin(u * Math.PI * 2.4) * 0.55; z = -0.25;
+      ry = Math.cos(u * Math.PI * 2.4) >= 0 ? 1.55 : -1.55;
       run = 1; ({walk, stride} = locomotion(u * 4.5, true, 'sprint', 0.50));
       face = 'hd:super_happy_joy'; expr = 'grin';
     } else if (t >= 16.65 && t < 21.19) {
       x = 0.95; z = 0.25; ry = -1.15; face = 'hd:smug'; expr = 'laugh';
       pose = {armR: [84, -12, 18], armL: [24, 12, -14]}; loop = 'laugh_bounce';
     } else if (t >= 31.61 && t < 33.26) {
-      // cr1: Krishnan flying sideways & splatting into stacked cardboard boxes!
-      const fall = seg(t, 31.65, 32.54);
-      x = lerp(0.90, 2.05, fall); z = lerp(0.80, 1.70, fall);
-      y = Math.sin(fall * Math.PI) * 0.55; ry = 1.15;
+      // cr1: Krishnan flying north-east into stacked cardboard boxes & sprawled on them!
+      const fall = seg(t, 31.64, 32.15);
+      x = lerp(1.25, 2.05, fall); z = lerp(-0.65, -1.75, fall);
+      y = Math.sin(fall * Math.PI) * 0.42 + (1 - Math.sin(fall * Math.PI)) * 0.14; ry = 0.85;
       face = 'hd:p22_shock_freeze'; expr = 'scared';
-      pose = {torso: [-65 * fall, 18, 24], armR: [115, -32, 34], armL: [110, 32, -34], legR: [55 * fall, 0, 14], legL: [-28 * fall, 0, -14]};
+      pose = {torso: [-78 * fall, 22, 28], armR: [118, -32, 34], armL: [112, 32, -34], legR: [58 * fall, 0, 14], legL: [-28 * fall, 0, -14]};
     } else if (t >= 36.44 && t < 41.86) {
-      x = 2.15; z = 0.45; ry = 1.15;
+      x = 2.75; z = 0.45; ry = 1.15;
       face = pwrOn ? 'hd:joyous_surprise' : 'hd:p22_shock_freeze'; expr = pwrOn ? 'wow' : 'scared';
       pose = pwrOn ? {armR: [68, -20, 24], armL: [-34, 14, -18]} : {armR: [18, -10, 14], armL: [18, 10, -14]};
     } else if (t >= 41.86 && t < 45.34) {
-      x = -3.50; z = -4.45; ry = -2.25; face = 'hd:p22_shock_freeze'; expr = 'scared';
+      x = -3.10; z = -4.20; ry = -1.55; face = 'hd:p22_shock_freeze'; expr = 'scared';
     } else if (t >= 45.34 && t < 53.64) {
-      x = 0.00; z = -0.55; ry = 0.05;
+      x = 0.00; z = -0.45; ry = 0.05;
       face = t < 49.58 ? 'hd:p22_shock_freeze' : 'hd:friendly_smile'; expr = t < 49.58 ? 'scared' : 'smile';
       pose = t < 49.58 ? {armR: [106, -16, 20], armL: [106, 16, -20]} : {armR: [28, -10, 14], armL: [28, 10, -14]};
     } else if (t >= 53.64 && t < 57.08) {
@@ -273,9 +274,9 @@ export function ROBLOX(f: number): RobloxP[] {
       x = 0.00; z = 0.40; ry = 1.45; face = 'hd:p22_guilt_sorry'; expr = 'sad';
       pose = {torso: [16, 0, 0], head: [18, 0, 0], armR: [68, 12, -16], armL: [68, -12, 16]};
     } else if (t >= 70.04 && t < 72.75) {
-      // fn1: Super-speed cup washing back & forth along Tea Kadai counter!
-      const u = (t - 70.04) / 3.20;
-      x = -5.15 + Math.sin(u * Math.PI * 5.0) * 0.65; z = -5.75;
+      // fn1: Super-speed cup washing back & forth right behind Tea Kadai counter!
+      const u = (t - 70.04) / 2.71;
+      x = -5.15 + Math.sin(u * Math.PI * 5.0) * 0.55; z = -5.85;
       ry = Math.cos(u * Math.PI * 5.0) >= 0 ? 1.50 : -1.50;
       run = 1; ({walk, stride} = locomotion(u * 8.0, true, 'sprint', 0.50));
       face = 'hd:happy_d_face'; expr = 'smile';
@@ -314,26 +315,26 @@ export function ROBLOX(f: number): RobloxP[] {
       face = 'hd:smug'; expr = 'angry';
       pose = {torso: [14, 0, 0], armR: [86, -12, 14], armL: [86, 12, -14]};
     } else if (t >= 33.26 && t < 34.87) {
-      // cr2: Scooter crashed onto Arjun foot -> hopping in shock!
+      // cr2: Scooter crashed onto Arjun foot -> dramatic hop!
       x = 0.25; z = -0.20; ry = 0.18; face = 'hd:p22_shock_freeze'; expr = 'scared';
       const hop = Math.abs(Math.sin((t - 33.26) * 10));
-      pose = {torso: [18, 0, 8], armR: [78, 16, -24], armL: [84, -18, 22], legR: [64 * hop, 0, 12]};
+      pose = {torso: [20, 0, 10], armR: [82, 16, -24], armL: [88, -18, 22], legR: [74 * hop, 0, 16]};
     } else if (t >= 36.44 && t < 41.86) {
-      x = 2.60; z = -0.05; ry = 1.25;
+      x = 3.05; z = -0.05; ry = 1.15;
       face = pwrOn ? 'hd:joyous_surprise' : 'hd:p22_shock_freeze'; expr = pwrOn ? 'wow' : 'scared';
       pose = pwrOn ? {armR: [142, -12, 16], armL: [142, 12, -16]} : {armR: [24, -10, 14], armL: [24, 10, -14]};
     } else if (t >= 41.86 && t < 45.34) {
-      x = -3.15; z = -4.65; ry = -2.35; face = 'hd:p22_shock_freeze'; expr = 'scared';
+      x = -2.95; z = -4.95; ry = -1.55; face = 'hd:p22_shock_freeze'; expr = 'scared';
     } else if (t >= 45.34 && t < 53.64) {
-      x = 0.90; z = -0.45; ry = -0.15;
+      x = 0.95; z = -0.35; ry = -0.15;
       face = t < 49.58 ? 'hd:p22_shock_freeze' : 'hd:friendly_smile'; expr = t < 49.58 ? 'scared' : 'smile';
       pose = t < 49.58 ? {armR: [108, -14, 18], armL: [108, 14, -18]} : {armR: [26, -10, 14], armL: [26, 10, -14]};
     } else if (t >= 53.64 && t < 57.08) {
       x = 0.80; z = -0.50; ry = -0.08; face = 'hd:p22_guilt_sorry'; expr = 'sad';
       pose = {torso: [14, 0, 0], head: [20, 0, 0], armR: [18, 12, -14], armL: [18, -12, 14]};
     } else if (t >= 70.04 && t < 72.75) {
-      // fn1: Helping carry water pot cheerfully beside Tea Kadai counter
-      x = -6.20; z = -5.80; ry = 0.45; face = 'hd:friendly_smile'; expr = 'smile';
+      // fn1: Helping carry water pot beside Tea Kadai counter (clear inside left margin)
+      x = -5.95; z = -5.75; ry = 0.55; face = 'hd:friendly_smile'; expr = 'smile';
       pose = {armR: [76, 14, -16], armL: [76, -14, 16]};
     } else {
       x = -6.80; z = 8.40; ry = 0;
@@ -350,7 +351,7 @@ export function ROBLOX(f: number): RobloxP[] {
   if (t >= 21.19 && t < 24.70) {
     // Paati giving warm hot tea to Karthik on bench
     P.push({
-      who: 'mrsgreen', p: [-4.80, 0, -4.75], ry: 0.42, sit: 1, sitFix: true,
+      who: 'mrsgreen', p: [-4.80, 0, -4.25], ry: 0.42, sit: 1, sitFix: true,
       expr: 'smile', face: 'hd:friendly_smile', t, blink: true, talk: 0,
       anim: evalAnim(t, [{at: 21.19, pose: {head: [4, 14, 0], armR: [66, -14, 18], armL: [24, 10, -12]}, ease: 'smooth', loop: 'idle_breathe'}]),
     });
@@ -360,9 +361,9 @@ export function ROBLOX(f: number): RobloxP[] {
       anim: evalAnim(t, [{at: 21.19, pose: {armR: [54, -10, 14], armL: [26, 8, -12]}, ease: 'smooth', loop: 'idle_breathe'}]),
     });
   } else if (t >= 41.86 && t < 45.34) {
-    // Tea Master Nair dropping truth bomb sternly outside Tea Kadai!
+    // Tea Master Nair standing clearly left-of-center unobstructed facing boys on right!
     P.push({
-      who: 'nair', p: [-4.65, 0, -5.60], ry: 0.35,
+      who: 'nair', p: [-4.55, 0, -5.05], ry: 0.92,
       expr: 'angry', face: 'hd:shocked', t, blink: true, talk,
       anim: evalAnim(t, [{at: 41.86, pose: {torso: [8, 0, 0], armR: [96, -14, 16], armL: [42, 12, -16]}, ease: 'smooth', loop: 'idle_breathe'}]),
     });
@@ -370,13 +371,13 @@ export function ROBLOX(f: number): RobloxP[] {
     if (t >= 76.10) {
       // fn3: Paati belly-laughing beside Karthik on wooden tea bench!
       P.push({
-        who: 'mrsgreen', p: [-4.62, 0, -4.75], ry: 0.18, sit: 1, sitFix: true,
+        who: 'mrsgreen', p: [-4.62, 0, -4.25], ry: 0.18, sit: 1, sitFix: true,
         expr: 'laugh', face: 'hd:laughing_fun_face', t, blink: false, talk: 0,
         anim: evalAnim(t, [{at: 76.10, pose: {head: [-10, 10, 0], armR: [58, -14, 18], armL: [42, 10, -14]}, ease: 'smooth', loop: 'laugh_bounce'}]),
       });
     }
     P.push({
-      who: 'nair', p: [-5.80, 0, -5.90], ry: 0.25,
+      who: 'nair', p: [-5.60, 0, -6.15], ry: 0.25,
       expr: 'laugh', face: 'hd:overjoyed_smile', t, blink: true, talk: 0,
       anim: evalAnim(t, [{at: 70.04, pose: {armR: [44, -12, 14], armL: [34, 10, -12]}, ease: 'smooth', loop: 'laugh_bounce'}]),
     });

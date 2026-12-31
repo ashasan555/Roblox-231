@@ -278,20 +278,35 @@ const FamiliarTeaKadai: React.FC<{tex: TexSet; t: number}> = ({tex, t}) => (
       <mesh position={[0, 0.44, 1.25]} castShadow><boxGeometry args={[4.4, 0.88, 0.58]} /><Mat p={tex.wood} r={0.72} /></mesh>
       <mesh position={[1.35, 1.12, 1.25]}><cylinderGeometry args={[0.22, 0.24, 0.44, 16]} />
         <meshStandardMaterial color="#d4a84e" metalness={0.82} roughness={0.34} /></mesh>
-      {/* Clean stacked glass tea cups on counter (highlighted in fn1 super-speed wash!) */}
-      {t >= 70.04 && [-0.35, -0.18, 0.00, 0.17, 0.34].map((cx, ci) => (
-        <group key={ci} position={[cx, 0.94, 1.28]}>
-          <mesh><cylinderGeometry args={[0.048, 0.038, 0.11, 10]} />
-            <meshStandardMaterial color="#d8f2ff" roughness={0.18} metalness={0.1} /></mesh>
-          {ci % 2 === 0 && <mesh position={[0, 0.11, 0]}><cylinderGeometry args={[0.045, 0.036, 0.10, 10]} />
-            <meshStandardMaterial color="#ffe8a8" roughness={0.22} /></mesh>}
-        </group>
-      ))}
+      {/* Clean stacked glass tea cups + soapy wash tub on counter (highlighted in fn1 super-speed wash!) */}
+      {t >= 70.04 && <group>
+        <mesh position={[-0.70, 0.94, 1.28]}><cylinderGeometry args={[0.20, 0.16, 0.14, 14]} />
+          <meshStandardMaterial color="#3c7eb8" roughness={0.45} /></mesh>
+        <mesh position={[-0.70, 1.01, 1.28]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[0.18, 14]} />
+          <meshStandardMaterial color="#d6f4ff" roughness={0.25} /></mesh>
+        {[-0.25, -0.08, 0.09, 0.26, 0.43].map((cx, ci) => (
+          <group key={ci} position={[cx, 0.94, 1.28]}>
+            <mesh><cylinderGeometry args={[0.048, 0.038, 0.11, 10]} />
+              <meshStandardMaterial color="#d8f2ff" roughness={0.18} metalness={0.1} /></mesh>
+            {ci % 2 === 0 && <mesh position={[0, 0.11, 0]}><cylinderGeometry args={[0.045, 0.036, 0.10, 10]} />
+              <meshStandardMaterial color="#ffe8a8" roughness={0.22} /></mesh>}
+          </group>
+        ))}
+      </group>}
       <pointLight position={[0, 2.35, 1.75]} intensity={1.4} distance={6.5} decay={1.6} color="#ffcf82" />
     </group>
 
-    {/* Familiar wooden tea bench right in front of Nair Tea Kadai (x=-4.3, z=-4.75) */}
-    <group position={[-4.30, 0, -4.75]}>
+    {/* Dedicated visible Tea Kadai Stove (aduppu) with glowing ember & pot for fn2 */}
+    <group position={[-3.65, 0, -5.80]}>
+      <mesh position={[0, 0.36, 0]} castShadow><boxGeometry args={[0.56, 0.72, 0.46]} /><meshStandardMaterial color="#353942" roughness={0.75} /></mesh>
+      <mesh position={[0, 0.74, 0]}><cylinderGeometry args={[0.15, 0.15, 0.04, 14]} /><meshStandardMaterial color="#181a20" roughness={0.8} /></mesh>
+      <mesh position={[0, 0.80, 0]}><sphereGeometry args={[0.08, 10, 8]} /><meshBasicMaterial color="#ff7a1f" /></mesh>
+      <mesh position={[0, 0.92, 0]}><cylinderGeometry args={[0.17, 0.15, 0.20, 14]} /><meshStandardMaterial color="#b4bec8" metalness={0.75} roughness={0.35} /></mesh>
+      <pointLight position={[0, 1.15, 0.45]} intensity={1.6} distance={4.5} decay={1.6} color="#ffb868" />
+    </group>
+
+    {/* Familiar wooden tea bench shifted slightly south so fn1/fn2 counter & stove stay wide open */}
+    <group position={[-4.30, 0, -4.25]}>
       <mesh position={[0, 0.44, 0]} castShadow><boxGeometry args={[2.05, 0.08, 0.56]} /><Mat p={tex.wood} r={0.76} /></mesh>
       {[-0.82, 0.82].map((lx, i) => (
         <mesh key={i} position={[lx, 0.22, 0]} castShadow><boxGeometry args={[0.10, 0.44, 0.46]} /><Mat p={tex.wood} r={0.82} /></mesh>
@@ -354,7 +369,7 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
   const tex = useMemo(() => makeAllTex(), []);
   const t = f / 30;
   const pwrOn = powersActiveAt(t);
-  const cutPulse = t >= 30.85 && t < 31.61 ? (t - 30.85) / 0.90 : -1;
+  const cutPulse = t >= 30.85 && t < 31.61 ? (t - 30.85) / 0.76 : -1;
 
   return <>
     <hemisphereLight intensity={1.08} color="#bfe0ff" groundColor="#8f7254" />
@@ -364,16 +379,16 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
     <FamiliarTeaKadai tex={tex} t={t} />
     <OorBorderGate tex={tex} pwrOn={pwrOn} cutPulse={cutPulse} />
 
-    {/* Cardboard Parcel Boxes stacked neatly by road edge for Krishnan crash (37.30..43.00s) */}
-    <group position={[2.25, 0, 1.95]}>
+    {/* Cardboard Parcel Boxes stacked neatly on NORTH road edge (clear of pw3, bo1, io1/io2!) */}
+    <group position={[2.20, 0, -2.05]}>
       <mesh position={[0, 0.30, 0]} castShadow><boxGeometry args={[0.68, 0.60, 0.64]} /><meshStandardMaterial map={tex.boxTex} roughness={0.86} /></mesh>
-      <mesh position={[0.58, 0.24, -0.10]} rotation={[0, 0.2, 0]} castShadow><boxGeometry args={[0.50, 0.48, 0.50]} /><meshStandardMaterial map={tex.boxTex} roughness={0.86} /></mesh>
-      <mesh position={[-0.15, 0.78, 0.05]} rotation={[0, t >= 32.20 ? 0.48 : 0.12, t >= 32.20 ? 0.35 : 0]} castShadow>
+      <mesh position={[0.58, 0.24, 0.10]} rotation={[0, t >= 32.1 ? -0.35 : 0.2, 0]} castShadow><boxGeometry args={[0.50, 0.48, 0.50]} /><meshStandardMaterial map={tex.boxTex} roughness={0.86} /></mesh>
+      <mesh position={[-0.15, 0.78, -0.05]} rotation={[t >= 32.1 ? -0.45 : 0, t >= 32.1 ? 0.55 : 0.12, t >= 32.1 ? 0.40 : 0]} castShadow>
         <boxGeometry args={[0.46, 0.42, 0.46]} /><meshStandardMaterial map={tex.boxTex} roughness={0.86} />
       </mesh>
     </group>
 
-    <FaceKey n={setupAt(t).shot} cam={cam} i={1.45} c="#fff0d4" />
+    <FaceKey n={setupAt(t).shot} cam={cam} i={setupAt(t).shot === 'fn2' ? 2.45 : 1.55} c="#fff0d4" />
   </>;
 };
 
@@ -414,38 +429,40 @@ export const SetAfter: React.FC<P> = ({f}) => {
       </group>
     ))}
 
-    {/* 2. Kadhir Sputtered Fire -> Grey Smoke Puffs ("Kadhir neruppu pogaiyaagi pochu!") */}
-    {showFireSmoke && kadhir && Array.from({length: 6}, (_, i) => {
-      const ph = ((t - 34.87) * 1.3 + i * 0.22) % 1;
-      return <mesh key={i} position={[kadhir.p[0] + (i % 2 ? -0.24 : 0.24) + Math.sin(ph * 6) * 0.06, 0.72 + ph * 0.65, kadhir.p[2] + 0.34]}>
-        <sphereGeometry args={[0.08 + ph * 0.15, 8, 6]} />
-        <meshStandardMaterial color="#686d78" roughness={0.95} transparent opacity={0.75 * (1 - ph)} depthWrite={false} />
+    {/* 2. Kadhir Sputtered Fire -> Rich Rising Grey Smoke Puffs from Both Palms */}
+    {showFireSmoke && kadhir && Array.from({length: 10}, (_, i) => {
+      const ph = ((t - 34.87) * 1.45 + i * 0.17) % 1;
+      const sx = i % 2 ? -0.26 : 0.26;
+      return <mesh key={i} position={[kadhir.p[0] + sx + Math.sin(ph * 7 + i) * 0.07, 0.70 + ph * 0.72, kadhir.p[2] + 0.36]}>
+        <sphereGeometry args={[0.10 + ph * 0.18, 9, 7]} />
+        <meshStandardMaterial color="#808592" roughness={0.95} transparent opacity={0.82 * (1 - ph)} depthWrite={false} />
       </mesh>;
     })}
 
     {/* 3. Krishnan Super-Silver Electric Blue Speed Streak Lines ("trailing blue lines") */}
-    {showBlueTrail && krish && Array.from({length: 5}, (_, i) => (
-      <mesh key={i} position={[krish.p[0] - Math.sign(Math.sin(t * 8)) * (0.45 + i * 0.26), 0.32 + i * 0.20, krish.p[2] - 0.08]}>
-        <boxGeometry args={[0.68 - i * 0.06, 0.055, 0.055]} />
-        <meshBasicMaterial color={i % 2 ? '#24c8ff' : '#8ceeff'} transparent opacity={0.85 - i * 0.12} />
-      </mesh>
-    ))}
+    {showBlueTrail && krish && Array.from({length: 6}, (_, i) => {
+      const dir = krish.ry >= 0 ? -1 : 1;
+      return <mesh key={i} position={[krish.p[0] + dir * (0.48 + i * 0.28), 0.26 + i * 0.20, krish.p[2] - 0.04]}>
+        <boxGeometry args={[0.82 - i * 0.07, 0.06, 0.06]} />
+        <meshBasicMaterial color={i % 2 ? '#1ec4ff' : '#8aefff'} transparent opacity={0.90 - i * 0.11} />
+      </mesh>;
+    })}
 
     {/* 4. Arjun Swirling Green Strength Particles ("green particles go around") */}
-    {showGreenAura && arjun && Array.from({length: 8}, (_, i) => {
-      const ang = t * 4.8 + (i / 8) * Math.PI * 2;
-      const rad = 0.58 + (i % 2) * 0.18;
-      return <group key={i} position={[arjun.p[0] + Math.cos(ang) * rad, 0.45 + (i % 4) * 0.32 + Math.sin(t * 6 + i) * 0.06, arjun.p[2] + Math.sin(ang) * rad]}>
-        <mesh><octahedronGeometry args={[0.065, 0]} />
-          <meshStandardMaterial color="#46f078" emissive="#22c852" emissiveIntensity={1.4} roughness={0.35} /></mesh>
+    {showGreenAura && arjun && Array.from({length: 10}, (_, i) => {
+      const ang = t * 5.2 + (i / 10) * Math.PI * 2;
+      const rad = 0.56 + (i % 2) * 0.20;
+      return <group key={i} position={[arjun.p[0] + Math.cos(ang) * rad, 0.42 + (i % 5) * 0.28 + Math.sin(t * 7 + i) * 0.06, arjun.p[2] + Math.sin(ang) * rad]}>
+        <mesh><octahedronGeometry args={[0.075, 0]} />
+          <meshStandardMaterial color="#46f078" emissive="#22c852" emissiveIntensity={1.5} roughness={0.35} /></mesh>
       </group>;
     })}
 
-    {/* 5. Scooter Prop (lifted high overhead by Arjun OR slammed down on Arjun foot!) */}
-    {scooterLift && arjun && <ScooterProp p={[arjun.p[0], 1.56, arjun.p[2]]} ry={arjun.ry} />}
+    {/* 5. Scooter Prop (lifted cleanly onto Arjun palms OR slammed onto Arjun foot!) */}
+    {scooterLift && arjun && <ScooterProp p={[arjun.p[0], 1.32, arjun.p[2]]} ry={arjun.ry} />}
     {scooterDrop && (() => {
-      const dropY = Math.max(0.0, (1.0 - Math.min(1, (t - 33.26) / 0.38)) * 1.45);
-      return <ScooterProp p={[0.38, dropY, 0.08]} rz={dropY < 0.08 ? 0.28 : 0} ry={0.35} />;
+      const dropY = Math.max(0.0, (1.0 - Math.min(1, (t - 33.26) / 0.32)) * 1.32);
+      return <ScooterProp p={[0.38, dropY, 0.05]} rz={dropY < 0.08 ? 0.28 : 0} ry={0.35} />;
     })()}
 
     {/* 6. Knocked School Books (bl1: knocked to road; gl2: respectfully returned!) */}
@@ -463,23 +480,25 @@ export const SetAfter: React.FC<P> = ({f}) => {
       </group>
     )}
 
-    {/* 7. Flashback (53.50..63.30): Unstable Overload Sparks + Energy Stream Absorbed into Karthik Chest */}
+    {/* 7. Flashback (45.34..53.64): Jagged Overload Sparks -> Bright Energy Streams into Karthik Chest */}
     {overloadArcs && krish && kadhir && arjun && karthik && <>
       {[kadhir, krish, arjun].map((h, hi) => (
         <group key={hi}>
-          {t < 49.58 && <mesh position={[h.p[0], 0.95 + Math.sin(t * 20 + hi) * 0.1, h.p[2]]}>
-            <torusGeometry args={[0.42, 0.03, 6, 16]} />
-            <meshBasicMaterial color="#ff4a2a" />
-          </mesh>}
-          {t >= 49.58 && Array.from({length: 5}, (_, k) => {
-            const prog = ((t - 49.58) * 1.4 + k * 0.2) % 1;
+          {t < 49.58 && Array.from({length: 4}, (_, si) => {
+            const ang = t * 9 + si * 1.57 + hi;
+            return <mesh key={si} position={[h.p[0] + Math.cos(ang) * 0.42, 0.72 + si * 0.14, h.p[2] + Math.sin(ang) * 0.35]} rotation={[0, ang, 0.7]}>
+              <octahedronGeometry args={[0.075, 0]} /><meshBasicMaterial color={si % 2 ? '#ff4a2a' : '#ffcf48'} />
+            </mesh>;
+          })}
+          {t >= 49.58 && Array.from({length: 6}, (_, k) => {
+            const prog = ((t - 49.58) * 1.6 + k * 0.17) % 1;
             return <mesh key={k} position={[
               h.p[0] + (karthik.p[0] - h.p[0]) * prog,
-              0.92 + Math.sin(prog * Math.PI) * 0.28,
+              0.92 + Math.sin(prog * Math.PI) * 0.24,
               h.p[2] + (karthik.p[2] - h.p[2]) * prog,
             ]}>
-              <sphereGeometry args={[0.055, 8, 6]} />
-              <meshBasicMaterial color="#ffd866" />
+              <sphereGeometry args={[0.075, 8, 6]} />
+              <meshBasicMaterial color="#ffe066" />
             </mesh>;
           })}
         </group>
@@ -503,9 +522,9 @@ export const SetAfter: React.FC<P> = ({f}) => {
       ))}
     </>}
 
-    {/* 9. Finale Stove POOF Black Soot Cloud on Kadhir (fn2: 86.35..89.20s) */}
+    {/* 9. Finale Stove POOF Black Soot Cloud on Kadhir (fn2: 73.18..75.59s) */}
     {sootPoof && kadhir && (() => {
-      const sage = Math.min(1, (t - 73.18) / 2.2);
+      const sage = Math.min(1, (t - 73.18) / 1.86);
       return <group position={[kadhir.p[0], 0.88 + sage * 0.18, kadhir.p[2] + 0.36]}>
         {[[0, 0, 0], [-0.12, 0.08, 0.06], [0.14, -0.04, 0.08], [0.02, 0.14, -0.04]].map(([dx, dy, dz], i) => (
           <mesh key={i} position={[dx * (1 + sage), dy * (1 + sage), dz]}>

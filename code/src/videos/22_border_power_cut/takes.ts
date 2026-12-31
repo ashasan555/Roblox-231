@@ -8,7 +8,7 @@ const S = (t: number, sub: string | string[], size: Setup['size'], az: number, e
   K(t, sub, size, az, el, fov, {smooth: 0, arc: 0, push: 1.03, settle: [0.03, 0.16], ...o});
 
 const P = {
-  trioHook:      'pos:0.05,0.92,-0.50,1.12',
+  trioHook:      'pos:0.05,1.02,-0.50,1.38',
   karthikZeroCU: 'pos:-2.35,1.14,0.45,0.58',
   karthikWalk:   'pos:-0.60,1.02,0.45,0.98',
   trioShockCU:   'pos:0.05,0.96,-0.55,0.92',
@@ -17,28 +17,28 @@ const P = {
   arjunSuit:     'pos:1.35,1.04,-0.45,0.96',
   karthikBadge:  'pos:0.00,1.12,0.45,0.56',
   bullyBooks:    'pos:0.10,0.84,0.12,1.10',
-  paatiTeaBench: 'pos:-4.42,0.86,-4.75,0.92',
-  shoveBorder:   'pos:3.35,0.95,0.05,1.28',
+  paatiTeaBench: 'pos:-4.42,0.86,-4.25,0.92',
+  shoveBorder:   'pos:3.35,0.95,0.05,1.26',
   feetBorderCU:  'pos:4.75,0.34,0.00,0.56',
-  krishCrashBox: 'pos:2.10,0.46,1.80,0.96',
+  krishCrashBox: 'pos:2.15,0.44,-1.90,0.96',
   arjunFootDrop: 'pos:0.30,0.64,-0.08,0.88',
-  kadhirSmokeCU: 'pos:-1.35,0.86,-0.40,0.62',
-  inOutBorder:   'pos:3.65,0.82,0.00,1.35',
-  teaMasterTalk: 'pos:-4.20,0.98,-5.10,1.02',
-  flashOverload: 'pos:0.00,0.92,-0.45,1.15',
-  flashCoreCU:   'pos:0.05,0.98,0.05,0.96',
+  kadhirSmokeCU: 'pos:-1.35,0.86,-0.40,0.64',
+  inOutBorder:   'pos:3.75,0.82,0.00,1.08',
+  teaMasterTalk: 'pos:-3.85,0.96,-4.95,0.98',
+  flashOverload: 'pos:0.00,0.92,-0.35,1.12',
+  flashCoreCU:   'pos:0.05,0.98,0.15,0.96',
   guiltFacesCU:  'pos:0.05,0.94,-0.50,0.94',
   sorryBooks:    'pos:0.55,0.96,0.05,1.06',
   toeDealCU:     'pos:4.65,0.34,0.00,0.58',
   karthikDealCU: 'pos:3.85,1.14,0.05,0.58',
-  krishWashCups: 'pos:-5.20,0.98,-6.05,1.08',
-  kadhirSootCU:  'pos:-3.85,0.82,-6.05,0.62',
-  finaleLaugh:   'pos:-4.24,0.88,-4.75,0.98',
+  krishWashCups: 'pos:-5.20,0.98,-5.90,0.98',
+  kadhirSootCU:  'pos:-4.05,0.82,-5.75,0.64',
+  finaleLaugh:   'pos:-4.24,0.88,-4.25,0.86',
 };
 
 export const TAKES: Take[] = [
   // 0.00-8.35: hook_setup (spoiler-free 3s chaos hook -> walk away -> frozen shock!)
-  {name: 'hk1', why: '0.00s Flashy trio flexing fire/silver/green powers on sunlit plaza', keys: [S(0.00, [P.trioHook], 'FS', 10, 7, 52)]},
+  {name: 'hk1', why: '0.00s Flashy trio flexing fire/silver/green powers on sunlit plaza', keys: [S(0.00, [P.trioHook], 'FS', 10, 7, 54)]},
   {name: 'hk2', why: '1.35s Tight MCU on Karthik dull grey 0% chest badge', keys: [S(1.14, [P.karthikZeroCU], 'MCU', 12, 8, 45)]},
   {name: 'hk3', why: '2.75s Karthik quietly turning back & walking away (border hidden!)', keys: [S(2.33, [P.karthikWalk], 'MS', -24, 10, 48)]},
   {name: 'hk4', why: '5.40s Smash-cut MCU: 3 bullies frozen wide-eyed in pure shock!', keys: [S(4.58, [P.trioShockCU], 'MCU', 10, 8, 46, {push: 1.05})]},
@@ -63,8 +63,8 @@ export const TAKES: Take[] = [
   {name: 'cr3', why: '41.15s MCU Kadhir stunned as his hand fire sputters into rising grey smoke', keys: [S(34.87, [P.kadhirSmokeCU], 'MCU', 12, 9, 45)]},
 
   // 43.00-49.40: in_out_test (Get-In Power ON / Get-Out Power Cut!)
-  {name: 'io1', why: '43.00s Get-In shot: Karthik steps 1 foot inside border -> heroes badges/auras flicker ON!', keys: [S(36.44, [P.inOutBorder], 'MS', -24, 9, 52)]},
-  {name: 'io2', why: '46.15s Get-Out shot: Karthik steps 1 foot outside border -> TOTAL POWER CUT!', keys: [S(39.11, [P.inOutBorder], 'MS', -24, 9, 52)]},
+  {name: 'io1', why: '36.44s Get-In shot: Karthik steps 1 foot inside border -> heroes badges/auras flicker ON!', keys: [S(36.44, [P.inOutBorder], 'MS', -18, 9, 50)]},
+  {name: 'io2', why: '39.11s Get-Out shot: Karthik steps 1 foot outside border -> TOTAL POWER CUT!', keys: [S(39.11, [P.inOutBorder], 'MS', -18, 9, 50)]},
 
   // 49.40-63.30: tea_master_truth + MEMORY_WINDOWS flashback
   {name: 'tm1', why: '49.40s Familiar Tea Master Nair speaking sternly outside Tea Kadai', keys: [S(41.86, [P.teaMasterTalk], 'MS', 12, 9, 48)]},

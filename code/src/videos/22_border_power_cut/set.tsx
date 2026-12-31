@@ -279,7 +279,7 @@ const FamiliarTeaKadai: React.FC<{tex: TexSet; t: number}> = ({tex, t}) => (
       <mesh position={[1.35, 1.12, 1.25]}><cylinderGeometry args={[0.22, 0.24, 0.44, 16]} />
         <meshStandardMaterial color="#d4a84e" metalness={0.82} roughness={0.34} /></mesh>
       {/* Clean stacked glass tea cups on counter (highlighted in fn1 super-speed wash!) */}
-      {t >= 82.65 && [-0.35, -0.18, 0.00, 0.17, 0.34].map((cx, ci) => (
+      {t >= 70.04 && [-0.35, -0.18, 0.00, 0.17, 0.34].map((cx, ci) => (
         <group key={ci} position={[cx, 0.94, 1.28]}>
           <mesh><cylinderGeometry args={[0.048, 0.038, 0.11, 10]} />
             <meshStandardMaterial color="#d8f2ff" roughness={0.18} metalness={0.1} /></mesh>
@@ -354,7 +354,7 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
   const tex = useMemo(() => makeAllTex(), []);
   const t = f / 30;
   const pwrOn = powersActiveAt(t);
-  const cutPulse = t >= 36.40 && t < 37.30 ? (t - 36.40) / 0.90 : -1;
+  const cutPulse = t >= 30.85 && t < 31.61 ? (t - 30.85) / 0.90 : -1;
 
   return <>
     <hemisphereLight intensity={1.08} color="#bfe0ff" groundColor="#8f7254" />
@@ -368,7 +368,7 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
     <group position={[2.25, 0, 1.95]}>
       <mesh position={[0, 0.30, 0]} castShadow><boxGeometry args={[0.68, 0.60, 0.64]} /><meshStandardMaterial map={tex.boxTex} roughness={0.86} /></mesh>
       <mesh position={[0.58, 0.24, -0.10]} rotation={[0, 0.2, 0]} castShadow><boxGeometry args={[0.50, 0.48, 0.50]} /><meshStandardMaterial map={tex.boxTex} roughness={0.86} /></mesh>
-      <mesh position={[-0.15, 0.78, 0.05]} rotation={[0, t >= 38.0 ? 0.48 : 0.12, t >= 38.0 ? 0.35 : 0]} castShadow>
+      <mesh position={[-0.15, 0.78, 0.05]} rotation={[0, t >= 32.20 ? 0.48 : 0.12, t >= 32.20 ? 0.35 : 0]} castShadow>
         <boxGeometry args={[0.46, 0.42, 0.46]} /><meshStandardMaterial map={tex.boxTex} roughness={0.86} />
       </mesh>
     </group>
@@ -389,15 +389,15 @@ export const SetAfter: React.FC<P> = ({f}) => {
   const karthik = chars.find((c) => c.who === 'karthik_zero');
   const paati = chars.find((c) => c.who === 'mrsgreen');
 
-  const showFireHands = pwrOn && kadhir && (t < 1.35 || (t >= 8.35 && t < 10.85) || (t >= 43.00 && t < 47.00));
-  const showFireSmoke = kadhir && t >= 41.15 && t < 43.00;
-  const showBlueTrail = pwrOn && krish && ((t >= 10.85 && t < 12.35) || (t >= 82.65 && t < 85.85));
-  const showGreenAura = pwrOn && arjun && (t < 1.35 || (t >= 12.35 && t < 14.55) || (t >= 43.00 && t < 47.00) || (t >= 82.65 && t < 85.85));
-  const scooterLift = arjun && (t < 1.35 || (t >= 12.35 && t < 14.55));
-  const scooterDrop = t >= 39.25 && t < 41.15;
-  const overloadArcs = t >= 53.50 && t < 63.30;
-  const sootPoof = t >= 86.35 && t < 89.20;
-  const teaSteam = t >= 25.00 && t < 29.15 || t >= 89.80;
+  const showFireHands = pwrOn && kadhir && (t < 1.14 || (t >= 7.08 && t < 9.20) || (t >= 36.44 && t < 39.83));
+  const showFireSmoke = kadhir && t >= 34.87 && t < 36.44;
+  const showBlueTrail = pwrOn && krish && ((t >= 9.20 && t < 10.47) || (t >= 70.04 && t < 72.75));
+  const showGreenAura = pwrOn && arjun && (t < 1.14 || (t >= 10.47 && t < 12.33) || (t >= 36.44 && t < 39.83) || (t >= 70.04 && t < 72.75));
+  const scooterLift = arjun && (t < 1.14 || (t >= 10.47 && t < 12.33));
+  const scooterDrop = t >= 33.26 && t < 34.87;
+  const overloadArcs = t >= 45.34 && t < 53.64;
+  const sootPoof = t >= 73.18 && t < 75.59;
+  const teaSteam = t >= 21.19 && t < 24.70 || t >= 76.10;
 
   return <>
     {chars.map((c, i) => <Roblox key={i} c={c} />)}
@@ -416,7 +416,7 @@ export const SetAfter: React.FC<P> = ({f}) => {
 
     {/* 2. Kadhir Sputtered Fire -> Grey Smoke Puffs ("Kadhir neruppu pogaiyaagi pochu!") */}
     {showFireSmoke && kadhir && Array.from({length: 6}, (_, i) => {
-      const ph = ((t - 41.15) * 1.3 + i * 0.22) % 1;
+      const ph = ((t - 34.87) * 1.3 + i * 0.22) % 1;
       return <mesh key={i} position={[kadhir.p[0] + (i % 2 ? -0.24 : 0.24) + Math.sin(ph * 6) * 0.06, 0.72 + ph * 0.65, kadhir.p[2] + 0.34]}>
         <sphereGeometry args={[0.08 + ph * 0.15, 8, 6]} />
         <meshStandardMaterial color="#686d78" roughness={0.95} transparent opacity={0.75 * (1 - ph)} depthWrite={false} />
@@ -444,19 +444,19 @@ export const SetAfter: React.FC<P> = ({f}) => {
     {/* 5. Scooter Prop (lifted high overhead by Arjun OR slammed down on Arjun foot!) */}
     {scooterLift && arjun && <ScooterProp p={[arjun.p[0], 1.56, arjun.p[2]]} ry={arjun.ry} />}
     {scooterDrop && (() => {
-      const dropY = Math.max(0.0, (1.0 - Math.min(1, (t - 39.25) / 0.38)) * 1.45);
+      const dropY = Math.max(0.0, (1.0 - Math.min(1, (t - 33.26) / 0.38)) * 1.45);
       return <ScooterProp p={[0.38, dropY, 0.08]} rz={dropY < 0.08 ? 0.28 : 0} ry={0.35} />;
     })()}
 
     {/* 6. Knocked School Books (bl1: knocked to road; gl2: respectfully returned!) */}
-    {t >= 19.65 && t < 25.00 && (
-      <group position={[t < 21.80 ? -0.25 : 0.12, t < 21.80 ? 0.88 : 0.04, t < 21.80 ? 0.25 : 0.38]}>
-        <mesh position={[0, 0, 0]} rotation={[t < 21.8 ? 0.1 : 1.57, 0.2, 0.15]}><boxGeometry args={[0.24, 0.30, 0.05]} /><meshStandardMaterial map={tex.bookBlue} /></mesh>
-        <mesh position={[0.14, 0.03, 0.12]} rotation={[t < 21.8 ? 0.1 : 1.57, -0.4, 0.0]}><boxGeometry args={[0.22, 0.28, 0.045]} /><meshStandardMaterial map={tex.bookGold} /></mesh>
-        <mesh position={[-0.12, 0.04, -0.08]} rotation={[t < 21.8 ? 0.1 : 1.57, 0.6, 0.0]}><boxGeometry args={[0.22, 0.28, 0.045]} /><meshStandardMaterial map={tex.bookRed} /></mesh>
+    {t >= 16.65 && t < 21.19 && (
+      <group position={[t < 18.48 ? -0.25 : 0.12, t < 18.48 ? 0.88 : 0.04, t < 18.48 ? 0.25 : 0.38]}>
+        <mesh position={[0, 0, 0]} rotation={[t < 18.48 ? 0.1 : 1.57, 0.2, 0.15]}><boxGeometry args={[0.24, 0.30, 0.05]} /><meshStandardMaterial map={tex.bookBlue} /></mesh>
+        <mesh position={[0.14, 0.03, 0.12]} rotation={[t < 18.48 ? 0.1 : 1.57, -0.4, 0.0]}><boxGeometry args={[0.22, 0.28, 0.045]} /><meshStandardMaterial map={tex.bookGold} /></mesh>
+        <mesh position={[-0.12, 0.04, -0.08]} rotation={[t < 18.48 ? 0.1 : 1.57, 0.6, 0.0]}><boxGeometry args={[0.22, 0.28, 0.045]} /><meshStandardMaterial map={tex.bookRed} /></mesh>
       </group>
     )}
-    {t >= 67.35 && t < 70.90 && (
+    {t >= 57.08 && t < 60.09 && (
       <group position={[0.62, 0.88, -0.10]}>
         <mesh position={[0, 0, 0]} rotation={[1.57, 0, 0.2]}><boxGeometry args={[0.24, 0.30, 0.05]} /><meshStandardMaterial map={tex.bookBlue} /></mesh>
         <mesh position={[0, 0.05, 0]} rotation={[1.57, 0, 0.3]}><boxGeometry args={[0.22, 0.28, 0.045]} /><meshStandardMaterial map={tex.bookGold} /></mesh>
@@ -467,12 +467,12 @@ export const SetAfter: React.FC<P> = ({f}) => {
     {overloadArcs && krish && kadhir && arjun && karthik && <>
       {[kadhir, krish, arjun].map((h, hi) => (
         <group key={hi}>
-          {t < 58.50 && <mesh position={[h.p[0], 0.95 + Math.sin(t * 20 + hi) * 0.1, h.p[2]]}>
+          {t < 49.58 && <mesh position={[h.p[0], 0.95 + Math.sin(t * 20 + hi) * 0.1, h.p[2]]}>
             <torusGeometry args={[0.42, 0.03, 6, 16]} />
             <meshBasicMaterial color="#ff4a2a" />
           </mesh>}
-          {t >= 58.50 && Array.from({length: 5}, (_, k) => {
-            const prog = ((t - 58.50) * 1.4 + k * 0.2) % 1;
+          {t >= 49.58 && Array.from({length: 5}, (_, k) => {
+            const prog = ((t - 49.58) * 1.4 + k * 0.2) % 1;
             return <mesh key={k} position={[
               h.p[0] + (karthik.p[0] - h.p[0]) * prog,
               0.92 + Math.sin(prog * Math.PI) * 0.28,
@@ -505,7 +505,7 @@ export const SetAfter: React.FC<P> = ({f}) => {
 
     {/* 9. Finale Stove POOF Black Soot Cloud on Kadhir (fn2: 86.35..89.20s) */}
     {sootPoof && kadhir && (() => {
-      const sage = Math.min(1, (t - 86.35) / 2.2);
+      const sage = Math.min(1, (t - 73.18) / 2.2);
       return <group position={[kadhir.p[0], 0.88 + sage * 0.18, kadhir.p[2] + 0.36]}>
         {[[0, 0, 0], [-0.12, 0.08, 0.06], [0.14, -0.04, 0.08], [0.02, 0.14, -0.04]].map(([dx, dy, dz], i) => (
           <mesh key={i} position={[dx * (1 + sage), dy * (1 + sage), dz]}>

@@ -230,7 +230,7 @@ export function ROBLOX(f: number): RobloxP[] {
 
   // ------------------------------------------------------------------ 3. Krishnan (Super-Silver Speed Suit)
   {
-    let x = 0.00; let z = -0.60; let ry = 0.05; let walk = 0; let stride = 0; let run = 0;
+    let x = 0.00; let z = -0.60; let ry = 0.05; let walk = 0; let stride = 0; let run = 0; let sit = 0;
     let face = 'hd:chill'; let expr: RobloxP['expr'] = 'smile'; let y = 0;
     let pose: Parameters<typeof evalAnim>[1][number]['pose'] = {armR: [36, -12, 16], armL: [30, 12, -16]};
     let loop: Parameters<typeof evalAnim>[1][number]['loop'] = 'idle_breathe';
@@ -251,12 +251,14 @@ export function ROBLOX(f: number): RobloxP[] {
       x = 0.95; z = 0.25; ry = -1.15; face = 'hd:smug'; expr = 'laugh';
       pose = {armR: [84, -12, 18], armL: [24, 12, -14]}; loop = 'laugh_bounce';
     } else if (t >= 31.61 && t < 33.26) {
-      // cr1: Krishnan flying north-east into stacked cardboard boxes & sprawled on them!
-      const fall = seg(t, 31.64, 32.15);
-      x = lerp(1.25, 2.05, fall); z = lerp(-0.65, -1.75, fall);
-      y = Math.sin(fall * Math.PI) * 0.42 + (1 - Math.sin(fall * Math.PI)) * 0.14; ry = 0.85;
+      // cr1: Krishnan flying north-east and sprawling/crashing flat into the stacked cardboard boxes!
+      const fall = seg(t, 31.64, 32.02);
+      x = lerp(1.20, 2.08, fall); z = lerp(-0.65, -1.78, fall);
+      y = fall < 0.75 ? Math.sin(fall * Math.PI) * 0.45 : 0.14;
+      sit = fall > 0.45 ? 1 : 0;
+      ry = 0.72;
       face = 'hd:p22_shock_freeze'; expr = 'scared';
-      pose = {torso: [-78 * fall, 22, 28], armR: [118, -32, 34], armL: [112, 32, -34], legR: [58 * fall, 0, 14], legL: [-28 * fall, 0, -14]};
+      pose = {torso: [-80 * fall, 18, 22], head: [-28 * fall, 12, 0], armR: [132, -32, 34], armL: [128, 32, -34], legR: [82 * fall, 0, 18], legL: [68 * fall, 0, -18]};
     } else if (t >= 36.44 && t < 41.86) {
       x = 2.75; z = 0.45; ry = 1.15;
       face = pwrOn ? 'hd:joyous_surprise' : 'hd:p22_shock_freeze'; expr = pwrOn ? 'wow' : 'scared';
@@ -274,9 +276,9 @@ export function ROBLOX(f: number): RobloxP[] {
       x = 0.00; z = 0.40; ry = 1.45; face = 'hd:p22_guilt_sorry'; expr = 'sad';
       pose = {torso: [16, 0, 0], head: [18, 0, 0], armR: [68, 12, -16], armL: [68, -12, 16]};
     } else if (t >= 70.04 && t < 72.75) {
-      // fn1: Super-speed cup washing back & forth right behind Tea Kadai counter!
+      // fn1: Super-speed cup washing back & forth clearly in front of counter
       const u = (t - 70.04) / 2.71;
-      x = -5.15 + Math.sin(u * Math.PI * 5.0) * 0.55; z = -5.85;
+      x = -5.10 + Math.sin(u * Math.PI * 5.0) * 0.52; z = -5.60;
       ry = Math.cos(u * Math.PI * 5.0) >= 0 ? 1.50 : -1.50;
       run = 1; ({walk, stride} = locomotion(u * 8.0, true, 'sprint', 0.50));
       face = 'hd:happy_d_face'; expr = 'smile';
@@ -286,7 +288,7 @@ export function ROBLOX(f: number): RobloxP[] {
     }
 
     P.push({
-      who: 'krishnan_silver', p: [x, y, z], ry, walk, stride, run,
+      who: 'krishnan_silver', p: [x, y, z], ry, walk, stride, run, sit, sitFix: sit > 0,
       expr, face, t, blink: true, talk: 0,
       anim: evalAnim(t, [{at: c.t0, pose, ease: 'smooth', loop}]),
     });

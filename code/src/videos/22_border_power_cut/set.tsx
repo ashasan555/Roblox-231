@@ -388,7 +388,7 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
       </mesh>
     </group>
 
-    <FaceKey n={setupAt(t).shot} cam={cam} i={setupAt(t).shot === 'fn2' ? 2.45 : 1.55} c="#fff0d4" />
+    <FaceKey n={setupAt(t).shot} cam={cam} i={setupAt(t).shot === 'fn2' ? 3.25 : 1.55} c="#fff0d4" />
   </>;
 };
 
@@ -442,9 +442,9 @@ export const SetAfter: React.FC<P> = ({f}) => {
     {/* 3. Krishnan Super-Silver Electric Blue Speed Streak Lines ("trailing blue lines") */}
     {showBlueTrail && krish && Array.from({length: 6}, (_, i) => {
       const dir = krish.ry >= 0 ? -1 : 1;
-      return <mesh key={i} position={[krish.p[0] + dir * (0.48 + i * 0.28), 0.26 + i * 0.20, krish.p[2] - 0.04]}>
-        <boxGeometry args={[0.82 - i * 0.07, 0.06, 0.06]} />
-        <meshBasicMaterial color={i % 2 ? '#1ec4ff' : '#8aefff'} transparent opacity={0.90 - i * 0.11} />
+      return <mesh key={i} position={[krish.p[0] + dir * (0.42 + i * 0.24), 0.34 + i * 0.18, krish.p[2] + 0.16]}>
+        <boxGeometry args={[0.88 - i * 0.06, 0.075, 0.065]} />
+        <meshBasicMaterial color={i % 2 ? '#1ec4ff' : '#8aefff'} transparent opacity={0.94 - i * 0.10} />
       </mesh>;
     })}
 

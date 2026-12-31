@@ -31,7 +31,7 @@ const P = {
   sorryBooks:    'pos:0.55,0.96,0.05,1.06',
   toeDealCU:     'pos:4.65,0.34,0.00,0.58',
   karthikDealCU: 'pos:3.85,1.14,0.05,0.58',
-  krishWashCups: 'pos:-5.20,0.98,-5.90,0.98',
+  krishWashCups: 'pos:-5.15,1.12,-5.65,0.92',
   kadhirSootCU:  'pos:-4.05,0.82,-5.75,0.64',
   finaleLaugh:   'pos:-4.24,0.88,-4.25,0.86',
 };
@@ -80,7 +80,7 @@ export const TAKES: Take[] = [
   {name: 'dl2', why: '74.95s Tight warm MCU on Karthik smiling mischievously: Teakadai cup kazhuvanum, deal-aa?', keys: [S(63.52, [P.karthikDealCU], 'MCU', -14, 8, 45, {push: 1.05})]},
 
   // 82.65-96.67: finale_laugh
-  {name: 'fn1', why: '82.65s Tea Kadai counter: Super-Silver Krishnan zooming with blue trails washing clean cups', keys: [S(70.04, [P.krishWashCups], 'MS', 14, 9, 50)]},
+  {name: 'fn1', why: '70.04s Tea Kadai counter: Super-Silver Krishnan zooming with blue trails washing clean cups', keys: [S(70.04, [P.krishWashCups], 'MS', 12, 12, 48)]},
   {name: 'fn2', why: '85.85s Tea Kadai stove MCU: Fire Kadhir lighting stove -> POOF cute soot face!', keys: [S(72.75, [P.kadhirSootCU], 'MCU', 12, 9, 45)]},
   {name: 'fn3', why: '89.80s Golden-hour bench finale: Karthik & Paati belly laughing over hot tea', keys: [S(76.10, [P.finaleLaugh], 'MS', 12, 8, 50, {push: 1.04})]},
 ];

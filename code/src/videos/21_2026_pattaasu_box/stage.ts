@@ -122,7 +122,7 @@ export function ROBLOX(f: number): RobloxP[] {
       face = 'hd:joyous_surprise';
       pose = {head: [-26, 0, 0], torso: [-8, 0, 0], armR: [112, -20, 24], armL: [108, 20, -24]};
     } else if (t < 34.55) {
-      x = 1.65; z = -3.25; ry = -0.35;
+      x = 1.95; z = -3.35; ry = -0.35;
       const laugh = t >= 31.20;
       face = laugh ? 'hd:hilarious' : 'hd:smug';
       expr = laugh ? 'laugh' : 'smile';
@@ -210,8 +210,8 @@ export function ROBLOX(f: number): RobloxP[] {
     } else if (t < 84.00) {
       // Runs enthusiastically over to Karthik saying "Respect maamey!" -> warm handshake + smile!
       const runTo = seg(t, 74.35, 75.80);
-      x = lerp(-0.55, 0.25, runTo); z = lerp(-3.05, -2.50, runTo);
-      ry = runTo < 0.88 ? 1.05 : 0.45;
+      x = lerp(-0.55, 0.05, runTo); z = lerp(-3.05, -2.50, runTo);
+      ry = runTo < 0.88 ? 0.95 : 0.65;
       if (runTo > 0.02 && runTo < 0.90) {
         const loco = locomotion(runTo * 1.15, true, 'run');
         walk = loco.walk; stride = loco.stride; run = loco.run;
@@ -287,9 +287,9 @@ export function ROBLOX(f: number): RobloxP[] {
     } else if (t < 84.00) {
       // Shakes hands with Kadhir ("Respect maamey!") -> bright genuine healing smile!
       sit = 0; sitFix = false; y = 0;
-      x = 0.85; z = -2.45; ry = t < 77.6 ? -0.32 : 0.14;
-      const smileDeep = seg(t, 77.60, 79.10);
-      face = smileDeep > 0.55 ? 'hd:ny_teary_healing_smile' : 'hd:ny_teary_open_smile';
+      x = 0.98; z = -2.45; ry = t < 77.6 ? -0.52 : 0.14;
+      const smileDeep = seg(t, 77.60, 78.60);
+      face = smileDeep > 0.35 ? 'hd:ny_teary_healing_smile' : 'hd:ny_teary_open_smile';
       expr = 'laugh';
       pose = t < 77.6
         ? {torso: [4, -16, 0], head: [-4, -14, 4], armR: [76, -12, 16], armL: [28, 12, -14]}

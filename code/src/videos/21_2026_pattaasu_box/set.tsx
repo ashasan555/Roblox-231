@@ -131,7 +131,7 @@ function paintSign(t1: string, t2: string, bg = '#7b2920', bd = '#f8dfaa'): HTML
     g.fillStyle = '#ffd478'; g.font = 'bold 34px "Montserrat",sans-serif'; g.fillText(t2, w / 2, h * 0.72, w - 96);
   });
 }
-function paintScreen(mode: 'idle' | 'gold' | 'smoke' | 'dead' | 'karthik'): HTMLCanvasElement {
+function paintScreen(mode: 'idle' | 'gold' | 'smoke' | 'dead' | 'newyear' | 'karthik'): HTMLCanvasElement {
   return canvas(1024, 480, (g, w, h) => {
     if (mode === 'dead') {
       g.fillStyle = '#14171f'; g.fillRect(0, 0, w, h);
@@ -140,7 +140,7 @@ function paintScreen(mode: 'idle' | 'gold' | 'smoke' | 'dead' | 'karthik'): HTML
       g.font = 'bold 54px "Montserrat",sans-serif'; g.fillText('11:59 PM  •  NO SIGNAL...', w / 2, h / 2, w - 90);
       return;
     }
-    const bg = mode === 'smoke' ? '#2c1414' : mode === 'karthik' ? '#1a1428' : '#101d3b';
+    const bg = mode === 'smoke' ? '#2c1414' : mode === 'karthik' || mode === 'newyear' ? '#1a1428' : '#101d3b';
     g.fillStyle = bg; g.fillRect(0, 0, w, h);
     g.strokeStyle = mode === 'smoke' ? '#ff6454' : '#ffd262'; g.lineWidth = 14; g.strokeRect(18, 18, w - 36, h - 36);
     g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -149,6 +149,11 @@ function paintScreen(mode: 'idle' | 'gold' | 'smoke' | 'dead' | 'karthik'): HTML
       g.fillText('2026  பட்டாசு BOX  •  11:55 PM', w / 2, h * 0.34, w - 90);
       g.fillStyle = '#fff8e8'; g.font = 'bold 34px "Montserrat",sans-serif';
       g.fillText('BIG WIN = GOLD FIREWORK   |   NO WIN = BLACK SMOKE', w / 2, h * 0.68, w - 90);
+    } else if (mode === 'newyear') {
+      g.fillStyle = '#ffd978'; g.font = 'bold 64px "Montserrat",sans-serif';
+      g.fillText('★ 12:00 • HAPPY NEW YEAR 2027! ★', w / 2, h * 0.38, w - 90);
+      g.fillStyle = '#8ef5b4'; g.font = 'bold 42px "Montserrat",sans-serif';
+      g.fillText('2026 GOLD SKY EXPLOSION!', w / 2, h * 0.70, w - 90);
     } else if (mode === 'gold') {
       g.fillStyle = '#ffe588'; g.font = 'bold 64px "Montserrat",sans-serif';
       g.fillText('✨ KRISHNAN: BOUGHT MY SCOOTER! ✨', w / 2, h * 0.42, w - 90);
@@ -196,7 +201,7 @@ type TexSet = {
   asphalt: Pb; kerb: Pb; plaza: Pb; plaster: Pb; plaster2: Pb; plaster3: Pb; wood: Pb; brick: Pb;
   sky: THREE.CanvasTexture; glow: THREE.CanvasTexture; signTea: THREE.CanvasTexture; signBox: THREE.CanvasTexture;
   awning: THREE.CanvasTexture; scrIdle: THREE.CanvasTexture; scrGold: THREE.CanvasTexture;
-  scrSmoke: THREE.CanvasTexture; scrDead: THREE.CanvasTexture; scrKarthik: THREE.CanvasTexture;
+  scrSmoke: THREE.CanvasTexture; scrDead: THREE.CanvasTexture; scrNewYear: THREE.CanvasTexture; scrKarthik: THREE.CanvasTexture;
   clk55: THREE.CanvasTexture; clk59: THREE.CanvasTexture; clk12: THREE.CanvasTexture;
   slipKrish: THREE.CanvasTexture; slipKadhir: THREE.CanvasTexture; slipBlank: THREE.CanvasTexture; slipReject: THREE.CanvasTexture;
 };
@@ -212,13 +217,14 @@ function makeAllTex(): TexSet {
     brick: pbrOf(tileMaps('#9d4c3b', '#56322b'), 5, 2),
     sky: tex(paintNightSkyDome(), 1, 1, true),
     glow: tex(paintGlow(), 1, 1, true),
-    signTea: tex(paintSign('டீ கடை • HAPPY NEW YEAR!', 'ANNACHI TEA STALL')),
+    signTea: tex(paintSign('அண்ணாச்சி டீ கடை', 'ANNACHI TEA STALL')),
     signBox: tex(paintSign('2026 -> 2027 பட்டாசு BOX', 'BIG WIN = GOLD  |  NO WIN = SMOKE', '#20183a', '#ffd262')),
     awning: tex(paintAwning(), 4, 1),
     scrIdle: tex(paintScreen('idle')),
     scrGold: tex(paintScreen('gold')),
     scrSmoke: tex(paintScreen('smoke')),
     scrDead: tex(paintScreen('dead')),
+    scrNewYear: tex(paintScreen('newyear')),
     scrKarthik: tex(paintScreen('karthik')),
     clk55: tex(paintClock('11:55')),
     clk59: tex(paintClock('11:59', '#ff9d5c')),
@@ -354,8 +360,9 @@ const PattaasuBoxMonument: React.FC<{tex: TexSet; t: number}> = ({tex, t}) => {
   const isDead = t >= 54.40 && t < 63.45;
   const isSmoke = t >= 29.75 && t < 34.55;
   const isGold = t >= 19.30 && t < 23.45;
+  const isNewYear = t >= 63.45 && t < 68.55;
   const isKarthik = t >= 68.55;
-  const scrTex = isKarthik ? tex.scrKarthik : isDead ? tex.scrDead : isSmoke ? tex.scrSmoke : isGold ? tex.scrGold : tex.scrIdle;
+  const scrTex = isKarthik ? tex.scrKarthik : isNewYear ? tex.scrNewYear : isDead ? tex.scrDead : isSmoke ? tex.scrSmoke : isGold ? tex.scrGold : tex.scrIdle;
   const shakeX = t >= 52.75 && t < 54.15 ? Math.sin(t * 48) * 0.05 : 0;
   const orbColor = isDead ? '#242830' : isSmoke ? '#ff4438' : '#ffd258';
   const orbEmit = isDead ? 0.05 : 1.8;
@@ -510,7 +517,7 @@ const FireworkBurst: React.FC<{b: BurstSpec; t: number; glowTex: THREE.CanvasTex
       const py = Math.sin(ph) * rad * 0.85;
       const pz = Math.sin(th) * Math.cos(ph) * rad * 0.55;
       return <mesh key={i} position={[px, py, pz]}>
-        <sphereGeometry args={[0.11 + 0.08 * fade, 6, 5]} />
+        <sphereGeometry args={[0.16 + 0.08 * fade, 7, 5]} />
         <meshBasicMaterial color={i % 2 === 0 ? b.col : b.col2} transparent opacity={fade} />
       </mesh>;
     })}
@@ -603,9 +610,9 @@ export const SetAfter: React.FC<P> = ({f}) => {
       ))}
     </group>}
 
-    {/* 34.55..52.10: Karthik holding small Dec 31 calendar page (moves from bench -> box slot) */}
-    {t >= 34.55 && t < 52.10 && karthik && (
-      <mesh position={[karthik.p[0] + Math.sin(karthik.ry) * 0.32, karthik.sit ? 0.76 : 0.94, karthik.p[2] + Math.cos(karthik.ry) * 0.32]}
+    {/* 34.55..52.10 (excluding 39..46.8 flashback): Karthik holding small Dec 31 calendar page cleanly clear of hoodie */}
+    {t >= 34.55 && t < 52.10 && !(t >= 39.00 && t < 46.80) && karthik && (
+      <mesh position={[karthik.p[0] + Math.sin(karthik.ry) * 0.42, karthik.sit ? 0.72 : 0.94, karthik.p[2] + Math.cos(karthik.ry) * 0.42]}
         rotation={[0.45, karthik.ry, 0]}>
         <boxGeometry args={[0.22, 0.16, 0.008]} /><meshStandardMaterial map={tex.slipBlank} roughness={0.82} />
       </mesh>

@@ -7,7 +7,7 @@ const S = (t: number, sub: string | string[], size: Setup['size'], az: number, e
   K(t, sub, size, az, el, fov, {smooth: 0, arc: 0, push: 1.04, settle: [0.03, 0.18], ...o});
 
 const P = {
-  boxCounter:    'pos:0.00,1.12,-4.15,1.05',
+  boxCounter:    'pos:0.00,1.65,-4.25,1.55',
   townWide:      'pos:-0.30,2.05,-3.90,2.35',
   krishRule:     'pos:1.45,1.04,-3.10,0.84',
   goldSkyRule:   'pos:0.00,2.45,-4.05,2.20',
@@ -19,14 +19,14 @@ const P = {
   kadhirSmugCU:  'pos:1.15,0.88,-3.10,0.74',
   kadhirJam:     'pos:0.25,0.94,-3.85,1.08',
   kadhirSootCU:  'pos:0.35,0.90,-3.55,0.74',
-  krishLaugh:    'pos:0.75,0.96,-3.40,1.28',
+  krishLaugh:    'pos:0.90,1.02,-3.35,1.38',
   benchContrast: 'pos:-1.65,1.05,-3.15,1.88',
   karthikSadCU:  'pos:-3.15,0.92,-2.55,0.76',
-  flashDesk:     'pos:-3.15,0.94,-2.55,0.96',
+  flashDesk:     'pos:-3.05,0.94,-2.55,1.05',
   flashCU:       'pos:-3.15,0.94,-2.55,0.74',
   karthikNote:   'pos:-2.20,1.04,-2.95,0.86',
   karthikDrop:   'pos:-0.15,1.04,-3.85,1.06',
-  boxDead:       'pos:0.00,1.12,-4.15,1.08',
+  boxDead:       'pos:0.00,1.55,-4.25,1.55',
   karthikResign: 'pos:0.25,1.04,-3.20,0.80',
   karthikWalk:   'pos:1.25,1.04,-2.45,1.35',
   clockFlip:     'pos:2.20,2.95,-7.20,1.85',
@@ -34,15 +34,15 @@ const P = {
   screenLow:     'pos:0.00,2.55,-3.95,2.35',
   screenQuoteCU: 'pos:0.00,2.90,-4.65,2.05',
   kadhirAweCU:   'pos:-0.55,0.92,-3.05,0.82',
-  respectPair:   'pos:0.45,0.98,-2.55,1.28',
-  karthikSmileCU:'pos:0.85,1.04,-2.45,0.72',
-  finaleGroup:   'pos:0.10,1.10,-2.75,1.92',
-  finaleSkyLow:  'pos:0.00,2.95,-3.65,2.95',
+  respectPair:   'pos:0.52,0.98,-2.50,1.38',
+  karthikSmileCU:'pos:0.98,1.04,-2.45,0.72',
+  finaleGroup:   'pos:0.10,1.10,-2.75,1.98',
+  finaleSkyLow:  'pos:0.00,2.65,-3.65,2.75',
 };
 
 export const TAKES: Take[] = [
   // 0.00-7.10: hook_box
-  {name: 'hk1', why: '0.00s Pattaasu Box 2026->2027 hook closeup showing slot & rule sign', keys: [S(0.00, [P.boxCounter], 'MS', 12, 10, 50)]},
+  {name: 'hk1', why: '0.00s Pattaasu Box 2026->2027 hook closeup showing slot, beacon & screen header', keys: [S(0.00, [P.boxCounter], 'MS', 10, 4, 54)]},
   {name: 'hk2', why: '3.20s low wide New Year plaza showing town buildings, Tea Kadai, Tower & garlands', keys: [S(3.20, [P.townWide], 'FS', 14, -6, 56)]},
 
   // 7.10-16.05: rule_gold_smoke
@@ -60,7 +60,7 @@ export const TAKES: Take[] = [
   {name: 'kd1', why: '23.45s MCU Kulla Kadhir smug boast: 1000 reels, 100 vada!', keys: [S(23.45, [P.kadhirSmugCU], 'MCU', 12, 10, 46)]},
   {name: 'kd2', why: '27.80s Kadhir shoving oversized paper into box slot', keys: [S(27.80, [P.kadhirJam], 'MS', 28, 10, 50)]},
   {name: 'kd3', why: '29.75s MCU POOF! Soot blasts Kadhir face -> ny_soot_cough reaction', keys: [S(29.75, [P.kadhirSootCU], 'MCU', 10, 8, 46, {push: 1.05})]},
-  {name: 'kd4', why: '32.55s Krishnan & crowd cracking up pointing at soot-faced Kadhir', keys: [S(32.55, [P.krishLaugh], 'MS', -16, 10, 50)]},
+  {name: 'kd4', why: '32.55s Krishnan & crowd cracking up pointing at soot-faced Kadhir', keys: [S(32.55, [P.krishLaugh], 'MS', 10, 8, 50)]},
 
   // 34.55-39.00: karthik_bench
   {name: 'kb1', why: '34.55s wide plaza contrast: crowd laughing vs lonely Karthik on wooden bench', keys: [S(34.55, [P.benchContrast], 'MS', 14, 10, 54)]},

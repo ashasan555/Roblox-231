@@ -14,9 +14,9 @@ import type {AnimFrame} from './anim';
 
 // v5 (2026-11-29): character DATABASE — 9 characters (leo, kid, maya, sam, nina, dad, ollie, mom, mrsgreen) + 5 base expressions for everyone
 // (neutral, smile, scared, angry, sad). kid / dad / mom unchanged apart from the laugh/grin mouth outline fix.
-export type RWho = 'kid' | 'dad' | 'mom' | 'leo' | 'maya' | 'sam' | 'nina' | 'ollie' | 'mrsgreen' | 'icecream' | 'shadow' | 'husband' | 'nair' | 'arjun' | 'young_nair';
+export type RWho = 'kid' | 'dad' | 'mom' | 'leo' | 'maya' | 'sam' | 'nina' | 'ollie' | 'mrsgreen' | 'icecream' | 'shadow' | 'husband' | 'nair' | 'arjun' | 'young_nair' | 'karthik';
 export type RExpr = 'laugh' | 'smile' | 'grin' | 'wow' | 'neutral' | 'scared' | 'angry' | 'sad' | 'sleep' | 'blank' | 'worried' | 'trance';   // blank = no face (2026-11-29)   // sleep (2026-11-29): closed eyes
-export const RWHO: RWho[] = ['leo', 'kid', 'maya', 'sam', 'nina', 'dad', 'ollie', 'mom', 'mrsgreen', 'icecream', 'shadow', 'husband', 'nair', 'arjun', 'young_nair'];
+export const RWHO: RWho[] = ['leo', 'kid', 'maya', 'sam', 'nina', 'dad', 'ollie', 'mom', 'mrsgreen', 'icecream', 'shadow', 'husband', 'nair', 'arjun', 'young_nair', 'karthik'];
 export const REXPR_BASE: RExpr[] = ['neutral', 'smile', 'scared', 'angry', 'sad'];
 export type RobloxP = {ikWalk?: boolean; who: RWho; p: [number, number, number]; ry: number;
   talk?: number;   // v7 (2026-11-30) lip sync: mouth opening 0..1 this frame (0 closed .. 1 wide); eyes + brows keep the expression
@@ -810,6 +810,25 @@ const SPECS: Record<RWho, Spec> = {
       hips.add(mesh(rb(W * 0.99, s.lowH + 0.08, D * 0.98, 0.06), shorts, 0, s.lowH / 2 - 0.02, 0));
       dressLimbs(b, {sleeve: shirt, sleeveL: 0.46, sleeveHem: collar, pants: shorts, shortsL: 0.60, shortsHem: fab('#38322c', 'twill', 1),
         shoe: fab('#524236', 'leather', 1, 0.015), sole: '#3a2f26', shoeToe: '#625042'});
+    }},
+  // Struggling relatable young man (Karthik: faded dusty charcoal-slate hoodie, worn dark denim, messy hair fringe)
+  karthik: {stud: 0.325, legH: 2.02, torsoH: 1.92, torsoW: 1.94, depth: 0.98, arm: 0.94, headW: 1.28, headD: 1.18, headH: 1.34, lowH: 0.26, hipSway: 0.65,
+    skin: '#9e6847', stepLen: 0.50, face: {brow: '#181210'},
+    hair: {color: '#181412', front: 0.44, side: 0.20, back: -0.46, thick: 0.09, clumps: 30, clumpAmp: 0.055, lift: 0.04, part: 0.42},
+    head: ({head, hairM, s, Hh}) => {
+      for (let i = 0; i < 4; i++) { const x = -0.34 + i * 0.22; head.add(tuft(hairM, 0.14, 0.22, [x, Hh * 0.72, s.headD / 2 - 0.04], [x * 0.4, -1, 0.52])); }
+    },
+    build: (b) => {
+      const {chest, hips, s} = b, W = s.torsoW, D = s.depth, upH = s.torsoH - s.lowH;
+      const hoodie = fab('#4f5764', 'knit', 3, 0.022), rib = fab('#414854', 'rib', 3, 0.03), jeans = fab('#28303d', 'denim', 2, 0.018);
+      chest.add(mesh(rb(W, upH + 0.1, D, 0.11), hoodie, 0, upH / 2 - 0.05, 0));
+      chest.add(mesh(rb(W * 0.60, upH * 0.30, 0.06, 0.03), fab('#474f5c', 'knit', 1, 0.02), 0, upH * 0.20, D / 2 + 0.005));
+      for (const sx of [-1, 1]) chest.add(mesh(rb(0.05, 0.46, 0.04, 0.015), mat('#c8ccd2', 0.8), sx * 0.18, upH * 0.72, D / 2 + 0.02));
+      chest.add(mesh(rb(W * 0.66, 0.22, 0.42, 0.08), rib, 0, upH + 0.02, -D * 0.36, 0.22));
+      hips.add(mesh(rb(W * 1.01, s.lowH + 0.06, D * 1.02, 0.07), rib, 0, s.lowH / 2 - 0.03, 0));
+      hips.add(mesh(rb(W * 0.99, 0.30, D * 0.97, 0.06), jeans, 0, -0.12, 0));
+      dressLimbs(b, {sleeve: hoodie, cuff: rib, cuffH: 0.20, pants: jeans,
+        shoe: fab('#4a4e57', 'leather', 1, 0.010), sole: '#cfd4dc', shoeToe: '#d4d8e0', laces: '#e0e4ec'});
     }},
 };
 

@@ -1526,5 +1526,33 @@
   "side_glare_2_0": {
     "name": "\u00ac_\u00ac 2.0",
     "file": "side_glare_2_0.png"
+  },
+  "ny_soot_cough": {
+    "name": "NY Soot Cough",
+    "file": "ny_soot_cough.png"
+  },
+  "ny_soot_shocked": {
+    "name": "NY Soot Shocked",
+    "file": "ny_soot_shocked.png"
+  },
+  "ny_soot_respect": {
+    "name": "NY Soot Respect",
+    "file": "ny_soot_respect.png"
+  },
+  "ny_depressed_empty": {
+    "name": "NY Depressed Empty",
+    "file": "ny_depressed_empty.png"
+  },
+  "ny_broken_resign": {
+    "name": "NY Broken Resign",
+    "file": "ny_broken_resign.png"
+  },
+  "ny_teary_healing_smile": {
+    "name": "NY Teary Healing Smile",
+    "file": "ny_teary_healing_smile.png"
+  },
+  "ny_teary_open_smile": {
+    "name": "NY Teary Open Smile",
+    "file": "ny_teary_open_smile.png"
   }
 }

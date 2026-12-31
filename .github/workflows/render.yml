@@ -128,7 +128,7 @@ jobs:
           fi
           npx tsx --tsconfig "src/videos/$VIDEO/tsconfig.json" src/engine/check/gates.ts
           V=$(cat "src/videos/$VIDEO/VERSION" 2>/dev/null | tr -d '[:space:]' || echo v1)
-          TOTAL=$(node -e "const s=require('fs').readFileSync('src/videos/$VIDEO/timeline.ts','utf8'); const m=/VOICE_END\s*=\s*([\d.]+)/.exec(s); console.log(Math.ceil(Number(m[1])*30));")
+          TOTAL=$(node -e "const s=require('fs').readFileSync('src/videos/$VIDEO/timeline.ts','utf8'); const m=/VOICE_END\s*=\s*([\d.]+)/.exec(s); if(m){console.log(Math.ceil(Number(m[1])*30));} else { const t=/TOTAL_FRAMES\s*=\s*(\d+)/.exec(s); if(!t) throw new Error('Cannot resolve TOTAL_FRAMES/VOICE_END'); console.log(Number(t[1])); }")
           CHUNKS=$(python3 -c "import json; n=int('$N'); print(json.dumps(list(range(n))))")
           HAS_VOICE=false; [ -s "public/$VIDEO/voice.mp3" ] && HAS_VOICE=true
           HAS_BED=false; [ -s "public/$VIDEO/bed.mp3" ] && HAS_BED=true

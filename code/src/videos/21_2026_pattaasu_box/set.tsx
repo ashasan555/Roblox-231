@@ -528,12 +528,12 @@ const DustMotes: React.FC<{t: number; glowTex: THREE.CanvasTexture}> = ({t, glow
   <group>
     {Array.from({length: 58}, (_, i) => {
       const x = -10 + (i * 1.63) % 20 + Math.sin(t * 0.28 + i * 1.7) * 0.38;
-      const y = 0.55 + (i * 0.31) % 3.8 + Math.sin(t * 0.45 + i * 2.1) * 0.16;
-      const z = -7.5 + (i * 0.77) % 8.5 + Math.cos(t * 0.24 + i) * 0.20;
+      const y = 0.65 + (i * 0.31) % 3.6 + Math.sin(t * 0.45 + i * 2.1) * 0.16;
+      const z = -7.2 + (i * 0.67) % 4.0 + Math.cos(t * 0.24 + i) * 0.18;
       return <mesh key={i} position={[x, y, z]}>
-        <planeGeometry args={[0.055, 0.055]} />
+        <planeGeometry args={[0.050, 0.050]} />
         <meshBasicMaterial map={glowTex} color="#ffd97a" transparent
-          opacity={0.22 + 0.16 * Math.sin(t * 1.2 + i * 0.7)}
+          opacity={0.18 + 0.12 * Math.sin(t * 1.2 + i * 0.7)}
           blending={THREE.AdditiveBlending} depthWrite={false} />
       </mesh>;
     })}

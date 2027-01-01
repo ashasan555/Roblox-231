@@ -348,11 +348,11 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
         <mesh position={[0.45, 0.36, 0.32]}><boxGeometry args={[0.10, 0.72, 0.10]} /><meshStandardMaterial color="#363942" /></mesh>
       </group>
 
-      {/* Courtyard Stone Fountain for w3 Ananya Flower Bloom (x=3.05, z=2.55) */}
-      <group position={[3.05, 0, 2.55]}>
-        <mesh position={[0, 0.35, 0]} castShadow><cylinderGeometry args={[1.15, 1.28, 0.70, 16]} /><Mat p={tex.stone} /></mesh>
-        <mesh position={[0, 0.65, 0]}><cylinderGeometry args={[1.02, 1.02, 0.12, 16]} /><meshStandardMaterial color="#44a6e0" roughness={0.22} /></mesh>
-        <mesh position={[0, 0.95, 0]}><cylinderGeometry args={[0.26, 0.34, 0.85, 12]} /><Mat p={tex.stone} /></mesh>
+      {/* Wide Open Courtyard Stone Fountain Pool (low clean silhouette so Ananya face is 100% unobstructed!) */}
+      <group position={[3.15, 0, 1.80]}>
+        <mesh position={[0, 0.24, 0]} castShadow><cylinderGeometry args={[1.05, 1.15, 0.48, 16]} /><Mat p={tex.stone} /></mesh>
+        <mesh position={[0, 0.46, 0]}><cylinderGeometry args={[0.92, 0.92, 0.08, 16]} /><meshStandardMaterial color="#44a6e0" roughness={0.22} /></mesh>
+        <mesh position={[0, 0.56, 0]}><cylinderGeometry args={[0.18, 0.24, 0.24, 10]} /><Mat p={tex.stone} /></mesh>
       </group>
 
       {/* SCULPTED MULTI-PART ROBLOX STONE FOUNDER STATUE ("MUTHAL KURAL / THE FIRST VOICE", z=-5.80) */}
@@ -494,13 +494,13 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
       {/* Open Blue Notebook on Aravind's Desk */}
       <mesh position={[0.05, 0.62, 1.48]} rotation={[0, 0.12, 0]}><boxGeometry args={[0.32, 0.03, 0.24]} /><meshStandardMaterial color={freeze ? '#8ea0b8' : '#3272cf'} /></mesh>
 
-      {/* Fallen Yellow Pencil + Frozen Golden Spark Motes 6cm above Floor (Exact Reference 01:39 Insert ECU!) */}
+      {/* Fallen Yellow Pencil + Frozen Golden Spark Motes 8cm above Open Center Aisle Floor (Exact Ref 01:39 ECU!) */}
       {t >= 76.25 && t < 78.50 && (
-        <group position={[-0.18, 0.10, 1.15]} rotation={[0.18, 0.42, 0.28]}>
-          <mesh rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.016, 0.016, 0.28, 8]} /><meshStandardMaterial color="#f5c638" /></mesh>
-          <mesh position={[0.16, 0, 0]} rotation={[0, 0, -Math.PI / 2]}><coneGeometry args={[0.016, 0.05, 8]} /><meshStandardMaterial color="#2a2420" /></mesh>
-          {[[-0.12, 0.05, 0.06], [0.08, 0.09, -0.05], [0.14, -0.02, 0.08], [-0.05, 0.12, 0.04]].map(([sx, sy, sz], si) => (
-            <mesh key={si} position={[sx, sy, sz]}><sphereGeometry args={[0.015, 6, 6]} /><meshBasicMaterial color="#fff8b0" /></mesh>
+        <group position={[-0.48, 0.10, 0.80]} rotation={[0.18, 0.42, 0.28]}>
+          <mesh rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.020, 0.020, 0.34, 8]} /><meshStandardMaterial color="#f5c638" /></mesh>
+          <mesh position={[0.19, 0, 0]} rotation={[0, 0, -Math.PI / 2]}><coneGeometry args={[0.020, 0.06, 8]} /><meshStandardMaterial color="#2a2420" /></mesh>
+          {[[-0.14, 0.06, 0.06], [0.10, 0.10, -0.05], [0.16, -0.02, 0.08], [-0.06, 0.13, 0.04]].map(([sx, sy, sz], si) => (
+            <mesh key={si} position={[sx, sy, sz]}><sphereGeometry args={[0.018, 6, 6]} /><meshBasicMaterial color="#fff8b0" /></mesh>
           ))}
         </group>
       )}
@@ -557,9 +557,9 @@ export const SetAfter: React.FC<P> = ({f}) => {
       </group>
     )}
 
-    {/* 7.60..10.25: Gold-Harmonic Ananya Blooming Multi-Petal Golden Rose over Fountain */}
+    {/* 7.60..10.25: Gold-Harmonic Ananya Blooming Multi-Petal Golden Rose over Wide Stone Fountain */}
     {t >= 7.60 && t < 10.25 && (
-      <group position={[2.82, 0.85, 2.38]}>
+      <group position={[2.55, 0.72, 2.15]}>
         <mesh position={[0, -0.08, 0]}><cylinderGeometry args={[0.12, 0.09, 0.16, 10]} /><meshStandardMaterial color="#a65838" /></mesh>
         {Array.from({length: 6}, (_, pi) => {
           const ang = (pi / 6) * Math.PI * 2 + t * 0.6;
@@ -590,10 +590,19 @@ export const SetAfter: React.FC<P> = ({f}) => {
         <planeGeometry args={[0.45, 0.45]} /><meshBasicMaterial map={tex.glow} color="#fff9df" transparent opacity={0.75} blending={THREE.AdditiveBlending} depthWrite={false} />
       </mesh>
     )}
+    {/* 48.80..51.45: Suspended Glowing Wind/Mist Swirl & Floating Gold Sparks Around Frozen Iron Sign */}
     {t >= 48.80 && t < 51.45 && (
-      <group position={[28.65, 1.28, 0.05]} rotation={[0.45, 0.15, 0]}>
-        <mesh><ringGeometry args={[0.78, 0.92, 32]} /><meshBasicMaterial color="#fff8d4" side={THREE.DoubleSide} transparent opacity={0.85} /></mesh>
-        <mesh position={[0, -0.16, 0.06]}><ringGeometry args={[0.45, 0.56, 28]} /><meshBasicMaterial color="#ffe898" side={THREE.DoubleSide} transparent opacity={0.72} /></mesh>
+      <group position={[28.65, 1.05, 0.15]}>
+        <mesh rotation={[Math.PI / 2.2, 0, 0.3]}>
+          <planeGeometry args={[1.95, 1.95]} />
+          <meshBasicMaterial map={FX_TEX.windVortex[0]} color="#fff3b8" transparent alphaTest={0.04} opacity={0.78}
+            side={THREE.DoubleSide} blending={THREE.AdditiveBlending} depthWrite={false} fog={false} />
+        </mesh>
+        {Array.from({length: 8}, (_, si) => (
+          <mesh key={si} position={[Math.cos(si * 0.9) * 0.72, 0.25 + (si % 3) * 0.22, Math.sin(si * 1.1) * 0.45]}>
+            <sphereGeometry args={[0.025, 6, 6]} /><meshBasicMaterial color="#fff6c0" />
+          </mesh>
+        ))}
       </group>
     )}
 
@@ -609,11 +618,11 @@ export const SetAfter: React.FC<P> = ({f}) => {
       return <RealFireOrb pos={[fx, fy, fz]} t={t} scale={sc} frozen={stopped} />;
     })()}
 
-    {/* 74.45..82.65: Aravind White-Gold Radiant Glow & Expanding "NILLU" Sonic Shockwave */}
+    {/* 74.45..82.65: Aravind Radiant White-Gold Pendant Crest Sparkle & Expanding "NILLU" Sonic Shockwave */}
     {t >= 74.45 && t < 82.65 && aravind && (
-      <group position={[aravind.p[0], 1.18, aravind.p[2] - 0.16]}>
-        <mesh><sphereGeometry args={[0.10, 10, 8]} /><meshBasicMaterial color="#ffffff" /></mesh>
-        <mesh><planeGeometry args={[0.72, 0.72]} /><meshBasicMaterial map={tex.glow} color="#fff9df" transparent opacity={0.90} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
+      <group position={[aravind.p[0], 1.15, aravind.p[2] - 0.17]}>
+        <mesh><octahedronGeometry args={[0.032, 0]} /><meshBasicMaterial color="#ffffff" /></mesh>
+        <mesh><planeGeometry args={[0.38, 0.38]} /><meshBasicMaterial map={tex.glow} color="#fff9df" transparent opacity={0.75} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
       </group>
     )}
     {nilluWave >= 0 && nilluWave < 1 && aravind && (

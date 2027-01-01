@@ -111,8 +111,8 @@ export function ROBLOX(f: number): RobloxP[] {
       ({walk, stride} = locomotion(k * 1.1, true, 'walk', 0.48));
       aKeys = [{at: 10.25, pose: {head: [-6, -18, 0], armR: [18, 8, 12], armL: [18, 8, 12]}, ease: 'smooth'}];
     } else if (isH1) {
-      // Standing in front of Brick House Doorway: turns playfully with genuine engine forearm-wiggle wave!
-      ax = -5.40; az = 2.10; ary = 0.48;
+      // Standing cleanly on front porch step of Brick Townhouse Doorway (x=-4.75, z=2.10), waving warmly
+      ax = -4.75; az = 2.10; ary = 0.92;
       aFace = 'hd:friendly_smile'; aExpr = 'smile';
       wave = seg(t, 16.65, 17.20);
       aKeys = [
@@ -229,10 +229,10 @@ export function ROBLOX(f: number): RobloxP[] {
           {at: 2.58, pose: {head: [-4, -8, -8], torso: [0, 0, -6], armR: [34, 12, 16], armL: [34, 12, 16]}, ease: 'snap'},
         ];
       } else if (isW3) {
-        gx = 2.40; gz = 2.20; gry = 0.52;
+        gx = 2.10; gz = 2.35; gry = 0.35;
         gKeys = [
           {at: 7.60, drop: 0.20, pose: {torso: [14, 0, 0], head: [10, 0, 0], armR: [58, -10, 32], armL: [58, -10, 32]}, ease: 'quick'},
-          {at: 8.20, drop: 0.36, pose: {torso: [28, 0, 0], head: [16, 4, -4], armR: [84, -18, 46], armL: [84, -18, 46]}, ease: 'smooth', loop: 'nod'},
+          {at: 8.20, drop: 0.32, pose: {torso: [24, 0, 0], head: [12, 4, -4], armR: [84, -18, 46], armL: [84, -18, 46]}, ease: 'smooth', loop: 'nod'},
         ];
       } else if (isW4 || isW3b) {
         gx = -3.40; gz = -8.50;

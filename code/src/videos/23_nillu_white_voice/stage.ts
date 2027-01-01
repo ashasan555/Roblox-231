@@ -63,12 +63,12 @@ const CROWD_COURTYARD: [RWho, number, number, number, string, number][] = [
   ['academy_gold',  8.40, -5.00, -0.45, 'hd:happy_d_face', 1],
 ];
 
-// Seated uniformed classmates inside Enclosed Classroom (right front aisle clear for c2/c7 unobstructed shots!)
+// Seated uniformed classmates inside Enclosed Classroom (center camera corridor x=-1.4..+0.5, z=-26.2..-24.5 kept 100% OPEN!)
 const CLASS_CROWD: [RWho, number, number, string][] = [
   ['academy_blue', -1.85, -26.80, 'hd:chill'],
   ['academy_blue', -1.85, -25.40, 'hd:thinking'],
-  ['academy_gold', -0.95, -25.40, 'hd:friendly_smile'],
-  ['academy_blue',  0.05, -25.40, 'hd:chill'],
+  ['academy_gold',  1.05, -25.40, 'hd:friendly_smile'],
+  ['academy_blue',  1.85, -25.40, 'hd:chill'],
   ['academy_gold', -2.75, -26.80, 'hd:happy_d_face'],
   ['academy_blue', -2.75, -25.40, 'hd:thinking'],
   ['leo',          -0.95, -28.00, 'hd:chill'],
@@ -150,18 +150,23 @@ export function ROBLOX(f: number): RobloxP[] {
         {at: 88.05, pose: {torso: [2, 2, 0], head: [0, -6, 0], armR: [74, -12, 34], armL: [70, -12, 32]}, ease: 'snap'},
       ];
     } else if (t >= 89.35) {
-      // Warm glowing front-facing finale through 95.50s — clean raised hand BESIDE mouth (never covering smile!), real lip-sync!
+      // Warm glowing front-facing finale through 95.50s — clean finger near chin ("Shhh..."), real lip-sync!
       ax = 0.42; az = 0.52; ary = 0.14;
       aFace = 'NilluCalm+HappyOpened'; aExpr = 'smile';
       aKeys = [
-        {at: 89.35, pose: {head: [-2, 8, 0], armR: [28, 12, 20], armL: [14, 8, 12]}, ease: 'quick'},
-        {at: 89.75, pose: {head: [-4, 2, -4], torso: [-2, 4, 0], armR: [108, 34, 78], armL: [18, 10, 14]}, ease: 'snap'},
+        {at: 89.35, pose: {head: [-2, 6, 0], armR: [28, 12, 20], armL: [14, 8, 12]}, ease: 'quick'},
+        {at: 89.85, pose: {head: [-4, 2, -4], torso: [-2, 2, 0], armR: [96, -24, 86], armL: [16, 8, 12]}, ease: 'snap'},
       ];
     }
+    const useShhhIK = t >= 90.20;
     P.push({
       who: 'aravind_nillu', p: [ax, 0, az], ry: ary, walk, stride, wave, waveT: t,
       expr: aExpr, face: aFace, t, blink: true, talk: (t >= 89.6 && t < 93.5) ? talk : 0,
-      anim: wave > 0.1 ? undefined : poseAnim(t, aKeys),
+      hands: useShhhIK ? {
+        r: {at: [ax + 0.02, 1.21, az + 0.16], palm: [0, 0, -1], fingers: [0, 1, 0]},
+        kr: 1, space: 'world',
+      } : undefined,
+      anim: useShhhIK ? undefined : (wave > 0.1 ? undefined : poseAnim(t, aKeys)),
     });
 
     if (!isFinale) {
@@ -194,7 +199,7 @@ export function ROBLOX(f: number): RobloxP[] {
       P.push({
         who: 'vikram_red', p: [vx, 0, vz], ry: vry,
         expr: isH2a ? 'laugh' : 'grin',
-        face: (isW0 || isW0b || isW1) ? 'NilluVikramRed+smirk' : 'hd:nillu_vikram_mock',
+        face: (isW0 || isW0b || isW1) ? 'NilluVikramRed+angryteeth' : 'hd:nillu_vikram_mock',
         t, blink: true, talk: 0,
         anim: poseAnim(t, vKeys),
       });
@@ -335,7 +340,7 @@ export function ROBLOX(f: number): RobloxP[] {
         l: {at: [-27.85, 0.92, 0.28]},
         kr: 1, kl: t < 26.35 ? 1 : 0.35, space: 'world',
       } : undefined,
-      expr: 'sad', face: 'NilluDadGreen+SadHalf2+TearDrop',
+      expr: 'sad', face: 'NilluDadGreen+SadHalf2',
       t, blink: true, talk: (t >= 28.45 && t < 35.95) ? talk : 0,
       anim: dadHoldingShoulder ? undefined : poseAnim(t, [{at: 35.95, seq: 'look_back', ease: 'quick'}]),
     });
@@ -420,17 +425,17 @@ export function ROBLOX(f: number): RobloxP[] {
 
   // Cocky Fire Bully Vikram with REAL OTS taunt lip-sync -> fire throw -> humbled remorse!
   {
-    const isOTS = t >= 61.25 && t < 63.85;
+    const isOTS = t >= 61.55 && t < 63.85;
     const isShame = t >= 82.65;
     const humbled = t >= 76.30;
     P.push({
       who: 'vikram_red', p: [1.52, 0, -28.15], ry: isOTS ? -2.45 : isShame ? 0.14 : -0.42,
-      expr: humbled ? 'sad' : 'grin',
-      face: t >= 82.65 ? 'hd:p22_guilt_sorry' : t >= 64.00 ? 'hd:shocked' : 'NilluVikramRed+smirk',
+      expr: humbled ? 'sad' : 'angry',
+      face: t >= 82.65 ? 'hd:p22_guilt_sorry' : t >= 64.00 ? 'hd:shocked' : isOTS ? 'NilluVikramRed+AngryOpened' : 'NilluVikramRed+angryteeth',
       t, blink: !isFrozen, talk: (t >= 61.30 && t < 63.65) ? talk : 0,
       anim: poseAnim(t, [
         {at: 57.85, pose: {torso: [-6, -8, 0], armR: [112, 16, 18], armL: [42, 14, 16]}, ease: 'snap', loop: 'sway'},
-        {at: 61.25, pose: {torso: [10, -10, 0], armR: [118, 18, 22], armL: [72, 14, 16]}, ease: 'quick'},
+        {at: 61.55, pose: {torso: [10, -10, 0], armR: [118, 18, 22], armL: [72, 14, 16]}, ease: 'quick'},
         {at: 63.85, pose: {torso: [-14, 24, 0], armR: [152, 26, 42], armL: [54, 18, 22]}, ease: 'quick'},
         {at: 64.15, pose: {torso: [24, -26, 0], armR: [54, -28, 12], armL: [34, 16, 18]}, ease: 'snap'},
         {at: 76.30, pose: {torso: [-6, 0, 0], head: [-14, 0, 0], armR: [62, 18, 28], armL: [62, 18, 28]}, ease: 'snap', loop: null},

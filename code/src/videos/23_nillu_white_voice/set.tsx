@@ -38,6 +38,9 @@ const SUBJ: Record<string, THREE.Vector3> = Object.fromEntries(TAKES.map((tk) =>
   const m = /pos:([-\d.]+),([-\d.]+),([-\d.]+)/.exec(tk.keys[0].sub[0]);
   return [tk.name, m ? new THREE.Vector3(+m[1], +m[2], +m[3]) : new THREE.Vector3()];
 }));
+const seg = (t: number, t0: number, t1: number) => Math.max(0, Math.min(1, (t - t0) / Math.max(0.001, t1 - t0)));
+const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+
 const FaceKey: React.FC<{n: string; cam: THREE.Vector3; i?: number; c?: string}> = ({n, cam, i = 1.65, c = '#fff2d6'}) => {
   const s = SUBJ[n]; if (!s) return null;
   const d = new THREE.Vector3(cam.x - s.x, 0, cam.z - s.z);
@@ -730,11 +733,11 @@ export const SetAfter: React.FC<P> = ({f}) => {
     {/* 45.40..48.80: Visible White-Gold Sonic Breath Shimmer Leaving Aravind's Mouth! */}
     {t >= 45.40 && t < 48.80 && aravind && (() => {
       const k = Math.min(1, (t - 45.40) / 0.9);
-      return <group position={[aravind.p[0] + 0.22 + k * 0.24, 1.24, aravind.p[2] + 0.18 + k * 0.12]} rotation={[0, -0.45, 0]}>
-        <mesh><ringGeometry args={[0.06 + k * 0.14, 0.09 + k * 0.16, 24]} />
-          <meshBasicMaterial color="#fff9df" side={THREE.DoubleSide} transparent opacity={Math.max(0.25, 0.85 * (1 - k * 0.4))} /></mesh>
-        <mesh><planeGeometry args={[0.32 + k * 0.28, 0.32 + k * 0.28]} />
-          <meshBasicMaterial map={tex.glow} color="#fff6d0" transparent opacity={0.62} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
+      return <group position={[aravind.p[0] + 0.08 + k * 0.14, 1.24, aravind.p[2] + 0.22 + k * 0.10]} rotation={[0, -0.35, 0]}>
+        <mesh><ringGeometry args={[0.04 + k * 0.09, 0.065 + k * 0.105, 24]} />
+          <meshBasicMaterial color="#fff9df" side={THREE.DoubleSide} transparent opacity={Math.max(0.28, 0.85 * (1 - k * 0.4))} /></mesh>
+        <mesh><planeGeometry args={[0.24 + k * 0.18, 0.24 + k * 0.18]} />
+          <meshBasicMaterial map={tex.glow} color="#fff6d0" transparent opacity={0.58} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
       </group>;
     })()}
     {/* 48.80..51.45: Crisp Frozen Air Heat Shimmer Under Stopped Sign (Cleanly positioned — zero slicing hoops!) */}
@@ -769,9 +772,9 @@ export const SetAfter: React.FC<P> = ({f}) => {
       </group>
     )}
     {nilluWave >= 0 && nilluWave < 1 && aravind && (
-      <group position={[aravind.p[0], 1.28, aravind.p[2]]}>
-        <mesh rotation={[Math.PI / 2, 0, 0]}><ringGeometry args={[0.3 + nilluWave * 6.5, 0.54 + nilluWave * 6.8, 36]} />
-          <meshBasicMaterial color="#fff9d8" side={THREE.DoubleSide} transparent opacity={Math.max(0, 0.88 * (1 - nilluWave))} depthWrite={false} /></mesh>
+      <group position={[aravind.p[0], 1.22, aravind.p[2] + 0.45]}>
+        <mesh><ringGeometry args={[0.35 + nilluWave * 6.0, 0.56 + nilluWave * 6.2, 36]} />
+          <meshBasicMaterial color="#fff9d8" side={THREE.DoubleSide} transparent opacity={Math.max(0, 0.78 * (1 - nilluWave))} depthWrite={false} /></mesh>
       </group>
     )}
 

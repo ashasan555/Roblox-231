@@ -32,12 +32,13 @@ const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const sm01 = (x: number) => { const v = cl01(x); return v * v * (3 - 2 * v); };
 const seg = (t: number, a: number, b: number) => sm01((t - a) / Math.max(0.001, b - a));
 const mouthAt = (t: number) => MOUTH[Math.min(MOUTH.length - 1, Math.max(0, Math.round(t * 30)))] ?? 0;
+const poseAnim = (t: number, keys: Parameters<typeof evalAnim>[1]) => evalAnim(t, keys).anim;
 
-// 14 crowded Academy & town background students/townsfolk placed across Zone 1 Courtyard!
+// 14 crowded Academy & town background students/townsfolk placed across Zone 1 Courtyard (distinct from featured heroes).
 const CROWD_COURTYARD: [RWho, number, number, number, string, number][] = [
   ['academy_blue', -2.85, -1.85, 0.45, 'hd:friendly_smile', 0],
   ['academy_gold', -3.60, -3.20, 0.35, 'hd:happy_d_face', 1],
-  ['vikram_red',   -4.20, -5.80, -0.20, 'hd:chill', 0],
+  ['sam',          -4.20, -5.80, -0.20, 'hd:chill', 0],
   ['academy_blue',  2.65, -1.95, -0.50, 'hd:happy_d_face', 1],
   ['academy_gold',  3.45, -3.40, -0.35, 'hd:friendly_smile', 0],
   ['academy_blue',  4.10, -5.50, 0.25, 'hd:chill', 1],
@@ -74,23 +75,11 @@ export function ROBLOX(f: number): RobloxP[] {
   // =========================================================================
   if (t < 23.60 || t >= 85.00) {
     const isFinale = t >= 85.00;
-    // Always populate bustling background Academy crowd cleanly behind center heroes
-    for (const [who, cx, cz, cry, cface, wave] of CROWD_COURTYARD) {
-      P.push({
-        who, p: [cx, 0, cz], ry: cry,
-        expr: 'smile', face: cface, t, blink: true, talk: 0,
-        anim: evalAnim(t, [{
-          at: c.t0,
-          pose: wave ? {armR: [44, -12, 14], armL: [20, 10, -10]} : {armR: [18, -8, 10], armL: [28, 12, -12]},
-          ease: 'smooth', loop: 'idle_breathe',
-        }]),
-      });
-    }
 
-    // Center Aravind (silent, poised, calm)
+    // Featured Heroes FIRST so set.tsx chars.find() always locks onto foreground heroes!
     let ax = 0.00; let az = 0.00; let ary = 0.08; let walk = 0; let stride = 0;
     let aFace = 'hd:nillu_aravind_calm'; let aExpr: RobloxP['expr'] = 'neutral';
-    let aPose: Parameters<typeof evalAnim>[1][number]['pose'] = {armR: [12, -6, 8], armL: [12, 6, -8]};
+    let aPose: Parameters<typeof evalAnim>[1][number]['pose'] = {armR: [12, 6, 10], armL: [12, 6, 10]};
     let aLoop: Parameters<typeof evalAnim>[1][number]['loop'] = 'idle_breathe';
 
     if (t >= 3.00 && t < 13.55) {
@@ -103,32 +92,29 @@ export function ROBLOX(f: number): RobloxP[] {
       ({walk, stride} = locomotion(k * 1.0, true, 'walk', 0.48));
     } else if (t >= 21.15 && t < 23.60) {
       ax = 0.00; az = 0.20; ary = 0.06;
-      aPose = {head: [-4, 0, 0], armR: [58, 22, -24], armL: [14, 8, -10]}; // gentle hand near pendant
+      aPose = {head: [-4, 0, 0], armR: [86, -28, 62], armL: [14, 8, 12]}; // gentle hand near chest pendant
     } else if (t >= 85.00 && t < 89.35) {
       ax = 0.28; az = 0.40; ary = -0.65;
       aFace = 'hd:nillu_warm_smile'; aExpr = 'smile';
-      aPose = {armR: [62, 10, -16], armL: [58, -10, 16]};
+      aPose = {armR: [56, 12, 22], armL: [52, 12, 22]};
     } else if (t >= 89.35) {
-      ax = 0.44; az = 0.45; ary = 0.08;
-      const shh = seg(t, 90.20, 91.20);
+      ax = 0.48; az = 0.45; ary = 0.08;
       const walkOff = t >= 93.30 ? seg(t, 93.30, 95.40) : 0;
       az = lerp(0.45, -1.10, walkOff);
       if (walkOff > 0) { ary = 2.85; ({walk, stride} = locomotion(walkOff * 1.6, true, 'walk', 0.48)); }
       aFace = 'hd:nillu_warm_smile'; aExpr = 'smile';
-      // Signature custom hand sign: right forearm bent cleanly UP to lips ("Shhh... Namma secret!")
-      const shh2 = seg(t, 89.60, 90.40);
+      // Signature custom hand sign: right hand lifted straight to smiling lips ("Shhh... Namma secret!")
+      const shh2 = seg(t, 89.55, 90.30);
       aPose = walkOff > 0
         ? {armR: [18, 6, 10], armL: [18, 6, 10]}
-        : {head: [-4, 4, 0], armR: [74 * shh2, -26 * shh2, 96 * shh2], armL: [14, 8, 12]};
+        : {head: [-4, 4, 0], armR: [126 * shh2, -28 * shh2, 74 * shh2], armL: [14, 8, 12]};
     }
     P.push({
       who: 'aravind_nillu', p: [ax, 0, az], ry: ary, walk, stride,
       expr: aExpr, face: aFace, t, blink: true, talk: t >= 92.2 && t < 93.5 ? talk : 0,
-      anim: evalAnim(t, [{at: c.t0, pose: aPose, ease: 'smooth', loop: aLoop}]),
+      anim: poseAnim(t, [{at: c.t0, pose: aPose, ease: 'smooth', loop: aLoop}]),
     });
 
-    // Featured Trio & Mockers in Zone 1
-    // Red Vikram (w0 wide, w1 fire pillar, w6 mocking!)
     if (!isFinale) {
       const isW1 = t >= 3.00 && t < 4.75;
       const isW4 = t >= 10.25 && t < 13.55;
@@ -138,51 +124,61 @@ export function ROBLOX(f: number): RobloxP[] {
         p: isW1 ? [-1.65, 0, -0.80] : isW4 ? [-4.20, 0, -4.50] : isW6 ? [-0.95, 0, -0.45] : [-1.55, 0, -0.60],
         ry: isW1 ? 0.16 : isW6 ? 0.65 : 0.25,
         expr: isW6 ? 'laugh' : 'grin', face: 'hd:nillu_vikram_mock', t, blink: true, talk: 0,
-        anim: evalAnim(t, [{
+        anim: poseAnim(t, [{
           at: c.t0,
-          pose: isW1 ? {torso: [-10, 0, 0], armR: [132, 16, 20], armL: [38, 12, 18]} : isW6 ? {armR: [88, 10, 12], armL: [24, 10, 12]} : {armR: [72, 12, 14], armL: [20, 10, 10]},
+          pose: isW1 ? {torso: [-10, 0, 0], armR: [122, 16, 18], armL: [38, 12, 18]} : isW6 ? {armR: [88, 10, 14], armL: [24, 10, 14]} : {armR: [72, 12, 14], armL: [20, 10, 12]},
           ease: 'smooth', loop: isW6 ? 'laugh_bounce' : 'idle_breathe',
         }]),
       });
 
-      // Blue Whistle Student (w0 wide, w2 sharp 2-finger whistle hand sign!)
       const isW2 = t >= 4.75 && t < 7.60;
       P.push({
         who: 'academy_blue',
         p: isW2 ? [1.40, 0, -0.65] : isW4 ? [-3.10, 0, -3.60] : [1.45, 0, -0.65],
         ry: isW2 ? -0.15 : -0.25,
         expr: 'smile', face: 'hd:happy_d_face', t, blink: true, talk: 0,
-        anim: evalAnim(t, [{
+        anim: poseAnim(t, [{
           at: c.t0,
-          pose: isW2 ? {head: [-6, 0, 0], armR: [72, -26, 98], armL: [74, 24, 34]} : {armR: [62, 10, 14], armL: [34, 10, 14]},
+          pose: isW2 ? {head: [-6, 0, 0], armR: [124, -26, 74], armL: [72, 22, 24]} : {armR: [62, 10, 14], armL: [34, 10, 14]},
           ease: 'smooth', loop: 'idle_breathe',
         }]),
       });
 
-      // Gold Harmonic Girl (w0 wide, w3 cupped hands reviving golden flower!)
       const isW3 = t >= 7.60 && t < 10.25;
       P.push({
         who: 'academy_gold',
         p: isW3 ? [0.15, 0, 1.15] : isW4 ? [3.20, 0, -3.50] : (t >= 3.00 && t < 7.60) ? [-4.50, 0, -4.50] : [0.95, 0, 0.85],
         ry: isW3 ? 0.08 : -0.35,
         expr: 'smile', face: 'hd:overjoyed_smile', t, blink: true, talk: 0,
-        anim: evalAnim(t, [{
+        anim: poseAnim(t, [{
           at: c.t0,
-          pose: isW3 ? {torso: [8, 0, 0], head: [12, 0, 0], armR: [62, -18, 48], armL: [62, -18, 48]} : {armR: [42, 8, 12], armL: [42, 8, 12]},
+          pose: isW3 ? {torso: [8, 0, 0], head: [12, 0, 0], armR: [64, -18, 48], armL: [64, -18, 48]} : {armR: [42, 8, 12], armL: [42, 8, 12]},
           ease: 'smooth', loop: 'idle_breathe',
         }]),
       });
     } else {
-      // Finale: Ananya running eagerly up to Aravind returning his blue notebook, then smiling & walking cleanly side-by-side!
       const runK = seg(t, 85.15, 87.20);
-      const ax2 = t < 89.35 ? lerp(-0.92, -0.32, runK) : -0.44;
+      const ax2 = t < 89.35 ? lerp(-0.92, -0.32, runK) : -0.48;
       const az2 = t < 89.35 ? lerp(0.95, 0.45, runK) : t >= 93.30 ? lerp(0.45, -1.05, seg(t, 93.30, 95.40)) : 0.45;
       const moving = t < 87.20 || t >= 93.30;
       const loco = moving ? locomotion(t < 87.20 ? runK * 1.1 : (t - 93.30) * 0.9, true, t < 87.20 ? 'run' : 'walk', 0.44) : {walk: 0, stride: 0, run: 0};
       P.push({
         who: 'academy_gold', p: [ax2, 0, az2], ry: t < 89.35 ? 1.15 : t >= 93.30 ? 2.85 : 0.25,
         ...loco, expr: 'laugh', face: 'hd:overjoyed_smile', t, blink: true, talk: 0,
-        anim: evalAnim(t, [{at: c.t0, pose: {armR: [68, 12, -16], armL: [62, -12, 16]}, ease: 'smooth', loop: 'idle_breathe'}]),
+        anim: poseAnim(t, [{at: c.t0, pose: t >= 89.35 && t < 93.30 ? {armR: [44, -16, 56], armL: [44, -16, 56]} : {armR: [64, 12, 18], armL: [58, 12, 18]}, ease: 'smooth', loop: 'idle_breathe'}]),
+      });
+    }
+
+    // Bustling background Academy crowd rendered after heroes
+    for (const [who, cx, cz, cry, cface, wave] of CROWD_COURTYARD) {
+      P.push({
+        who, p: [cx, 0, cz], ry: cry,
+        expr: 'smile', face: cface, t, blink: true, talk: 0,
+        anim: poseAnim(t, [{
+          at: c.t0,
+          pose: wave ? {armR: [44, 12, 16], armL: [20, 10, 12]} : {armR: [18, 8, 12], armL: [28, 12, 14]},
+          ease: 'smooth', loop: 'idle_breathe',
+        }]),
       });
     }
     return P;
@@ -197,7 +193,7 @@ export function ROBLOX(f: number): RobloxP[] {
     P.push({
       who: 'aravind_pajama', p: [-28.15, 0.14, 0.05], ry: 1.35, sit: 1, sitFix: true,
       expr: 'sad', face: t >= 33.5 ? 'hd:nillu_aravind_calm' : 'hd:tired_face', t, blink: true, talk: 0,
-      anim: evalAnim(t, [{at: 23.60, pose: {head: [8 + nod, 0, 0], armR: [28, 12, -12], armL: [28, -12, 12]}, ease: 'smooth', loop: 'idle_breathe'}]),
+      anim: poseAnim(t, [{at: 23.60, pose: {head: [8 + nod, 0, 0], armR: [28, 8, 22], armL: [28, 8, 22]}, ease: 'smooth', loop: 'idle_breathe'}]),
     });
 
     // Father turned 3/4 toward young Aravind & camera so tearful face + hands placing pendant are clearly seen!
@@ -209,13 +205,13 @@ export function ROBLOX(f: number): RobloxP[] {
     P.push({
       who: 'aravind_dad', p: [dx, 0, dz], ry: dry, ...loco,
       expr: 'sad', face: 'hd:nillu_dad_tear', t, blink: true, talk: t >= 28.45 && t < 35.95 ? talk : 0,
-      anim: evalAnim(t, [{
+      anim: poseAnim(t, [{
         at: c.t0,
         pose: t < 28.45
-          ? {torso: [24, 0, 0], head: [12, 0, 0], armR: [76, 16, -20], armL: [76, -16, 20]}
+          ? {torso: [20, 0, 0], head: [10, 0, 0], armR: [76, -12, 24], armL: [76, -12, 24]}
           : t < 36.45
-          ? {torso: [16, 0, 0], head: [8, 0, 0], armR: [68, -12, 14], armL: [34, 10, -12]}
-          : {head: [0, -28, 0], armR: [14, -8, 10], armL: [14, 8, -10]},
+          ? {torso: [14, 0, 0], head: [8, 0, 0], armR: [68, -12, 24], armL: [34, 10, 14]}
+          : {head: [0, -28, 0], armR: [14, 8, 12], armL: [14, 8, 12]},
         ease: 'smooth', loop: 'idle_breathe',
       }]),
     });
@@ -235,9 +231,9 @@ export function ROBLOX(f: number): RobloxP[] {
       who: 'aravind_nillu', p: [ax, 0, 0.25], ry: 0.95, ...loco,
       expr: gasped ? 'wow' : 'neutral', face: gasped ? 'hd:shocked' : 'hd:nillu_aravind_calm',
       t, blink: true, talk: 0,
-      anim: evalAnim(t, [{
+      anim: poseAnim(t, [{
         at: c.t0,
-        pose: gasped ? {torso: [-6, 0, 0], armR: [82, -16, 22], armL: [72, 16, -22]} : {armR: [16, -8, 10], armL: [16, 8, -10]},
+        pose: gasped ? {torso: [-6, 0, 0], armR: [82, 16, 28], armL: [74, 16, 28]} : {armR: [16, 8, 12], armL: [16, 8, 12]},
         ease: 'smooth', loop: 'idle_breathe',
       }]),
     });
@@ -248,9 +244,9 @@ export function ROBLOX(f: number): RobloxP[] {
       who: 'arjun', p: [28.65, 0, -0.10], ry: -0.45,
       expr: scaredKid ? 'scared' : 'smile', face: scaredKid ? 'hd:p22_shock_freeze' : 'hd:happy_d_face',
       t, blink: true, talk: 0,
-      anim: evalAnim(t, [{
+      anim: poseAnim(t, [{
         at: c.t0,
-        pose: scaredKid ? {torso: [-12, 0, 0], head: [-24, 0, 0], armR: [122, -22, 26], armL: [122, 22, -26]} : {armR: [36, -10, 12], armL: [24, 10, -12]},
+        pose: scaredKid ? {torso: [-12, 0, 0], head: [-24, 0, 0], armR: [122, 22, 26], armL: [122, 22, 26]} : {armR: [36, 10, 14], armL: [24, 10, 14]},
         ease: 'smooth', loop: scaredKid ? 'breathe_panic' : 'idle_breathe',
       }]),
     });
@@ -259,8 +255,8 @@ export function ROBLOX(f: number): RobloxP[] {
     P.push({
       who: 'mrsgreen', p: [29.55, 0, t < 51.45 ? -1.85 : -1.25], ry: 0.15,
       expr: 'scared', face: 'hd:nillu_akka_fear', t, blink: true, talk: 0,
-      anim: evalAnim(t, [{
-        at: 51.45, pose: {armR: [78, 14, -20], armL: [74, -14, 20]}, ease: 'smooth', loop: 'breathe_panic',
+      anim: poseAnim(t, [{
+        at: 51.45, pose: {armR: [78, 14, 24], armL: [74, 14, 24]}, ease: 'smooth', loop: 'breathe_panic',
       }]),
     });
     return P;
@@ -269,29 +265,13 @@ export function ROBLOX(f: number): RobloxP[] {
   // =========================================================================
   // ZONE 4: PACKED ACADEMY CLASSROOM (55.00..85.00s @ z=-28)
   // =========================================================================
-  // Packed 8 seated uniformed classmates across rows!
-  for (const [who, cx, cz, cface] of CLASS_CROWD) {
-    const awe = t >= 75.50;
-    const panic = t >= 64.20 && t < 75.50;
-    P.push({
-      who, p: [cx, 0, cz], ry: Math.PI, sit: 1, sitFix: true,
-      expr: panic ? 'scared' : awe ? 'wow' : 'neutral',
-      face: panic ? 'hd:p22_shock_freeze' : awe ? 'hd:joyous_surprise' : cface,
-      t, blink: true, talk: 0,
-      anim: evalAnim(t, [{
-        at: c.t0,
-        pose: panic ? {torso: [-12, 0, 0], armR: [110, -18, 22], armL: [110, 18, -22]} : awe ? {head: [-14, 0, 0], armR: [36, -12, 14], armL: [36, 12, -14]} : {armR: [36, 10, -12], armL: [36, -10, 12]},
-        ease: 'smooth', loop: panic ? 'breathe_panic' : 'idle_breathe',
-      }]),
-    });
-  }
-
+  // Foreground heroes pushed BEFORE CLASS_CROWD so set.tsx chars.find() locks cleanly!
   // Academy Professor at chalkboard podium ([-0.20, 0, -30.80])
   P.push({
     who: 'academy_teacher', p: [-0.20, 0, -30.80], ry: 0.15,
     expr: t >= 64.20 ? 'wow' : 'neutral', face: t >= 64.20 ? 'hd:shocked' : 'hd:thinking',
     t, blink: true, talk: 0,
-    anim: evalAnim(t, [{at: c.t0, pose: {armR: [84, -14, 18], armL: [24, 10, -10]}, ease: 'smooth', loop: 'idle_breathe'}]),
+    anim: poseAnim(t, [{at: c.t0, pose: {armR: [84, 14, 18], armL: [24, 10, 12]}, ease: 'smooth', loop: 'idle_breathe'}]),
   });
 
   // Hero Classmate Ananya (front row right-center [-0.95, 0, -26.80] directly beneath ceiling beam!)
@@ -303,9 +283,9 @@ export function ROBLOX(f: number): RobloxP[] {
       expr: ananyaPanic ? 'scared' : ananyaAwe ? 'wow' : 'smile',
       face: ananyaPanic ? 'hd:p22_shock_freeze' : ananyaAwe ? 'hd:joyous_surprise' : 'hd:friendly_smile',
       t, blink: true, talk: 0,
-      anim: evalAnim(t, [{
+      anim: poseAnim(t, [{
         at: c.t0,
-        pose: ananyaPanic ? {torso: [-14, 0, 0], head: [-28, 0, 0], armR: [148, -16, 22], armL: [148, 16, -22]} : {head: [-10, 12, 0], armR: [44, 12, -16], armL: [44, -12, 16]},
+        pose: ananyaPanic ? {torso: [-14, 0, 0], head: [-28, 0, 0], armR: [148, 16, 22], armL: [148, 16, 22]} : {head: [-10, 12, 0], armR: [44, 12, 18], armL: [44, 12, 18]},
         ease: 'smooth', loop: ananyaPanic ? 'breathe_panic' : 'idle_breathe',
       }]),
     });
@@ -320,19 +300,19 @@ export function ROBLOX(f: number): RobloxP[] {
       expr: humbled ? 'sad' : 'grin',
       face: humbled ? 'hd:p22_guilt_sorry' : t >= 64.20 ? 'hd:shocked' : 'hd:nillu_vikram_mock',
       t, blink: true, talk: t >= 61.30 && t < 63.65 ? talk : 0,
-      anim: evalAnim(t, [{
+      anim: poseAnim(t, [{
         at: c.t0,
         pose: humbled
-          ? {torso: [16, 0, 0], head: [24, 0, 0], armR: [12, 10, -12], armL: [12, -10, 12]}
+          ? {torso: [16, 0, 0], head: [24, 0, 0], armR: [12, 10, 14], armL: [12, 10, 14]}
           : throwK > 0
-          ? {torso: [18, -18, 0], armR: [112, -18, 22], armL: [42, 16, -18]}
-          : {armR: [96, -12, 18], armL: [72, 14, -16]},
+          ? {torso: [18, -18, 0], armR: [112, 18, 22], armL: [42, 16, 18]}
+          : {armR: [96, 12, 18], armL: [72, 14, 16]},
         ease: 'smooth', loop: 'idle_breathe',
       }]),
     });
   }
 
-  // Hero Aravind in Classroom ([0.05, 0, -26.40]) — Seated -> Stands facing front-chamber (ry~2.85) touching pendant -> Radiant NILLU!
+  // Hero Aravind in Classroom ([0.05, 0, -26.40]) — Seated -> Stands facing front-chamber (ry~2.92) touching pendant -> Radiant NILLU!
   {
     const standUp = t >= 69.25;
     const nilluGlow = t >= 74.45;
@@ -341,14 +321,31 @@ export function ROBLOX(f: number): RobloxP[] {
       expr: nilluGlow ? 'wow' : 'neutral',
       face: nilluGlow ? 'hd:nillu_white_eyes' : 'hd:nillu_aravind_calm',
       t, blink: !nilluGlow, talk: t >= 75.05 && t < 75.60 ? 0.85 : 0,
-      anim: evalAnim(t, [{
+      anim: poseAnim(t, [{
         at: c.t0,
         pose: nilluGlow
-          ? {head: [-4, 0, 0], armR: [76, 20, -24], armL: [24, 10, -12]}
+          ? {head: [-4, 0, 0], armR: [112, 18, 22], armL: [24, 10, 14]}
           : standUp
-          ? {torso: [4, 0, 0], armR: [50, -28, 78], armL: [18, 8, 12]}
-          : {armR: [36, 10, -12], armL: [36, -10, 12]},
+          ? {torso: [4, 0, 0], armR: [92, -32, 68], armL: [18, 8, 12]}
+          : {armR: [36, 10, 18], armL: [36, 10, 18]},
         ease: 'smooth', loop: 'idle_breathe',
+      }]),
+    });
+  }
+
+  // Packed 8 seated uniformed classmates across rows!
+  for (const [who, cx, cz, cface] of CLASS_CROWD) {
+    const awe = t >= 75.50;
+    const panic = t >= 64.20 && t < 75.50;
+    P.push({
+      who, p: [cx, 0, cz], ry: Math.PI, sit: 1, sitFix: true,
+      expr: panic ? 'scared' : awe ? 'wow' : 'neutral',
+      face: panic ? 'hd:p22_shock_freeze' : awe ? 'hd:joyous_surprise' : cface,
+      t, blink: true, talk: 0,
+      anim: poseAnim(t, [{
+        at: c.t0,
+        pose: panic ? {torso: [-12, 0, 0], armR: [110, 18, 22], armL: [110, 18, 22]} : awe ? {head: [-14, 0, 0], armR: [36, 12, 18], armL: [36, 12, 18]} : {armR: [36, 10, 18], armL: [36, 10, 18]},
+        ease: 'smooth', loop: panic ? 'breathe_panic' : 'idle_breathe',
       }]),
     });
   }

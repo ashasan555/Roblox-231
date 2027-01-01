@@ -216,16 +216,15 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
 
       {/* "MUTHAL KURAL / THE FIRST VOICE" White Marble Statue on Pedestal (z = -4.40) */}
       <group position={[0, 0, -4.40]}>
-        <mesh position={[0, 0.65, 0]} castShadow><boxGeometry args={[2.0, 1.3, 1.8]} /><meshStandardMaterial color="#d2d8e2" roughness={0.55} /></mesh>
-        <mesh position={[0, 1.55, 0.92]}><planeGeometry args={[1.55, 0.45]} /><meshStandardMaterial map={tex.signStatue} roughness={0.55} /></mesh>
+        <mesh position={[0, 0.65, 0]} castShadow><boxGeometry args={[2.0, 1.3, 1.8]} /><meshStandardMaterial color="#d2d8e2" roughness={0.72} /></mesh>
+        <mesh position={[0, 1.55, 0.92]}><planeGeometry args={[1.55, 0.45]} /><meshStandardMaterial map={tex.signStatue} roughness={0.68} /></mesh>
         {/* Robed Heroic Founder Figure in White Marble */}
-        <mesh position={[0, 2.35, 0]} castShadow><cylinderGeometry args={[0.42, 0.56, 2.1, 12]} /><meshStandardMaterial color="#eef2f8" roughness={0.42} /></mesh>
-        <mesh position={[0, 3.65, 0]} castShadow><sphereGeometry args={[0.38, 16, 12]} /><meshStandardMaterial color="#f5f8fc" roughness={0.38} /></mesh>
+        <mesh position={[0, 2.35, 0]} castShadow><cylinderGeometry args={[0.42, 0.56, 2.1, 12]} /><meshStandardMaterial color="#eef2f8" roughness={0.72} /></mesh>
+        <mesh position={[0, 3.65, 0]} castShadow><sphereGeometry args={[0.38, 16, 12]} /><meshStandardMaterial color="#f5f8fc" roughness={0.70} /></mesh>
         {/* Glowing white marble eyes */}
         {[-0.12, 0.12].map((ex, i) => (
           <mesh key={i} position={[ex, 3.68, 0.35]}><sphereGeometry args={[0.05, 8, 8]} /><meshBasicMaterial color="#ffffff" /></mesh>
         ))}
-        <pointLight position={[0, 3.9, 1.2]} intensity={1.3} distance={5.5} color="#eef6ff" />
       </group>
 
       {/* Colorful Town Skyline & Blooming Gulmohar/Jacaranda Trees */}
@@ -286,13 +285,13 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
 
     {/* ======================== ZONE 4: PACKED COLORFUL VOICE ARTS CLASSROOM (z = -28) ======================== */}
     <group position={[0, 0, -28]}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, -0.6]} receiveShadow><planeGeometry args={[12.0, 12.2]} /><Mat p={tex.wood} c="#b88d5e" /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, -0.6]} receiveShadow><planeGeometry args={[12.0, 12.2]} /><Mat p={tex.wood} c="#b88d5e" r={0.94} /></mesh>
       {/* Front Chalkboard Wall (z = -33.5 global, 2m clear of c3/c6 cameras!) */}
       <mesh position={[0, 2.4, -5.5]}><boxGeometry args={[12.0, 4.8, 0.3]} /><Mat p={tex.plasterWarm} c="#f0e4cc" /></mesh>
-      {/* Crisp "VOICE ARTS" Chalkboard & Golden Founder Portrait */}
-      <mesh position={[-0.2, 2.05, -5.32]}><planeGeometry args={[4.4, 2.1]} /><meshStandardMaterial map={tex.chalkboard} roughness={0.78} /></mesh>
-      <mesh position={[3.0, 2.35, -5.32]}><planeGeometry args={[1.15, 1.45]} /><meshStandardMaterial map={tex.portrait} roughness={0.55} /></mesh>
-      <pointLight position={[0, 3.8, -1.5]} intensity={2.2} distance={15} color="#fff6e2" />
+      {/* Crisp "VOICE ARTS" Chalkboard & Golden Founder Portrait raised above Professor head */}
+      <mesh position={[-0.2, 2.58, -5.32]}><planeGeometry args={[4.4, 2.1]} /><meshStandardMaterial map={tex.chalkboard} roughness={0.82} /></mesh>
+      <mesh position={[3.0, 2.68, -5.32]}><planeGeometry args={[1.15, 1.45]} /><meshStandardMaterial map={tex.portrait} roughness={0.68} /></mesh>
+      <pointLight position={[0, 4.4, -1.5]} intensity={1.65} distance={16} color="#fff6e2" />
 
       {/* 6 Colorful Wooden Student Desks Packed in Rows! */}
       {[-1.85, -0.95, 0.05, 1.05, 1.85].map((dx, di) => (
@@ -302,15 +301,14 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
         </group>
       ))}
 
-      {/* Overhead Heavy Teak Roof Beam + Chandelier (Breaks & Falls at 64.2s -> HOVERS CLEARLY IN FRAME above Ananya -> Lowers!) */}
+      {/* Overhead Heavy Teak Roof Beam + Chandelier (Breaks & Falls fast at 64.2s -> HOVERS CLEARLY IN FRAME above Ananya -> Lowers!) */}
       {(() => {
-        const dropK = t < 64.20 ? 0 : t < 75.15 ? Math.min(0.86, (t - 64.20) * 0.30) : 0.86;
+        const dropK = t < 64.20 ? 0 : t < 75.15 ? Math.min(0.95, (t - 64.20) * 0.55) : 0.95;
         const lower = t >= 78.20 ? Math.min(1, (t - 78.20) / 3.5) : 0;
-        const by = 3.45 - dropK * 1.78 - lower * 0.90;
-        return <group position={[-0.95, by, 1.20]} rotation={[0, 0, (1 - lower) * dropK * 0.28]}>
-          <mesh castShadow><boxGeometry args={[2.5, 0.34, 0.34]} /><Mat p={tex.wood} c="#54361d" /></mesh>
-          <mesh position={[0, -0.28, 0]}><cylinderGeometry args={[0.38, 0.14, 0.22, 10]} /><meshStandardMaterial color="#e8b848" metalness={0.75} roughness={0.32} /></mesh>
-          <pointLight position={[0, -0.35, 0]} intensity={1.2} distance={5} color="#ffdc84" />
+        const by = 3.15 - dropK * 1.62 - lower * 0.85;
+        return <group position={[-0.85, by, 1.35]} rotation={[0.08, 0, (1 - lower) * dropK * 0.28]}>
+          <mesh castShadow><boxGeometry args={[2.5, 0.34, 0.34]} /><Mat p={tex.wood} c="#54361d" r={0.90} /></mesh>
+          <mesh position={[0, -0.28, 0]}><cylinderGeometry args={[0.38, 0.14, 0.22, 10]} /><meshStandardMaterial color="#e8b848" metalness={0.55} roughness={0.52} /></mesh>
         </group>;
       })()}
     </group>
@@ -389,12 +387,13 @@ export const SetAfter: React.FC<P> = ({f}) => {
       const thrown = t >= 63.85;
       const stopped = t >= 75.10;
       const k = thrown ? Math.min(1, (t - 63.85) / 0.65) : 0;
-      const fx = thrown ? 1.55 - k * 2.45 : vikram.p[0] - 0.34;
-      const fy = thrown ? 1.25 + k * 0.72 : 1.15;
-      const fz = thrown ? -28.05 + k * 1.25 : vikram.p[2] + 0.32;
-      const r = stopped ? Math.max(0.11, 0.28 * (1 - Math.min(0.60, (t - 75.10) * 0.2))) : 0.28;
+      const fx = stopped ? 0.28 : thrown ? 1.55 - k * 2.45 : vikram.p[0] - 0.34;
+      const fy = stopped ? 1.72 - Math.min(0.45, (t - 78.20 > 0 ? (t - 78.20) * 0.12 : 0)) : thrown ? 1.25 + k * 0.72 : 1.15;
+      const fz = stopped ? -26.80 : thrown ? -28.05 + k * 1.25 : vikram.p[2] + 0.32;
+      const r = stopped ? Math.max(0.16, 0.30 * (1 - Math.min(0.45, (t - 75.10) * 0.15))) : 0.28;
       return <group position={[fx, fy, fz]}>
         <mesh><sphereGeometry args={[r, 12, 10]} /><meshStandardMaterial color={stopped ? '#fff0a8' : '#ff5518'} emissive={stopped ? '#ffd870' : '#ff3800'} emissiveIntensity={1.8} /></mesh>
+        {stopped && <mesh><planeGeometry args={[0.78, 0.78]} /><meshBasicMaterial map={tex.glow} color="#ffe070" transparent opacity={0.85} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>}
       </group>;
     })()}
 

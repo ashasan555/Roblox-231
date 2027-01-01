@@ -169,10 +169,12 @@ export function ROBLOX(f: number): RobloxP[] {
       });
     }
 
-    // Bustling background Academy crowd rendered after heroes
+    // Bustling background Academy crowd rendered after heroes (pulled cleanly back during w4 statue low angle!)
+    const isW4Cam = t >= 10.25 && t < 13.55;
     for (const [who, cx, cz, cry, cface, wave] of CROWD_COURTYARD) {
+      const zCrowd = isW4Cam && cz > -7.0 ? cz - 4.0 : cz;
       P.push({
-        who, p: [cx, 0, cz], ry: cry,
+        who, p: [cx, 0, zCrowd], ry: cry,
         expr: 'smile', face: cface, t, blink: true, talk: 0,
         anim: poseAnim(t, [{
           at: c.t0,
@@ -188,10 +190,10 @@ export function ROBLOX(f: number): RobloxP[] {
   // ZONE 2: WARM NIGHT BEDROOM FLASHBACK (23.60..38.85s @ x=-28)
   // =========================================================================
   if (t >= 23.60 && t < 38.85) {
-    // Young Aravind sitting on bed edge (x=-28.15, z=0.05)
+    // Young Aravind sitting cleanly ON TOP of bed edge (x=-28.15, z=0.05)
     const nod = t >= 34.00 && t < 36.45 ? Math.sin((t - 34.00) * 5) * 6 : 0;
     P.push({
-      who: 'aravind_pajama', p: [-28.15, 0.14, 0.05], ry: 1.35, sit: 1, sitFix: true,
+      who: 'aravind_pajama', p: [-28.15, 0.34, 0.05], ry: 1.35, sit: 1, sitFix: true,
       expr: 'sad', face: t >= 33.5 ? 'hd:nillu_aravind_calm' : 'hd:tired_face', t, blink: true, talk: 0,
       anim: poseAnim(t, [{at: 23.60, pose: {head: [8 + nod, 0, 0], armR: [28, 8, 22], armL: [28, 8, 22]}, ease: 'smooth', loop: 'idle_breathe'}]),
     });

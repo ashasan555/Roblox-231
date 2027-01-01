@@ -1,11 +1,5 @@
 import type {Tod} from '../../engine/look/look';
 
-// Dynamic time-of-day mood per beat:
-//   0.00 = crisp bright sunlit Academy Courtyard
-//   0.76 = warm dim night Bedroom Flashback
-//   0.48 = moody twilight Dusk Alley
-//   0.06 = sunlit Voice Arts Classroom
-//   0.94 = chilling icy-monochrome "NILLU" Time-Freeze (76.30..82.65s)
 export const TOD: [number, Tod][] = [
   [0, 'roblox'],
 ];
@@ -22,9 +16,9 @@ export const INTERIOR = {
 
 export const MOOD = (f: number) => {
   const t = f / 30;
-  if (t >= 23.60 && t < 38.85) return 0.76;
-  if (t >= 38.85 && t < 55.00) return 0.48;
-  if (t >= 76.30 && t < 82.65) return 0.94;
-  if (t >= 55.00 && t < 85.00) return 0.06;
-  return 0.00;
+  if (t >= 23.60 && t < 38.85) return 0.68; // cozy warm night bedroom
+  if (t >= 38.85 && t < 55.00) return 0.44; // atmospheric dusk market street
+  if (t >= 76.30 && t < 82.65) return 0.84; // dramatic monochrome time-freeze
+  if (t >= 55.00 && t < 85.00) return 0.04; // sunlit classroom
+  return 0.00;                              // radiant sunlit plaza & golden finale
 };

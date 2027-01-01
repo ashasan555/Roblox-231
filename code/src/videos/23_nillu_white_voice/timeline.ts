@@ -1,5 +1,4 @@
-// 23_nillu_white_voice — "NILLU (The Boy Who Never Speaks)" — Film-grade screenplay matched to reference shot pacing & 93.42s Tamil VO.
-// TOTAL_FRAMES = 2865 (95.500s @ 30fps). Every WORD & CAP locked to exact silencedetect speech islands.
+// 23_nillu_white_voice — Studio-Grade Film Screenplay synced verbatim to 93.42s Tamil VO (2865 frames @ 30fps).
 export const FPS = 30;
 export const TOTAL_FRAMES = 2865;
 export const OLD_TOTAL = TOTAL_FRAMES;
@@ -64,7 +63,7 @@ export const CAPS: [number, number][] = (() => {
   const out: [number, number][] = [];
   let i = 0;
   while (i < WORDS.length) {
-    if (i + 1 < WORDS.length && (WORDS[i + 1][1] - WORDS[i][2]) <= 0.14 && WORDS[i][0].length + WORDS[i + 1][0].length <= 18) {
+    if (i + 1 < WORDS.length && (WORDS[i + 1][1] - WORDS[i][2]) <= 0.14 && WORDS[i][0].length + WORDS[i + 1][0].length <= 16) {
       out.push([i, i + 1]);
       i += 2;
     } else {
@@ -76,37 +75,48 @@ export const CAPS: [number, number][] = (() => {
 })();
 
 export const SHOT_REAL: Record<string, number> = {
-  world_courtyard: 0.00,
-  world_red_ecu: 1.45,
-  world_gold_ecu: 2.25,
+  world_drone: 0.00,
+  world_red_ecu: 1.70,
+  world_gold_ecu: 2.35,
   world_red_fire: 3.00,
   world_blue_wind: 4.75,
   world_gold_flower: 7.60,
   world_courtyard_high: 10.25,
-  world_myth_statue: 11.40,
+  world_statue_arc: 11.40,
+  world_statue_face: 13.80,
   hero_doorway: 16.50,
-  hero_mocked: 18.90,
+  hero_mock_bullies: 18.90,
+  hero_mock_walk: 20.05,
   hero_threat: 21.15,
-  night_dad_vow: 23.60,
-  night_dad_twoshot: 28.45,
-  night_dad_leave: 36.45,
-  alley_walk: 38.85,
-  alley_danger: 41.80,
+  night_dad_shoulder: 23.60,
+  night_dad_talk1: 26.35,
+  night_son_react: 29.85,
+  night_dad_talk2: 32.00,
+  night_dad_leave: 35.95,
+  alley_walk_lead: 38.85,
+  alley_sign_creak: 41.80,
+  alley_sign_drop: 44.15,
   alley_breath_cu: 45.40,
-  alley_freeze: 48.80,
-  alley_glass_pov: 51.45,
-  alley_door_shut: 53.05,
+  alley_boy_reaction: 47.10,
+  alley_freeze_dutch: 48.80,
+  alley_akka_gasp: 51.45,
+  alley_door_slam: 53.15,
   class_test: 55.00,
   class_vikram: 57.85,
+  class_aravind_worried: 59.80,
   class_taunt_ots: 61.25,
   class_throw: 63.85,
-  class_crash: 65.50,
-  climax_pendant: 69.25,
+  class_crash_pan: 65.40,
+  climax_ananya_slowmo: 67.80,
+  climax_pendant_grip: 69.40,
+  climax_rise_pullpush: 71.45,
   climax_nillu: 74.45,
   climax_pencil_freeze: 76.30,
-  climax_halt: 78.05,
+  climax_halt_beam: 78.05,
+  climax_ananya_relief: 80.40,
   climax_shame: 82.65,
-  finale_courtyard: 85.00,
+  finale_run: 85.00,
+  finale_notebook: 87.35,
   finale_secret: 89.35,
 };
 

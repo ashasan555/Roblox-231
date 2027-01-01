@@ -14,9 +14,9 @@ import type {AnimFrame} from './anim';
 
 // v5 (2026-11-29): character DATABASE — 9 characters (leo, kid, maya, sam, nina, dad, ollie, mom, mrsgreen) + 5 base expressions for everyone
 // (neutral, smile, scared, angry, sad). kid / dad / mom unchanged apart from the laugh/grin mouth outline fix.
-export type RWho = 'kid' | 'dad' | 'mom' | 'leo' | 'maya' | 'sam' | 'nina' | 'ollie' | 'mrsgreen' | 'icecream' | 'shadow' | 'husband' | 'nair' | 'arjun' | 'young_nair' | 'karthik' | 'krishnan_silver' | 'kadhir_fire' | 'arjun_green' | 'karthik_zero' | 'aravind_nillu' | 'aravind_pajama' | 'vikram_red' | 'academy_blue' | 'academy_gold' | 'aravind_dad' | 'academy_teacher';
+export type RWho = 'kid' | 'dad' | 'mom' | 'leo' | 'maya' | 'sam' | 'nina' | 'ollie' | 'mrsgreen' | 'icecream' | 'shadow' | 'husband' | 'nair' | 'arjun' | 'young_nair' | 'karthik' | 'krishnan_silver' | 'kadhir_fire' | 'arjun_green' | 'karthik_zero' | 'aravind_nillu' | 'aravind_pajama' | 'vikram_red' | 'academy_blue' | 'academy_gold' | 'aravind_dad' | 'academy_teacher' | 'akka';
 export type RExpr = 'laugh' | 'smile' | 'grin' | 'wow' | 'neutral' | 'scared' | 'angry' | 'sad' | 'sleep' | 'blank' | 'worried' | 'trance';   // blank = no face (2026-11-29)   // sleep (2026-11-29): closed eyes
-export const RWHO: RWho[] = ['leo', 'kid', 'maya', 'sam', 'nina', 'dad', 'ollie', 'mom', 'mrsgreen', 'icecream', 'shadow', 'husband', 'nair', 'arjun', 'young_nair', 'karthik', 'krishnan_silver', 'kadhir_fire', 'arjun_green', 'karthik_zero', 'aravind_nillu', 'aravind_pajama', 'vikram_red', 'academy_blue', 'academy_gold', 'aravind_dad', 'academy_teacher'];
+export const RWHO: RWho[] = ['leo', 'kid', 'maya', 'sam', 'nina', 'dad', 'ollie', 'mom', 'mrsgreen', 'icecream', 'shadow', 'husband', 'nair', 'arjun', 'young_nair', 'karthik', 'krishnan_silver', 'kadhir_fire', 'arjun_green', 'karthik_zero', 'aravind_nillu', 'aravind_pajama', 'vikram_red', 'academy_blue', 'academy_gold', 'aravind_dad', 'academy_teacher', 'akka'];
 export const REXPR_BASE: RExpr[] = ['neutral', 'smile', 'scared', 'angry', 'sad'];
 export type RobloxP = {ikWalk?: boolean; who: RWho; p: [number, number, number]; ry: number;
   talk?: number;   // v7 (2026-11-30) lip sync: mouth opening 0..1 this frame (0 closed .. 1 wide); eyes + brows keep the expression
@@ -936,8 +936,11 @@ const SPECS: Record<RWho, Spec> = {
       chest.add(mesh(rb(W, upH + 0.1, D, 0.1), blazer, 0, upH / 2 - 0.05, 0));
       chest.add(mesh(rb(0.56, upH * 0.78, 0.04, 0.02), shirt, 0, upH * 0.58, D / 2 + 0.006));
       chest.add(mesh(rb(0.18, upH * 0.62, 0.05, 0.02), mat('#6b2434', 0.6), 0, upH * 0.54, D / 2 + 0.02));
-      // Father's small silver lock-pendant hanging right below collar
-      chest.add(mesh(rb(0.24, 0.28, 0.04, 0.01), mat('#d8e2ee', 0.32), 0, upH * 0.74, D / 2 + 0.04));
+      // Father's delicate silver necklace chain + beveled octagonal silver lock-pendant
+      const silverM = mat('#e4edf8', 0.25); silverM.metalness = 0.78;
+      chest.add(mesh(new THREE.TorusGeometry(0.32, 0.022, 6, 18), silverM, 0, upH * 0.94, D / 2 - 0.14, 1.15, 0, 0));
+      chest.add(mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.04, 6), silverM, 0, upH * 0.76, D / 2 + 0.036, Math.PI / 2, 0, 0));
+      chest.add(mesh(new THREE.TorusGeometry(0.055, 0.015, 6, 12), silverM, 0, upH * 0.87, D / 2 + 0.036));
       // Unlit grey crest badge on left chest pocket
       chest.add(decal('v23_unlit', 0.44, 0.44, (g, w, h) => {
         g.fillStyle = '#484e5c'; g.beginPath(); g.arc(w / 2, h / 2, w * 0.38, 0, 7); g.fill();
@@ -1047,6 +1050,29 @@ const SPECS: Record<RWho, Spec> = {
       hips.add(mesh(rb(W * 0.99, s.lowH + 0.06, D * 0.98, 0.06), jacket, 0, s.lowH / 2 - 0.02, 0));
       hips.add(mesh(rb(W * 0.98, 0.28, D * 0.96, 0.06), pants, 0, -0.12, 0));
       dressLimbs(b, {sleeve: jacket, pants, shoe: fab('#2e241d', 'leather', 1, 0.014), sole: '#1f1814'});
+    }},
+  // Video 23: Neighbor Shopkeeper Sister ("Akka" — vibrant peacock-teal saree + maroon blouse + jasmine bun, real Tamil look)
+  akka: {stud: 0.31, legH: 1.78, torsoH: 1.84, torsoW: 1.86, depth: 0.96, arm: 0.88, headW: 1.26, headD: 1.16, headH: 1.30, lowH: 0.28, hipSway: 1.0,
+    skin: '#9e6847', stepLen: 0.42, face: {lashes: true, brow: '#1a1210', lip: '#a63e4e'},
+    hair: {color: '#191414', front: 0.44, side: -0.15, back: -0.52, thick: 0.14, clumps: 18, clumpAmp: 0.05, lift: 0.06, part: 0.5},
+    head: (hb) => { const {head, hairM, s, Hh} = hb;
+      head.add(mesh(cached('abun', () => new THREE.SphereGeometry(0.32, 16, 12)), hairM, 0, Hh * 0.42, -s.headD * 0.56));
+      head.add(mesh(new THREE.TorusGeometry(0.28, 0.045, 8, 20), mat('#fffaf0', 0.45), 0, Hh * 0.42, -s.headD * 0.54, Math.PI / 2, 0, 0));
+      for (const sx of [-1, 1]) { const e = mesh(cached('sph', () => new THREE.SphereGeometry(1, 14, 10)), mat('#e8ba3a', 0.25), sx * (s.headW / 2 + 0.03), -0.22, 0.0); e.scale.setScalar(0.055); head.add(e); }
+    },
+    build: (b) => {
+      const {chest, hips, s} = b, W = s.torsoW, D = s.depth, upH = s.torsoH - s.lowH;
+      const blouse = fab('#8c2636', 'cotton', 2, 0.015), tealSaree = fab('#1b767c', 'twill', 3, 0.015), goldZari = mat('#e5b43c', 0.32);
+      chest.add(mesh(rb(W * 0.96, upH + 0.08, D * 0.94, 0.1), blouse, 0, upH / 2 - 0.04, 0));
+      // Diagonal draped saree pallu + gold border across torso
+      chest.add(mesh(rb(W * 0.56, upH + 0.14, D + 0.06, 0.05), tealSaree, -0.14, upH * 0.50, 0.02, 0, 0, 0.36));
+      chest.add(mesh(rb(0.10, upH + 0.14, D + 0.07, 0.02), goldZari, -0.40, upH * 0.50, 0.02, 0, 0, 0.36));
+      hips.add(mesh(rb(W * 1.0, s.lowH + 0.06, D * 1.02, 0.06), tealSaree, 0, s.lowH / 2 - 0.03, 0));
+      const R: Ring[] = []; const sk = s.legH - 0.40; for (let i = 0; i <= 12; i++) { const t = i / 12; R.push({y: -t * sk, rx: W / 2 + 0.06 + t * 0.22, rz: D / 2 + 0.08 + t * 0.20}); }
+      R.unshift({y: 0, rx: 0, rz: 0}); R.push({y: -sk - 0.01, rx: W / 2 + 0.28, rz: D / 2 + 0.28}, {y: -sk + 0.06, rx: W / 2 - 0.1, rz: D / 2 - 0.1}); R.reverse();
+      const skirt = mesh(loft(R, 4.0, 72, {disp: (th, t) => 0.025 * Math.abs(Math.sin(th * 11)) * Math.min(1, (1 - t) * 1.5)}), tealSaree, 0, 0.02, 0);
+      skirt.name = 'skirt'; skirt.userData.base = (skirt.geometry.attributes.position.array as Float32Array).slice(); skirt.userData.len = sk; hips.add(skirt);
+      dressLimbs(b, {sleeve: blouse, shirtL: 0.42, armSkin: true, pants: fab(s.skin, 'skin', 1), shortsL: 0.0, shoe: fab('#6a3c22', 'leather', 1, 0.015), sole: '#3a2214'});
     }},
 };
 

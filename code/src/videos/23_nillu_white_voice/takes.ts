@@ -1,77 +1,131 @@
-// 23_nillu_white_voice — Film-grade camera choreography matching reference 2s world cuts,
-// intimate night family room, dusk street hover freeze, packed classroom crisis & serene white-gold climax.
+// 23_nillu_white_voice — Film-grade camera choreography matching reference 1-2s reaction ECUs,
+// dynamic 3/4 action pans, over-child foreground bedroom two-shot, dutch street freeze, through-glass-door POV,
+// OTS classroom fire throw, fallen pencil monochrome freeze, and warm signature finale.
 import {K, type Take, type Setup, type Kick, type Whip, type Flash, type Props} from '../../engine/camera/takes_api';
 
 export const PROPS: Props = {};
 
 const S = (t: number, sub: string | string[], size: Setup['size'], az: number, el: number, fov: number, o: Partial<Setup> = {}): Setup =>
-  K(t, sub, size, az, el, fov, {smooth: 0, arc: 0, push: 1.03, settle: [0.03, 0.16], ...o});
+  K(t, sub, size, az, el, fov, {smooth: 0, arc: 0, push: 1.03, settle: [0.02, 0.14], ...o});
 
 const P = {
-  // Zone 1: Crowded Colorful Academy Courtyard (origin)
-  courtyardHero:  'pos:0.00,1.02,0.00,1.35',
-  redFireCut:     'pos:-1.65,0.92,-0.80,0.85',
-  blueWindCut:    'pos:1.40,0.90,-0.65,0.82',
-  goldFlowerCut:  'pos:0.15,0.82,1.15,0.78',
-  statueLow:      'pos:0.00,1.95,-4.40,1.48',
-  aravindHeroMCU: 'pos:0.00,1.12,0.20,0.58',
-  // Zone 2: Warm Dim Night Bedroom (x=-28)
-  dadVowPair:     'pos:-27.85,0.86,0.10,0.96',
-  dadVowCU:       'pos:-27.55,1.12,0.18,0.74',
-  dadDoorLeave:   'pos:-26.00,1.05,-0.60,1.15',
-  // Zone 3: Dusk Street & Sakthi Stores Glass Door (x=+28)
-  alleyDanger:    'pos:28.10,1.00,0.10,1.18',
-  alleyFreeze:    'pos:28.15,0.95,0.05,1.05',
-  alleyDoorCU:    'pos:29.55,1.12,-1.15,0.62',
-  // Zone 4: Packed Academy Classroom (z=-28)
-  classProf:      'pos:-0.20,1.34,-30.80,1.15',
-  classVikram:    'pos:1.55,1.06,-28.05,0.74',
-  classCrash:     'pos:-0.65,1.34,-26.85,1.10',
-  climaxPendant:  'pos:0.05,1.08,-26.40,0.62',
-  climaxNilluCU:  'pos:0.05,1.18,-26.40,0.50',
-  climaxHaltWide: 'pos:-0.35,1.14,-26.90,0.96',
-  climaxShameCU:  'pos:1.55,1.10,-28.05,0.60',
-  // Zone 1 Finale: Sunlit Courtyard Smile
-  finaleRun:      'pos:0.00,1.00,0.40,1.05',
-  finaleSecretCU: 'pos:0.02,1.14,0.45,0.62',
+  // Zone 1: Fairy-Tale Castle Academy Plaza (origin)
+  courtyardLineup: 'pos:0.00,1.02,-0.15,1.42',
+  redEyeECU:       'pos:-1.65,1.22,-1.10,0.44',
+  goldEyeECU:      'pos:1.25,1.16,-0.95,0.44',
+  redCafeFire:     'pos:-3.15,1.04,-2.25,0.92',
+  blueWindWalk:    'pos:2.75,1.02,-1.20,0.94',
+  goldFountain:    'pos:2.40,0.88,2.20,0.88',
+  plazaHigh:       'pos:0.00,1.10,-1.80,2.10',
+  statueHero:      'pos:0.00,2.25,-5.80,1.72',
+  heroDoorway:     'pos:-5.40,1.02,2.10,0.92',
+  heroMockedOTS:   'pos:0.15,1.06,1.10,1.05',
+  heroThreatProp:  'pos:0.05,1.16,0.95,0.52',
+  // Zone 2: Cozy Floral-Wallpaper Night Bedroom (x=-28)
+  dadVowProfile:   'pos:-27.82,0.88,0.08,0.88',
+  dadTwoShotCU:    'pos:-27.72,1.10,0.12,0.54',
+  dadDoorOTS:      'pos:-26.35,1.14,-0.32,1.04',
+  // Zone 3: Dusk Market Street & Sakthi Stores Glass Doorway (x=+28)
+  alleyWalk:       'pos:27.45,1.04,0.20,1.28',
+  alleyDanger:     'pos:28.55,1.14,-0.10,1.10',
+  alleyBreathCU:   'pos:27.68,1.18,0.25,0.48',
+  alleyFreezeDutch:'pos:28.58,1.24,-0.08,1.05',
+  alleyGlassPOV:   'pos:29.25,1.10,-0.80,1.15',
+  alleyDoorCU:     'pos:29.65,1.15,-1.40,0.48',
+  // Zone 4: Packed Sunlit Voice Arts Classroom & Monochrome Freeze (z=-28)
+  classEstablish:  'pos:-0.15,1.22,-28.20,1.85',
+  classVikramLow:  'pos:1.52,1.14,-28.15,0.78',
+  classTauntOTS:   'pos:0.65,1.14,-27.20,1.06',
+  classThrowFly:   'pos:0.20,1.68,-27.30,1.05',
+  classCrashAnanya:'pos:-0.90,1.16,-26.65,0.86',
+  climaxPendant:   'pos:0.05,1.12,-26.40,0.56',
+  climaxNilluECU:  'pos:0.05,1.22,-26.40,0.42',
+  pencilFreezeECU: 'pos:-0.18,0.12,-26.85,0.34',
+  climaxHaltWide:  'pos:-0.25,1.35,-27.30,1.72',
+  climaxShame:     'pos:1.10,1.10,-27.65,0.84',
+  // Finale Sunlit Courtyard
+  finaleJoy:       'pos:0.05,1.02,0.55,1.06',
+  finaleSecretCU:  'pos:0.42,1.16,0.52,0.48',
 };
 
 export const TAKES: Take[] = [
-  {name: 'w0', why: '0.00s Crowded sunlit Academy plaza + Muthal Kural statue + silent Aravind center', keys: [S(0.00, [P.courtyardHero], 'FS', 8, 9, 54)]},
-  {name: 'w1', why: '3.00s Crimson-Crest Vikram blasting roaring pillar of fire', keys: [S(3.00, [P.redFireCut], 'MS', 14, 7, 48)]},
-  {name: 'w2', why: '4.75s Blue-Whistle student whistling books & lunchbox into mid-air', keys: [S(4.75, [P.blueWindCut], 'MS', -14, 8, 48)]},
-  {name: 'w3', why: '7.60s Gold-Harmonic girl humming wilted courtyard rose into golden bloom', keys: [S(7.60, [P.goldFlowerCut], 'MS', 10, 9, 46)]},
-  {name: 'w4', why: '10.25s Low majestic angle on Muthal Kural white marble Founder statue', keys: [S(10.25, [P.statueLow], 'FS', 16, -6, 50)]},
-  {name: 'w5', why: '13.55s Calm MCU on Aravind dull grey crest + silver pendant', keys: [S(13.55, [P.aravindHeroMCU], 'MCU', 12, 7, 44, {push: 1.05})]},
-  {name: 'w6', why: '18.90s Students mocking quiet Aravind as he walks calmly past them', keys: [S(18.90, [P.courtyardHero], 'MS', 14, 8, 50)]},
-  {name: 'w7', why: '21.15s Tight intense eye/crest close-up: if my mouth opens, everything shakes', keys: [S(21.15, [P.aravindHeroMCU], 'CU', 8, 6, 42, {push: 1.05})]},
+  {name: 'w0',  why: '0.00s Bustling Academy Plaza hero line-up in front of castle & statue',
+    keys: [S(0.00, [P.courtyardLineup], 'FS', 18, 9, 54, {push: 1.04})]},
+  {name: 'w0b', why: '1.45s Tight ECU: Vikram glowing crimson eyes smirk',
+    keys: [S(1.45, [P.redEyeECU], 'ECU', 12, 4, 38, {ecu: true, push: 1.06})]},
+  {name: 'w0c', why: '2.25s Tight ECU: Ananya glowing golden eyes smile',
+    keys: [S(2.25, [P.goldEyeECU], 'ECU', -12, 4, 38, {ecu: true, push: 1.06})]},
+  {name: 'w1',  why: '3.00s 3/4 Brick Cafe table: Vikram unleashing realistic roaring fire pillar',
+    keys: [S(3.00, [P.redCafeFire], 'MS', 32, 8, 48, {arc: -8})]},
+  {name: 'w2',  why: '4.75s Tracking MS: Blue-Whistle student walking lane levitating books & tiffin',
+    keys: [S(4.75, [P.blueWindWalk], 'MS', -28, 7, 48, {pan: true, arc: 12})]},
+  {name: 'w3',  why: '7.60s 3/4 Fountain Action MS: Ananya leaning over stone rim blooming golden rose',
+    keys: [S(7.60, [P.goldFountain], 'MS', 26, 12, 46, {arc: 6})]},
+  {name: 'w3b', why: '10.25s High-angle overview of lively courtyard students',
+    keys: [S(10.25, [P.plazaHigh], 'FS', -18, 34, 54, {occOK: true})]},
+  {name: 'w4',  why: '11.40s Low-angle hero reveal: Multi-part sculpted Stone Founder Statue + bird on hair',
+    keys: [S(11.40, [P.statueHero], 'FS', 14, -9, 52, {push: 1.08, occOK: true})]},
 
-  {name: 'n1', why: '23.60s Night bedroom: weeping Father facing camera placing silver lock pendant on young Aravind', keys: [S(23.60, [P.dadVowPair], 'MS', -28, 9, 48)]},
-  {name: 'n2', why: '28.50s Intimate MCU on Father tearful face: Speak only when silence cannot save a life', keys: [S(28.50, [P.dadVowCU], 'MS', -24, 8, 48)]},
-  {name: 'n3', why: '36.45s Father pausing by open night doorway then vanishing', keys: [S(36.45, [P.dadDoorLeave], 'MS', -18, 9, 48)]},
+  {name: 'h1',  why: '16.50s Aravind standing casually by brick townhouse door & flower-box waving',
+    keys: [S(16.50, [P.heroDoorway], 'MS', 24, 6, 46, {arc: -6})]},
+  {name: 'h2',  why: '18.90s Angled OTS past laughing pointing bullies as calm Aravind walks on',
+    keys: [S(18.90, [P.heroMockedOTS], 'MS', -38, 7, 48, {occOK: true})]},
+  {name: 'h3',  why: '21.15s Intense CU holding gleaming silver pendant by chin',
+    keys: [S(21.15, [P.heroThreatProp], 'CU', 14, 5, 40, {ecu: true, push: 1.08})]},
 
-  {name: 'a1', why: '38.85s Dusk street: heavy iron signboard snapping loose above startled boy -> Aravind gasp', keys: [S(38.85, [P.alleyDanger], 'MS', 16, 9, 50)]},
-  {name: 'a2', why: '45.40s Jaw-dropping freeze: fallen iron sign suspended mid-air in white-gold ripple!', keys: [S(45.40, [P.alleyFreeze], 'MS', 12, 7, 50, {push: 1.04})]},
-  {name: 'a3', why: '51.45s Tight MCU Sakthi Stores glass doorway: terrified Akka shutting latch', keys: [S(51.45, [P.alleyDoorCU], 'MCU', 14, 8, 44)]},
+  {name: 'n1',  why: '23.60s Intimate bedroom side profile: Father placing pendant on pajama boy on checkered bed',
+    keys: [S(23.60, [P.dadVowProfile], 'MS', -36, 9, 46)]},
+  {name: 'n2',  why: '28.45s Iconic Two-Shot CU: Young Aravind head foreground below tearful emerald-eyed Father',
+    keys: [S(28.45, [P.dadTwoShotCU], 'CU', -18, 8, 40, {ecu: true, occOK: true, push: 1.05})]},
+  {name: 'n3',  why: '36.45s OTS Doorway silhouette cut as Father steps out into cool night hall',
+    keys: [S(36.45, [P.dadDoorOTS], 'MS', -42, 7, 48, {occOK: true})]},
 
-  {name: 'c1', why: '55.00s Packed Academy classroom: Professor at VOICE ARTS chalkboard & rows of students', keys: [S(55.00, [P.classProf], 'FS', 14, 10, 54)]},
-  {name: 'c2', why: '57.85s Vikram spinning blazing fireball mocking seated Aravind (unobstructed front-right)', keys: [S(57.85, [P.classVikram], 'MS', -14, 9, 46)]},
-  {name: 'c3', why: '63.85s Fireball shatters ceiling teak beam & chandelier tumbling toward Ananya!', keys: [S(63.85, [P.classCrash], 'MS', 158, 5, 56)]},
-  {name: 'c4', why: '69.25s Aravind standing with hand on silver pendant in quiet resolve', keys: [S(69.25, [P.climaxPendant], 'MCU', -172, 8, 45)]},
-  {name: 'c5', why: '74.45s Chilling CU: White-gold crest & white-glowing eyes whispering NILLU!', keys: [S(74.45, [P.climaxNilluCU], 'CU', 176, 6, 42, {push: 1.06})]},
-  {name: 'c6', why: '76.30s Wide awe shot: fireball shrinks & fallen beam hovers softly down!', keys: [S(76.30, [P.climaxHaltWide], 'FS', 160, 8, 54)]},
-  {name: 'c7', why: '82.65s Vikram lowering his head in stunned shame & respect', keys: [S(82.65, [P.climaxShameCU], 'MCU', -14, 8, 44)]},
+  {name: 'a0',  why: '38.85s Rear-3/4 tracking shot walking down lamp-lit dusk Sakthi Stores street',
+    keys: [S(38.85, [P.alleyWalk], 'FS', -125, 10, 52, {push: 1.05})]},
+  {name: 'a1',  why: '41.80s Front-3/4 shock MS: heavy iron sign snapping downward over startled little boy',
+    keys: [S(41.80, [P.alleyDanger], 'MS', 26, 7, 48)]},
+  {name: 'a1b', why: '45.40s Snap Reaction ECU: Aravind parting lips with faint white-gold breath shimmer',
+    keys: [S(45.40, [P.alleyBreathCU], 'ECU', 12, 4, 38, {ecu: true, push: 1.06})]},
+  {name: 'a2',  why: '48.80s Dutch low-angle freeze: iron signboard hovering inches above boy in glowing mist',
+    keys: [S(48.80, [P.alleyFreezeDutch], 'MS', 22, -4, 50, {roll: -8, push: 1.06})]},
+  {name: 'a3',  why: '51.45s Through-glass-door two-plane MS: Akka watching horrified from inside shop',
+    keys: [S(51.45, [P.alleyGlassPOV], 'MS', 148, 8, 50, {occOK: true})]},
+  {name: 'a3b', why: '53.05s Tight Terror CU: Akka slamming wooden Sakthi Stores door latch shut',
+    keys: [S(53.05, [P.alleyDoorCU], 'ECU', 14, 6, 40, {ecu: true, push: 1.05})]},
 
-  {name: 'f1', why: '85.00s Sunlit crowded plaza: Ananya rushing joyfully with Aravind notebook', keys: [S(85.00, [P.finaleRun], 'MS', 12, 8, 50)]},
-  {name: 'f2', why: '89.35s Warm glowing finale CU: Aravind finger-on-lips smile "Shhh... Namma secret!"', keys: [S(89.35, [P.finaleSecretCU], 'MCU', 10, 7, 44, {push: 1.04})]},
+  {name: 'c1',  why: '55.00s High diagonal Classroom wide: desks, chairs, sunlit windows, bookshelves & chalkboard',
+    keys: [S(55.00, [P.classEstablish], 'FS', 34, 24, 54, {occOK: true})]},
+  {name: 'c2',  why: '57.85s Dynamic 3/4 Low Angle: Vikram glowing red eyes conjuring blazing fire_orb beside chalkboard',
+    keys: [S(57.85, [P.classVikramLow], 'MS', -24, -6, 46, {push: 1.05})]},
+  {name: 'c2b', why: '61.25s OTS taunt past Vikram fireball across classroom toward quiet seated Aravind',
+    keys: [S(61.25, [P.classTauntOTS], 'MS', 38, 10, 48, {occOK: true})]},
+  {name: 'c3a', why: '63.85s Dynamic mid-air track as blazing fireball streaks into upper ceiling beam',
+    keys: [S(63.85, [P.classThrowFly], 'MS', 135, -4, 52, {pan: true})]},
+  {name: 'c3b', why: '65.50s Low-angle panic MS: Ananya shielding face beneath crashing chandelier & teak beam',
+    keys: [S(65.50, [P.classCrashAnanya], 'MS', 156, -6, 50, {push: 1.06})]},
+  {name: 'c4',  why: '69.25s Resolve CU: Aravind standing with eyes closed gripping silver pendant',
+    keys: [S(69.25, [P.climaxPendant], 'CU', -168, 6, 42, {push: 1.06})]},
+  {name: 'c5',  why: '74.45s CHILLING SNAP ECU: eyes snap open glowing radiant white-cyan — NILLU!',
+    keys: [S(74.45, [P.climaxNilluECU], 'ECU', 176, 4, 38, {ecu: true, push: 1.08})]},
+  {name: 'c6a', why: '76.30s Monochrome Freeze Insert ECU: pencil & golden sparks frozen 5cm above wood floor',
+    keys: [S(76.30, [P.pencilFreezeECU], 'ECU', 142, 10, 40, {ecu: true, push: 1.04})]},
+  {name: 'c6b', why: '78.05s High Monochrome Frozen Classroom Wide: all frozen except white-gold Aravind',
+    keys: [S(78.05, [P.climaxHaltWide], 'FS', 146, 22, 54, {occOK: true})]},
+  {name: 'c7',  why: '82.65s Warmth returning angled two-shot: humbled Vikram bowing head beside Aravind',
+    keys: [S(82.65, [P.climaxShame], 'MS', -24, 7, 46, {occOK: true})]},
+
+  {name: 'f1',  why: '85.00s Sunlit Courtyard Joy: Ananya bounding happily with notebook & cheering crowd',
+    keys: [S(85.00, [P.finaleJoy], 'MS', 18, 8, 48, {push: 1.04})]},
+  {name: 'f2',  why: '89.35s Heartwarming Signature CU: Aravind finger on smiling lips — Shhh... Secret!',
+    keys: [S(89.35, [P.finaleSecretCU], 'CU', 12, 6, 40, {ecu: true, push: 1.05})]},
 ];
 
 export const KICKS: Kick[] = [
-  {t: 64.20, a: 0.05, z: 0.04},
-  {t: 75.15, a: 0.04, z: 0.05},
+  {t: 64.25, a: 0.06, z: 0.05},
+  {t: 75.12, a: 0.05, z: 0.06},
 ];
 export const WHIPS: Whip[] = [];
 export const FLASHES: Flash[] = [
-  {t: 45.40, a: 0.22},
-  {t: 75.15, a: 0.34},
+  {t: 48.80, a: 0.24},
+  {t: 75.12, a: 0.42},
 ];

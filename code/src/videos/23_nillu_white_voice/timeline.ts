@@ -1,5 +1,5 @@
-// 23_nillu_white_voice — "NILLU (The Boy Who Never Speaks)" — Film-grade screenplay locked to 93.42s Tamil VO.
-// TOTAL_FRAMES = 2865 (95.500s @ 30fps). Every WORD & CAP aligned to exact silencedetect speech islands.
+// 23_nillu_white_voice — "NILLU (The Boy Who Never Speaks)" — Film-grade screenplay matched to reference shot pacing & 93.42s Tamil VO.
+// TOTAL_FRAMES = 2865 (95.500s @ 30fps). Every WORD & CAP locked to exact silencedetect speech islands.
 export const FPS = 30;
 export const TOTAL_FRAMES = 2865;
 export const OLD_TOTAL = TOTAL_FRAMES;
@@ -77,24 +77,34 @@ export const CAPS: [number, number][] = (() => {
 
 export const SHOT_REAL: Record<string, number> = {
   world_courtyard: 0.00,
+  world_red_ecu: 1.45,
+  world_gold_ecu: 2.25,
   world_red_fire: 3.00,
   world_blue_wind: 4.75,
   world_gold_flower: 7.60,
-  world_myth_statue: 10.25,
-  hero_aravind: 13.55,
+  world_courtyard_high: 10.25,
+  world_myth_statue: 11.40,
+  hero_doorway: 16.50,
   hero_mocked: 18.90,
   hero_threat: 21.15,
   night_dad_vow: 23.60,
+  night_dad_twoshot: 28.45,
   night_dad_leave: 36.45,
-  alley_danger: 38.85,
-  alley_freeze: 45.40,
-  alley_door_shut: 51.45,
+  alley_walk: 38.85,
+  alley_danger: 41.80,
+  alley_breath_cu: 45.40,
+  alley_freeze: 48.80,
+  alley_glass_pov: 51.45,
+  alley_door_shut: 53.05,
   class_test: 55.00,
   class_vikram: 57.85,
-  class_crash: 63.85,
+  class_taunt_ots: 61.25,
+  class_throw: 63.85,
+  class_crash: 65.50,
   climax_pendant: 69.25,
   climax_nillu: 74.45,
-  climax_halt: 76.30,
+  climax_pencil_freeze: 76.30,
+  climax_halt: 78.05,
   climax_shame: 82.65,
   finale_courtyard: 85.00,
   finale_secret: 89.35,

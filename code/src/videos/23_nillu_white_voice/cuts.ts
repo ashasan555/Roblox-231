@@ -1,11 +1,15 @@
 import {SHOT_REAL, END_REAL} from './timeline';
 
 export const ORDER = [
-  'world_courtyard', 'world_red_fire', 'world_blue_wind', 'world_gold_flower',
-  'world_myth_statue', 'hero_aravind', 'hero_mocked', 'hero_threat', 'night_dad_vow', 'night_dad_leave',
-  'alley_danger', 'alley_freeze', 'alley_door_shut', 'class_test',
-  'class_vikram', 'class_crash', 'climax_pendant', 'climax_nillu',
-  'climax_halt', 'climax_shame', 'finale_courtyard', 'finale_secret',
+  'world_courtyard', 'world_red_ecu', 'world_gold_ecu',
+  'world_red_fire', 'world_blue_wind', 'world_gold_flower',
+  'world_courtyard_high', 'world_myth_statue',
+  'hero_doorway', 'hero_mocked', 'hero_threat',
+  'night_dad_vow', 'night_dad_twoshot', 'night_dad_leave',
+  'alley_walk', 'alley_danger', 'alley_breath_cu', 'alley_freeze', 'alley_glass_pov', 'alley_door_shut',
+  'class_test', 'class_vikram', 'class_taunt_ots', 'class_throw', 'class_crash',
+  'climax_pendant', 'climax_nillu', 'climax_pencil_freeze', 'climax_halt', 'climax_shame',
+  'finale_courtyard', 'finale_secret',
 ] as const;
 
 export type BeatName = typeof ORDER[number];

@@ -107,7 +107,7 @@ export function ROBLOX(f: number): RobloxP[] {
       const shh2 = seg(t, 89.55, 90.30);
       aPose = walkOff > 0
         ? {armR: [18, 6, 10], armL: [18, 6, 10]}
-        : {head: [-4, 4, 0], armR: [116 * shh2, 28 * shh2, 72 * shh2], armL: [14, 8, 12]};
+        : {head: [-4, 4, 0], armR: [105 * shh2, 45 * shh2, 80 * shh2], armL: [14, 8, 12]};
     }
     P.push({
       who: 'aravind_nillu', p: [ax, 0, az], ry: ary, walk, stride,
@@ -326,7 +326,7 @@ export function ROBLOX(f: number): RobloxP[] {
         pose: nilluGlow
           ? {head: [-4, 0, 0], armR: [112, 18, 22], armL: [24, 10, 14]}
           : standUp
-          ? {torso: [4, 0, 0], armR: [78, -32, 68], armL: [18, 8, 12]}
+          ? {torso: [4, 0, 0], armR: [42, -55, 38], armL: [18, 8, 12]}
           : {armR: [36, 10, 18], armL: [36, 10, 18]},
         ease: 'smooth', loop: 'idle_breathe',
       }]),

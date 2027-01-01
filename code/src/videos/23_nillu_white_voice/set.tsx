@@ -494,12 +494,13 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
       {/* Open Blue Notebook on Aravind's Desk */}
       <mesh position={[0.05, 0.62, 1.48]} rotation={[0, 0.12, 0]}><boxGeometry args={[0.32, 0.03, 0.24]} /><meshStandardMaterial color={freeze ? '#8ea0b8' : '#3272cf'} /></mesh>
 
-      {/* Fallen Yellow Pencil + Frozen Golden Spark Motes 8cm above Open Center Aisle Floor (Exact Ref 01:39 ECU!) */}
+      {/* Fallen Yellow Pencil + Frozen Golden Spark Motes 10cm above Open Front Center Aisle Floor (100% Unobstructed ECU!) */}
       {t >= 76.25 && t < 78.50 && (
-        <group position={[-0.48, 0.10, 0.80]} rotation={[0.18, 0.42, 0.28]}>
-          <mesh rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.020, 0.020, 0.34, 8]} /><meshStandardMaterial color="#f5c638" /></mesh>
-          <mesh position={[0.19, 0, 0]} rotation={[0, 0, -Math.PI / 2]}><coneGeometry args={[0.020, 0.06, 8]} /><meshStandardMaterial color="#2a2420" /></mesh>
-          {[[-0.14, 0.06, 0.06], [0.10, 0.10, -0.05], [0.16, -0.02, 0.08], [-0.06, 0.13, 0.04]].map(([sx, sy, sz], si) => (
+        <group position={[-0.35, 0.10, -1.20]} rotation={[0.16, 0.45, 0.24]}>
+          <mesh rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.022, 0.022, 0.36, 8]} /><meshStandardMaterial color="#f5c638" /></mesh>
+          <mesh position={[0.20, 0, 0]} rotation={[0, 0, -Math.PI / 2]}><coneGeometry args={[0.022, 0.07, 8]} /><meshStandardMaterial color="#2a2420" /></mesh>
+          <mesh position={[-0.19, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.024, 0.024, 0.05, 8]} /><meshStandardMaterial color="#e87a84" /></mesh>
+          {[[-0.15, 0.07, 0.06], [0.11, 0.11, -0.05], [0.17, -0.02, 0.08], [-0.06, 0.14, 0.04], [0.02, -0.05, 0.10]].map(([sx, sy, sz], si) => (
             <mesh key={si} position={[sx, sy, sz]}><sphereGeometry args={[0.018, 6, 6]} /><meshBasicMaterial color="#fff8b0" /></mesh>
           ))}
         </group>
@@ -618,11 +619,16 @@ export const SetAfter: React.FC<P> = ({f}) => {
       return <RealFireOrb pos={[fx, fy, fz]} t={t} scale={sc} frozen={stopped} />;
     })()}
 
-    {/* 74.45..82.65: Aravind Radiant White-Gold Pendant Crest Sparkle & Expanding "NILLU" Sonic Shockwave */}
+    {/* 74.45..82.65: Aravind Radiant White-Gold Pendant Crest + Ref #2 Radial Awakening Aura & Shockwave */}
     {t >= 74.45 && t < 82.65 && aravind && (
       <group position={[aravind.p[0], 1.15, aravind.p[2] - 0.17]}>
         <mesh><octahedronGeometry args={[0.032, 0]} /><meshBasicMaterial color="#ffffff" /></mesh>
         <mesh><planeGeometry args={[0.38, 0.38]} /><meshBasicMaterial map={tex.glow} color="#fff9df" transparent opacity={0.75} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
+        <mesh position={[0, 0.06, 0.35]} rotation={[0, 0, (t - 74.45) * 1.4]}>
+          <planeGeometry args={[1.65, 1.65]} />
+          <meshBasicMaterial map={FX_TEX.windVortex[1]} color="#e8f8ff" transparent alphaTest={0.04} opacity={0.55}
+            side={THREE.DoubleSide} blending={THREE.AdditiveBlending} depthWrite={false} fog={false} />
+        </mesh>
       </group>
     )}
     {nilluWave >= 0 && nilluWave < 1 && aravind && (

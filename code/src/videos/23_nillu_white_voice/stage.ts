@@ -55,14 +55,14 @@ const CROWD_COURTYARD: [RWho, number, number, number, string, number][] = [
   ['arjun',         7.20, -8.40, -0.40, 'hd:happy_d_face', 1],
 ];
 
-// 8 seated uniformed classmates inside Packed Classroom
+// 8 seated uniformed classmates inside Packed Classroom (right-aisle rows shifted cleanly left so c2 Vikram sightline is 100% open!)
 const CLASS_CROWD: [RWho, number, number, string][] = [
   ['academy_blue', -1.85, -26.80, 'hd:chill'],
   ['academy_blue', -1.85, -25.40, 'hd:thinking'],
   ['academy_gold', -0.95, -25.40, 'hd:friendly_smile'],
   ['academy_blue',  0.05, -25.40, 'hd:chill'],
-  ['academy_gold',  2.05, -26.80, 'hd:happy_d_face'],
-  ['academy_blue',  2.15, -25.55, 'hd:thinking'],
+  ['academy_gold', -2.75, -26.80, 'hd:happy_d_face'],
+  ['academy_blue', -2.75, -25.40, 'hd:thinking'],
   ['leo',          -0.95, -28.00, 'hd:chill'],
   ['maya',         -1.85, -28.00, 'hd:friendly_smile'],
 ];
@@ -96,12 +96,14 @@ export function ROBLOX(f: number): RobloxP[] {
     let aKeys: AnimKey[] = [{at: 0, pose: {armR: [14, 8, 12], armL: [14, 8, 12]}, ease: 'smooth', loop: 'idle_breathe'}];
 
     if (isW0) {
-      const k = seg(t, 0.00, 1.30);
+      // Ref #2 opening reveal: starts facing 3/4 back toward statue/courtyard, then pivots toward camera
+      const k = seg(t, 0.00, 1.15);
       az = lerp(-0.55, -0.15, k);
-      ({walk, stride} = locomotion(k * 0.75, true, 'walk', 0.48));
+      ary = lerp(2.15, 0.16, seg(t, 0.08, 0.90));
+      ({walk, stride} = locomotion(k * 0.85, true, 'walk', 0.48));
       aKeys = [
-        {at: 0.00, pose: {head: [0, 14, -3], armR: [16, 8, 12], armL: [16, 8, 12]}, ease: 'smooth'},
-        {at: 0.70, pose: {head: [-2, -10, 3], armR: [18, 8, 14], armL: [16, 8, 12]}, ease: 'smooth', loop: 'sway'},
+        {at: 0.00, pose: {head: [-8, 0, 0], armR: [18, 10, 14], armL: [18, 10, 14]}, ease: 'smooth'},
+        {at: 0.72, pose: {head: [-2, -8, 3], armR: [22, 10, 16], armL: [16, 8, 12]}, ease: 'quick', loop: 'sway'},
       ];
     } else if (isW0b || isW0c || isW1 || isW2 || isW3 || isW4) {
       ax = -9.50; az = 9.50;
@@ -287,8 +289,9 @@ export function ROBLOX(f: number): RobloxP[] {
           expr: 'smile', face: cface, t, blink: true, talk: 0,
           anim: poseAnim(t, [{
             at: c.t0,
-            pose: wave ? {armR: [54, 16, 20], armL: [22, 10, 14]} : {armR: [18, 8, 12], armL: [28, 12, 14]},
-            ease: 'smooth', loop: wave ? 'sway' : 'idle_breathe',
+            rise: isFinale && ci % 3 === 1 ? 0.35 : 0,
+            pose: isFinale && ci % 2 === 0 ? 'arms_up' : wave ? {armR: [54, 16, 20], armL: [22, 10, 14]} : {armR: [18, 8, 12], armL: [28, 12, 14]},
+            ease: 'smooth', loop: isFinale ? 'sway' : wave ? 'sway' : 'idle_breathe',
           }]),
         });
       });

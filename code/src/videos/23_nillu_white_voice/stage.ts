@@ -72,7 +72,7 @@ const CLASS_CROWD: [RWho, number, number, string][] = [
   ['academy_gold', -2.75, -26.80, 'hd:happy_d_face'],
   ['academy_blue', -2.75, -25.40, 'hd:thinking'],
   ['leo',          -2.75, -28.00, 'hd:chill'],
-  ['maya',          2.10, -27.40, 'hd:friendly_smile'],
+  ['maya',         -1.85, -29.10, 'hd:friendly_smile'],
 ];
 
 export function ROBLOX(f: number): RobloxP[] {

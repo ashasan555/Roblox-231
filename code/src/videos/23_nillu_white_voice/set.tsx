@@ -662,8 +662,8 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
         const snapFall = t < 65.40 ? 0 : t < 66.00 ? Math.min(1, (t - 65.40) / 0.52) : 1;
         const slowMo = t >= 66.00 && t < 75.02 ? (t - 66.00) * 0.025 : t >= 75.02 ? 0.22 : 0;
         const safeLower = t >= 78.05 ? Math.min(1, (t - 78.05) / 2.2) : 0;
-        const by = 3.85 - snapFall * 1.45 - slowMo - safeLower * 1.25;
-        const bx = -0.85 - safeLower * 0.80; // slides safely clear of Ananya onto aisle desk!
+        const by = 3.85 - snapFall * 1.45 - slowMo - safeLower * 1.50;
+        const bx = -0.85 - safeLower * 1.35; // settles safely low onto side aisle desk completely clear of Ananya's head!
         const rz = (1 - safeLower) * snapFall * 0.28;
         return <group position={[bx, by, 1.35]} rotation={[0.06, 0, rz]}>
           <mesh castShadow><boxGeometry args={[2.5, 0.34, 0.34]} /><Mat p={tex.wood} c={freeze ? '#768292' : '#54361d'} r={0.90} /></mesh>

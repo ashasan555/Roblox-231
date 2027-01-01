@@ -115,10 +115,11 @@ export function ROBLOX(f: number): RobloxP[] {
       az = lerp(0.45, -1.10, walkOff);
       if (walkOff > 0) { ary = 2.85; ({walk, stride} = locomotion(walkOff * 1.6, true, 'walk', 0.48)); }
       aFace = 'hd:nillu_warm_smile'; aExpr = 'smile';
-      // Signature custom hand sign: right index/hand lifted high right to center lips ("Shhh... Namma secret!")
+      // Signature custom hand sign: right forearm bent cleanly UP to lips ("Shhh... Namma secret!")
+      const shh2 = seg(t, 89.60, 90.40);
       aPose = walkOff > 0
-        ? {armR: [18, -8, 12], armL: [18, 8, -12]}
-        : {head: [-4, 6, 0], armR: [132 * shh, -26 * shh, -24 * shh], armL: [16, 10, -12]};
+        ? {armR: [18, 6, 10], armL: [18, 6, 10]}
+        : {head: [-4, 4, 0], armR: [74 * shh2, -26 * shh2, 96 * shh2], armL: [14, 8, 12]};
     }
     P.push({
       who: 'aravind_nillu', p: [ax, 0, az], ry: ary, walk, stride,
@@ -139,7 +140,7 @@ export function ROBLOX(f: number): RobloxP[] {
         expr: isW6 ? 'laugh' : 'grin', face: 'hd:nillu_vikram_mock', t, blink: true, talk: 0,
         anim: evalAnim(t, [{
           at: c.t0,
-          pose: isW1 ? {torso: [-10, 0, 0], armR: [136, -16, 22], armL: [42, 16, -18]} : isW6 ? {armR: [88, -14, 12], armL: [24, 10, -12]} : {armR: [76, -12, 14], armL: [20, 10, -10]},
+          pose: isW1 ? {torso: [-10, 0, 0], armR: [132, 16, 20], armL: [38, 12, 18]} : isW6 ? {armR: [88, 10, 12], armL: [24, 10, 12]} : {armR: [72, 12, 14], armL: [20, 10, 10]},
           ease: 'smooth', loop: isW6 ? 'laugh_bounce' : 'idle_breathe',
         }]),
       });
@@ -153,7 +154,7 @@ export function ROBLOX(f: number): RobloxP[] {
         expr: 'smile', face: 'hd:happy_d_face', t, blink: true, talk: 0,
         anim: evalAnim(t, [{
           at: c.t0,
-          pose: isW2 ? {head: [-6, 0, 0], armR: [112, 24, -34], armL: [82, 14, -18]} : {armR: [62, -10, 14], armL: [34, 10, -14]},
+          pose: isW2 ? {head: [-6, 0, 0], armR: [72, -26, 98], armL: [74, 24, 34]} : {armR: [62, 10, 14], armL: [34, 10, 14]},
           ease: 'smooth', loop: 'idle_breathe',
         }]),
       });
@@ -167,7 +168,7 @@ export function ROBLOX(f: number): RobloxP[] {
         expr: 'smile', face: 'hd:overjoyed_smile', t, blink: true, talk: 0,
         anim: evalAnim(t, [{
           at: c.t0,
-          pose: isW3 ? {torso: [10, 0, 0], head: [14, 0, 0], armR: [76, 18, -14], armL: [76, -18, 14]} : {armR: [42, -8, 12], armL: [42, 8, -12]},
+          pose: isW3 ? {torso: [8, 0, 0], head: [12, 0, 0], armR: [62, -18, 48], armL: [62, -18, 48]} : {armR: [42, 8, 12], armL: [42, 8, 12]},
           ease: 'smooth', loop: 'idle_breathe',
         }]),
       });
@@ -345,7 +346,7 @@ export function ROBLOX(f: number): RobloxP[] {
         pose: nilluGlow
           ? {head: [-4, 0, 0], armR: [76, 20, -24], armL: [24, 10, -12]}
           : standUp
-          ? {torso: [4, 0, 0], armR: [74, 22, -26], armL: [18, 8, -10]}
+          ? {torso: [4, 0, 0], armR: [50, -28, 78], armL: [18, 8, 12]}
           : {armR: [36, 10, -12], armL: [36, -10, 12]},
         ease: 'smooth', loop: 'idle_breathe',
       }]),

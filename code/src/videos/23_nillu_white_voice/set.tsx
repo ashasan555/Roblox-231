@@ -338,32 +338,32 @@ export const SetAfter: React.FC<P> = ({f}) => {
 
     {/* 3.00..4.75: Vikram Crimson Fire Pillar erupting right from his raised hand! */}
     {t >= 3.00 && t < 4.75 && vikram && (
-      <group position={[vikram.p[0] - 0.32, 1.32, vikram.p[2] + 0.34]}>
-        <mesh position={[0, 0.72, 0]}><coneGeometry args={[0.38, 1.85, 12]} />
-          <meshStandardMaterial color="#ff5a16" emissive="#ff3800" emissiveIntensity={1.7} transparent opacity={0.88} /></mesh>
-        <mesh position={[0, 0.62, 0]}><coneGeometry args={[0.20, 1.45, 10]} /><meshBasicMaterial color="#ffe878" /></mesh>
-        <mesh position={[0, 0.45, 0]}><planeGeometry args={[1.35, 1.35]} /><meshBasicMaterial map={tex.glow} color="#ff7a20" transparent opacity={0.75} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
+      <group position={[vikram.p[0] - 0.36, 1.30, vikram.p[2] + 0.42]}>
+        <mesh position={[0, 0.78, 0]}><coneGeometry args={[0.40, 2.0, 12]} />
+          <meshStandardMaterial color="#ff5a16" emissive="#ff3800" emissiveIntensity={1.8} transparent opacity={0.90} /></mesh>
+        <mesh position={[0, 0.68, 0]}><coneGeometry args={[0.22, 1.55, 10]} /><meshBasicMaterial color="#ffe878" /></mesh>
+        <mesh position={[0, 0.45, 0]}><planeGeometry args={[1.45, 1.45]} /><meshBasicMaterial map={tex.glow} color="#ff7a20" transparent opacity={0.78} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
       </group>
     )}
 
     {/* 4.75..7.60: Blue-Whistle Levitating Books + Glowing Cyan Soundwave Rings clearly beside hand! */}
     {t >= 4.75 && t < 7.60 && blueKid && (
-      <group position={[blueKid.p[0] + 0.46, 1.32 + Math.sin(t * 4) * 0.10, blueKid.p[2] + 0.36]}>
-        <mesh rotation={[0.4, t * 2, 0.2]}><boxGeometry args={[0.28, 0.08, 0.34]} /><meshStandardMaterial color="#2568c8" /></mesh>
-        <mesh position={[0.22, 0.24, -0.06]} rotation={[-0.3, -t * 2, 0.1]}><boxGeometry args={[0.24, 0.07, 0.30]} /><meshStandardMaterial color="#e04a38" /></mesh>
+      <group position={[blueKid.p[0] + 0.56, 1.52 + Math.sin(t * 4) * 0.10, blueKid.p[2] + 0.42]}>
+        <mesh rotation={[0.4, t * 2, 0.2]}><boxGeometry args={[0.30, 0.09, 0.36]} /><meshStandardMaterial color="#2578e0" /></mesh>
+        <mesh position={[0.22, 0.26, -0.06]} rotation={[-0.3, -t * 2, 0.1]}><boxGeometry args={[0.26, 0.08, 0.32]} /><meshStandardMaterial color="#e84838" /></mesh>
         <mesh rotation={[0.85, 0, 0]} position={[0, -0.14, 0]}>
-          <torusGeometry args={[0.44, 0.035, 6, 20]} /><meshBasicMaterial color="#38d2ff" />
+          <torusGeometry args={[0.46, 0.04, 6, 20]} /><meshBasicMaterial color="#38d2ff" />
         </mesh>
       </group>
     )}
 
     {/* 7.60..10.25: Gold-Harmonic Girl Reviving Golden Blooming Rose Pot */}
     {t >= 7.60 && t < 10.25 && goldGirl && (
-      <group position={[goldGirl.p[0], 0.90, goldGirl.p[2] + 0.38]}>
-        <mesh position={[0, -0.10, 0]}><cylinderGeometry args={[0.14, 0.10, 0.18, 10]} /><meshStandardMaterial color="#9e5436" /></mesh>
-        <mesh position={[0, 0.08, 0]}><sphereGeometry args={[0.13 + 0.04 * Math.sin(t * 5), 10, 8]} />
-          <meshStandardMaterial color="#ffdf48" emissive="#ffb820" emissiveIntensity={1.6} /></mesh>
-        <mesh position={[0, 0.10, 0]}><planeGeometry args={[0.62, 0.62]} /><meshBasicMaterial map={tex.glow} color="#ffe072" transparent opacity={0.75} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
+      <group position={[goldGirl.p[0], 1.04, goldGirl.p[2] + 0.45]}>
+        <mesh position={[0, -0.10, 0]}><cylinderGeometry args={[0.15, 0.11, 0.18, 10]} /><meshStandardMaterial color="#a65838" /></mesh>
+        <mesh position={[0, 0.08, 0]}><sphereGeometry args={[0.15 + 0.04 * Math.sin(t * 5), 10, 8]} />
+          <meshStandardMaterial color="#ffe44d" emissive="#ffc024" emissiveIntensity={1.7} /></mesh>
+        <mesh position={[0, 0.10, 0]}><planeGeometry args={[0.68, 0.68]} /><meshBasicMaterial map={tex.glow} color="#ffe072" transparent opacity={0.78} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
       </group>
     )}
 

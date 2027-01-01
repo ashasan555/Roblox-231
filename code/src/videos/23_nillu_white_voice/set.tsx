@@ -273,10 +273,10 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
         <mesh position={[-0.60, 1.25, 0]}><boxGeometry args={[0.12, 2.5, 0.12]} /><Mat p={tex.wood} /></mesh>
         <mesh position={[0.60, 1.25, 0]}><boxGeometry args={[0.12, 2.5, 0.12]} /><Mat p={tex.wood} /></mesh>
       </group>
-      {/* Heavy Rusted Iron Signboard Beam (Falls at 42.5s, FREEZES MID-AIR at 44.8..51.5s!) */}
+      {/* Heavy Rusted Iron Signboard Beam (Falls at 42.5s, FREEZES LOWER at 44.8..51.5s directly above boy!) */}
       {(() => {
-        const dropK = t < 42.50 ? 0 : t < 44.80 ? Math.min(1, (t - 42.50) / 1.4) : 0.72;
-        const beamY = 2.85 - dropK * 1.65;
+        const dropK = t < 42.50 ? 0 : t < 44.80 ? Math.min(1, (t - 42.50) / 1.4) : 0.88;
+        const beamY = 2.85 - dropK * 1.72;
         return <group position={[0.65, beamY, -0.10]} rotation={[0, 0, dropK * 0.24]}>
           <mesh castShadow><boxGeometry args={[1.85, 0.58, 0.18]} /><meshStandardMaterial map={tex.signDanger} roughness={0.62} /></mesh>
           <mesh position={[0, 0.34, 0]}><boxGeometry args={[2.0, 0.10, 0.22]} /><meshStandardMaterial color="#424854" metalness={0.7} roughness={0.45} /></mesh>
@@ -302,11 +302,11 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
         </group>
       ))}
 
-      {/* Overhead Heavy Teak Roof Beam + Chandelier (Breaks & Falls at 64.2s -> HOVERS FROZEN at 75.1s -> Lowers softly!) */}
+      {/* Overhead Heavy Teak Roof Beam + Chandelier (Breaks & Falls at 64.2s -> HOVERS CLEARLY IN FRAME above Ananya -> Lowers!) */}
       {(() => {
-        const dropK = t < 64.20 ? 0 : t < 75.15 ? Math.min(0.68, (t - 64.20) * 0.25) : 0.68;
+        const dropK = t < 64.20 ? 0 : t < 75.15 ? Math.min(0.86, (t - 64.20) * 0.30) : 0.86;
         const lower = t >= 78.20 ? Math.min(1, (t - 78.20) / 3.5) : 0;
-        const by = 3.55 - dropK * 1.65 - lower * 1.15;
+        const by = 3.45 - dropK * 1.78 - lower * 0.90;
         return <group position={[-0.95, by, 1.20]} rotation={[0, 0, (1 - lower) * dropK * 0.28]}>
           <mesh castShadow><boxGeometry args={[2.5, 0.34, 0.34]} /><Mat p={tex.wood} c="#54361d" /></mesh>
           <mesh position={[0, -0.28, 0]}><cylinderGeometry args={[0.38, 0.14, 0.22, 10]} /><meshStandardMaterial color="#e8b848" metalness={0.75} roughness={0.32} /></mesh>
@@ -336,65 +336,65 @@ export const SetAfter: React.FC<P> = ({f}) => {
   return <>
     {chars.map((c, i) => <Roblox key={i} c={c} />)}
 
-    {/* 3.00..4.75: Vikram Crimson Fire Pillar */}
+    {/* 3.00..4.75: Vikram Crimson Fire Pillar erupting right from his raised hand! */}
     {t >= 3.00 && t < 4.75 && vikram && (
-      <group position={[vikram.p[0] + 0.35, 1.45, vikram.p[2] + 0.22]}>
-        <mesh position={[0, 0.65, 0]}><cylinderGeometry args={[0.28, 0.42, 1.9, 12]} />
-          <meshStandardMaterial color="#ff5e1a" emissive="#ff3b00" emissiveIntensity={1.6} transparent opacity={0.86} /></mesh>
-        <mesh position={[0, 0.70, 0]}><cylinderGeometry args={[0.16, 0.24, 1.6, 10]} /><meshBasicMaterial color="#ffe46b" /></mesh>
-        <mesh><planeGeometry args={[1.1, 1.1]} /><meshBasicMaterial map={tex.glow} color="#ff7a20" transparent opacity={0.7} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
+      <group position={[vikram.p[0] - 0.32, 1.32, vikram.p[2] + 0.34]}>
+        <mesh position={[0, 0.72, 0]}><coneGeometry args={[0.38, 1.85, 12]} />
+          <meshStandardMaterial color="#ff5a16" emissive="#ff3800" emissiveIntensity={1.7} transparent opacity={0.88} /></mesh>
+        <mesh position={[0, 0.62, 0]}><coneGeometry args={[0.20, 1.45, 10]} /><meshBasicMaterial color="#ffe878" /></mesh>
+        <mesh position={[0, 0.45, 0]}><planeGeometry args={[1.35, 1.35]} /><meshBasicMaterial map={tex.glow} color="#ff7a20" transparent opacity={0.75} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
       </group>
     )}
 
-    {/* 4.75..7.60: Blue-Whistle Levitating Books + Glowing Blue Soundwave Rings */}
+    {/* 4.75..7.60: Blue-Whistle Levitating Books + Glowing Cyan Soundwave Rings clearly beside hand! */}
     {t >= 4.75 && t < 7.60 && blueKid && (
-      <group position={[blueKid.p[0] - 0.35, 1.38 + Math.sin(t * 4) * 0.10, blueKid.p[2] + 0.40]}>
+      <group position={[blueKid.p[0] + 0.46, 1.32 + Math.sin(t * 4) * 0.10, blueKid.p[2] + 0.36]}>
         <mesh rotation={[0.4, t * 2, 0.2]}><boxGeometry args={[0.28, 0.08, 0.34]} /><meshStandardMaterial color="#2568c8" /></mesh>
-        <mesh position={[0.24, 0.22, -0.10]} rotation={[-0.3, -t * 2, 0.1]}><boxGeometry args={[0.24, 0.07, 0.30]} /><meshStandardMaterial color="#e04a38" /></mesh>
-        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, -0.15, 0]}>
-          <torusGeometry args={[0.45, 0.03, 6, 20]} /><meshBasicMaterial color="#38d2ff" />
+        <mesh position={[0.22, 0.24, -0.06]} rotation={[-0.3, -t * 2, 0.1]}><boxGeometry args={[0.24, 0.07, 0.30]} /><meshStandardMaterial color="#e04a38" /></mesh>
+        <mesh rotation={[0.85, 0, 0]} position={[0, -0.14, 0]}>
+          <torusGeometry args={[0.44, 0.035, 6, 20]} /><meshBasicMaterial color="#38d2ff" />
         </mesh>
       </group>
     )}
 
     {/* 7.60..10.25: Gold-Harmonic Girl Reviving Golden Blooming Rose Pot */}
     {t >= 7.60 && t < 10.25 && goldGirl && (
-      <group position={[goldGirl.p[0], 0.85, goldGirl.p[2] + 0.45]}>
+      <group position={[goldGirl.p[0], 0.90, goldGirl.p[2] + 0.38]}>
         <mesh position={[0, -0.10, 0]}><cylinderGeometry args={[0.14, 0.10, 0.18, 10]} /><meshStandardMaterial color="#9e5436" /></mesh>
-        <mesh position={[0, 0.08, 0]}><sphereGeometry args={[0.12 + 0.04 * Math.sin(t * 5), 10, 8]} />
+        <mesh position={[0, 0.08, 0]}><sphereGeometry args={[0.13 + 0.04 * Math.sin(t * 5), 10, 8]} />
           <meshStandardMaterial color="#ffdf48" emissive="#ffb820" emissiveIntensity={1.6} /></mesh>
-        <mesh position={[0, 0.10, 0]}><planeGeometry args={[0.56, 0.56]} /><meshBasicMaterial map={tex.glow} color="#ffe072" transparent opacity={0.7} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
+        <mesh position={[0, 0.10, 0]}><planeGeometry args={[0.62, 0.62]} /><meshBasicMaterial map={tex.glow} color="#ffe072" transparent opacity={0.75} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
       </group>
     )}
 
     {/* 23.60..30.50: Night Bedroom Shining Silver Lock-Pendant Held by Father */}
     {t >= 23.60 && t < 29.50 && dad && (
-      <mesh position={[dad.p[0] - 0.35, 0.78, dad.p[2] - 0.08]}>
-        <octahedronGeometry args={[0.075, 0]} /><meshStandardMaterial color="#e8f2ff" emissive="#b8d8ff" emissiveIntensity={1.2} />
+      <mesh position={[dad.p[0] - 0.35, 0.86, dad.p[2] - 0.05]}>
+        <octahedronGeometry args={[0.085, 0]} /><meshStandardMaterial color="#e8f2ff" emissive="#b8d8ff" emissiveIntensity={1.4} />
       </mesh>
     )}
 
-    {/* 45.40..51.45: Dusk Alley White-Gold Ripple Halo & Floating Dust Under Frozen Sign */}
+    {/* 45.40..51.45: Dusk Alley Angled White-Gold Ripple Halo & Floating Dust Under Frozen Sign */}
     {t >= 45.40 && t < 51.45 && (
-      <group position={[28.65, 1.40, -0.10]}>
-        <mesh rotation={[Math.PI / 2, 0, 0]}><ringGeometry args={[0.85, 1.05, 32]} />
-          <meshBasicMaterial color="#fff8d4" side={THREE.DoubleSide} transparent opacity={0.72} /></mesh>
-        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, -0.25, 0]}><ringGeometry args={[0.45, 0.58, 28]} />
-          <meshBasicMaterial color="#ffe898" side={THREE.DoubleSide} transparent opacity={0.62} /></mesh>
+      <group position={[28.65, 1.32, 0.05]} rotation={[0.45, 0.15, 0]}>
+        <mesh><ringGeometry args={[0.82, 0.98, 32]} />
+          <meshBasicMaterial color="#fff8d4" side={THREE.DoubleSide} transparent opacity={0.82} /></mesh>
+        <mesh position={[0, -0.18, 0.06]}><ringGeometry args={[0.48, 0.60, 28]} />
+          <meshBasicMaterial color="#ffe898" side={THREE.DoubleSide} transparent opacity={0.72} /></mesh>
       </group>
     )}
 
-    {/* 57.85..82.65: Vikram Fireball in Classroom -> Shrinks to Tiny Gold Embers at 75.1s! */}
+    {/* 57.85..82.65: Vikram Fireball in Classroom -> Freezes & Shrinks to Glowing Gold Embers in c6! */}
     {t >= 57.85 && t < 82.65 && vikram && (() => {
       const thrown = t >= 63.85;
       const stopped = t >= 75.10;
       const k = thrown ? Math.min(1, (t - 63.85) / 0.65) : 0;
-      const fx = thrown ? 1.05 - k * 2.00 : vikram.p[0] - 0.32;
-      const fy = thrown ? 1.25 + k * 2.15 : 1.15;
-      const fz = thrown ? -27.95 + k * 1.15 : vikram.p[2] + 0.25;
-      const r = stopped ? Math.max(0.04, 0.26 * (1 - Math.min(1, (t - 75.10) * 0.9))) : 0.26;
+      const fx = thrown ? 1.55 - k * 2.45 : vikram.p[0] - 0.34;
+      const fy = thrown ? 1.25 + k * 0.72 : 1.15;
+      const fz = thrown ? -28.05 + k * 1.25 : vikram.p[2] + 0.32;
+      const r = stopped ? Math.max(0.11, 0.28 * (1 - Math.min(0.60, (t - 75.10) * 0.2))) : 0.28;
       return <group position={[fx, fy, fz]}>
-        <mesh><sphereGeometry args={[r, 12, 10]} /><meshStandardMaterial color={stopped ? '#ffe89a' : '#ff5518'} emissive={stopped ? '#ffd870' : '#ff3800'} emissiveIntensity={1.8} /></mesh>
+        <mesh><sphereGeometry args={[r, 12, 10]} /><meshStandardMaterial color={stopped ? '#fff0a8' : '#ff5518'} emissive={stopped ? '#ffd870' : '#ff3800'} emissiveIntensity={1.8} /></mesh>
       </group>;
     })()}
 

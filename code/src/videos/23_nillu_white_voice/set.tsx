@@ -504,15 +504,15 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
 
     {/* ======================== ZONE 2: FULLY ENCLOSED BEDROOM + LIT NIGHT HALLWAY (x = -28) ======================== */}
     <group position={[-28, 0, 0]}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]} receiveShadow><planeGeometry args={[8.4, 8.2]} /><Mat p={tex.wood} c="#6d4c32" /></mesh>
-      {/* Full N, W, E, S walls & wooden ceiling */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 1.8]} receiveShadow><planeGeometry args={[8.6, 12.0]} /><Mat p={tex.wood} c="#6d4c32" /></mesh>
+      {/* Full N, W, E, S walls & wooden ceiling (South wall pushed to z=+7.6 so n1/n3 cameras stay 100% inside room!) */}
       <mesh position={[0, 2.0, -3.7]}><boxGeometry args={[8.6, 4.1, 0.25]} /><Mat p={tex.wallpaper} /></mesh>
-      <mesh position={[-4.2, 2.0, 0]}><boxGeometry args={[0.25, 4.1, 8.2]} /><Mat p={tex.wallpaper} /></mesh>
-      <mesh position={[0, 4.05, 0]}><boxGeometry args={[8.6, 0.25, 8.4]} /><Mat p={tex.wood} c="#4e3725" /></mesh>
-      <mesh position={[0, 2.0, 4.0]}><boxGeometry args={[8.6, 4.1, 0.25]} /><Mat p={tex.wallpaper} /></mesh>
+      <mesh position={[-4.2, 2.0, 1.9]}><boxGeometry args={[0.25, 4.1, 11.8]} /><Mat p={tex.wallpaper} /></mesh>
+      <mesh position={[0, 4.05, 1.9]}><boxGeometry args={[8.6, 0.25, 11.8]} /><Mat p={tex.wood} c="#4e3725" /></mesh>
+      <mesh position={[0, 2.0, 7.6]}><boxGeometry args={[8.6, 4.1, 0.25]} /><Mat p={tex.wallpaper} /></mesh>
       {/* Right Wall Split Around Hallway Doorway (x=+3.2, z=-0.75) */}
       <mesh position={[3.2, 2.0, -2.55]}><boxGeometry args={[0.22, 4.1, 2.25]} /><Mat p={tex.wallpaper} /></mesh>
-      <mesh position={[3.2, 2.0, 1.95]}><boxGeometry args={[0.22, 4.1, 4.05]} /><Mat p={tex.wallpaper} /></mesh>
+      <mesh position={[3.2, 2.0, 3.80]}><boxGeometry args={[0.22, 4.1, 7.75]} /><Mat p={tex.wallpaper} /></mesh>
       <mesh position={[3.2, 3.35, -0.75]}><boxGeometry args={[0.22, 1.35, 1.38]} /><Mat p={tex.wallpaper} /></mesh>
       {/* Enclosed Lit Wooden Night Hallway beyond Doorway (NO BLACK VOID!) */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[5.2, 0.01, -0.75]}><planeGeometry args={[4.2, 2.4]} /><Mat p={tex.wood} c="#5a3e28" /></mesh>

@@ -119,19 +119,19 @@ export const TAKES: Take[] = [
   // Act 2: Movie-Style Bedroom Father–Son Conversation (180-deg Rule + Lip Sync)
   {name: 'n1',  why: '23.60s Intimate 3/4 side profile: Father seated beside son on bed placing hand on shoulder',
     keys: [
-      S(23.60, [P.dadShoulderSide], 'MS', -16, 8, 46),
-      S(26.10, [P.dadShoulderSide], 'MS', 8, 6, 42, {move: 'dolly', dur: 2.50}),
+      S(23.60, [P.dadShoulderSide], 'MS', -12, 8, 42),
+      S(26.10, [P.dadShoulderSide], 'MS', 8, 6, 40, {move: 'dolly', dur: 2.50}),
     ]},
   {name: 'n2a', why: '26.35s OTS MCU onto Father tearful glowing green eyes with real speech lip-sync',
     keys: [S(26.35, [P.dadTalkCU], 'MCU', -18, 4, 40, {ecu: true, occOK: true, push: 1.08})]},
   {name: 'n2b', why: '29.85s Clean unobstructed CU onto young Aravind listening earnestly on bed',
-    keys: [S(29.85, [P.sonListenCU], 'MCU', -16, 6, 40, {ecu: true, push: 1.07})]},
+    keys: [S(29.85, [P.sonListenCU], 'MCU', -28, 6, 38, {ecu: true, push: 1.07})]},
   {name: 'n2c', why: '32.00s Tight dramatic Father CU: Speak ONLY when silence cannot save a life',
     keys: [S(32.00, [P.dadIntenseCU], 'CU', -12, 3, 36, {ecu: true, occOK: true, push: 1.12})]},
   {name: 'n3',  why: '35.95s Reverse from bed watching Father linger at lit doorway then vanish down hallway',
     keys: [
-      S(35.95, [P.dadLeaveHall], 'MS', -28, 7, 46, {occOK: true}),
-      S(38.50, [P.dadLeaveHall], 'MS', -12, 6, 42, {move: 'dolly', dur: 2.50, occOK: true}),
+      S(35.95, [P.dadLeaveHall], 'MS', -34, 7, 42, {occOK: true}),
+      S(38.50, [P.dadLeaveHall], 'MS', -18, 6, 40, {move: 'dolly', dur: 2.50, occOK: true}),
     ]},
 
   // Act 3: Dusk Market Discovery — Real Logic & Split-Second Fall

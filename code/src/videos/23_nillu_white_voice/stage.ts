@@ -63,7 +63,7 @@ const CROWD_COURTYARD: [RWho, number, number, number, string, number][] = [
   ['academy_gold',  8.40, -5.00, -0.45, 'hd:happy_d_face', 1],
 ];
 
-// Seated uniformed classmates inside Enclosed Classroom (center camera corridor x=-1.4..+0.5, z=-26.2..-24.5 kept 100% OPEN!)
+// Seated uniformed classmates inside Enclosed Classroom (front & back sightlines for Ananya & Aravind kept 100% OPEN!)
 const CLASS_CROWD: [RWho, number, number, string][] = [
   ['academy_blue', -1.85, -26.80, 'hd:chill'],
   ['academy_blue', -1.85, -25.40, 'hd:thinking'],
@@ -71,8 +71,8 @@ const CLASS_CROWD: [RWho, number, number, string][] = [
   ['academy_blue',  1.85, -25.40, 'hd:chill'],
   ['academy_gold', -2.75, -26.80, 'hd:happy_d_face'],
   ['academy_blue', -2.75, -25.40, 'hd:thinking'],
-  ['leo',          -0.95, -28.00, 'hd:chill'],
-  ['maya',         -1.85, -28.00, 'hd:friendly_smile'],
+  ['leo',          -2.75, -28.00, 'hd:chill'],
+  ['maya',          2.10, -27.40, 'hd:friendly_smile'],
 ];
 
 export function ROBLOX(f: number): RobloxP[] {
@@ -101,7 +101,7 @@ export function ROBLOX(f: number): RobloxP[] {
 
     // 1) HERO ARAVIND
     let ax = 0.00; let az = -0.15; let ary = 0.14; let walk = 0; let stride = 0; let wave = 0;
-    let aFace = 'NilluCalm+Normal'; let aExpr: RobloxP['expr'] = 'neutral';
+    let aFace = 'NilluCalm+neutral'; let aExpr: RobloxP['expr'] = 'neutral';
     let aKeys: AnimKey[] = [{at: 0, pose: {armR: [14, 8, 12], armL: [14, 8, 12]}, ease: 'smooth', loop: 'idle_breathe'}];
 
     if (isW0) {
@@ -122,25 +122,25 @@ export function ROBLOX(f: number): RobloxP[] {
       aKeys = [{at: 10.25, pose: {head: [-8, -14, 0], armR: [18, 8, 12], armL: [18, 8, 12]}, ease: 'smooth'}];
     } else if (isH1) {
       ax = -4.75; az = 2.10; ary = 0.85;
-      aFace = 'NilluCalm+Happy'; aExpr = 'smile';
+      aFace = 'NilluCalm+HappyHalf'; aExpr = 'smile';
       wave = seg(t, 16.65, 17.25);
       aKeys = [{at: 16.50, pose: {torso: [2, -8, 0], head: [-2, 8, 0], armL: [16, 10, 14]}, ease: 'quick'}];
     } else if (isH2b) {
       const k = seg(t, 20.05, 21.15);
       ax = 0.55; az = lerp(0.90, 1.55, k); ary = 0.14;
       ({walk, stride} = locomotion(k * 1.2, true, 'walk', 0.48));
-      aFace = 'NilluCalm+Sad'; aExpr = 'sad';
+      aFace = 'NilluCalm+SadHalf'; aExpr = 'sad';
       aKeys = [{at: 20.05, pose: {head: [8, 0, 0], torso: [4, 0, 0], armR: [14, 8, 12], armL: [14, 8, 12]}, ease: 'smooth'}];
     } else if (isH3) {
       ax = 0.05; az = 0.95; ary = 0.12;
-      aFace = 'NilluCalm+Normal'; aExpr = 'neutral';
+      aFace = 'NilluCalm+neutral'; aExpr = 'neutral';
       aKeys = [
         {at: 21.15, pose: {torso: [6, -6, 0], head: [4, 6, 0], armR: [36, 16, 24], armL: [16, 8, 12]}, ease: 'quick'},
         {at: 21.65, pose: {torso: [-2, 4, 0], head: [-4, 0, 0], armR: [92, -32, 68], armL: [20, 10, 16]}, ease: 'snap'},
       ];
     } else if (t >= 85.00 && t < 87.35) {
       ax = 0.36; az = 0.48; ary = -0.35;
-      aFace = 'NilluCalm+Happy'; aExpr = 'smile';
+      aFace = 'NilluCalm+HappyHalf'; aExpr = 'smile';
       aKeys = [{at: 85.00, pose: {torso: [2, -8, 0], head: [-4, 12, 0], armR: [34, 12, 18], armL: [24, 10, 16]}, ease: 'quick'}];
     } else if (t >= 87.35 && t < 89.35) {
       ax = 0.34; az = 0.48; ary = -0.58;
@@ -222,7 +222,7 @@ export function ROBLOX(f: number): RobloxP[] {
       }
       P.push({
         who: 'academy_blue', p: [bx, 0, bz], ry: bry, walk: bWalk, stride: bStride,
-        expr: 'smile', face: (isW0 || isW2) ? 'NilluBlueGlow+Normal' : 'hd:happy_d_face',
+        expr: 'smile', face: (isW0 || isW2) ? 'NilluBlueGlow+neutral' : 'hd:happy_d_face',
         t, blink: true, talk: 0,
         anim: poseAnim(t, bKeys),
       });
@@ -316,7 +316,7 @@ export function ROBLOX(f: number): RobloxP[] {
       p: [-28.45, 0.56, 0.15],
       ry: 0.42,
       sit: 1, sitFix: true,
-      expr: 'sad', face: t >= 33.0 ? 'NilluCalm+Normal' : 'NilluCalm+Sad', t, blink: true, talk: 0,
+      expr: 'sad', face: t >= 33.0 ? 'NilluCalm+neutral' : 'NilluCalm+SadHalf', t, blink: true, talk: 0,
       anim: poseAnim(t, [
         {at: 23.60, pose: {head: [-4, 18, 0], armR: [28, 8, 22], armL: [28, 8, 22]}, ease: 'smooth'},
         {at: 29.85, pose: {head: [8 + nod, 14, 0], armR: [28, 8, 22], armL: [28, 8, 22]}, ease: 'smooth'},
@@ -327,8 +327,8 @@ export function ROBLOX(f: number): RobloxP[] {
     // Father sitting/standing bedside RIGHT of son ([-27.55, 0, 0.10], ry=-0.42):
     // Hand gently placed ON Aravind's shoulder via IK (`23.60..35.95s`) + REAL syllable lip-sync + ZERO head-shake!
     const leaveK = t >= 35.95 ? seg(t, 35.95, 38.75) : 0;
-    const dx = t < 35.95 ? -27.55 : lerp(-27.20, -23.60, leaveK);
-    const dz = t < 35.95 ? 0.10 : lerp(0.05, -0.75, leaveK);
+    const dx = t < 35.95 ? -27.28 : lerp(-27.05, -23.60, leaveK);
+    const dz = t < 35.95 ? 0.16 : lerp(0.05, -0.75, leaveK);
     const dry = t < 35.95 ? -0.42 : t < 36.85 ? 2.40 : 1.48;
     const loco = t >= 35.95 ? locomotion(leaveK * 2.5, true, 'walk', 0.54) : {walk: 0, stride: 0};
     const dadHoldingShoulder = t < 35.95;
@@ -358,7 +358,7 @@ export function ROBLOX(f: number): RobloxP[] {
     P.push({
       who: 'aravind_nillu', p: [ax, 0, 0.25], ry: t < 41.80 ? 1.48 : 0.85, ...loco,
       expr: gasped ? 'wow' : 'neutral',
-      face: gasped ? 'NilluCalm+Oooh' : 'NilluCalm+Normal',
+      face: gasped ? 'NilluCalm+Oooh' : 'NilluCalm+neutral',
       t, blink: true, talk: (t >= 45.40 && t < 48.50) ? Math.max(0.65, talk) : 0,
       anim: poseAnim(t, [
         {at: 38.85, pose: {armR: [16, 8, 12], armL: [16, 8, 12]}, ease: 'smooth'},
@@ -452,7 +452,7 @@ export function ROBLOX(f: number): RobloxP[] {
     P.push({
       who: 'aravind_nillu', p: [0.05, 0, -26.40], ry: 2.92, sit: standUp ? 0 : 1, sitFix: !standUp,
       expr: nilluGlow ? 'wow' : 'neutral',
-      face: nilluGlow ? 'NilluWhiteGlow+Oooh' : eyesShut ? 'NilluShut+Sad2' : 'NilluCalm+Normal',
+      face: nilluGlow ? 'NilluWhiteGlow+Oooh' : eyesShut ? 'NilluShut+SadHalf' : 'NilluCalm+neutral',
       t, blink: !nilluGlow && !eyesShut, talk: (t >= 75.02 && t < 75.60) ? Math.max(0.85, talk) : 0,
       anim: poseAnim(t, [
         {at: 55.00, pose: {armR: [36, 10, 18], armL: [36, 10, 18]}, ease: 'smooth', loop: 'idle_breathe'},

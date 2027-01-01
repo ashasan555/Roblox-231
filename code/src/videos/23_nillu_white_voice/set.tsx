@@ -429,17 +429,21 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
 
     {/* ======================== ZONE 3: DUSK STREET & SAKTHI STORES DOORWAY (x = +28) ======================== */}
     <group position={[28, 0, 0]}>
-      <mesh position={[1.5, 2.1, -2.5]} castShadow><boxGeometry args={[6.8, 4.2, 2.2]} /><Mat p={tex.plasterPink} c="#d9a690" /></mesh>
-      <mesh position={[1.5, 3.25, -1.36]}><planeGeometry args={[3.4, 0.85]} /><meshStandardMaterial map={tex.signShop} roughness={0.6} /></mesh>
-      <mesh position={[1.5, 2.65, -1.15]} rotation={[0.42, 0, 0]}><boxGeometry args={[3.8, 0.08, 0.85]} /><meshStandardMaterial color="#c43b2f" roughness={0.75} /></mesh>
-      <pointLight position={[1.5, 2.8, -0.6]} intensity={2.2} distance={8.5} color="#ffd080" />
-      {/* Stocked interior shelves visible behind glass door */}
-      <mesh position={[2.2, 1.15, -2.8]}><boxGeometry args={[2.2, 1.8, 0.4]} /><Mat p={tex.wood} /></mesh>
-      {/* Glass Doorway */}
-      <group position={[1.55, 0, -1.0]} rotation={[0, t >= 53.05 ? -Math.min(1.15, (t - 53.05) * 1.4) : 0, 0]}>
-        <mesh position={[0, 1.25, 0]}><boxGeometry args={[1.30, 2.5, 0.08]} /><meshStandardMaterial color="#a6d6f5" transparent opacity={0.32} roughness={0.18} /></mesh>
-        <mesh position={[-0.60, 1.25, 0]}><boxGeometry args={[0.12, 2.5, 0.12]} /><Mat p={tex.wood} /></mesh>
-        <mesh position={[0.60, 1.25, 0]}><boxGeometry args={[0.12, 2.5, 0.12]} /><Mat p={tex.wood} /></mesh>
+      {/* Shopfront recessed cleanly behind open glass doorway so interior room & Akka are never wall-clipped */}
+      <mesh position={[1.5, 2.1, -3.55]} castShadow><boxGeometry args={[6.8, 4.2, 1.4]} /><Mat p={tex.plasterPink} c="#d9a690" /></mesh>
+      <mesh position={[-1.4, 2.1, -1.9]}><boxGeometry args={[1.0, 4.2, 2.0]} /><Mat p={tex.plasterPink} c="#d9a690" /></mesh>
+      <mesh position={[4.1, 2.1, -1.9]}><boxGeometry args={[1.6, 4.2, 2.0]} /><Mat p={tex.plasterPink} c="#d9a690" /></mesh>
+      <mesh position={[1.5, 3.35, -0.96]}><boxGeometry args={[5.0, 1.7, 0.25]} /><Mat p={tex.plasterPink} c="#d9a690" /></mesh>
+      <mesh position={[1.5, 3.25, -0.82]}><planeGeometry args={[3.4, 0.85]} /><meshStandardMaterial map={tex.signShop} roughness={0.6} /></mesh>
+      <mesh position={[1.5, 2.65, -0.60]} rotation={[0.42, 0, 0]}><boxGeometry args={[3.8, 0.08, 0.85]} /><meshStandardMaterial color="#c43b2f" roughness={0.75} /></mesh>
+      <pointLight position={[1.5, 2.4, -1.6]} intensity={2.6} distance={8.5} color="#ffd080" />
+      {/* Stocked interior shelves visible inside shop beside Akka */}
+      <mesh position={[2.65, 1.15, -2.55]}><boxGeometry args={[1.6, 1.8, 0.4]} /><Mat p={tex.wood} /></mesh>
+      {/* Swinging Glass Doorway */}
+      <group position={[1.55, 0, -1.0]} rotation={[0, t >= 53.05 ? -Math.min(0.85, (t - 53.05) * 1.1) : 0, 0]}>
+        <mesh position={[0, 1.25, 0]}><boxGeometry args={[1.30, 2.5, 0.08]} /><meshStandardMaterial color="#a6d6f5" transparent opacity={0.28} roughness={0.18} /></mesh>
+        <mesh position={[-0.68, 1.25, 0]}><boxGeometry args={[0.10, 2.5, 0.10]} /><Mat p={tex.wood} /></mesh>
+        <mesh position={[0.68, 1.25, 0]}><boxGeometry args={[0.10, 2.5, 0.10]} /><Mat p={tex.wood} /></mesh>
       </group>
       {/* Heavy Rusted Iron Signboard Beam (Falls at 41.8s, FREEZES LOW inches above boy during 44.5..51.5s) */}
       {(() => {

@@ -148,18 +148,27 @@ export function ROBLOX(f: number): RobloxP[] {
       ax = 0.42; az = lerp(0.52, -0.95, walkOff); ary = walkOff > 0 ? 2.85 : 0.12;
       if (walkOff > 0) ({walk, stride} = locomotion(walkOff * 1.5, true, 'walk', 0.48));
       aFace = 'hd:nillu_warm_smile'; aExpr = 'smile';
-      aKeys = walkOff > 0
-        ? [{at: 93.35, pose: {armR: [18, 6, 10], armL: [18, 6, 10]}, ease: 'quick'}]
-        : [
-            {at: 89.35, pose: {head: [-2, 10, 0], armR: [30, 14, 24], armL: [14, 8, 12]}, ease: 'quick'},
-            {at: 89.75, pose: {head: [-4, 4, -6], torso: [-3, 4, 0], armR: [105, 45, 80], armL: [18, 8, 14]}, ease: 'snap', loop: 'sway'},
-          ];
+      const shhK = walkOff > 0 ? 0 : seg(t, 89.45, 90.15);
+      P.push({
+        who: 'aravind_nillu', p: [ax, 0, az], ry: ary, walk, stride,
+        nod: walkOff > 0 ? 0 : -0.06, tilt: walkOff > 0 ? 0 : -0.08, look: walkOff > 0 ? 0 : 0.06,
+        hands: shhK > 0.05 ? {
+          r: {at: [-0.01, 1.34, 0.25], palm: [0, 0, -1], fingers: [0, 1, 0], elbow: [-1, -0.5, 0.2]},
+          l: {at: [-0.36, 0.72, 0.08]},
+          kr: shhK, kl: 0.7, space: 'local',
+        } : undefined,
+        expr: aExpr, face: aFace, t, blink: true, talk: t >= 92.2 && t < 93.5 ? talk : 0,
+        anim: walkOff > 0 ? poseAnim(t, [{at: 93.35, pose: {armR: [18, 6, 10], armL: [18, 6, 10]}, ease: 'quick'}]) : undefined,
+      });
+      aKeys = [];
     }
-    P.push({
-      who: 'aravind_nillu', p: [ax, 0, az], ry: ary, walk, stride, wave, waveT: t,
-      expr: aExpr, face: aFace, t, blink: true, talk: t >= 92.2 && t < 93.5 ? talk : 0,
-      anim: wave > 0.1 ? undefined : poseAnim(t, aKeys),
-    });
+    if (aKeys.length > 0) {
+      P.push({
+        who: 'aravind_nillu', p: [ax, 0, az], ry: ary, walk, stride, wave, waveT: t,
+        expr: aExpr, face: aFace, t, blink: true, talk: t >= 92.2 && t < 93.5 ? talk : 0,
+        anim: wave > 0.1 ? undefined : poseAnim(t, aKeys),
+      });
+    }
 
     if (!isFinale) {
       // 2) VIKRAM RED FIRE (Dynamic snap ignition & celebratory laugh/bounce)
@@ -367,7 +376,7 @@ export function ROBLOX(f: number): RobloxP[] {
     });
 
     P.push({
-      who: 'mrsgreen', p: [29.65, 0, t < 53.05 ? -1.85 : -1.40], ry: 0.15,
+      who: 'mrsgreen', p: [29.55, 0, t < 53.05 ? -1.85 : -1.40], ry: 0.15,
       expr: 'scared', face: 'hd:nillu_akka_fear', t, blink: true, talk: 0,
       anim: poseAnim(t, [
         {at: 51.45, pose: 'shock', ease: 'snap', loop: 'breathe_panic'},
@@ -413,9 +422,10 @@ export function ROBLOX(f: number): RobloxP[] {
   // Cocky Fire Bully Vikram (2-step wind-up + whip throw -> stunned -> ashamed!)
   {
     const isOTS = t >= 61.25 && t < 63.85;
+    const isShame = t >= 82.65;
     const humbled = t >= 76.30;
     P.push({
-      who: 'vikram_red', p: [1.52, 0, -28.15], ry: isOTS ? -2.45 : -0.48,
+      who: 'vikram_red', p: [1.52, 0, -28.15], ry: isOTS ? -2.45 : isShame ? 0.12 : -0.48,
       expr: humbled ? 'sad' : 'grin',
       face: t >= 82.65 ? 'hd:p22_guilt_sorry' : t >= 64.00 ? 'hd:shocked' : 'hd:nillu_vikram_red_glow',
       t, blink: !isFrozen, talk: t >= 61.30 && t < 63.65 ? talk : 0,

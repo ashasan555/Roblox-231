@@ -160,7 +160,6 @@ export function ROBLOX(f: number): RobloxP[] {
 
       // Gold Harmonic Girl (w0 wide, w3 cupped hands reviving golden flower!)
       const isW3 = t >= 7.60 && t < 10.25;
-      const isW4 = t >= 10.25 && t < 13.55;
       P.push({
         who: 'academy_gold',
         p: isW3 ? [0.15, 0, 1.15] : isW4 ? [3.20, 0, -3.50] : [0.95, 0, 0.85],

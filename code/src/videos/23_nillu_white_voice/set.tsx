@@ -359,11 +359,11 @@ export const SetAfter: React.FC<P> = ({f}) => {
 
     {/* 7.60..10.25: Gold-Harmonic Girl Reviving Golden Blooming Rose Pot */}
     {t >= 7.60 && t < 10.25 && goldGirl && (
-      <group position={[goldGirl.p[0], 1.04, goldGirl.p[2] + 0.45]}>
-        <mesh position={[0, -0.10, 0]}><cylinderGeometry args={[0.15, 0.11, 0.18, 10]} /><meshStandardMaterial color="#a65838" /></mesh>
-        <mesh position={[0, 0.08, 0]}><sphereGeometry args={[0.15 + 0.04 * Math.sin(t * 5), 10, 8]} />
-          <meshStandardMaterial color="#ffe44d" emissive="#ffc024" emissiveIntensity={1.7} /></mesh>
-        <mesh position={[0, 0.10, 0]}><planeGeometry args={[0.68, 0.68]} /><meshBasicMaterial map={tex.glow} color="#ffe072" transparent opacity={0.78} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
+      <group position={[goldGirl.p[0], 0.90, goldGirl.p[2] + 0.44]}>
+        <mesh position={[0, -0.10, 0]}><cylinderGeometry args={[0.14, 0.10, 0.16, 10]} /><meshStandardMaterial color="#a65838" /></mesh>
+        <mesh position={[0, 0.06, 0]}><sphereGeometry args={[0.13 + 0.03 * Math.sin(t * 5), 10, 8]} />
+          <meshStandardMaterial color="#ffe44d" emissive="#ffc024" emissiveIntensity={1.6} /></mesh>
+        <mesh position={[0, 0.08, 0]}><planeGeometry args={[0.56, 0.56]} /><meshBasicMaterial map={tex.glow} color="#ffe072" transparent opacity={0.72} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
       </group>
     )}
 

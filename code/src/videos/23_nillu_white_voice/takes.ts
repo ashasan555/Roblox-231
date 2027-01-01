@@ -33,7 +33,7 @@ const P = {
   climaxShameCU:  'pos:1.55,1.10,-28.05,0.60',
   // Zone 1 Finale: Sunlit Courtyard Smile
   finaleRun:      'pos:0.00,1.00,0.40,1.05',
-  finaleSecretCU: 'pos:0.00,1.14,0.45,0.58',
+  finaleSecretCU: 'pos:0.02,1.14,0.45,0.62',
 };
 
 export const TAKES: Take[] = [

@@ -98,16 +98,16 @@ export function ROBLOX(f: number): RobloxP[] {
       aFace = 'hd:nillu_warm_smile'; aExpr = 'smile';
       aPose = {armR: [56, 12, 22], armL: [52, 12, 22]};
     } else if (t >= 89.35) {
-      ax = 0.48; az = 0.45; ary = 0.08;
+      ax = 0.54; az = 0.45; ary = 0.06;
       const walkOff = t >= 93.30 ? seg(t, 93.30, 95.40) : 0;
       az = lerp(0.45, -1.10, walkOff);
       if (walkOff > 0) { ary = 2.85; ({walk, stride} = locomotion(walkOff * 1.6, true, 'walk', 0.48)); }
       aFace = 'hd:nillu_warm_smile'; aExpr = 'smile';
-      // Signature custom hand sign: right hand lifted straight to smiling lips ("Shhh... Namma secret!")
+      // Signature custom hand sign: right hand lifted straight inward to smiling lips ("Shhh... Namma secret!")
       const shh2 = seg(t, 89.55, 90.30);
       aPose = walkOff > 0
         ? {armR: [18, 6, 10], armL: [18, 6, 10]}
-        : {head: [-4, 4, 0], armR: [126 * shh2, -28 * shh2, 74 * shh2], armL: [14, 8, 12]};
+        : {head: [-4, 4, 0], armR: [116 * shh2, 28 * shh2, 72 * shh2], armL: [14, 8, 12]};
     }
     P.push({
       who: 'aravind_nillu', p: [ax, 0, az], ry: ary, walk, stride,
@@ -139,7 +139,7 @@ export function ROBLOX(f: number): RobloxP[] {
         expr: 'smile', face: 'hd:happy_d_face', t, blink: true, talk: 0,
         anim: poseAnim(t, [{
           at: c.t0,
-          pose: isW2 ? {head: [-6, 0, 0], armR: [124, -26, 74], armL: [72, 22, 24]} : {armR: [62, 10, 14], armL: [34, 10, 14]},
+          pose: isW2 ? {head: [-6, 0, 0], armR: [116, 26, 72], armL: [72, 22, 24]} : {armR: [62, 10, 14], armL: [34, 10, 14]},
           ease: 'smooth', loop: 'idle_breathe',
         }]),
       });
@@ -158,7 +158,7 @@ export function ROBLOX(f: number): RobloxP[] {
       });
     } else {
       const runK = seg(t, 85.15, 87.20);
-      const ax2 = t < 89.35 ? lerp(-0.92, -0.32, runK) : -0.48;
+      const ax2 = t < 89.35 ? lerp(-0.92, -0.32, runK) : -0.50;
       const az2 = t < 89.35 ? lerp(0.95, 0.45, runK) : t >= 93.30 ? lerp(0.45, -1.05, seg(t, 93.30, 95.40)) : 0.45;
       const moving = t < 87.20 || t >= 93.30;
       const loco = moving ? locomotion(t < 87.20 ? runK * 1.1 : (t - 93.30) * 0.9, true, t < 87.20 ? 'run' : 'walk', 0.44) : {walk: 0, stride: 0, run: 0};
@@ -326,7 +326,7 @@ export function ROBLOX(f: number): RobloxP[] {
         pose: nilluGlow
           ? {head: [-4, 0, 0], armR: [112, 18, 22], armL: [24, 10, 14]}
           : standUp
-          ? {torso: [4, 0, 0], armR: [92, -32, 68], armL: [18, 8, 12]}
+          ? {torso: [4, 0, 0], armR: [78, -32, 68], armL: [18, 8, 12]}
           : {armR: [36, 10, 18], armL: [36, 10, 18]},
         ease: 'smooth', loop: 'idle_breathe',
       }]),

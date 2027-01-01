@@ -657,17 +657,18 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
 
       {/* LOGICAL BULLET-TIME CRASHING TEAK BEAM:
           Stays intact on ceiling until 64.20 -> snaps & plunges fast (65.40..66.00) ->
-          ultra-slow-motion drift (66.00..75.02) inches above Ananya -> smoothly lowers onto front desk corner! */}
+          ultra-slow-motion drift (66.00..75.02) inches above Ananya -> smoothly lowers onto EMPTY front floor aisle (z=-28.85, y=0.20) clear of ALL student heads! */}
       {(() => {
         const snapFall = t < 65.40 ? 0 : t < 66.00 ? Math.min(1, (t - 65.40) / 0.52) : 1;
         const slowMo = t >= 66.00 && t < 75.02 ? (t - 66.00) * 0.025 : t >= 75.02 ? 0.22 : 0;
         const safeLower = t >= 78.05 ? Math.min(1, (t - 78.05) / 2.2) : 0;
-        const by = 3.85 - snapFall * 1.45 - slowMo - safeLower * 1.50;
-        const bx = -0.85 - safeLower * 1.35; // settles safely low onto side aisle desk completely clear of Ananya's head!
-        const rz = (1 - safeLower) * snapFall * 0.28;
-        return <group position={[bx, by, 1.35]} rotation={[0.06, 0, rz]}>
+        const by = 3.85 - snapFall * 1.45 - slowMo - safeLower * 1.98;
+        const bx = -0.85 - safeLower * 0.45;
+        const bz = 1.35 - safeLower * 2.20;
+        const rz = (1 - safeLower) * snapFall * 0.28 + safeLower * 0.03;
+        return <group position={[bx, by, bz]} rotation={[0.06 * (1 - safeLower), 0, rz]}>
           <mesh castShadow><boxGeometry args={[2.5, 0.34, 0.34]} /><Mat p={tex.wood} c={freeze ? '#768292' : '#54361d'} r={0.90} /></mesh>
-          <mesh position={[0, -0.28, 0]}><cylinderGeometry args={[0.38, 0.14, 0.22, 10]} /><meshStandardMaterial color={freeze ? '#b2bfd0' : '#e8b848'} metalness={0.55} roughness={0.52} /></mesh>
+          <mesh position={[0, safeLower > 0.7 ? -0.10 : -0.28, safeLower > 0.7 ? 0.38 : 0]}><cylinderGeometry args={[0.38, 0.14, 0.22, 10]} /><meshStandardMaterial color={freeze ? '#b2bfd0' : '#e8b848'} metalness={0.55} roughness={0.52} /></mesh>
         </group>;
       })()}
     </group>
@@ -748,16 +749,34 @@ export const SetAfter: React.FC<P> = ({f}) => {
       </group>
     )}
 
-    {/* 57.85..82.65: REAL Blazing Fireball Vortex (`fire_orb_0..3.png`) -> Slow-Mo / Safe Shrink in c6b! */}
-    {t >= 57.85 && t < 82.65 && vikram && (() => {
+    {/* 57.85..81.20: REAL Blazing Fireball Vortex (`fire_orb_0..3.png`) -> Smoothly descends & vanishes onto empty aisle! */}
+    {t >= 57.85 && t < 81.20 && vikram && (() => {
       const thrown = t >= 63.85;
       const stopped = t >= 75.02;
       const k = thrown ? Math.min(1, (t - 63.85) / 0.58) : 0;
-      const fx = stopped ? -0.45 : thrown ? 1.52 - k * 2.35 : vikram.p[0] - 0.34;
-      const fy = stopped ? Math.max(0.95, 1.85 - Math.max(0, (t - 78.05) * 0.35)) : thrown ? 1.28 + k * 1.15 : 1.22;
-      const fz = stopped ? -26.80 : thrown ? -28.15 + k * 1.35 : vikram.p[2] + 0.34;
-      const sc = stopped ? Math.max(0.30, 0.72 * (1 - Math.min(0.55, (t - 75.02) * 0.16))) : 0.72;
+      const safeLower = t >= 78.05 ? Math.min(1, (t - 78.05) / 2.2) : 0;
+      const fx = stopped ? -0.45 - safeLower * 0.60 : thrown ? 1.52 - k * 2.35 : vikram.p[0] - 0.34;
+      const fy = stopped ? Math.max(0.45, 1.85 - safeLower * 1.35) : thrown ? 1.28 + k * 1.15 : 1.22;
+      const fz = stopped ? -26.80 - safeLower * 2.05 : thrown ? -28.15 + k * 1.35 : vikram.p[2] + 0.34;
+      const sc = stopped ? Math.max(0.06, 0.72 * (1 - Math.min(0.92, (t - 75.02) * 0.16))) : 0.72;
       return <RealFireOrb pos={[fx, fy, fz]} t={t} scale={sc} frozen={stopped} />;
+    })()}
+
+    {/* 75.02..95.50: Aravind Awakened RADIANT WHITE VOICE CREST BADGE cleanly gleaming on his left chest pocket! */}
+    {t >= 75.02 && aravind && aravind.p[0] > -9 && (() => {
+      const lx = 0.155; const lz = 0.168;
+      const cR = Math.cos(aravind.ry); const sR = Math.sin(aravind.ry);
+      const bx = aravind.p[0] + lx * cR + lz * sR;
+      const bz = aravind.p[2] - lx * sR + lz * cR;
+      const isFin = t >= 85.00;
+      return <group position={[bx, 1.045, bz]} rotation={[0, aravind.ry, 0]}>
+        <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.068, 0.068, 0.018, 18]} />
+          <meshBasicMaterial color="#ffffff" /></mesh>
+        <mesh rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.072, 0.014, 8, 20]} />
+          <meshStandardMaterial color="#ffd54f" emissive="#ffc42e" emissiveIntensity={isFin ? 1.25 : 1.65} metalness={0.7} roughness={0.25} /></mesh>
+        <mesh position={[0, 0, 0.016]}><planeGeometry args={[0.26, 0.26]} />
+          <meshBasicMaterial map={tex.glow} color="#e8f6ff" transparent opacity={isFin ? 0.55 : 0.85} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
+      </group>;
     })()}
 
     {/* 75.02..82.65: Aravind White-Gold Radiant Aura & Shockwave ONLY on exact "NILLU."! */}
@@ -778,9 +797,9 @@ export const SetAfter: React.FC<P> = ({f}) => {
       </group>
     )}
 
-    {/* 85.00..93.50: Blue Notebook Returned Cleanly in Ananya -> Aravind Hand */}
+    {/* 85.00..89.35: Blue Notebook Returned Cleanly in Empty Gap Between Ananya & Aravind */}
     {t >= 85.00 && t < 89.35 && goldGirl && (
-      <mesh position={[lerp(goldGirl.p[0] + 0.16, 0.06, seg(t, 87.35, 88.20)), 0.96, goldGirl.p[2] - 0.02]} rotation={[0.40, 0.25, 0]}>
+      <mesh position={[lerp(goldGirl.p[0] + 0.22, -0.01, seg(t, 87.35, 88.20)), 0.96, 0.68]} rotation={[0.45, 0.12, 0]}>
         <boxGeometry args={[0.24, 0.30, 0.05]} /><meshStandardMaterial color="#2a68c4" roughness={0.60} />
       </mesh>
     )}

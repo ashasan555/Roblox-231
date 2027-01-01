@@ -139,23 +139,24 @@ export function ROBLOX(f: number): RobloxP[] {
         {at: 21.65, pose: {torso: [-2, 4, 0], head: [-4, 0, 0], armR: [92, -32, 68], armL: [20, 10, 16]}, ease: 'snap'},
       ];
     } else if (t >= 85.00 && t < 87.35) {
-      ax = 0.36; az = 0.48; ary = -0.35;
+      ax = 0.46; az = 0.48; ary = -0.35;
       aFace = 'NilluCalm+HappyHalf'; aExpr = 'smile';
       aKeys = [{at: 85.00, pose: {torso: [2, -8, 0], head: [-4, 12, 0], armR: [34, 12, 18], armL: [24, 10, 16]}, ease: 'quick'}];
     } else if (t >= 87.35 && t < 89.35) {
-      ax = 0.34; az = 0.48; ary = -0.58;
+      // Separated cleanly right of Ananya (0.94m spacing) + angled slightly so White Voice Badge & notebook shine cleanly!
+      ax = 0.46; az = 0.48; ary = -0.44;
       aFace = 'NilluCalm+HappyOpened'; aExpr = 'smile';
       aKeys = [
-        {at: 87.35, pose: {torso: [6, -4, 0], armR: [68, -8, 28], armL: [62, -10, 26]}, ease: 'quick'},
-        {at: 88.05, pose: {torso: [2, 2, 0], head: [0, -6, 0], armR: [74, -12, 34], armL: [70, -12, 32]}, ease: 'snap'},
+        {at: 87.35, pose: {torso: [4, -4, 0], armR: [62, -6, 26], armL: [58, -8, 24]}, ease: 'quick'},
+        {at: 88.05, pose: {torso: [2, 2, 0], head: [0, -6, 0], armR: [68, -10, 30], armL: [66, -10, 28]}, ease: 'snap'},
       ];
     } else if (t >= 89.35) {
-      // Warm glowing front-facing finale through 95.50s — clean finger near chin ("Shhh..."), real lip-sync!
-      ax = 0.42; az = 0.52; ary = 0.14;
+      // Warm glowing front-facing finale through 95.50s — clean finger near chin ("Shhh..."), gleaming White Badge clearly visible!
+      ax = 0.42; az = 0.52; ary = 0.06;
       aFace = 'NilluCalm+HappyOpened'; aExpr = 'smile';
       aKeys = [
-        {at: 89.35, pose: {head: [-2, 6, 0], armR: [28, 12, 20], armL: [14, 8, 12]}, ease: 'quick'},
-        {at: 89.85, pose: {head: [-4, 2, -4], torso: [-2, 2, 0], armR: [96, -24, 86], armL: [16, 8, 12]}, ease: 'snap'},
+        {at: 89.35, pose: {head: [-2, 4, 0], armR: [28, 12, 20], armL: [14, 8, 12]}, ease: 'quick'},
+        {at: 89.85, pose: {head: [-4, 2, -3], torso: [-2, 2, 0], armR: [96, -24, 86], armL: [16, 8, 12]}, ease: 'snap'},
       ];
     }
     const useShhhIK = t >= 90.20;
@@ -266,14 +267,14 @@ export function ROBLOX(f: number): RobloxP[] {
         });
       }
     } else {
-      // Finale Joyful Reunion -> Keeps Ananya smiling cleanly beside Aravind!
+      // Finale Joyful Reunion -> Clean 0.94m side-by-side separation in f1b (ZERO overlap!) + clear beside Aravind in f2!
       const runK = seg(t, 85.05, 87.25);
-      const ax2 = t < 87.35 ? lerp(-1.15, -0.22, runK) : t < 89.35 ? -0.22 : -0.34;
-      const az2 = t < 87.35 ? lerp(0.95, 0.45, runK) : 0.48;
+      const ax2 = t < 87.35 ? lerp(-1.25, -0.48, runK) : t < 89.35 ? -0.48 : -0.64;
+      const az2 = t < 87.35 ? lerp(0.95, 0.48, runK) : 0.46;
       const moving = t < 87.25;
       const loco = moving ? locomotion(runK * 1.25, true, 'run', 0.44) : {walk: 0, stride: 0, run: 0};
       P.push({
-        who: 'academy_gold', p: [ax2, 0, az2], ry: t < 87.35 ? 1.15 : t < 89.35 ? 0.85 : 0.16,
+        who: 'academy_gold', p: [ax2, 0, az2], ry: t < 87.35 ? 1.15 : t < 89.35 ? 0.52 : 0.16,
         ...loco, expr: 'laugh', face: 'NilluGoldGlow+HappyOpened', t, blink: true, talk: 0,
         anim: poseAnim(t, moving ? [
           {at: 85.00, pose: {head: [-4, 4, 0], armR: [48, 12, 18], armL: [48, 12, 18]}, ease: 'smooth'},

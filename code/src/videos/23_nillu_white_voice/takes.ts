@@ -54,14 +54,14 @@ const P = {
   climaxRiseMCU:   'pos:0.05,1.18,-26.40,0.54',
   climaxNilluECU:  'pos:0.05,1.22,-26.40,0.40',
   pencilFreezeECU: 'pos:-0.35,0.12,-29.20,0.34',
-  climaxHaltBeam:  'pos:-0.35,1.26,-27.20,1.38',
+  climaxHaltBeam:  'pos:-0.65,0.95,-28.30,1.50',
   climaxAnanyaRel: 'pos:-0.95,1.08,-26.75,0.58',
   climaxShameCU:   'pos:1.52,1.10,-28.15,0.56',
 
   // Zone 1 Finale: Golden Hour Joy
   finaleRunTrack:  'pos:-0.30,1.04,0.65,1.04',
-  finaleNotebookCU:'pos:0.08,1.02,0.50,0.72',
-  finaleSecretCU:  'pos:0.42,1.18,0.52,0.46',
+  finaleNotebookCU:'pos:0.00,1.04,0.48,0.88',
+  finaleSecretCU:  'pos:0.42,1.14,0.52,0.54',
 };
 
 export const TAKES: Take[] = [
@@ -193,10 +193,10 @@ export const TAKES: Take[] = [
     keys: [S(74.45, [P.climaxNilluECU], 'ECU', 176, 3, 36, {ecu: true, push: 1.12})]},
   {name: 'c6a', why: '76.30s Textured wood-plank floor macro ECU: yellow pencil & embers frozen 6cm above planks',
     keys: [S(76.30, [P.pencilFreezeECU], 'ECU', 28, 12, 40, {ecu: true, push: 1.08})]},
-  {name: 'c6b', why: '78.05s Clear monochrome freeze MS: shrinking fireball & heavy beam lowering safely onto front desk!',
+  {name: 'c6b', why: '78.05s Clear monochrome freeze MS: shrinking fireball & heavy beam lowering safely onto EMPTY front aisle floor!',
     keys: [
-      S(78.05, [P.climaxHaltBeam], 'MS', 148, 10, 48, {occOK: true}),
-      S(80.20, [P.climaxHaltBeam], 'MS', 164, 8, 44, {move: 'arc', dur: 2.15, occOK: true}),
+      S(78.05, [P.climaxHaltBeam], 'MS', 132, 12, 50, {occOK: true}),
+      S(80.20, [P.climaxHaltBeam], 'MS', 148, 10, 48, {move: 'arc', dur: 2.15, occOK: true}),
     ]},
   {name: 'c6c', why: '80.40s Unobstructed Ananya relief MCU staring at beam safely stopped beside her',
     keys: [S(80.40, [P.climaxAnanyaRel], 'MCU', 166, 6, 42, {push: 1.08})]},
@@ -209,12 +209,12 @@ export const TAKES: Take[] = [
       S(85.00, [P.finaleRunTrack], 'MS', 26, 8, 48),
       S(87.15, [P.finaleRunTrack], 'MS', 10, 6, 44, {move: 'dolly', dur: 2.15}),
     ]},
-  {name: 'f1b', why: '87.35s Crisp two-shot MCU: smiling Ananya handing open blue notebook into Aravind hand',
-    keys: [S(87.35, [P.finaleNotebookCU], 'MCU', 14, 6, 42, {push: 1.08})]},
-  {name: 'f2',  why: '89.35s Radiant golden finale CU: front-facing warm smiling Aravind delicate Shhh gesture through end!',
+  {name: 'f1b', why: '87.35s Crisp unobstructed two-shot: smiling Ananya & Aravind separated holding blue notebook cleanly between them',
+    keys: [S(87.35, [P.finaleNotebookCU], 'MS', 4, 6, 46, {push: 1.06})]},
+  {name: 'f2',  why: '89.35s Radiant golden finale MCU: front-facing warm smiling Aravind with gleaming White Badge & delicate Shhh gesture!',
     keys: [
-      S(89.35, [P.finaleSecretCU], 'CU', 14, 5, 40, {ecu: true}),
-      S(95.00, [P.finaleSecretCU], 'MCU', 4, 7, 44, {move: 'dolly', dur: 5.50, ecu: true}),
+      S(89.35, [P.finaleSecretCU], 'MCU', 8, 5, 42, {ecu: true}),
+      S(95.00, [P.finaleSecretCU], 'MCU', 2, 6, 44, {move: 'dolly', dur: 5.50, ecu: true}),
     ]},
 ];
 

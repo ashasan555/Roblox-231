@@ -941,11 +941,11 @@ const SPECS: Record<RWho, Spec> = {
       chest.add(mesh(new THREE.TorusGeometry(0.32, 0.022, 6, 18), silverM, 0, upH * 0.94, D / 2 - 0.14, 1.15, 0, 0));
       chest.add(mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.04, 6), silverM, 0, upH * 0.76, D / 2 + 0.036, Math.PI / 2, 0, 0));
       chest.add(mesh(new THREE.TorusGeometry(0.055, 0.015, 6, 12), silverM, 0, upH * 0.87, D / 2 + 0.036));
-      // Unlit grey crest badge on left chest pocket
-      chest.add(decal('v23_unlit', 0.44, 0.44, (g, w, h) => {
-        g.fillStyle = '#484e5c'; g.beginPath(); g.arc(w / 2, h / 2, w * 0.38, 0, 7); g.fill();
-        g.strokeStyle = '#9299a8'; g.lineWidth = 6; g.stroke();
-      }, W * 0.26, upH * 0.64, D / 2 + 0.028));
+      // Crisp visible silver-white Voice crest outline on left chest pocket
+      chest.add(decal('v23_unlit', 0.48, 0.48, (g, w, h) => {
+        g.fillStyle = '#758096'; g.beginPath(); g.arc(w / 2, h / 2, w * 0.40, 0, 7); g.fill();
+        g.strokeStyle = '#eef4ff'; g.lineWidth = 11; g.stroke();
+      }, W * 0.26, upH * 0.64, D / 2 + 0.032));
       hips.add(mesh(rb(W * 1.0, s.lowH + 0.06, D * 1.0, 0.06), blazer, 0, s.lowH / 2 - 0.02, 0));
       hips.add(mesh(rb(W * 0.98, 0.28, D * 0.96, 0.06), pants, 0, -0.12, 0));
       dressLimbs(b, {sleeve: blazer, cuff: trim, cuffH: 0.14, pants,

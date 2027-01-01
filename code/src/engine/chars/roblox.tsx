@@ -14,9 +14,9 @@ import type {AnimFrame} from './anim';
 
 // v5 (2026-11-29): character DATABASE — 9 characters (leo, kid, maya, sam, nina, dad, ollie, mom, mrsgreen) + 5 base expressions for everyone
 // (neutral, smile, scared, angry, sad). kid / dad / mom unchanged apart from the laugh/grin mouth outline fix.
-export type RWho = 'kid' | 'dad' | 'mom' | 'leo' | 'maya' | 'sam' | 'nina' | 'ollie' | 'mrsgreen' | 'icecream' | 'shadow' | 'husband' | 'nair' | 'arjun' | 'young_nair' | 'karthik' | 'krishnan_silver' | 'kadhir_fire' | 'arjun_green' | 'karthik_zero';
+export type RWho = 'kid' | 'dad' | 'mom' | 'leo' | 'maya' | 'sam' | 'nina' | 'ollie' | 'mrsgreen' | 'icecream' | 'shadow' | 'husband' | 'nair' | 'arjun' | 'young_nair' | 'karthik' | 'krishnan_silver' | 'kadhir_fire' | 'arjun_green' | 'karthik_zero' | 'aravind_nillu' | 'aravind_pajama' | 'vikram_red' | 'academy_blue' | 'academy_gold' | 'aravind_dad' | 'academy_teacher';
 export type RExpr = 'laugh' | 'smile' | 'grin' | 'wow' | 'neutral' | 'scared' | 'angry' | 'sad' | 'sleep' | 'blank' | 'worried' | 'trance';   // blank = no face (2026-11-29)   // sleep (2026-11-29): closed eyes
-export const RWHO: RWho[] = ['leo', 'kid', 'maya', 'sam', 'nina', 'dad', 'ollie', 'mom', 'mrsgreen', 'icecream', 'shadow', 'husband', 'nair', 'arjun', 'young_nair', 'karthik', 'krishnan_silver', 'kadhir_fire', 'arjun_green', 'karthik_zero'];
+export const RWHO: RWho[] = ['leo', 'kid', 'maya', 'sam', 'nina', 'dad', 'ollie', 'mom', 'mrsgreen', 'icecream', 'shadow', 'husband', 'nair', 'arjun', 'young_nair', 'karthik', 'krishnan_silver', 'kadhir_fire', 'arjun_green', 'karthik_zero', 'aravind_nillu', 'aravind_pajama', 'vikram_red', 'academy_blue', 'academy_gold', 'aravind_dad', 'academy_teacher'];
 export const REXPR_BASE: RExpr[] = ['neutral', 'smile', 'scared', 'angry', 'sad'];
 export type RobloxP = {ikWalk?: boolean; who: RWho; p: [number, number, number]; ry: number;
   talk?: number;   // v7 (2026-11-30) lip sync: mouth opening 0..1 this frame (0 closed .. 1 wide); eyes + brows keep the expression
@@ -924,6 +924,129 @@ const SPECS: Record<RWho, Spec> = {
       hips.add(mesh(rb(W * 0.99, 0.30, D * 0.97, 0.06), jeans, 0, -0.12, 0));
       dressLimbs(b, {sleeve: hoodie, cuff: trim, cuffH: 0.20, pants: jeans,
         shoe: fab('#4a4e57', 'leather', 1, 0.010), sole: '#cfd4dc', shoeToe: '#d4d8e0', laces: '#e0e4ec'});
+    }},
+  // Video 23: Aravind Academy Uniform (Navy blazer, crisp white shirt, striped tie, grey unlit crest + Father's silver lock pendant)
+  aravind_nillu: {stud: 0.315, legH: 1.98, torsoH: 1.84, torsoW: 1.90, depth: 0.96, arm: 0.92, headW: 1.30, headD: 1.20, headH: 1.36, lowH: 0.26, hipSway: 0.65,
+    skin: '#a26a47', stepLen: 0.48, face: {brow: '#181210'},
+    hair: {color: '#191412', front: 0.46, side: 0.20, back: -0.46, thick: 0.09, clumps: 28, clumpAmp: 0.05, lift: 0.04, part: 0.38},
+    head: ({head, hairM, s, Hh}) => { for (let i = 0; i < 4; i++) { const x = -0.32 + i * 0.21; head.add(tuft(hairM, 0.14, 0.21, [x, Hh * 0.72, s.headD / 2 - 0.04], [x * 0.4, -1, 0.52])); } },
+    build: (b) => {
+      const {chest, hips, s} = b, W = s.torsoW, D = s.depth, upH = s.torsoH - s.lowH;
+      const blazer = fab('#1f325c', 'twill', 2, 0.015), shirt = fab('#f5f7fa', 'cotton', 1, 0.010), pants = fab('#202634', 'denim', 2, 0.016), trim = fab('#d4a63e', 'rib', 1, 0.012);
+      chest.add(mesh(rb(W, upH + 0.1, D, 0.1), blazer, 0, upH / 2 - 0.05, 0));
+      chest.add(mesh(rb(0.56, upH * 0.78, 0.04, 0.02), shirt, 0, upH * 0.58, D / 2 + 0.006));
+      chest.add(mesh(rb(0.18, upH * 0.62, 0.05, 0.02), mat('#6b2434', 0.6), 0, upH * 0.54, D / 2 + 0.02));
+      // Father's small silver lock-pendant hanging right below collar
+      chest.add(mesh(rb(0.24, 0.28, 0.04, 0.01), mat('#d8e2ee', 0.32), 0, upH * 0.74, D / 2 + 0.04));
+      // Unlit grey crest badge on left chest pocket
+      chest.add(decal('v23_unlit', 0.44, 0.44, (g, w, h) => {
+        g.fillStyle = '#484e5c'; g.beginPath(); g.arc(w / 2, h / 2, w * 0.38, 0, 7); g.fill();
+        g.strokeStyle = '#9299a8'; g.lineWidth = 6; g.stroke();
+      }, W * 0.26, upH * 0.64, D / 2 + 0.028));
+      hips.add(mesh(rb(W * 1.0, s.lowH + 0.06, D * 1.0, 0.06), blazer, 0, s.lowH / 2 - 0.02, 0));
+      hips.add(mesh(rb(W * 0.98, 0.28, D * 0.96, 0.06), pants, 0, -0.12, 0));
+      dressLimbs(b, {sleeve: blazer, cuff: trim, cuffH: 0.14, pants,
+        shoe: fab('#2b2c33', 'leather', 1, 0.012), sole: '#e6e8ec', shoeToe: '#363842'});
+    }},
+  // Young Aravind in soft starry night pajama (bedroom night flashback)
+  aravind_pajama: {stud: 0.255, legH: 1.72, torsoH: 1.50, torsoW: 1.80, depth: 0.94, arm: 0.88, headW: 1.38, headD: 1.24, headH: 1.38, lowH: 0.24, hipSway: 1.0,
+    skin: '#a46c49', stepLen: 0.38, ankle: 0.26, face: {brow: '#181210'},
+    hair: {color: '#181311', front: 0.48, side: 0.20, back: -0.45, thick: 0.08, clumps: 26, clumpAmp: 0.05, lift: 0.04, part: 0.40},
+    build: (b) => {
+      const {chest, hips, s} = b, W = s.torsoW, D = s.depth, upH = s.torsoH - s.lowH;
+      const pj = fab('#5b82b0', 'cotton', 2, 0.02), collar = fab('#e8eef7', 'cotton', 1, 0.01);
+      chest.add(mesh(rb(W, upH + 0.1, D, 0.1), pj, 0, upH / 2 - 0.05, 0));
+      chest.add(mesh(rb(0.56, 0.14, 0.22, 0.03), collar, 0, upH + 0.01, D * 0.20));
+      chest.add(decal('v23_stars', W * 0.80, upH * 0.72, (g, w, h) => {
+        g.fillStyle = '#ffe588';
+        for (const [x, y] of [[50, 45], [175, 70], [85, 145], [195, 165], [120, 95]]) { g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill(); }
+      }, 0, upH * 0.48, D / 2 + 0.015));
+      hips.add(mesh(rb(W * 0.99, s.lowH + 0.06, D * 0.98, 0.06), pj, 0, s.lowH / 2 - 0.02, 0));
+      dressLimbs(b, {sleeve: pj, cuff: collar, cuffH: 0.12, pants: pj, shoe: fab('#4c5f78', 'cotton', 1, 0.02), sole: '#dfe6f0'});
+    }},
+  // Vikram (Red-Voice Bully: Navy Academy blazer + blazing Crimson crest & tie + spiky crimson hair tips)
+  vikram_red: {stud: 0.315, legH: 1.98, torsoH: 1.84, torsoW: 1.94, depth: 0.98, arm: 0.94, headW: 1.32, headD: 1.22, headH: 1.38, lowH: 0.26, hipSway: 0.75,
+    skin: '#ac7450', stepLen: 0.50, face: {brow: '#201010'},
+    hair: {color: '#2c1216', front: 0.50, side: 0.16, back: -0.45, thick: 0.10, clumps: 26, clumpAmp: 0.065, lift: 0.12, spikes: 7},
+    head: ({head, hairM, s, Hh}) => { seed = 17;
+      for (let i = 0; i < 7; i++) { const a = -0.9 + (i / 6) * 1.8, r = 0.22 + (i % 2) * 0.16;
+        head.add(tuft(hairM, 0.17, 0.28, [Math.sin(a) * r * 1.2, Hh + 0.06, Math.cos(a) * r * 0.5 - 0.05], [Math.sin(a) * 0.6, 1, -0.4])); }
+    },
+    build: (b) => {
+      const {chest, hips, s} = b, W = s.torsoW, D = s.depth, upH = s.torsoH - s.lowH;
+      const blazer = fab('#1f325c', 'twill', 2, 0.015), shirt = fab('#f5f7fa', 'cotton', 1, 0.010), pants = fab('#202634', 'denim', 2, 0.016);
+      chest.add(mesh(rb(W, upH + 0.1, D, 0.1), blazer, 0, upH / 2 - 0.05, 0));
+      chest.add(mesh(rb(0.56, upH * 0.78, 0.04, 0.02), shirt, 0, upH * 0.58, D / 2 + 0.006));
+      chest.add(mesh(rb(0.20, upH * 0.64, 0.05, 0.02), mat('#e03028', 0.45), 0, upH * 0.54, D / 2 + 0.02));
+      chest.add(decal('v23_redcrest', 0.46, 0.46, (g, w, h) => {
+        g.fillStyle = '#ff3824'; g.beginPath(); g.arc(w / 2, h / 2, w * 0.40, 0, 7); g.fill();
+        g.fillStyle = '#ffd24a'; g.beginPath(); g.arc(w / 2, h / 2, w * 0.20, 0, 7); g.fill();
+      }, W * 0.26, upH * 0.64, D / 2 + 0.028));
+      hips.add(mesh(rb(W * 1.0, s.lowH + 0.06, D * 1.0, 0.06), blazer, 0, s.lowH / 2 - 0.02, 0));
+      hips.add(mesh(rb(W * 0.98, 0.28, D * 0.96, 0.06), pants, 0, -0.12, 0));
+      dressLimbs(b, {sleeve: blazer, cuff: mat('#e03028', 0.5), cuffH: 0.15, pants, shoe: fab('#2b2c33', 'leather', 1, 0.012), sole: '#ff6644'});
+    }},
+  // Academy Blue Whistle Student (Electric blue crest & tie)
+  academy_blue: {stud: 0.285, legH: 1.98, torsoH: 1.72, torsoW: 1.88, depth: 0.96, arm: 0.94, headW: 1.34, headD: 1.20, headH: 1.36, lowH: 0.24, hipSway: 1.0,
+    skin: '#9e6847', stepLen: 0.46, ankle: 0.28, face: {brow: '#181414'},
+    hair: {color: '#1b2038', front: 0.46, side: 0.18, back: -0.45, thick: 0.08, clumps: 24, clumpAmp: 0.05, lift: 0.06, part: 0.35},
+    build: (b) => {
+      const {chest, hips, s} = b, W = s.torsoW, D = s.depth, upH = s.torsoH - s.lowH;
+      const blazer = fab('#1f325c', 'twill', 2, 0.015), shirt = fab('#f5f7fa', 'cotton', 1, 0.010), pants = fab('#202634', 'denim', 2, 0.016);
+      chest.add(mesh(rb(W, upH + 0.1, D, 0.1), blazer, 0, upH / 2 - 0.05, 0));
+      chest.add(mesh(rb(0.54, upH * 0.78, 0.04, 0.02), shirt, 0, upH * 0.58, D / 2 + 0.006));
+      chest.add(mesh(rb(0.18, upH * 0.62, 0.05, 0.02), mat('#1eb8ff', 0.45), 0, upH * 0.54, D / 2 + 0.02));
+      chest.add(decal('v23_bluecrest', 0.44, 0.44, (g, w, h) => {
+        g.fillStyle = '#18a8ff'; g.beginPath(); g.arc(w / 2, h / 2, w * 0.40, 0, 7); g.fill();
+        g.fillStyle = '#c4f2ff'; g.beginPath(); g.arc(w / 2, h / 2, w * 0.18, 0, 7); g.fill();
+      }, W * 0.26, upH * 0.64, D / 2 + 0.028));
+      hips.add(mesh(rb(W * 1.0, s.lowH + 0.06, D * 1.0, 0.06), blazer, 0, s.lowH / 2 - 0.02, 0));
+      hips.add(mesh(rb(W * 0.98, 0.28, D * 0.96, 0.06), pants, 0, -0.12, 0));
+      dressLimbs(b, {sleeve: blazer, cuff: mat('#1eb8ff', 0.5), cuffH: 0.14, pants, shoe: fab('#2b2c33', 'leather', 1, 0.012), sole: '#7ce0ff'});
+    }},
+  // Academy Gold Harmonic Student (Ananya — female classmate in navy pleated skirt + Golden crest & ribbon!)
+  academy_gold: {stud: 0.275, legH: 1.92, torsoH: 1.66, torsoW: 1.76, depth: 0.92, arm: 0.88, headW: 1.34, headD: 1.20, headH: 1.36, lowH: 0.24, hipSway: 1.1,
+    skin: '#af7452', stepLen: 0.44, ankle: 0.26, face: {blush: true, brow: '#1c120e', eyeK: 1.08},
+    hair: {color: '#1e1612', front: 0.42, side: 0.26, back: -0.60, thick: 0.10, clumps: 26, clumpAmp: 0.04, lift: 0.05, part: 0.5},
+    build: (b) => {
+      const {chest, hips, s} = b, W = s.torsoW, D = s.depth, upH = s.torsoH - s.lowH;
+      const blazer = fab('#1f325c', 'twill', 2, 0.015), shirt = fab('#f5f7fa', 'cotton', 1, 0.010), skirt = fab('#182648', 'twill', 2, 0.02);
+      chest.add(mesh(rb(W, upH + 0.1, D, 0.1), blazer, 0, upH / 2 - 0.05, 0));
+      chest.add(mesh(rb(0.52, upH * 0.78, 0.04, 0.02), shirt, 0, upH * 0.58, D / 2 + 0.006));
+      chest.add(mesh(rb(0.24, 0.20, 0.06, 0.02), mat('#f2b629', 0.45), 0, upH * 0.78, D / 2 + 0.022));
+      chest.add(decal('v23_goldcrest', 0.44, 0.44, (g, w, h) => {
+        g.fillStyle = '#f5be28'; g.beginPath(); g.arc(w / 2, h / 2, w * 0.40, 0, 7); g.fill();
+        g.fillStyle = '#fff5bd'; g.beginPath(); g.arc(w / 2, h / 2, w * 0.20, 0, 7); g.fill();
+      }, W * 0.26, upH * 0.64, D / 2 + 0.028));
+      hips.add(mesh(rb(W * 1.02, s.lowH + 0.08, D * 1.04, 0.06), skirt, 0, s.lowH / 2 - 0.02, 0));
+      hips.add(mesh(rb(W * 1.16, 0.62, D * 1.16, 0.06), skirt, 0, -0.26, 0));
+      dressLimbs(b, {sleeve: blazer, cuff: mat('#f2b629', 0.5), cuffH: 0.14, pants: fab(s.skin, 'cotton', 1), shortsL: 0.0, shoe: fab('#262832', 'leather', 1, 0.012), sole: '#e6e8ec'});
+    }},
+  // Aravind Father (Dignified dark olive-charcoal coat + cream shawl trim + warm mustache)
+  aravind_dad: {stud: 0.345, legH: 1.95, torsoH: 2.02, torsoW: 2.02, depth: 1.00, arm: 0.98, headW: 1.26, headD: 1.16, headH: 1.30, lowH: 0.26, hipSway: 0.65,
+    skin: '#966246', stepLen: 0.54, face: {mustache: '#261e1a', brow: '#261e1a'},
+    hair: {color: '#2a2422', front: 0.45, side: 0.22, back: -0.46, thick: 0.08, clumps: 24, clumpAmp: 0.04, lift: 0.04, part: 0.35},
+    build: (b) => {
+      const {chest, hips, s} = b, W = s.torsoW, D = s.depth, upH = s.torsoH - s.lowH;
+      const coat = fab('#36423a', 'tweed', 2, 0.02), shawl = fab('#dfd5c3', 'cotton', 1, 0.018), pants = fab('#24272d', 'denim', 2, 0.015);
+      chest.add(mesh(rb(W, upH + 0.1, D, 0.1), coat, 0, upH / 2 - 0.05, 0));
+      chest.add(mesh(rb(0.36, upH * 0.95, D + 0.06, 0.04), shawl, -W * 0.26, upH * 0.50, 0.01));
+      hips.add(mesh(rb(W * 0.99, s.lowH + 0.06, D * 0.98, 0.06), coat, 0, s.lowH / 2 - 0.02, 0));
+      hips.add(mesh(rb(W * 0.98, 0.28, D * 0.96, 0.06), pants, 0, -0.12, 0));
+      dressLimbs(b, {sleeve: coat, cuff: shawl, cuffH: 0.14, pants, shoe: fab('#3a2c22', 'leather', 1, 0.014), sole: '#241c16'});
+    }},
+  // Academy Professor (Tweed brown jacket, gold rim glasses, cream shirt)
+  academy_teacher: {stud: 0.345, legH: 1.95, torsoH: 2.02, torsoW: 2.00, depth: 0.98, arm: 0.96, headW: 1.26, headD: 1.16, headH: 1.30, lowH: 0.26, hipSway: 0.65,
+    skin: '#9d6a4c', stepLen: 0.54, face: {glasses: '#d8b468', mustache: '#3a3432', brow: '#3a3432'},
+    hair: {color: '#4e4c50', front: 0.42, side: 0.22, back: -0.45, thick: 0.07, clumps: 22, clumpAmp: 0.04, lift: 0.03, part: 0.3},
+    build: (b) => {
+      const {chest, hips, s} = b, W = s.torsoW, D = s.depth, upH = s.torsoH - s.lowH;
+      const jacket = fab('#5c4636', 'tweed', 2, 0.02), shirt = fab('#ece6da', 'cotton', 1, 0.012), pants = fab('#2e2b29', 'denim', 2, 0.015);
+      chest.add(mesh(rb(W, upH + 0.1, D, 0.1), jacket, 0, upH / 2 - 0.05, 0));
+      chest.add(mesh(rb(0.54, upH * 0.78, 0.04, 0.02), shirt, 0, upH * 0.58, D / 2 + 0.006));
+      hips.add(mesh(rb(W * 0.99, s.lowH + 0.06, D * 0.98, 0.06), jacket, 0, s.lowH / 2 - 0.02, 0));
+      hips.add(mesh(rb(W * 0.98, 0.28, D * 0.96, 0.06), pants, 0, -0.12, 0));
+      dressLimbs(b, {sleeve: jacket, pants, shoe: fab('#2e241d', 'leather', 1, 0.014), sole: '#1f1814'});
     }},
 };
 

@@ -1,0 +1,8 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": "../../..",
+    "paths": {"@story/*": ["src/videos/23_nillu_white_voice/*"]}
+  },
+  "include": ["src/engine/**/*", "src/videos/23_nillu_white_voice/**/*"]
+}

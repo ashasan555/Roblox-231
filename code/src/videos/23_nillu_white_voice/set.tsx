@@ -770,12 +770,12 @@ export const SetAfter: React.FC<P> = ({f}) => {
       const bz = aravind.p[2] - lx * sR + lz * cR;
       const isFin = t >= 85.00;
       return <group position={[bx, 1.045, bz]} rotation={[0, aravind.ry, 0]}>
-        <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.068, 0.068, 0.018, 18]} />
+        <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.056, 0.056, 0.014, 18]} />
           <meshBasicMaterial color="#ffffff" /></mesh>
-        <mesh rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.072, 0.014, 8, 20]} />
+        <mesh><torusGeometry args={[0.060, 0.010, 8, 20]} />
           <meshStandardMaterial color="#ffd54f" emissive="#ffc42e" emissiveIntensity={isFin ? 1.25 : 1.65} metalness={0.7} roughness={0.25} /></mesh>
-        <mesh position={[0, 0, 0.016]}><planeGeometry args={[0.26, 0.26]} />
-          <meshBasicMaterial map={tex.glow} color="#e8f6ff" transparent opacity={isFin ? 0.55 : 0.85} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
+        <mesh position={[0, 0, 0.012]}><planeGeometry args={[0.22, 0.22]} />
+          <meshBasicMaterial map={tex.glow} color="#e8f6ff" transparent opacity={isFin ? 0.50 : 0.80} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
       </group>;
     })()}
 

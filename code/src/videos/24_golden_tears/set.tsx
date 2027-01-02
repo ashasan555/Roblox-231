@@ -220,6 +220,9 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
   const t = f / 30;
   const isClinic = t >= 19.25 && t < 57.60;
   const isGolden = t >= 44.75;
+  const bowlX = t >= 11.04 ? 0.22 : -0.25;
+  const onion1X = t >= 11.04 ? 0.54 : 0.22;
+  const onion2X = t >= 11.04 ? 0.68 : 0.36;
   const skyMap = isGolden ? tex.skyGolden : tex.skyDay;
 
   return <>
@@ -275,18 +278,18 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
           <mesh key={li} position={[lx, 0.37, lz]}><boxGeometry args={[0.08, 0.74, 0.08]} /><Mat p={tex.wood} /></mesh>
         ))}
         {/* Clear Water Bowl */}
-        <mesh position={[-0.25, 0.86, 0.12]} castShadow><cylinderGeometry args={[0.20, 0.14, 0.14, 16]} /><meshStandardMaterial color="#d9e4ec" roughness={0.35} /></mesh>
-        <mesh position={[-0.25, 0.90, 0.12]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[0.17, 16]} /><meshStandardMaterial color="#9ad6f8" roughness={0.12} metalness={0.15} transparent opacity={0.85} /></mesh>
+        <mesh position={[bowlX, 0.86, 0.12]} castShadow><cylinderGeometry args={[0.20, 0.14, 0.14, 16]} /><meshStandardMaterial color="#d9e4ec" roughness={0.35} /></mesh>
+        <mesh position={[bowlX, 0.90, 0.12]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[0.17, 16]} /><meshStandardMaterial color="#9ad6f8" roughness={0.12} metalness={0.15} transparent opacity={0.85} /></mesh>
         {/* Plain Water Droplets Falling Into Bowl (`0..3.5s` & `14.15..19.25s`) */}
         {((t < 3.5) || (t >= 14.15 && t < 19.25)) && [0, 1, 2].map((di) => {
           const dropT = ((t * 2.2 + di * 0.33) % 1);
-          return <mesh key={di} position={[-0.25 + (di - 1) * 0.04, 1.18 - dropT * 0.28, 0.12]}>
+          return <mesh key={di} position={[bowlX + (di - 1) * 0.04, 1.18 - dropT * 0.28, 0.12]}>
             <sphereGeometry args={[0.020, 8, 8]} /><meshBasicMaterial color="#bfe8ff" transparent opacity={0.88} />
           </mesh>;
         })}
         {/* Raw Purple Red Onions on Board */}
-        <mesh position={[0.22, 0.84, 0.14]}><sphereGeometry args={[0.075, 10, 8]} /><meshStandardMaterial color="#9c3266" roughness={0.55} /></mesh>
-        <mesh position={[0.36, 0.83, 0.06]}><sphereGeometry args={[0.065, 10, 8]} /><meshStandardMaterial color="#b2467c" roughness={0.55} /></mesh>
+        <mesh position={[onion1X, 0.84, 0.14]}><sphereGeometry args={[0.075, 10, 8]} /><meshStandardMaterial color="#9c3266" roughness={0.55} /></mesh>
+        <mesh position={[onion2X, 0.83, 0.06]}><sphereGeometry args={[0.065, 10, 8]} /><meshStandardMaterial color="#b2467c" roughness={0.55} /></mesh>
       </group>
 
       {/* Hurt Stray Puppy (`heals` after Gold Coin lands at t >= 9.60s!) */}
@@ -336,7 +339,7 @@ export const SetAfter: React.FC<P> = ({f}) => {
 
     {/* 0.00..3.45s & 11.04..16.65s: Raw Red Onion Half Held Up Near Kadhir's Face */}
     {((t < 3.45) || (t >= 11.04 && t < 16.65)) && kadhir && (
-      <mesh position={[kadhir.p[0] - 0.14, 0.88, kadhir.p[2] + 0.22]}>
+      <mesh position={[kadhir.p[0] - (t >= 11.04 ? 0.20 : 0.14), t >= 11.04 ? 0.92 : 0.88, kadhir.p[2] + 0.18]}>
         <sphereGeometry args={[0.07, 10, 8]} /><meshStandardMaterial color="#a6366c" roughness={0.55} />
       </mesh>
     )}

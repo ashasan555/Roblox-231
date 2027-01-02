@@ -11,13 +11,13 @@ const P = {
   // Zone A: Sunlit Town Plaza (origin x=0)
   onionHook:      'pos:-0.25,1.02,-2.25,0.62',
   waterBowlECU:   'pos:-0.25,0.88,-1.88,0.34',
-  signWide:       'pos:0.20,1.45,-2.50,1.85',
+  signWide:       'pos:0.00,1.65,-2.65,2.28',
   krishnanMock:   'pos:1.15,1.16,-2.25,0.58',
   puppyBoy:       'pos:6.42,0.62,-1.05,0.82',
-  puppyCoinECU:   'pos:6.38,0.60,-0.80,0.38',
-  kadhirDream:    'pos:-0.25,0.92,-2.40,0.68',
-  kadhirScreamCU: 'pos:-0.25,0.98,-2.45,0.44',
-  kadhirBowlFail: 'pos:-0.25,0.88,-2.10,0.56',
+  puppyCoinECU:   'pos:6.32,0.82,-0.88,0.72',
+  kadhirDream:    'pos:-0.12,1.02,-2.35,0.68',
+  kadhirScreamCU: 'pos:-0.25,1.05,-2.45,0.48',
+  kadhirBowlFail: 'pos:-0.02,0.98,-2.22,0.64',
 
   // Zone B: Open-Front Neighborhood Clinic Porch (x=-12)
   clinicPorch:    'pos:-11.80,1.04,-0.35,1.45',
@@ -43,8 +43,8 @@ export const TAKES: Take[] = [
     keys: [S(1.10, [P.waterBowlECU], 'ECU', 14, 24, 38, {ecu: true, push: 1.10})]},
   {name: 't03', why: '2.20s Hook cut 3: Dolly pull-back revealing bold bilingual Gold Tears Town Signboard',
     keys: [
-      S(2.20, [P.signWide], 'FS', 12, 6, 52),
-      S(3.35, [P.signWide], 'FS', -8, 8, 50, {move: 'dolly', dur: 1.15}),
+      S(2.20, [P.signWide], 'FS', 6, 8, 56),
+      S(3.35, [P.signWide], 'FS', -6, 9, 53, {move: 'dolly', dur: 1.15}),
     ]},
   {name: 't04', why: '3.45s Krishnan smirking explaining fake vs real tears rule while Kadhir sulks behind',
     keys: [
@@ -56,19 +56,19 @@ export const TAKES: Take[] = [
       S(6.80, [P.puppyBoy], 'MS', 28, 10, 46),
       S(9.45, [P.puppyBoy], 'MS', -6, 12, 44, {move: 'arc', dur: 2.65}),
     ]},
-  {name: 't06', why: '9.60s Tight sparkle ECU as glowing Gold Coin drops into boy palm!',
-    keys: [S(9.60, [P.puppyCoinECU], 'ECU', 16, 14, 38, {ecu: true, push: 1.12})]},
+  {name: 't06', why: '9.60s Warm MCU framing smiling boy + cap + glowing Gold Coin & healed puppy cleanly',
+    keys: [S(9.60, [P.puppyCoinECU], 'MCU', 14, 10, 44, {push: 1.04})]},
   {name: 't07', why: '11.04s Cheeky Kadhir holding huge red onion halves dreaming of biryani',
     keys: [
-      S(11.04, [P.kadhirDream], 'MCU', 18, 6, 44),
-      S(14.00, [P.kadhirDream], 'MCU', -8, 5, 40, {move: 'dolly', dur: 2.95}),
+      S(11.04, [P.kadhirDream], 'MCU', 18, 10, 44),
+      S(14.00, [P.kadhirDream], 'MCU', -8, 9, 42, {move: 'dolly', dur: 2.95}),
     ]},
   {name: 't08', why: '14.15s Tight comedy CU: Kadhir screaming Ayyoo with bright red irritated onion eyes',
-    keys: [S(14.15, [P.kadhirScreamCU], 'CU', 8, 4, 38, {ecu: true, push: 1.14})]},
-  {name: 't09', why: '16.65s Deadpan down-angle tilt showing zero coins + red eyes (Kaasu varala!)',
+    keys: [S(14.15, [P.kadhirScreamCU], 'CU', 12, 10, 40, {ecu: true, push: 1.12})]},
+  {name: 't09', why: '16.65s Comedy elevated MCU showing Kadhir red eyes beside empty bowl (Kaasu varala!)',
     keys: [
-      S(16.65, [P.kadhirBowlFail], 'MCU', 12, 22, 42),
-      S(18.90, [P.kadhirBowlFail], 'CU', -6, 8, 40, {move: 'dolly', dur: 2.25}),
+      S(16.65, [P.kadhirBowlFail], 'MCU', 22, 18, 44),
+      S(18.90, [P.kadhirBowlFail], 'MCU', 6, 14, 42, {move: 'dolly', dur: 2.25}),
     ]},
   {name: 't10', why: '19.25s Sweeping clinic porch establishing Arjun w/ prescription & shawl-wrapped Meenu on bench',
     keys: [

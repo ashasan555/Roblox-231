@@ -71,7 +71,7 @@ export function ROBLOX(f: number): RobloxP[] {
           {at: 3.45, pose: {torso: [-4, 0, 0], head: [8, -12, 0], armR: [28, 10, 18], armL: [28, 10, 18]}, ease: 'smooth'},
           {at: 11.04, pose: {torso: [4, -6, 0], head: [-4, 8, 0], armR: [88, -18, 52], armL: [84, -18, 48]}, ease: 'quick', loop: 'sway'},
           {at: 14.15, pose: {torso: [-12, 0, 0], head: [-14, 0, 0], armR: [112, -28, 76], armL: [112, -28, 76]}, ease: 'snap', loop: 'tremble'},
-          {at: 16.65, pose: {torso: [10, 0, 0], head: [18, 0, 0], armR: [26, 12, 16], armL: [26, 12, 16]}, ease: 'smooth', loop: 'idle_breathe'},
+          {at: 16.65, pose: {torso: [4, 10, 0], head: [6, 16, 0], armR: [34, 14, 18], armL: [26, 12, 16]}, ease: 'smooth', loop: 'idle_breathe'},
         ]),
       });
 

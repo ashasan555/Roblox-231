@@ -115,11 +115,11 @@ export function ROBLOX(f: number): RobloxP[] {
           {at: 0, pose: {torso: [4, 0, 0], armR: [58, -12, 44], armL: [34, 8, 24]}, ease: 'smooth', loop: 'sway'},
         ]),
       });
-      // Akka walking along North sidewalk west->east
+      // Akka walking along background bazaar shopfront lane (-z=-5.45, clear of all cameras!)
       const wA = seg(t, 0.0, 19.0);
       const axWalk = lerp(-6.2, 2.8, wA);
       P.push({
-        who: 'akka', p: [axWalk, 0, 0.12], ry: Math.PI / 2,
+        who: 'akka', p: [axWalk, 0, -5.45], ry: Math.PI / 2,
         ...locomotion(wA * 9.0, true, 'walk', 0.42),
         expr: 'smile', face: 'hd:overjoyed_smile', t, blink: true, talk: 0,
       });
@@ -278,10 +278,10 @@ export function ROBLOX(f: number): RobloxP[] {
     });
   }
 
-  // Walking passerby along clinic street lane in deep background
+  // Walking passerby along far opposite curb in deep background
   const wB = seg(t, 19.25, 57.60);
   P.push({
-    who: 'maya', p: [lerp(-18.5, -9.5, wB), 0, 3.25], ry: Math.PI / 2,
+    who: 'maya', p: [lerp(-18.5, -9.5, wB), 0, 5.65], ry: Math.PI / 2,
     ...locomotion(wB * 14.0, true, 'walk', 0.42),
     expr: 'smile', face: 'hd:friendly_smile', t, blink: true, talk: 0,
   });

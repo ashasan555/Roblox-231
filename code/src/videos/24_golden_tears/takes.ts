@@ -71,7 +71,7 @@ export const TAKES: Take[] = [
     ]},
   // t07: Tight comedy CU as Kadhir screams Ayyoo with bright red irritated onion eyes
   {name: 't07', why: '14.15s Tight comedy push-in: Kadhir screaming Ayyoo with bright red onion eyes',
-    keys: [S(14.15, [P.kadhirScreamCU], 'CU', 14, 10, 40, {ecu: true, push: 1.12})]},
+    keys: [S(14.15, [P.kadhirScreamCU], 'CU', 10, 9, 42, {ecu: true, push: 1.08})]},
   // t08: Elevated down-angle past empty bowl & sliced onions onto defeated red-eyed Kadhir
   {name: 't08', why: '16.65s High-angle comedy tilt over empty water bowl & sliced onions onto sulking Kadhir',
     keys: [

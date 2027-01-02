@@ -546,7 +546,7 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
         <mesh position={[-0.24, 0.805, -0.02]} castShadow><boxGeometry args={[0.48, 0.03, 0.32]} /><Mat p={tex.wood} c="#c28e54" /></mesh>
         {/* Steel Kitchen Knife beside chopped onion halves */}
         <group position={[-0.04, 0.828, 0.08]} rotation={[0, -0.45, 0]}>
-          <mesh position={[0.06, 0, 0]}><boxGeometry args={[0.16, 0.008, 0.042]} /><meshStandardMaterial color="#cfd5dc" metalness={0.85} roughness={0.22} /></mesh>
+          <mesh position={[0.06, 0, 0]}><boxGeometry args={[0.16, 0.008, 0.042]} /><meshStandardMaterial color="#cfd5dc" metalness={0.45} roughness={0.45} /></mesh>
           <mesh position={[-0.06, 0, 0]}><boxGeometry args={[0.10, 0.022, 0.028]} /><meshStandardMaterial color="#3c2618" roughness={0.7} /></mesh>
         </group>
         {/* Multi-Part Whole & Sliced Concentric-Ring Red Onions */}

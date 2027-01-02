@@ -183,19 +183,34 @@ const HookBanner: React.FC<{f: number; width: number; height: number}> = ({f, wi
   );
 };
 
-// ---------- captions (matched to Ricks Clips: 1-3 words, lowercase, white heavy + black outline, ~74px@1080 ascender 54px, centre 70 % height, hard swap) ----------
+// ---------- captions (1-3 words, crisp bold stroke, optional gold-yellow #ffe14d keyword highlights) ----------
 const Caption: React.FC<{f: number; width: number; height: number}> = ({f, width, height}) => {
   const t = f / 30; let ci = -1;
   for (let i = 0; i < CAPS.length; i++) if (WORDS[CAPS[i][0]][1] <= t) ci = i;
   if (ci < 0) return null;
   const [a, b] = CAPS[ci], end = WORDS[b][2] + 0.6, next = CAPS[ci + 1] ? WORDS[CAPS[ci + 1][0]][1] : 1e9;
   if (t > Math.min(end, next)) return null;
-  const txt = WORDS.slice(a, b + 1).map((w) => w[0]).join(' ').replace(/["\u201d\u201c]/g, '').toLowerCase().replace(/\b(i|leo|mom)\b/g, (m) => m[0].toUpperCase() + m.slice(1));   // judge v2: names + I stay capitalised
+  const hiList: string[] = ((TimelineMod as any).HIGHLIGHTS ?? []) as string[];
+  const hiSet = new Set(hiList.map((w) => w.toLowerCase().replace(/[^a-z0-9'-]/g, '').replace(/^['-]+|['-]+$/g, '')));
+  const tokens = WORDS.slice(a, b + 1).map((w) => w[0].replace(/["\u201d\u201c]/g, '').toLowerCase().replace(/\b(i|leo|mom|arjun|kadhir|meenu)\b/g, (m) => m[0].toUpperCase() + m.slice(1)));
   const k = width / 1080;
   return (
     <div style={{position: 'absolute', left: 0, right: 0, top: height * 0.703, transform: 'translateY(-50%)', textAlign: 'center',
-      fontFamily: '"Montserrat ExtraBold", "Archivo Black", "Noto Sans Tamil", Impact, sans-serif', fontSize: 74 * k, lineHeight: 1.1, color: '#fff', letterSpacing: 0.5 * k,
-      WebkitTextStroke: `${11 * k}px #000`, paintOrder: 'stroke fill', textShadow: `0 ${4 * k}px 0 rgba(0,0,0,.5)`, padding: `0 ${50 * k}px`}}>{txt}</div>
+      fontFamily: '"Montserrat ExtraBold", "Archivo Black", "Noto Sans Tamil", Impact, sans-serif', fontSize: 74 * k, lineHeight: 1.12, color: '#fff', letterSpacing: 0.5 * k,
+      WebkitTextStroke: `${11 * k}px #000`, paintOrder: 'stroke fill', textShadow: `0 ${4 * k}px 0 rgba(0,0,0,.5)`, padding: `0 ${50 * k}px`}}>
+      {tokens.map((tok, idx) => {
+        const clean = tok.toLowerCase().replace(/[^a-z0-9'-]/g, '').replace(/^['-]+|['-]+$/g, '');
+        const isHi = clean.length > 0 && hiSet.has(clean);
+        return (
+          <span key={idx} style={{
+            color: isHi ? '#ffe14d' : '#fff',
+            fontSize: isHi ? `${82 * k}px` : undefined,
+            marginRight: idx + 1 < tokens.length ? `${0.25 * 74 * k}px` : 0,
+            display: 'inline-block',
+          }}>{tok}</span>
+        );
+      })}
+    </div>
   );
 };
 

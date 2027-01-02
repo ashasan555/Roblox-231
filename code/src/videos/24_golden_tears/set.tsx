@@ -1,6 +1,5 @@
-// 24_golden_tears — Full Living Tamil Town till Horizon, Open-Veranda Neighborhood Clinic w/ Glazed Pharmacy Window,
-// Multi-Part Sliced Red Onions + Chopping Board + Knife, Hand-Locked Seva Clinic Rx Receipt,
-// Tamil Auto-Rickshaw, Streetlights + Wires, & Mani Ratnam / Roger Deakins Motivated Lighting!
+// 24_golden_tears v3 — Enclosed Tamil Home Kitchen (x=+18), Dense 3-Ring 360° Tamil Town (x=0, ZERO giant billboard),
+// Enclosed Seva Clinic Waiting Room (x=-18) w/ Picture Windows onto Live Town, Arjun Reading Rx Downward, & Realistic Props!
 import React, {useMemo} from 'react';
 import * as THREE from 'three';
 import type {Tod} from '../../engine/look/look';
@@ -27,7 +26,6 @@ const FaceKey: React.FC<{n: string; cam: THREE.Vector3; i?: number; c?: string}>
   if (d.lengthSq() < 1e-6) d.set(0, 0, 1);
   d.normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.42);
   return <>
-    {/* Sculpted 3/4 warm eye-catchlight key + subtle cool edge rim for dark South Asian skin richness */}
     <pointLight position={[s.x + d.x * 1.45, s.y + 0.58, s.z + d.z * 1.45]} intensity={i} distance={7.2} decay={1.45} color={c} />
     <pointLight position={[s.x - d.x * 1.40, s.y + 0.85, s.z - d.z * 1.40]} intensity={i * 0.45} distance={6.5} decay={1.6} color="#9bc4ff" />
   </>;
@@ -169,9 +167,7 @@ function pharmacyInteriorTex() {
     const gr = g.createLinearGradient(0, 0, 0, h);
     gr.addColorStop(0, '#f4ebd4'); gr.addColorStop(1, '#c8b48c');
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    // Warm ceiling glow
     g.fillStyle = 'rgba(255,228,150,0.65)'; g.beginPath(); g.ellipse(256, 36, 170, 50, 0, 0, Math.PI * 2); g.fill();
-    // Wooden medicine rack & amber glass bottles
     for (let s = 0; s < 4; s++) {
       const y = 110 + s * 95;
       g.fillStyle = '#5c3c24'; g.fillRect(40, y, 432, 12);
@@ -182,8 +178,20 @@ function pharmacyInteriorTex() {
         g.fillStyle = '#f5f2e8'; g.fillRect(bx + 2, y - 28, 14, 12);
       }
     }
-    // Red clinic cross calendar on back wall
     g.fillStyle = '#d93636'; g.fillRect(238, 52, 36, 12); g.fillRect(250, 40, 12, 36);
+  }), 1, 1, true);
+}
+
+function clinicChartTex() {
+  return tex(canvas(256, 320, (g, w, h) => {
+    g.fillStyle = '#f8fafc'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#1d6b9a'; g.lineWidth = 8; g.strokeRect(8, 8, w - 16, h - 16);
+    g.fillStyle = '#d93636'; g.fillRect(108, 28, 40, 14); g.fillRect(121, 15, 14, 40);
+    g.fillStyle = '#1b2b3a'; g.textAlign = 'center';
+    g.font = 'bold 34px sans-serif'; g.fillText('E  T  O', 128, 118);
+    g.font = 'bold 26px sans-serif'; g.fillText('L  P  Z  F', 128, 166);
+    g.font = 'bold 19px sans-serif'; g.fillText('C  H  D  A  K', 128, 212);
+    g.fillStyle = '#155c66'; g.fillRect(36, 252, 184, 12);
   }), 1, 1, true);
 }
 
@@ -192,8 +200,8 @@ function shopInteriorTex(kind: 'tea' | 'grocery' | 'sweets') {
     g.fillStyle = kind === 'tea' ? '#6a4630' : '#4a3d34'; g.fillRect(0, 0, w, h);
     g.fillStyle = 'rgba(255,220,145,0.55)'; g.fillRect(140, 12, 232, 22);
     if (kind === 'tea') {
-      g.fillStyle = '#d49a3a'; g.fillRect(80, 150, 90, 140); // brass samovar boiler
-      g.fillStyle = '#784828'; g.fillRect(0, 290, w, 94);     // wooden counter
+      g.fillStyle = '#d49a3a'; g.fillRect(80, 150, 90, 140);
+      g.fillStyle = '#784828'; g.fillRect(0, 290, w, 94);
       for (let k = 0; k < 5; k++) { g.fillStyle = '#c8c4b8'; g.fillRect(210 + k * 52, 240, 28, 48); }
     } else {
       for (let r = 0; r < 3; r++) {
@@ -215,9 +223,7 @@ function windowShutterTex(lit: boolean) {
     g.fillRect(0, 0, 24, h); g.fillRect(w - 24, 0, 24, h);
     g.fillRect(0, 0, w, 18); g.fillRect(0, h - 18, w, 18);
     g.fillRect(w / 2 - 8, 0, 16, h); g.fillRect(0, h / 2 - 8, w, 16);
-    if (!lit) {
-      g.fillStyle = 'rgba(180,210,235,0.28)'; g.fillRect(24, 18, w - 48, h - 36);
-    }
+    if (!lit) { g.fillStyle = 'rgba(180,210,235,0.28)'; g.fillRect(24, 18, w - 48, h - 36); }
   }), 1, 1, true);
 }
 
@@ -276,6 +282,7 @@ function makeAllTex() {
   return {
     cobble: pbrOf(cobbleMaps('#bcb09d', '#7b7060'), 22, 22),
     porchTile: pbrOf(cobbleMaps('#dfd2be', '#938570'), 5, 4),
+    kitchenTile: pbrOf(cobbleMaps('#f2eae0', '#b8ab9c'), 4, 4),
     asphalt: pbrOf(asphaltMaps(), 18, 3),
     wood: pbrOf(woodMaps('#85532f'), 2, 2),
     roof: pbrOf(roofTileMaps(), 4, 2),
@@ -288,12 +295,12 @@ function makeAllTex() {
     plasterTeal: pbrOf(plasterMaps('#1f6e78'), 2, 2),
     skyDay: skyTexOf('#3582dc', '#88c3ff', '#ffeec9'),
     skyGolden: skyTexOf('#2c5292', '#eb8d5c', '#ffd67f'),
-    signHook: tamilBoardTex('கண்ணீர் = தங்கக் காசு!', 'TEARS FOR LOVE = GOLD COIN', '#2e1e14', '#ffffff', '#f5b832'),
     signClinic: tamilBoardTex('மருத்துவமனை · SEVA CLINIC', 'Dr. K. RAMANATHAN · OPEN', '#155c66', '#ffffff', '#e8f5f6'),
     signTea: tamilBoardTex('அண்ணாச்சி தேநீர் கடை', 'ANNACHI TEA KADAI', '#7a2c1c', '#fff6dc', '#f5c242'),
     signMart: tamilBoardTex('முருகன் மளிகை', 'MURUGAN PROVISION MART', '#245838', '#ffffff', '#f5c638'),
     signSweets: tamilBoardTex('காவேரி இனிப்பகம்', 'KAVERI SWEETS & SNACKS', '#7c3252', '#fff4ec', '#f6c478'),
     pharmaInt: pharmacyInteriorTex(),
+    clinicChart: clinicChartTex(),
     teaInt: shopInteriorTex('tea'),
     martInt: shopInteriorTex('grocery'),
     sweetInt: shopInteriorTex('sweets'),
@@ -313,7 +320,6 @@ const Mat: React.FC<{p: Pb; c?: string; r?: number; m?: number}> = ({p, c = '#ff
   <meshStandardMaterial color={c} map={p.map} bumpMap={p.bump} bumpScale={0.035} roughnessMap={p.rough} roughness={r} metalness={m} />
 );
 
-// Multi-part Realistic Tamil Red Onion (Whole or Sliced Half w/ Concentric Ring Texture)
 const OnionProp: React.FC<{pos: [number, number, number]; sliced?: boolean; scale?: number; rot?: [number, number, number]; sliceTex: THREE.Texture}> = ({pos, sliced = false, scale = 1, rot = [0, 0, 0], sliceTex}) => (
   <group position={pos} rotation={rot} scale={scale}>
     {sliced ? (
@@ -333,7 +339,6 @@ const OnionProp: React.FC<{pos: [number, number, number]; sliced?: boolean; scal
   </group>
 );
 
-// Procedural Cute Stray Puppy w/ Realistic White Gauze + Red Cross Wrap
 const PuppyRig: React.FC<{pos: [number, number, number]; ry: number; healed: boolean; t: number}> = ({pos, ry, healed, t}) => {
   const wag = healed ? Math.sin(t * 14) * 0.48 : Math.sin(t * 3) * 0.12;
   const hop = healed ? Math.abs(Math.sin(t * 6)) * 0.07 : 0;
@@ -364,27 +369,20 @@ const PuppyRig: React.FC<{pos: [number, number, number]; ry: number; healed: boo
   );
 };
 
-// Detailed Tamil Two-Story Bazaar Shopfront w/ Veranda Plinth, Striped Awning, Pitched Mangalore Roof & Lit Interior!
 const TamilShopfront: React.FC<{
   pos: [number, number, number]; ry?: number; w: number; wall: Pb; signTex: THREE.Texture;
   intTex: THREE.Texture; awnTex: THREE.Texture; tb: TexBundle;
 }> = ({pos, ry = 0, w, wall, signTex, intTex, awnTex, tb}) => (
   <group position={pos} rotation={[0, ry, 0]}>
-    {/* Raised stone thinnai veranda plinth */}
     <mesh position={[0, 0.08, 0.45]} receiveShadow><boxGeometry args={[w + 0.4, 0.16, 1.4]} /><Mat p={tb.cobble} c="#cfc4b2" /></mesh>
-    {/* Two-story main building + maroon dado band */}
     <mesh position={[0, 2.75, -2.4]} castShadow receiveShadow><boxGeometry args={[w, 5.5, 4.8]} /><Mat p={wall} /></mesh>
     <mesh position={[0, 0.48, 0.02]}><boxGeometry args={[w + 0.02, 0.96, 0.06]} /><Mat p={tb.plasterTerra} /></mesh>
-    {/* Pitched red Mangalore terracotta tile roof + cornice */}
     <mesh position={[0, 5.62, -2.2]} castShadow><boxGeometry args={[w + 0.45, 0.22, 5.3]} /><Mat p={tb.plasterCream} /></mesh>
     <mesh position={[0, 6.22, -2.3]} rotation={[0.26, 0, 0]} castShadow><boxGeometry args={[w + 0.65, 0.18, 3.2]} /><Mat p={tb.roof} /></mesh>
-    {/* Open ground-floor shopfront w/ interior shelves, counter & striped awning */}
     <mesh position={[0, 1.45, 0.03]}><planeGeometry args={[w * 0.78, 2.2]} /><meshStandardMaterial map={intTex} roughness={0.6} /></mesh>
     <mesh position={[0, 0.85, 0.16]}><boxGeometry args={[w * 0.78, 0.22, 0.36]} /><Mat p={tb.wood} /></mesh>
     <mesh position={[0, 2.72, 0.56]} rotation={[0.38, 0, 0]} castShadow><boxGeometry args={[w * 0.86, 0.08, 1.25]} /><meshStandardMaterial map={awnTex} roughness={0.75} /></mesh>
-    {/* Bilingual shop signboard + warm tube glow */}
     <mesh position={[0, 3.36, 0.06]}><planeGeometry args={[w * 0.76, 0.72]} /><meshStandardMaterial map={signTex} roughness={0.45} /></mesh>
-    {/* Upper-story Tamil balcony & shuttered windows */}
     <mesh position={[0, 3.88, 0.42]}><boxGeometry args={[w * 0.88, 0.14, 0.88]} /><Mat p={tb.plasterCream} /></mesh>
     <mesh position={[0, 4.25, 0.82]}><boxGeometry args={[w * 0.88, 0.08, 0.06]} /><meshStandardMaterial color="#2f353d" roughness={0.5} /></mesh>
     {[-w * 0.26, w * 0.26].map((wx, i) => (
@@ -393,14 +391,13 @@ const TamilShopfront: React.FC<{
   </group>
 );
 
-// Iconic Yellow & Black Indian Auto-Rickshaw
 const AutoRickshaw: React.FC<{pos: [number, number, number]; ry?: number}> = ({pos, ry = 0}) => (
   <group position={pos} rotation={[0, ry, 0]}>
     <mesh position={[0, 0.52, -0.15]} castShadow><boxGeometry args={[1.18, 0.62, 1.62]} /><meshStandardMaterial color="#22252a" roughness={0.5} /></mesh>
     <mesh position={[0, 1.12, -0.20]} castShadow><boxGeometry args={[1.14, 0.76, 1.44]} /><meshStandardMaterial color="#f5b818" roughness={0.42} /></mesh>
     <mesh position={[0, 1.54, -0.16]}><boxGeometry args={[1.18, 0.14, 1.52]} /><meshStandardMaterial color="#282b30" roughness={0.7} /></mesh>
     <mesh position={[0, 0.72, 0.74]} rotation={[-0.25, 0, 0]} castShadow><boxGeometry args={[0.88, 0.78, 0.52]} /><meshStandardMaterial color="#f5b818" roughness={0.42} /></mesh>
-    <mesh position={[0, 1.12, 0.66]} rotation={[-0.18, 0, 0]}><planeGeometry args={[0.78, 0.44]} /><meshStandardMaterial color="#a4d4ef" roughness={0.12} metalness={0.25} /></mesh>
+    <mesh position={[0, 1.12, 0.66]} rotation={[-0.18, 0, 0]}><planeGeometry args={[0.78, 0.44]} /><meshStandardMaterial color="#a4d4ef" roughness={0.25} metalness={0.20} /></mesh>
     <mesh position={[0, 0.65, 1.02]}><sphereGeometry args={[0.10, 10, 8]} /><meshBasicMaterial color="#fff3be" /></mesh>
     {[[0, 0.24, 0.88], [-0.56, 0.24, -0.62], [0.56, 0.24, -0.62]].map(([wx, wy, wz], i) => (
       <mesh key={i} position={[wx, wy, wz]} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.24, 0.24, 0.14, 14]} /><meshStandardMaterial color="#1d1e22" roughness={0.85} /></mesh>
@@ -408,14 +405,13 @@ const AutoRickshaw: React.FC<{pos: [number, number, number]; ry?: number}> = ({p
   </group>
 );
 
-// Vintage Street Bicycle & Cast-Iron Lamppost
 const StreetBike: React.FC<{pos: [number, number, number]; ry?: number}> = ({pos, ry = 0}) => (
   <group position={pos} rotation={[0, ry, 0]}>
     {[-0.46, 0.46].map((wx, i) => (
       <mesh key={i} position={[wx, 0.34, 0]}><torusGeometry args={[0.32, 0.035, 8, 18]} /><meshStandardMaterial color="#232529" roughness={0.7} /></mesh>
     ))}
-    <mesh position={[0, 0.54, 0]} rotation={[0, 0, 0.15]}><boxGeometry args={[0.88, 0.04, 0.04]} /><meshStandardMaterial color="#1e5446" metalness={0.5} roughness={0.4} /></mesh>
-    <mesh position={[-0.36, 0.72, 0]}><cylinderGeometry args={[0.025, 0.025, 0.42, 8]} /><meshStandardMaterial color="#b4b8be" metalness={0.6} /></mesh>
+    <mesh position={[0, 0.54, 0]} rotation={[0, 0, 0.15]}><boxGeometry args={[0.88, 0.04, 0.04]} /><meshStandardMaterial color="#1e5446" metalness={0.45} roughness={0.45} /></mesh>
+    <mesh position={[-0.36, 0.72, 0]}><cylinderGeometry args={[0.025, 0.025, 0.42, 8]} /><meshStandardMaterial color="#b4b8be" metalness={0.5} roughness={0.4} /></mesh>
   </group>
 );
 
@@ -428,11 +424,10 @@ const StreetLamp: React.FC<{pos: [number, number, number]; tb: TexBundle}> = ({p
   </group>
 );
 
-// Glowing Metallic Gold Coin 3D + Sparkle Halo
 const GoldCoin: React.FC<{pos: [number, number, number]; glowTex: THREE.Texture; rot?: number; scale?: number}> = ({pos, glowTex, rot = 0, scale = 1}) => (
   <group position={pos} rotation={[0, rot, 0]} scale={scale}>
     <mesh rotation={[Math.PI / 2, 0, 0]} castShadow><cylinderGeometry args={[0.075, 0.075, 0.022, 16]} />
-      <meshStandardMaterial color="#ffcf40" emissive="#ffa812" emissiveIntensity={0.78} metalness={0.85} roughness={0.20} /></mesh>
+      <meshStandardMaterial color="#ffcf40" emissive="#ffa812" emissiveIntensity={0.78} metalness={0.75} roughness={0.28} /></mesh>
     <mesh position={[0, 0, 0.015]}><planeGeometry args={[0.26, 0.26]} />
       <meshBasicMaterial map={glowTex} color="#ffe880" transparent opacity={0.72} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
   </group>
@@ -441,40 +436,48 @@ const GoldCoin: React.FC<{pos: [number, number, number]; glowTex: THREE.Texture;
 const CLOUD_RING: [number, number, number, number][] = [
   [-28, 18, -54, 3.6], [18, 20, -56, 4.2], [48, 17, -26, 3.4], [-46, 19, 22, 3.8], [12, 21, 52, 4.0],
 ];
-const HORIZON_SILHOUETTES: [number, number, number, number, string][] = [
-  [-34, -36, 10, 9, '#d6b49c'], [-14, -40, 12, 10, '#a6c2d4'], [12, -38, 11, 9, '#dfd0b4'], [34, -34, 9, 8, '#b8cbb8'],
-  [-36, 26, 10, 9, '#cfb8a6'], [-8, 34, 12, 10, '#bcccdc'], [22, 32, 11, 9, '#d8c4b0'],
+// Ring 2 & Ring 3 full 360-degree Tamil town buildings till horizon (matches HORIZON_BOXES in solids.ts)
+const TOWN_RING23: [number, number, number, number, number, string][] = [
+  // East & West road ends (x = ±30)
+  [-30, -6, 12, 7.5, 10, '#dec4a8'], [-30, 8, 12, 7.2, 10, '#b5cad6'],
+  [30, -6, 12, 7.5, 10, '#dfcfb2'], [30, 8, 12, 7.2, 10, '#c8d6c2'],
+  // Ring 2 side neighborhoods (|z| ∈ [18..34])
+  [-25, -24, 18, 8.2, 16, '#d9b59e'], [0, -26, 26, 9.2, 16, '#b0c8d8'], [25, -24, 18, 8.2, 16, '#dfd0b4'],
+  [-25, 24, 18, 8.0, 16, '#cfc0b0'], [0, 26, 26, 8.8, 16, '#bcd0da'], [25, 24, 18, 8.0, 16, '#d8c5b2'],
+  // Ring 3 outer horizon skyline (|x| ~ 47, |z| ~ 45)
+  [-47, -30, 22, 12.5, 32, '#c8b2a2'], [-47, 30, 22, 12.5, 32, '#b6c4cf'],
+  [47, -30, 22, 12.5, 32, '#cfc0ae'], [47, 30, 22, 12.5, 32, '#bccbc0'],
+  [0, -45, 70, 13.5, 20, '#c2c8d2'], [0, 45, 70, 13.5, 20, '#c9bfb6'],
 ];
 const TREES: [number, number, string][] = [
-  [-9.2, -5.8, '#3f8446'], [10.4, -5.6, '#4b924e'], [-20.5, -2.5, '#438849'], [-19.2, 6.2, '#539952'],
-  [12.5, 6.4, '#418548'], [-4.5, 7.0, '#4a904f'], [5.5, 7.2, '#428848'],
+  [-11.2, -5.8, '#3f8446'], [11.6, -5.6, '#4b924e'], [-23.8, -2.5, '#438849'], [-23.2, 6.2, '#539952'],
+  [23.5, -2.5, '#418548'], [23.2, 6.4, '#418548'], [-4.5, 7.2, '#4a904f'], [5.5, 7.2, '#428848'],
 ];
 
-// ---------------------------------------------------------------- SetBefore
 export const SetBefore: React.FC<P> = ({f, cam}) => {
   const tex = useMemo(() => makeAllTex(), []);
   const t = f / 30;
+  const isKitchen = t < 1.85 || (t >= 11.00 && t < 19.25);
   const isClinic = t >= 19.25 && t < 57.60;
   const isGolden = t >= 45.50;
-  const bowlX = t >= 11.00 ? 0.34 : 0.24;
+  const bowlX = t >= 11.00 ? 0.42 : 0.30;
   const skyMap = isGolden ? tex.skyGolden : tex.skyDay;
 
   return <>
     <color attach="background" args={[isGolden ? '#f2ba74' : '#96cdfa']} />
-    <fog attach="fog" args={[isGolden ? '#f2be7a' : '#b8dcf8', 54, 155]} />
+    <fog attach="fog" args={[isGolden ? '#f2be7a' : '#b8dcf8', 58, 160]} />
 
-    {/* Roger Deakins / P.C. Sreeram Motivated Warm-Cool Key, Bounce & Sunset Rim */}
     <hemisphereLight
-      intensity={isGolden ? 1.25 : isClinic ? 0.96 : 1.15}
+      intensity={isGolden ? 1.25 : (isClinic || isKitchen) ? 1.02 : 1.15}
       color={isGolden ? '#ffe09e' : '#d6ebff'}
       groundColor={isGolden ? '#9a7a4e' : '#7b6c58'} />
     <directionalLight
       position={[16, isGolden ? 7.5 : 10.5, 7.5]}
-      intensity={isGolden ? 2.05 : isClinic ? 1.45 : 1.75}
+      intensity={isGolden ? 2.05 : isClinic ? 1.40 : 1.75}
       color={isGolden ? '#ffd280' : '#fff0d2'} castShadow />
     <directionalLight position={[-14, 9, -9]} intensity={0.82} color="#8ab8ff" />
 
-    {/* 360-deg Sky Dome, Sun, Volumetric Dust Motes, Horizon Ground & Road */}
+    {/* 360° SkyDome, Clouds, Sun, Continuous Ground & Main Asphalt Road */}
     <mesh><sphereGeometry args={[155, 32, 20]} /><meshBasicMaterial map={skyMap} side={THREE.BackSide} depthWrite={false} /></mesh>
     <mesh position={[38, isGolden ? 15 : 27, -58]}><sphereGeometry args={[4.4, 16, 12]} /><meshBasicMaterial color={isGolden ? '#ffe28a' : '#fff9e4'} fog={false} /></mesh>
     {CLOUD_RING.map(([cx, cy, cz, cs], ci) => (
@@ -486,16 +489,18 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
       <circleGeometry args={[150, 56]} /><Mat p={tex.cobble} r={0.86} />
     </mesh>
-    {/* Continuous East-West Tamil Street Asphalt + Raised Concrete Curbs */}
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-4, 0.002, 3.0]} receiveShadow>
-      <planeGeometry args={[64, 4.4]} /><Mat p={tex.asphalt} r={0.92} />
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.002, 3.0]} receiveShadow>
+      <planeGeometry args={[52, 4.4]} /><Mat p={tex.asphalt} r={0.92} />
     </mesh>
-    <mesh position={[-4, 0.04, 0.74]} receiveShadow><boxGeometry args={[64, 0.08, 0.16]} /><Mat p={tex.plasterCream} c="#cec6b6" /></mesh>
-    <mesh position={[-4, 0.04, 5.26]} receiveShadow><boxGeometry args={[64, 0.08, 0.16]} /><Mat p={tex.plasterCream} c="#cec6b6" /></mesh>
+    <mesh position={[0, 0.04, 0.74]} receiveShadow><boxGeometry args={[52, 0.08, 0.16]} /><Mat p={tex.plasterCream} c="#cec6b6" /></mesh>
+    <mesh position={[0, 0.04, 5.26]} receiveShadow><boxGeometry args={[52, 0.08, 0.16]} /><Mat p={tex.plasterCream} c="#cec6b6" /></mesh>
 
-    {/* Distant Horizon Town Skyline + Perimeter Shade Trees */}
-    {HORIZON_SILHOUETTES.map(([ox, oz, oh, ow, col], oi) => (
-      <mesh key={oi} position={[ox, oh / 2, oz]}><boxGeometry args={[ow, oh, ow * 0.85]} /><meshStandardMaterial color={col} roughness={0.90} /></mesh>
+    {/* Full 360° Ring 2 & Ring 3 Horizon Skyline + Shade Trees */}
+    {TOWN_RING23.map(([ox, oz, ow, oh, od, col], oi) => (
+      <group key={oi} position={[ox, 0, oz]}>
+        <mesh position={[0, oh / 2, 0]} castShadow receiveShadow><boxGeometry args={[ow, oh, od]} /><Mat p={tex.plasterCream} c={col} /></mesh>
+        <mesh position={[0, oh + 0.18, 0]}><boxGeometry args={[ow + 0.4, 0.36, od + 0.4]} /><Mat p={tex.roof} /></mesh>
+      </group>
     ))}
     {TREES.map(([tx, tz, col], ti) => (
       <group key={ti} position={[tx, 0, tz]}>
@@ -506,17 +511,21 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
       </group>
     ))}
 
-    {/* ======================== CONTINUOUS TAMIL BAZAAR TOWN ARCHITECTURE ======================== */}
+    {/* ======================== CONTINUOUS TAMIL BAZAAR SHOPS (NORTH + SOUTH, NO GIANT SIGNBOARD!) ======================== */}
+    <TamilShopfront pos={[-10.8, 0, -7.2]} w={4.8} wall={tex.plasterCoral} signTex={tex.signSweets} intTex={tex.sweetInt} awnTex={tex.awnGold} tb={tex} />
     <TamilShopfront pos={[-5.2, 0, -7.2]} w={5.2} wall={tex.plasterOchre} signTex={tex.signTea} intTex={tex.teaInt} awnTex={tex.awnRed} tb={tex} />
     <TamilShopfront pos={[4.8, 0, -7.2]} w={5.6} wall={tex.plasterCream} signTex={tex.signMart} intTex={tex.martInt} awnTex={tex.awnTeal} tb={tex} />
     <TamilShopfront pos={[10.8, 0, -7.2]} w={5.2} wall={tex.plasterBlue} signTex={tex.signSweets} intTex={tex.sweetInt} awnTex={tex.awnGold} tb={tex} />
-    <TamilShopfront pos={[-10.4, 0, -7.2]} w={4.6} wall={tex.plasterCoral} signTex={tex.signSweets} intTex={tex.sweetInt} awnTex={tex.awnGold} tb={tex} />
-    {/* Opposite-side Tamil shops facing -z so reverse & 360 camera angles look straight into vibrant town! */}
-    <TamilShopfront pos={[-6.0, 0, 8.8]} ry={Math.PI} w={5.6} wall={tex.plasterBlue} signTex={tex.signMart} intTex={tex.martInt} awnTex={tex.awnTeal} tb={tex} />
-    <TamilShopfront pos={[1.5, 0, 8.8]} ry={Math.PI} w={5.8} wall={tex.plasterCoral} signTex={tex.signTea} intTex={tex.teaInt} awnTex={tex.awnRed} tb={tex} />
-    <TamilShopfront pos={[8.2, 0, 8.8]} ry={Math.PI} w={5.2} wall={tex.plasterOchre} signTex={tex.signSweets} intTex={tex.sweetInt} awnTex={tex.awnGold} tb={tex} />
+    <TamilShopfront pos={[0.0, 0, -7.6]} w={4.6} wall={tex.plasterMint} signTex={tex.signTea} intTex={tex.teaInt} awnTex={tex.awnRed} tb={tex} />
+    {/* South street facing -z */}
+    <TamilShopfront pos={[-10.2, 0, 8.8]} ry={Math.PI} w={5.4} wall={tex.plasterOchre} signTex={tex.signSweets} intTex={tex.sweetInt} awnTex={tex.awnGold} tb={tex} />
+    <TamilShopfront pos={[-3.2, 0, 8.8]} ry={Math.PI} w={5.6} wall={tex.plasterBlue} signTex={tex.signMart} intTex={tex.martInt} awnTex={tex.awnTeal} tb={tex} />
+    <TamilShopfront pos={[3.8, 0, 8.8]} ry={Math.PI} w={5.8} wall={tex.plasterCoral} signTex={tex.signTea} intTex={tex.teaInt} awnTex={tex.awnRed} tb={tex} />
+    <TamilShopfront pos={[10.4, 0, 8.8]} ry={Math.PI} w={5.2} wall={tex.plasterCream} signTex={tex.signMart} intTex={tex.martInt} awnTex={tex.awnTeal} tb={tex} />
+    <TamilShopfront pos={[-18.0, 0, 9.2]} ry={Math.PI} w={6.8} wall={tex.plasterBlue} signTex={tex.signMart} intTex={tex.martInt} awnTex={tex.awnTeal} tb={tex} />
+    <TamilShopfront pos={[18.0, 0, 9.2]} ry={Math.PI} w={6.8} wall={tex.plasterOchre} signTex={tex.signSweets} intTex={tex.sweetInt} awnTex={tex.awnGold} tb={tex} />
 
-    {/* Street Props: Yellow-Black Auto-Rickshaw, Bicycle, & Cast-Iron Lampposts */}
+    {/* Bazaar Props: Auto-Rickshaw, Bicycle, & Streetlamps */}
     <AutoRickshaw pos={[4.3, 0, 3.65]} ry={1.68} />
     <StreetBike pos={[-2.9, 0, -6.15]} ry={0.22} />
     <StreetLamp pos={[-3.2, 0, 0.45]} tb={tex} />
@@ -524,151 +533,203 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
     <StreetLamp pos={[-11.2, 0, 0.45]} tb={tex} />
     <StreetLamp pos={[2.2, 0, 5.55]} tb={tex} />
 
-    {/* ======================== ZONE A: TOWN ARCHWAY & ONION-CHOPPING TABLE ======================== */}
-    <group>
-      {/* Traditional Fluted Red-White Pattai Archway ("கண்ணீர் = தங்கக் காசு!") */}
-      {[-3.15, 3.15].map((px, i) => (
-        <group key={i} position={[px, 0, -4.8]}>
-          <mesh position={[0, 2.0, 0]} castShadow><boxGeometry args={[0.72, 4.0, 0.72]} /><Mat p={tex.plasterTerra} /></mesh>
-          <mesh position={[0, 0.48, 0]}><boxGeometry args={[0.82, 0.96, 0.82]} /><Mat p={tex.plasterCream} /></mesh>
-        </group>
-      ))}
-      <mesh position={[0, 3.56, -4.8]} castShadow><boxGeometry args={[7.2, 1.62, 0.75]} /><Mat p={tex.plasterCream} /></mesh>
-      <mesh position={[0, 3.56, -4.40]}><planeGeometry args={[5.6, 1.38]} /><meshStandardMaterial map={tex.signHook} roughness={0.5} /></mesh>
+    {/* Hurt Stray Puppy in Bazaar (`t04-t05` & `t22` finale) */}
+    <PuppyRig pos={t >= 57.60 ? [0.08, 0, -2.02] : [6.62, 0, -0.92]} ry={t >= 57.60 ? 0.32 : -0.75} healed={t >= 9.80} t={t} />
 
-      {/* Wooden Bazaar Trick Table + Real Chopping Board + Steel Knife + Multi-Part Red Onions + Glass Bowl */}
-      <group position={[0, 0, -1.95]}>
-        <mesh position={[0, 0.75, 0]} castShadow receiveShadow><boxGeometry args={[1.86, 0.08, 0.80]} /><Mat p={tex.wood} /></mesh>
-        {[[-0.82, -0.32], [0.82, -0.32], [-0.82, 0.32], [0.82, 0.32]].map(([lx, lz], li) => (
-          <mesh key={li} position={[lx, 0.37, lz]}><boxGeometry args={[0.08, 0.74, 0.08]} /><Mat p={tex.wood} /></mesh>
-        ))}
-        {/* Thick Wooden Chopping Board */}
-        <mesh position={[-0.24, 0.805, -0.02]} castShadow><boxGeometry args={[0.48, 0.03, 0.32]} /><Mat p={tex.wood} c="#c28e54" /></mesh>
-        {/* Steel Kitchen Knife beside chopped onion halves */}
-        <group position={[-0.04, 0.828, 0.08]} rotation={[0, -0.45, 0]}>
-          <mesh position={[0.06, 0, 0]}><boxGeometry args={[0.16, 0.008, 0.042]} /><meshStandardMaterial color="#cfd5dc" metalness={0.45} roughness={0.45} /></mesh>
+    {/* ======================== ZONE C: ENCLOSED TAMIL HOME KITCHEN (x = +18.0) ======================== */}
+    <group position={[18.0, 0, 0]}>
+      {/* Kitchen Athangudi Floor + Ceiling + Hanging Bulb */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.008, -1.2]} receiveShadow><planeGeometry args={[7.8, 7.6]} /><Mat p={tex.kitchenTile} /></mesh>
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 3.25, -1.2]}><planeGeometry args={[7.8, 7.6]} /><Mat p={tex.plasterCream} /></mesh>
+      <mesh position={[0, 2.86, -2.05]}><cylinderGeometry args={[0.02, 0.02, 0.78, 8]} /><meshStandardMaterial color="#2b2d30" /></mesh>
+      <mesh position={[0, 2.45, -2.05]}><sphereGeometry args={[0.11, 10, 8]} /><meshBasicMaterial color="#ffe9a6" /></mesh>
+      <pointLight position={[0, 2.28, -2.05]} intensity={1.85} distance={7.5} decay={1.5} color="#ffdfa4" />
+
+      {/* Back North Kitchen Wall (`z=-4.85`) w/ Backsplash Tiles & East Wall (`x=+3.8`) w/ Window Onto Town */}
+      <mesh position={[0, 1.62, -4.85]} receiveShadow><boxGeometry args={[7.8, 3.25, 0.16]} /><Mat p={tex.plasterCream} /></mesh>
+      <mesh position={[0, 1.15, -4.75]}><boxGeometry args={[5.6, 1.35, 0.04]} /><Mat p={tex.porchTile} c="#d8ebe8" /></mesh>
+      <mesh position={[-3.82, 1.62, -1.2]}><boxGeometry args={[0.16, 3.25, 7.6]} /><Mat p={tex.plasterMint} /></mesh>
+      {/* East Wall split around open Kitchen Window overlooking sunlit street trees */}
+      <mesh position={[3.82, 0.55, -1.2]}><boxGeometry args={[0.16, 1.10, 7.6]} /><Mat p={tex.plasterOchre} /></mesh>
+      <mesh position={[3.82, 2.85, -1.2]}><boxGeometry args={[0.16, 0.80, 7.6]} /><Mat p={tex.plasterOchre} /></mesh>
+      <mesh position={[3.82, 1.75, -3.7]}><boxGeometry args={[0.16, 1.60, 2.6]} /><Mat p={tex.plasterOchre} /></mesh>
+      <mesh position={[3.82, 1.75, 1.2]}><boxGeometry args={[0.16, 1.60, 2.8]} /><Mat p={tex.plasterOchre} /></mesh>
+      {/* Kitchen Steel Grill Bars across Window Opening (`z ∈ [-2.4..-0.2]`) */}
+      {[-2.0, -1.4, -0.8].map((gz, gi) => (
+        <mesh key={gi} position={[3.82, 1.75, gz]}><cylinderGeometry args={[0.015, 0.015, 1.32, 6]} /><meshStandardMaterial color="#3c424a" roughness={0.6} /></mesh>
+      ))}
+      {/* Warm Diagonal Kitchen Window Sunbeam */}
+      <mesh position={[1.85, 1.62, -1.45]} rotation={[0, 0, 0.65]}>
+        <coneGeometry args={[1.05, 4.2, 12, 1, true]} />
+        <meshBasicMaterial color="#ffe4a4" transparent opacity={0.11} depthWrite={false} blending={THREE.AdditiveBlending} side={THREE.DoubleSide} />
+      </mesh>
+
+      {/* Granite Kitchen Counter (`x ∈ [-1.45..+1.65] => world 16.55..19.65, z ∈ [-2.28..-1.42]`) */}
+      <group position={[0.10, 0, -1.85]}>
+        <mesh position={[0, 0.37, 0]} castShadow receiveShadow><boxGeometry args={[3.04, 0.74, 0.78]} /><Mat p={tex.wood} c="#6d482b" /></mesh>
+        <mesh position={[0, 0.76, 0]} castShadow receiveShadow><boxGeometry args={[3.10, 0.06, 0.84]} /><meshStandardMaterial color="#2c3138" roughness={0.55} /></mesh>
+
+        {/* Birch Chopping Board, Brushed Steel Knife (`roughness=0.48`), Concentric Red Onions & Water Bowl */}
+        <mesh position={[-0.25, 0.805, 0.02]} castShadow><boxGeometry args={[0.50, 0.03, 0.34]} /><Mat p={tex.wood} c="#c49058" /></mesh>
+        <group position={[0.02, 0.828, 0.08]} rotation={[0, -0.42, 0]}>
+          <mesh position={[0.06, 0, 0]}><boxGeometry args={[0.16, 0.008, 0.042]} /><meshStandardMaterial color="#cfd5dc" metalness={0.42} roughness={0.48} /></mesh>
           <mesh position={[-0.06, 0, 0]}><boxGeometry args={[0.10, 0.022, 0.028]} /><meshStandardMaterial color="#3c2618" roughness={0.7} /></mesh>
         </group>
-        {/* Multi-Part Whole & Sliced Concentric-Ring Red Onions */}
-        <OnionProp pos={[-0.32, 0.825, -0.04]} sliced scale={1.08} sliceTex={tex.onionSlice} />
-        <OnionProp pos={[-0.14, 0.825, -0.09]} sliced scale={0.96} sliceTex={tex.onionSlice} />
-        <OnionProp pos={[-0.58, 0.855, 0.08]} scale={1.05} sliceTex={tex.onionSlice} />
-        <OnionProp pos={[-0.68, 0.850, -0.08]} scale={0.92} rot={[0.3, 0.4, 0.2]} sliceTex={tex.onionSlice} />
+        <OnionProp pos={[-0.34, 0.825, -0.02]} sliced scale={1.08} sliceTex={tex.onionSlice} />
+        <OnionProp pos={[-0.14, 0.825, -0.06]} sliced scale={0.96} sliceTex={tex.onionSlice} />
+        <OnionProp pos={[-0.54, 0.855, 0.08]} scale={1.05} sliceTex={tex.onionSlice} />
+        <OnionProp pos={[-0.64, 0.850, -0.08]} scale={0.92} rot={[0.3, 0.4, 0.2]} sliceTex={tex.onionSlice} />
 
-        {/* Translucent Water Bowl cleanly to Kadhir's right (`bowlX = +0.34` during comedy beat!) */}
-        <mesh position={[bowlX, 0.86, 0.06]} castShadow><cylinderGeometry args={[0.19, 0.13, 0.14, 16]} /><meshStandardMaterial color="#dbe6ee" roughness={0.30} /></mesh>
-        <mesh position={[bowlX, 0.90, 0.06]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[0.16, 16]} /><meshStandardMaterial color="#9ad6f8" roughness={0.12} metalness={0.15} transparent opacity={0.85} /></mesh>
-        {((t < 3.45) || (t >= 14.15 && t < 19.25)) && [0, 1, 2].map((di) => {
+        {/* Water Bowl clearly at bowlX */}
+        <mesh position={[bowlX, 0.86, 0.05]} castShadow><cylinderGeometry args={[0.19, 0.13, 0.14, 16]} /><meshStandardMaterial color="#dbe6ee" roughness={0.36} /></mesh>
+        <mesh position={[bowlX, 0.90, 0.05]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[0.16, 16]} /><meshStandardMaterial color="#9ad6f8" roughness={0.28} metalness={0.12} transparent opacity={0.85} /></mesh>
+        {isKitchen && (t < 1.85 || t >= 14.15) && [0, 1, 2].map((di) => {
           const dropT = ((t * 2.2 + di * 0.33) % 1);
-          return <mesh key={di} position={[bowlX + (di - 1) * 0.04, 1.18 - dropT * 0.28, 0.06]}>
+          return <mesh key={di} position={[bowlX + (di - 1) * 0.04, 1.18 - dropT * 0.28, 0.05]}>
             <sphereGeometry args={[0.020, 8, 8]} /><meshBasicMaterial color="#bfe8ff" transparent opacity={0.88} />
           </mesh>;
         })}
-      </group>
 
-      {/* Hurt Stray Puppy (`heals` after Gold Coin lands into boy's palm at t >= 9.80s!) */}
-      <PuppyRig pos={t >= 57.60 ? [0.08, 0, -2.02] : [6.58, 0, -0.92]} ry={t >= 57.60 ? 0.32 : -0.75} healed={t >= 9.80} t={t} />
+        {/* 2-Burner Gas Stove + Steaming Brass Biryani Pot (`t06` visual story cue!) */}
+        <group position={[-1.08, 0.80, -0.04]}>
+          <mesh position={[0, 0.04, 0]} castShadow><boxGeometry args={[0.56, 0.08, 0.42]} /><meshStandardMaterial color="#3c424b" metalness={0.45} roughness={0.50} /></mesh>
+          <mesh position={[0, 0.20, 0]} castShadow><cylinderGeometry args={[0.19, 0.16, 0.22, 16]} /><meshStandardMaterial color="#d49c36" metalness={0.62} roughness={0.36} /></mesh>
+          <mesh position={[0, 0.32, 0]}><cylinderGeometry args={[0.20, 0.20, 0.03, 16]} /><meshStandardMaterial color="#e0aa42" metalness={0.62} roughness={0.34} /></mesh>
+          {[0, 1, 2].map((si) => {
+            const st = ((t * 0.9 + si * 0.33) % 1);
+            return <mesh key={si} position={[Math.sin(t * 2 + si) * 0.05, 0.38 + st * 0.48, 0]}>
+              <sphereGeometry args={[0.06 + st * 0.05, 8, 8]} /><meshBasicMaterial color="#ffffff" transparent opacity={(1 - st) * 0.28} depthWrite={false} />
+            </mesh>;
+          })}
+        </group>
+      </group>
     </group>
 
-    {/* ======================== ZONE B: OPEN-VERANDA TAMIL NEIGHBORHOOD CLINIC (x = -14.5) ======================== */}
-    <group position={[-14.5, 0, 0]}>
-      {/* Athletic/Athangudi Veranda Tile Apron + Foreground Kolam + Curb Step */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.008, -0.85]} receiveShadow><planeGeometry args={[8.4, 4.6]} /><Mat p={tex.porchTile} /></mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[1.4, 0.012, 0.15]}><planeGeometry args={[1.15, 1.15]} /><meshBasicMaterial map={tex.kolam} transparent opacity={0.88} /></mesh>
-      {/* Cream Mint Clinic Building + Maroon Dado Band + Pitched Terracotta Roof */}
-      <mesh position={[0, 2.25, -4.9]} castShadow receiveShadow><boxGeometry args={[8.2, 4.5, 3.6]} /><Mat p={tex.plasterMint} /></mesh>
-      <mesh position={[0, 0.48, -3.08]}><boxGeometry args={[8.24, 0.96, 0.06]} /><Mat p={tex.plasterTerra} /></mesh>
-      <mesh position={[0, 4.65, -4.9]}><boxGeometry args={[8.5, 0.28, 3.9]} /><Mat p={tex.plasterCream} /></mesh>
-      <mesh position={[0, 5.15, -4.8]} rotation={[0.25, 0, 0]} castShadow><boxGeometry args={[8.8, 0.18, 3.2]} /><Mat p={tex.roof} /></mesh>
-      {/* Overhanging Veranda Sunshade Roof + Fluted End Columns (clear central viewing bay!) */}
-      <mesh position={[0, 2.75, -1.95]} rotation={[0.20, 0, 0]} castShadow><boxGeometry args={[7.8, 0.12, 2.25]} /><Mat p={tex.plasterTeal} /></mesh>
-      {[-3.2, 3.2].map((cx, ci) => (
-        <group key={ci} position={[cx, 0, -1.05]}>
-          <mesh position={[0, 1.32, 0]} castShadow><cylinderGeometry args={[0.14, 0.16, 2.64, 10]} /><Mat p={tex.plasterCream} /></mesh>
-          <mesh position={[0, 0.36, 0]}><boxGeometry args={[0.38, 0.72, 0.38]} /><Mat p={tex.plasterTerra} /></mesh>
-        </group>
+    {/* ======================== ZONE B: ENCLOSED SEVA CLINIC WAITING ROOM (x = -18.0) ======================== */}
+    <group position={[-18.0, 0, 0]}>
+      {/* Hospital Terrazzo Floor + Ceiling + Fluorescent Tube Lights (`z ∈ [-5.50..+5.10]`, enclosing all cameras!) */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.008, -0.20]} receiveShadow><planeGeometry args={[8.8, 10.6]} /><Mat p={tex.porchTile} /></mesh>
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 3.25, -0.20]}><planeGeometry args={[8.8, 10.6]} /><Mat p={tex.plasterCream} c="#eef3f5" /></mesh>
+      {[-1.8, 1.8].map((lx, i) => (
+        <mesh key={i} position={[lx, 3.18, -2.0]}><boxGeometry args={[1.4, 0.06, 0.14]} /><meshBasicMaterial color="#f8fff8" /></mesh>
       ))}
-      {/* Warm Hanging Clinic Veranda Bulb */}
-      <mesh position={[0, 2.42, -1.60]}><sphereGeometry args={[0.10, 10, 8]} /><meshBasicMaterial color="#ffe596" /></mesh>
-      <pointLight position={[0, 2.25, -1.60]} intensity={1.15} distance={6.5} decay={1.6} color="#ffdfa0" />
-      {/* Realistic Modest Enamel Wall Plaque ("SEVA CLINIC · மருத்துவமனை") */}
-      <mesh position={[1.45, 2.45, -3.04]}><planeGeometry args={[2.20, 0.48]} /><meshStandardMaterial map={tex.signClinic} roughness={0.42} /></mesh>
-      {/* Half-Glass Teak Clinic Door w/ Red Cross Glass Pane & Brass Handle */}
-      <group position={[1.45, 0, -3.06]}>
+      <pointLight position={[0, 2.85, -2.0]} intensity={1.45} distance={9.5} decay={1.4} color={isGolden ? '#ffe0a8' : '#f4f8ff'} />
+
+      {/* Enclosed North Wall (`z = -5.45`), West/East Side Walls w/ Picture Windows onto Live Town! */}
+      <mesh position={[0, 1.62, -5.45]} receiveShadow><boxGeometry args={[8.8, 3.25, 0.16]} /><Mat p={tex.plasterMint} /></mesh>
+      <mesh position={[0, 0.48, -5.35]}><boxGeometry args={[8.82, 0.96, 0.04]} /><Mat p={tex.plasterTeal} /></mesh>
+      {/* West Wall (`x=-4.25`) w/ Window overlooking town */}
+      <mesh position={[-4.25, 0.55, -0.20]}><boxGeometry args={[0.16, 1.10, 10.6]} /><Mat p={tex.plasterMint} /></mesh>
+      <mesh position={[-4.25, 2.85, -0.20]}><boxGeometry args={[0.16, 0.80, 10.6]} /><Mat p={tex.plasterMint} /></mesh>
+      <mesh position={[-4.25, 1.75, -3.9]}><boxGeometry args={[0.16, 1.60, 3.1]} /><Mat p={tex.plasterMint} /></mesh>
+      <mesh position={[-4.25, 1.75, 2.5]}><boxGeometry args={[0.16, 1.60, 5.2]} /><Mat p={tex.plasterMint} /></mesh>
+      {/* East Wall (`x=+4.25`) w/ Wide Clear Picture Window showing Busy Street Outside */}
+      <mesh position={[4.25, 0.52, -0.20]}><boxGeometry args={[0.16, 1.04, 10.6]} /><Mat p={tex.plasterMint} /></mesh>
+      <mesh position={[4.25, 2.85, -0.20]}><boxGeometry args={[0.16, 0.80, 10.6]} /><Mat p={tex.plasterMint} /></mesh>
+      <mesh position={[4.25, 1.75, -3.9]}><boxGeometry args={[0.16, 1.60, 3.1]} /><Mat p={tex.plasterMint} /></mesh>
+      <mesh position={[4.25, 1.75, 2.5]}><boxGeometry args={[0.16, 1.60, 5.2]} /><Mat p={tex.plasterMint} /></mesh>
+
+      {/* Doctor Cabin Teak Door (`x=+1.80, z=-5.32`), Seva Clinic Plaque + Eye Chart (`x=-0.3`), Reception Partition (`x=-2.7`), Water Cooler (`x=+3.4`) */}
+      <group position={[1.80, 0, -5.32]}>
         <mesh position={[0, 1.15, 0]}><boxGeometry args={[1.18, 2.30, 0.08]} /><Mat p={tex.wood} c="#6d482b" /></mesh>
-        <mesh position={[0, 1.62, 0.045]}><planeGeometry args={[0.74, 0.84]} /><meshStandardMaterial color="#f6ecd2" emissive="#ffd88c" emissiveIntensity={0.28} roughness={0.3} /></mesh>
+        <mesh position={[0, 1.62, 0.045]}><planeGeometry args={[0.74, 0.84]} /><meshStandardMaterial color="#f6ecd2" emissive="#ffd88c" emissiveIntensity={0.28} roughness={0.35} /></mesh>
         <mesh position={[0, 1.62, 0.05]}><boxGeometry args={[0.30, 0.09, 0.01]} /><meshBasicMaterial color="#df3434" /></mesh>
         <mesh position={[0, 1.62, 0.05]}><boxGeometry args={[0.09, 0.30, 0.01]} /><meshBasicMaterial color="#df3434" /></mesh>
-        <mesh position={[0.42, 1.05, 0.06]}><sphereGeometry args={[0.035, 8, 8]} /><meshStandardMaterial color="#d8af48" metalness={0.85} roughness={0.2} /></mesh>
       </group>
-      {/* Glazed Pharmacy Window showing Warm Lit Medicine Cabinet Inside */}
-      <group position={[-1.65, 1.62, -3.06]}>
-        <mesh position={[0, 0, -0.02]}><planeGeometry args={[1.65, 1.25]} /><meshStandardMaterial map={tex.pharmaInt} emissive="#ffdfb0" emissiveIntensity={0.18} roughness={0.35} /></mesh>
-        <mesh position={[0, 0, 0.01]}><boxGeometry args={[1.76, 0.08, 0.08]} /><Mat p={tex.wood} c="#4e321e" /></mesh>
-        <mesh position={[0, 0.62, 0.01]}><boxGeometry args={[1.76, 0.08, 0.08]} /><Mat p={tex.wood} c="#4e321e" /></mesh>
-        <mesh position={[0, -0.62, 0.01]}><boxGeometry args={[1.76, 0.08, 0.08]} /><Mat p={tex.wood} c="#4e321e" /></mesh>
-        <mesh position={[0, 0, 0.01]}><boxGeometry args={[0.07, 1.28, 0.08]} /><Mat p={tex.wood} c="#4e321e" /></mesh>
+      <mesh position={[-0.35, 2.45, -5.32]}><planeGeometry args={[2.10, 0.48]} /><meshStandardMaterial map={tex.signClinic} roughness={0.42} /></mesh>
+      <mesh position={[-0.35, 1.50, -5.32]}><planeGeometry args={[0.72, 0.92]} /><meshStandardMaterial map={tex.clinicChart} roughness={0.55} /></mesh>
+
+      {/* Reception Desk (`world x ∈ [-21.65..-19.8], z ∈ [-4.45..-3.2]`) */}
+      <group position={[-2.75, 0, -3.82]}>
+        <mesh position={[0, 0.50, 0]} castShadow receiveShadow><boxGeometry args={[1.85, 1.00, 1.15]} /><Mat p={tex.wood} c="#5a3b24" /></mesh>
+        <mesh position={[0, 1.04, 0]}><boxGeometry args={[1.95, 0.08, 1.25]} /><meshStandardMaterial color="#eef2f6" roughness={0.45} /></mesh>
       </group>
-      {/* Teak Clinic Bench (top y=0.50 exact for Meenu sitFix) + Stool & Bicycle */}
-      <group position={[-0.65, 0, -2.05]}>
-        <mesh position={[0, 0.46, 0]} castShadow><boxGeometry args={[2.10, 0.08, 0.64]} /><Mat p={tex.wood} /></mesh>
-        <mesh position={[0, 0.78, -0.27]} castShadow><boxGeometry args={[2.10, 0.52, 0.08]} /><Mat p={tex.wood} /></mesh>
-        {[[-0.90, -0.24], [0.90, -0.24], [-0.90, 0.24], [0.90, 0.24]].map(([lx, lz], li) => (
+      {/* Blue Water Cooler (`x=+3.45, z=-4.75`) */}
+      <group position={[3.45, 0, -4.75]}>
+        <mesh position={[0, 0.52, 0]}><boxGeometry args={[0.42, 1.04, 0.42]} /><meshStandardMaterial color="#edf1f5" roughness={0.45} /></mesh>
+        <mesh position={[0, 1.28, 0]}><cylinderGeometry args={[0.16, 0.16, 0.48, 12]} /><meshStandardMaterial color="#4ca6e8" roughness={0.28} transparent opacity={0.78} /></mesh>
+      </group>
+
+      {/* Clinic Waiting Bench (`world x ∈ [-20.05..-17.95], z ∈ [-2.40..-1.76], top y=0.50 for Meenu sitFix`) */}
+      <group position={[-1.00, 0, -2.06]}>
+        <mesh position={[0, 0.46, 0]} castShadow><boxGeometry args={[2.05, 0.08, 0.64]} /><Mat p={tex.wood} /></mesh>
+        <mesh position={[0, 0.78, -0.27]} castShadow><boxGeometry args={[2.05, 0.52, 0.08]} /><Mat p={tex.wood} /></mesh>
+        {[[-0.88, -0.24], [0.88, -0.24], [-0.88, 0.24], [0.88, 0.24]].map(([lx, lz], li) => (
           <mesh key={li} position={[lx, 0.23, lz]}><boxGeometry args={[0.08, 0.46, 0.08]} /><Mat p={tex.wood} /></mesh>
         ))}
       </group>
-      <StreetBike pos={[3.15, 0, -1.35]} ry={-0.35} />
     </group>
 
     <FaceKey n={setupAt(t).shot} cam={cam} i={isGolden ? 2.15 : 2.00} />
   </>;
 };
 
-// ---------------------------------------------------------------- SetAfter: Characters, Onion Slice in Hand, Held Seva Clinic Rx, & Gold Coins
 export const SetAfter: React.FC<P> = ({f}) => {
   const tex = useMemo(() => makeAllTex(), []);
   const t = f / 30;
   const chars = ROBLOX(f);
 
   const kadhir = chars.find((c) => c.who === 'leo');
+  const maya = chars.find((c) => c.who === 'maya');
   const rxPos = arjunRxGripPos(t);
 
   return <>
     {chars.map((c, i) => <Roblox key={i} c={c} />)}
 
-    {/* 0.00..1.85s & 11.00..16.65s: Multi-part Sliced Red Onion Half Held Beside Kadhir's Face (clear of chin) */}
+    {/* Home Kitchen (`t01` & `t06-t07`): Multi-part Sliced Red Onion held beside Kadhir's eye */}
     {((t < 1.85) || (t >= 11.00 && t < 16.65)) && kadhir && (
       <OnionProp pos={[kadhir.p[0] - 0.16, 0.94, kadhir.p[2] + 0.30]} sliced scale={0.95} rot={[1.25, 0.2, 0.3]} sliceTex={tex.onionSlice} />
     )}
 
-    {/* 9.80..11.00s: Glowing Gold Coin Dropping Straight Into Boy's Palm (`[6.30, 0.56, -0.92]`) */}
-    {t >= 9.80 && t < 11.00 && (() => {
-      const k = Math.min(1, (t - 9.80) / 0.45);
-      return <GoldCoin pos={[6.30, lerp(0.96, 0.56, k), -0.92]} glowTex={tex.glow} rot={t * 4} scale={1.15} />;
+    {/* t02 (1.85..3.45s): Villager Maya crying in Bazaar -> genuine tear becomes glowing Gold Coin! */}
+    {t >= 1.85 && t < 3.45 && maya && (() => {
+      const k = Math.min(1, Math.max(0, (t - 2.10) / 0.85));
+      return <GoldCoin pos={[maya.p[0] - 0.08, lerp(1.06, 0.66, k), maya.p[2] + 0.30]} glowTex={tex.glow} rot={t * 4} scale={1.10} />;
     })()}
 
-    {/* 19.25..26.70s: Printed Seva Clinic Rx Receipt World-Locked Directly Into Arjun's `hands.r` Palm! */}
+    {/* t03 (3.45..7.20s): Krishnan tilting Clear Glass Water Tumbler pouring real water (`verum thanni!`) */}
+    {t >= 3.45 && t < 7.20 && (
+      <group position={[2.16, 1.04, -1.56]}>
+        <mesh rotation={[0, 0, t >= 5.05 ? 1.15 : 0.18]}>
+          <cylinderGeometry args={[0.055, 0.042, 0.14, 14]} />
+          <meshStandardMaterial color="#d9f0ff" roughness={0.22} transparent opacity={0.62} />
+        </mesh>
+        {t >= 5.05 && [0, 1, 2, 3].map((wi) => {
+          const dk = ((t * 2.8 + wi * 0.25) % 1);
+          return <mesh key={wi} position={[-0.08, -0.04 - dk * 0.88, 0.02]}>
+            <sphereGeometry args={[0.022, 8, 8]} /><meshBasicMaterial color="#9ad9ff" transparent opacity={0.86} />
+          </mesh>;
+        })}
+      </group>
+    )}
+
+    {/* t05 (9.80..11.00s): Glowing Gold Coin drops into Sam's upturned palm */}
+    {t >= 9.80 && t < 11.00 && (() => {
+      const k = Math.min(1, (t - 9.80) / 0.45);
+      return <GoldCoin pos={[6.34, lerp(0.96, 0.56, k), -0.92]} glowTex={tex.glow} rot={t * 4} scale={1.15} />;
+    })()}
+
+    {/* t09-t10 (19.25..26.70s): Seva Clinic Rx paper tilted UPWARD toward Arjun's downward gaze (`dot ~ 0.99`) */}
     {t >= 19.25 && t < 26.70 && (
-      <mesh position={[rxPos[0], rxPos[1] + 0.02, rxPos[2] + 0.04]} rotation={[-0.35, 0.25, 0.08]} castShadow>
+      <mesh position={[rxPos[0], rxPos[1] + 0.02, rxPos[2]]} rotation={[-0.95, 0.20, 0.04]} castShadow>
         <boxGeometry args={[0.16, 0.22, 0.008]} /><meshStandardMaterial map={tex.rxPaper} roughness={0.70} />
       </mesh>
     )}
 
-    {/* 47.65..50.90s: Cascading Gold Coins Showering Veranda Foreground & Clinic Steps on "ting ting-nu!" */}
+    {/* t19 (47.65..50.90s): Cascading Gold Coins showering Clinic floor on "ting ting-nu!" */}
     {t >= 47.65 && t < 50.90 && (
       <>
         {[
-          [-14.35, -1.90, 0.00], [-14.05, -1.65, 0.28], [-13.78, -1.85, 0.56],
-          [-14.55, -0.75, 0.84], [-14.12, -0.52, 1.12], [-13.68, -0.62, 1.40],
+          [-18.20, -1.90, 0.00], [-17.80, -1.65, 0.28], [-17.42, -1.85, 0.56],
+          [-18.35, -0.75, 0.84], [-17.75, -0.52, 1.12], [-17.25, -0.62, 1.40],
         ].map(([cx, cz, delay], ci) => {
           const dropK = Math.min(1, Math.max(0, (t - (47.65 + delay * 0.42)) / 0.52));
-          const floorY = cz < -1.7 ? 0.56 : 0.06;
-          return <GoldCoin key={ci} pos={[cx, lerp(1.52, floorY, dropK), cz]} glowTex={tex.glow} rot={t * 3 + ci} scale={1.15} />;
+          return <GoldCoin key={ci} pos={[cx, lerp(1.52, 0.06, dropK), cz]} glowTex={tex.glow} rot={t * 3 + ci} scale={1.15} />;
         })}
       </>
     )}
 
-    {/* 53.75..57.60s: Sparkling Gold Coin Dropping From Kadhir's Eye Into Hand! */}
+    {/* t20-t21 (53.75..57.60s): Gold Coin dropping from Kadhir's eye */}
     {t >= 53.75 && t < 57.60 && kadhir && (() => {
       const k = Math.min(1, (t - 53.75) / 0.52);
       return <GoldCoin pos={[kadhir.p[0] - 0.10, lerp(1.02, 0.56, k), kadhir.p[2] + 0.28]} glowTex={tex.glow} rot={t * 4} scale={1.15} />;

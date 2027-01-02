@@ -399,7 +399,7 @@ function glasses(hb: HeadB, col: string, r: number) {
 }
 
 
-const SPECS: Record<RWho, Spec> = {
+export const SPECS: Record<RWho, Spec> = {
   kid: {stud: 0.285, legH: 2.15, torsoH: 1.7, torsoW: 1.92, depth: 1.0, arm: 0.98, headW: 1.36, headD: 1.2, headH: 1.36, lowH: 0.26, hipSway: 1.1,
     skin: '#bf8a66', stepLen: 0.5, face: {freckles: true, brow: '#2a1a10'}, ankle: 0.3,
     hair: {color: '#3a2416', front: 0.5, side: 0.15, back: -0.45, thick: 0.1, clumps: 26, clumpAmp: 0.07, lift: 0.12, spikes: 7},
@@ -1100,6 +1100,7 @@ const SPECS: Record<RWho, Spec> = {
     }},
 };
 
+export {SPECS as RSPECS};
 export type Rig = ReturnType<typeof buildRoblox>;
 /** builds a fresh rig in metres (feet at y = 0, facing +z) */
 export function buildRoblox(who: RWho, expr: RExpr, faceSpec?: string) {

@@ -21,7 +21,7 @@ Engine: Remotion + Three.js in `code/`. Local workspace: `animated-shorts-work/a
     2. **Render #2 (FINAL Consolidated Pass — ONLY if needed):** Fix EVERY visual, audio, caption, prop, animation, and camera defect found across the ENTIRE Render #1 `1.5 s` contact sheet + `qa_audio.mp3` in **one single consolidated commit** (`patch.yml` if isolated `<=200`-frame windows; clean `render.yml` if global/caption/sky). Never drip 1 bug per patch run!
 - **3-Step Contract (Strict Order):**
   1. **Step 1 — Script & Concept Lock:** Pitch/draft and **show the full script** to the user first; lock choice before any rendering.
-  2. **Step 2 — ElevenLabs Script Handoff + Think-First Full Build & Dispatch (`Render #1`):** Output clean copy-paste Tamil VO script first (wait for `vo_tamil.mp3` if user VO), run the **Pre-Flight Think-Check** (`solveFit` geometry math, landmark spacing `8–14 m`, Disney-12, multi-part props, dark-ink Face Pack, verbatim `WORDS`, `gates.ts` `hard=0`), commit ALL files together (`timeline.ts`, `mouth.ts`, `voice.mp3`, `bed.mp3`, `VERSION` single-line clean), and trigger **6 chunks** (`chunks=6`, NEVER `18–20` chunks!).
+  2. **Step 2 — ElevenLabs Audio-Tagged Script Handoff + Think-First Full Build & Dispatch (`Render #1`):** ALWAYS output the copy-paste Tamil VO script **with inline ElevenLabs v3/v4 `[audio tags]`** first (wait for `vo_tamil.mp3` if user VO), run the **Pre-Flight Think-Check** (`solveFit` geometry math, landmark spacing `8–14 m`, Disney-12, multi-part props, dark-ink Face Pack, verbatim `WORDS`, `gates.ts` `hard=0`), commit ALL files together (`timeline.ts`, `mouth.ts`, `voice.mp3`, `bed.mp3`, `VERSION` single-line clean), and trigger **6 chunks** (`chunks=6`, NEVER `18–20` chunks!).
   3. **Step 3 — Full-Timeline Audit & Single-Blow Finish (`Render #2` max):** Watch `gh run view` until complete, inspect the **ENTIRE `1.5 s` contact sheet + cut stills + `qa_audio.mp3` listening check** (NEVER rely on 4 sample PNGs!), fix all remaining issues in **1 consolidated final pass** if any exist, then deliver **both the finished MP4 (`/sdcard/Download/` + chat embed) and verified contact sheet**.
 - **100% Free Only:** Zero paid cloud plans, paid TTS tiers (`s3-pro` forbidden; `s3-pro-free` or Gemini free fallback → expressive `edge-tts`), or paid assets. Secrets stay only in GitHub Actions Secrets (`GEMINI_API_KEY`, `FISH_API_KEY`) — never commit keys; rotate any exposed key.
 - **No Previews:** Always skip `540×960` / `10s` previews and go straight to full **`1080×1920`, `30 fps`**.
@@ -41,7 +41,7 @@ Engine: Remotion + Three.js in `code/`. Local workspace: `animated-shorts-work/a
    - **Rule (`≤12` words)** opening naturally (`"Intha oorula..."`, `"Intha ulagathula..."`, `"Intha idathula..."` — NEVER `"in this oorla"`).
    - **Stakes / price**, **relatable/weak hero**, **one-picture late twist** held until the final `3–5 s`, cast list, POV (default first-person `"Naan Krishnan"`), and target runtime (`42–48 s`, `<55 s` tight cap unless a longer Part-1 episode is requested).
 2. **Retention Architecture (`@KallawayMarketing` 4 S's + `@Seo.Bros` Open/Close Loops + YouTube Analytics):**
-   - **First 3 s (`4 S's` + Top Hook Banner + Title Prop):** Open Frame `0` directly on the exact danger prop named in the title. Use short, active-voice, 3rd-grade Tanglish (`Subject + Stakes + Simple + Super Clear`) AND export `HOOK_BANNER` (`text`, `end: 3.2`) in `timeline.ts` so `Video.tsx` renders a bold top pill banner (`top 13.5%`) for muted feed scrollers.
+   - **First 3 s (`4 S's` + Title Prop, Zero Cliché Banners):** Open Frame `0` directly on the exact hook object named in the narration/title (e.g., plane peeking inside a hoodie pocket seam). Use tight action + short, crisp synchronized captions — **NEVER render cliché `"1 WEIRD RULE IN THIS TOWN!"` `HOOK_BANNER` pills** (omit `HOOK_BANNER` in `timeline.ts`).
    - **Open & Close Loop Chain + 44 s False-Safety Flip:** Support `55–90+ s` rich storytelling (beats `46–48 s` drop-off!) by chaining loops: every answered question immediately triggers a sharper *"Wait, what?!"* anomaly. Plant a **False-Safety Win around `42–45 s`** right before flipping back into peak dread!
    - **Tamil Cinema Horror-Comedy Rhythm:** Combine *Santhanam*-style sarcastic counter-punching, *Vadivelu*-style arrogant-coward instant U-turns & ghost bargaining, and *Yogi Babu*-style mundane priority clashes (e.g. worrying about ruined biryani).
    - **Mobile Packaging & Loop Ending:** Output a front-loaded `<=48`-char mobile title + `3–4` focused hashtags (`#tamilhorror #tamilcomedy #robloxtamil #horrorshorts`). End `0.2–0.4 s` after the last word (grammatically looping into Frame `0`), preferring a self-contained twist unless an episode explicitly asks for Part 1/2.
@@ -51,8 +51,8 @@ Engine: Remotion + Three.js in `code/`. Local workspace: `animated-shorts-work/a
 
 ## 2. STEP 2 — ElevenLabs Script + Premium 3D Build & Direct Full Render
 
-### A. ElevenLabs Copy-Paste Script & Audio-First Timing (Default Master Mode)
-1. **Output the ElevenLabs Script BEFORE rendering:** Print **one clean copy-paste Tamil narration block** (tags removed, punctuation tuned for natural pauses, plus concise `[T1]..[Tn]` emotion/delivery notes underneath) so the user can generate `audio/vo_tamil.mp3` cleanly.
+### A. ElevenLabs Audio-Tagged Copy-Paste Script & Audio-First Timing (Default Master Mode)
+1. **ALWAYS Output the ElevenLabs Script WITH Inline Audio Tags BEFORE rendering:** Print **one copy-paste colloquial Tamil narration block containing inline ElevenLabs v3/v4 Audio Tags** in lowercase square brackets (`[deadpan]`, `[cheerfully]`, `[sarcastic]`, `[light chuckle]`, `[whispers]`, `[nervous]`, `[sad]`, `[sighs]`, `[gasps]`, `[warmly]`, `[happily]`, `[laughs]`, `[pauses]`, `[excited]`) placed directly at each emotional, tonal, or pacing shift—paired with natural punctuation (`...`, `—`)—unless the user explicitly requests a tagless version for older v2 models. Use this every single time so the user can paste it straight into ElevenLabs v3/v4 to generate `audio/vo_tamil.mp3`.
    - *Hard Gate:* Wait for the user's uploaded `vo_tamil.mp3` (+ timestamps if provided) before launching the Stage-2 master render — **unless** the user explicitly asks for an autonomous free-TTS draft (`auto_voice.py` using Gemini 3.8 Flash TTS `Charon`/`Puck` with `speechMetadata.style` + `<whisper>/<gasp>/<short pause>` → `edge-tts` expressive per-clause fallback).
 2. **Lock Timeline to Real Voice Duration (Zero Drift):**
    - Measure `len(vo_tamil.mp3)` with `ffprobe`; set **`sequence_duration = len(vo_tamil.mp3) + 2.0 s`** (for ending hold/fade). Never `atempo`-stretch a user's voice!
@@ -234,3 +234,74 @@ Follow this exact operational sequence to keep credit usage minimal, eliminate s
 4. **Foley & Ghost-Mimic Audio (`bed.mp3`):** Bake frame-exact wooden knock thuds + latch rattle, `0.25–0.8 s` dead-silent pre-scare drops, and a pitched-down (`0.86x`) bathroom-reverb mimic echo behind duplicate ghost lines directly into `bed.mp3`.
 5. **Dual-Check Pre-Flight (`hooks_audit` + `tsx` Probe + `gates` + `camAt`):** Run `hooks_audit.py`, a temporary `tsx` probe importing `set.tsx`, `camAt(rt)` coordinate checks, and `gates.ts` (`PASS hard=0`) before EVERY push.
 6. **Post-Render Chat & Storage Hygiene:** After final delivery, distill newly discovered fixes into `SKILL.md` across all mirrors/zips, prune excess completed OpenCode sessions (`opencode session delete <id>`) and stale `~/.local/share/opencode/{shell,snapshot}` files so device storage stays lean.
+
+---
+
+## 7. Reference-Verified Framing & Static Close-Up Rules (From 5 Roblox Story References)
+
+1. **Default Locked Static Cameras (`smooth: 0`, single `S(...)` key):** Avoid sweeping camera `arc`/`dolly`/`pullpush` pans inside small rooms. Cut cleanly on dialogue/reaction beats between locked static tight close-ups (`MCU`/`CU`) and spacious medium/wide establishing frames (`FS`).
+2. **Strict `9:16` Headroom, Rule-of-Thirds & Full-Limb Margins:** Center `pos:x,y,z,r` targets cleanly at chest/shoulder height (`y ≈ 0.96–1.28`) using spacious solo radii (`r = 0.70–0.84`, `fov = 50–56`, `MS` / generous `MCU`) and 2-shot radii (`r = 1.05–1.18`, `MS`) so **all shoulders, elbows, hands, caps, bags, and umbrellas fit comfortably inside `nx ∈ [-0.82, +0.82]`** (clear of YouTube/Reels right `15%` buttons), heads sit cleanly in the upper third (`headTopNy ∈ [0.54, 0.78]`, leaving `10–15%` headroom clear of top UI), and lower props/bodies stay above bottom captions (`y = 70%`) & bottom UI (`22%`). Verify mathematically across **all `TOTAL_FRAMES`** (`0` clipped limbs, `0` off-stage photobombs between lens and subject, `0` wall/pole occlusions) BEFORE cloud dispatch!
+3. **Flat Readable Sign/Prop Cuts & Two-Shot Spacing:** Keep sticky notes, framed photos, and CTA cards dead-center and unclipped (`noteMaxNx <= 0.78`, `CTA max|nx| <= 0.72`). In two-shots (`FS`), anchor strictly at the live midpoint between both characters (`side-by-side`, never hiding one character behind a pillar or the other actor).
+4. **Radian Lock + Intact Walls:** `Roblox` `c.ry` MUST always be passed in **radians** (`deg * Math.PI / 180`; keep `kp.ang`/`dp.ang` directly in radians). Keep every interior camera strictly inside enclosed room bounds (`HouseShell` walls solid, zero cutaway skeleton glitches).
+5. **Fast Reference Sampling (`ffmpeg`):** When sampling external multi-hundred-MB MP4 references, ALWAYS pass `-skip_frame nokey` before `-i` (and `-err_detect ignore_err`) so contact-sheet extraction completes in ~3 seconds instead of timing out.
+
+---
+
+## 8. Minecraft-Shader Realism, Lighting, Depth & Visual-Storytelling Mastery (Video 18+ Audit)
+
+*"Lighting is the key"* — every outdoor/town short must match the warm cinematic polish of Minecraft Complementary/BSL Shaders + top viral Roblox Reels:
+
+1. **Minecraft-Shader Warm Side Lighting & Contrast (`look.ts` + `set.tsx`):**
+   - Outdoor worlds MUST use **`'roblox'`** (vibrant afternoon warm contrast, `bloomI: 0.42`, `dof: 1.2`, `ink: false`) or night/emotional **`'rbxnight'`**, NEVER flat indoor `'rbxdayin'`!
+   - Pair sky lighting with a **low raking warm golden `directionalLight` (`~20°–28°` oblique side sun `[14, 7.5, 5.5]`, `intensity 1.8–2.4`, `#ffcf88`)** casting long sculptural shadows across characters & kerbs, contrasted against cool sky fill (`#6d8ce8`) and warm bounce light.
+   - Always illuminate dark/flashback character close-ups with elevated `FaceKey` warm key lighting (`i = 1.9–2.6`, subtle amber `#ffe0aa`) angled off-camera (`~32°`) so faces NEVER look muddy or crushed.
+2. **Volumetric Side Sunbeams, Side-Lit Particles & Practical Glow:**
+   - Place subtle diagonal **additive volumetric crepuscular sunbeams** aligned to the raking sun vector slanting past apartment corners, balconies, lamps, and market stalls, paired with **glowing side-lit dust/pollen/sparkle particles (`DustMotes`)** drifting through the lit beams plus warm glowing shop/window cones and particle trails on hero flights.
+3. **Multi-Layer PBR Textures & True 3D Depth Perception:**
+   - Paint layered `CanvasTexture` PBR triplets (`map` + `bumpMap` + `roughnessMap`, `anisotropy=8`) across asphalt, wet puddles (`roughness 0.05, metalness 0.65`), brick, weathered plaster, stained wood, tiles, and paper folds.
+   - Separate foreground, midground, and background depth clearly using `LensBlur` camera DOF (`dof: 22–26` on close-ups, `7–9` on wide aerials), warm aerial depth fog, and clean foreground depth dressing (street planters, awnings, scooters) — keeping every pole (`Lamp` z/x) clear of camera sightlines!
+4. **Judge-Mode Visual Storytelling & Exact Physics/Props (Zero Mismatches):**
+   - **Viral `1M–2M` Single-Shot Pacing & Zero-Photobomb Staging:** Match top viral Roblox Shorts (`R2_DIRECTING.md`: **`50–75` calm locked `S(...)` single-shot cuts across `60–95 s`**, cutting every **`1.1–1.9 s`** on dialogue clauses with gentle `push: 1.03–1.07` & `smooth: 0`, saving rare sweeps for aerial/epic peaks — NO flashy dollies that clip walls or abandon walking characters!). Keep off-beat cast off-stage until their scene (`0` foreground photobombs). Anchor cuts directly onto live moving character positions (`x, z`) so walking subjects stay centered.
+   - **Movie Silent-Flashback Grammar (`MEMORY_WINDOWS`):** Every flashback must feel unmistakably like a flashback **even with sound muted**: export `MEMORY_WINDOWS: [number, number][]` in `timeline.ts` (`Video.tsx` smoothly slides in cinema letterbox bars `8.2%` top/bottom + nostalgic sepia/vignette halo glow), trigger soft white dream flashes at entry/exit (`FLASHES`), keep character identity consistent (`dad` stays `dad`!), and contrast the memory's atmosphere (e.g., cold desaturated rain outside vs warm amber shelter under a glowing umbrella).
+   - **Hidden Environmental Subtext ("Show, Don't Tell" Props Every Beat):** Treat every frame as visual storytelling so muted viewers understand inner motive & backstory instantly from props alone: waiting character checks wristwatch, office husband carries briefcase + steel tiffin dabba + desk `"MISS YOU"` note, aloof Stone-Heart hero walks past flying neighbor planes with sealed pocket & aloof posture, retiring watchman sits beside cold tea + faded wall photo + stacked packing carton + key rack before quietly picking up his heavy cloth bag alone.
+   - **Cast & Prop Parity (`100%` Match):** Match every spoken Tamil word to its exact rig/prop (`husband` -> male office shirt+tie rig, NEVER `mrsgreen`; `bag` -> visibly centered swung bag in hand; `FakeCryPuff` -> puffs out near waist `y=0.45` without obscuring Kadhir's face; `bonkPlaneAt` -> exact `leo` nose `y=0.91`), keep aerial climax swarms rising vertically from lit windows (`y = 2..14 m`), and close on a spacious **2-shot (`MS`, `r=1.05`)** keeping all friends & outer arms inside margins (`nx ∈ [-0.82, +0.82]`).
+   - **Pre-Render Pixel Contact Sheet Check (`sheet.yml`):** Before committing to a `6`-chunk master render (`~1h15m`), run `.github/workflows/sheet.yml` (`~3` min) to extract real rendered keyframes across every cut and confirm visually that zero frames are clipped, missing, or off-beat!
+
+---
+
+## 9. 360° Full-Horizon Open Worlds, Indianized Cast & Crisp "Thin" Staging (Video 19–20 Upgrades)
+
+*"Every angle the camera turns, it should look rendered till the horizon — never like a box."*
+
+1. **Full 360° Horizon Open World (Zero Box Walls or Voids):**
+   - Extend outdoor ground planes cleanly to **`200 m × 200 m`** (`planeGeometry`), enclosed inside a seamless **`SkyDome` (`r >= 96 m`, `BackSide`)** painted with a twilight/golden gradient + soft cloud bands blending right through the horizon band (`y = 0`) into ground haze.
+   - Add a glowing **`HorizonSun` / `Moon` orb + additive corona halo** positioned cleanly on the western/dusk horizon, plus **360° surrounding silhouette rings** (`coastal hills @ 76 m`, `pastel stepped town skyline @ 36 m`, `coconut palms @ 28 m`) so ANY camera orbit, low angle, or whip pan sees genuine horizon depth on all sides.
+2. **Video 18+ Shader Depth, Sunbeams & Camera Language Across All Worlds:**
+   - Combine `'roblox'` golden-hour contrast with **raking oblique golden `directionalLight` (`~20°`) + cool sky fill + additive crepuscular `SunBeams` + drifting glowing `DustMotes`**, PBR `CanvasTexture` triplets (`map` + `bumpMap` + `roughnessMap`, `anisotropy=8`), and `LensBlur` DOF separation.
+   - Keep camera directing crisp & intentional (`S(...)` calm creeping `push: 1.03–1.05`, `smooth: 0`, elevated `+10..+24°` hero angles so counter/table/ground props never disappear, plus rare intentional `dolly`/`arc`/`whip` moves where lanes stay open `>= 2.8 m`!).
+3. **Indianized Character Generation (`nair`, `arjun`, + Recurring `kid` & `leo`):**
+   - Keep recurring heroes **`Krishnan` (`kid`)** and **`Kulla Kadhir` (`leo`)** recognizable across episodes, while generating authentic **Indianized supporting characters** cleanly in `code/src/engine/chars/roblox.tsx` + `set.tsx`:
+     - **`nair`** (Midnight Tea Kadai Tea Master): South Indian complexion, thick Tamil-cinema curled mustache, cream short-sleeve cotton shirt + chest pen pocket, folded white cotton **shoulder *thundu* towel**, and animated checkered blue-white **lungi skirt**.
+     - **`arjun`** (Indian Village Schoolboy): compact height (`stud: 0.235`), sky-blue cotton collared Tamil school shirt, navy shorts, white socks + black strap school shoes, and a faded patched blue **school backpack**.
+4. **Crisp "Thin" Visual Staging (Avoid Muddy 3D Complexity):**
+   - Prefer clean **open-air sunlit plazas/tea stalls + bold unmistakable hand/counter props** (cash notes, brass tea boiler/tumbler, biscuit, hot vada plates, framed photo, broom) paired with rapid `1.2–2.2 s` reaction cuts over cramped multi-room interiors, foreground-blocking veranda pillars, or hard-to-read floor gimmicks (`ActShadow`). Simple open geometry + expressive lighting + crisp `hd:` reaction faces render razor-sharp on Render #1!
+
+---
+
+## 10. Zero-Repeat Logic, Gaze, Horizon & Keyword-Caption Gates (Video 24v3+ Permanent Rules)
+
+Never repeat visual-logic, caption-drift, flat-face, or box-horizon errors—these rules are enforced automatically by `gates.ts` (`STRICT_GATES = true`) and `Video.tsx`:
+
+1. **Physical Staging & Setting Logic (`0` Illogical Locations / `0` Carnival Billboards):**
+   - Put cooking/food prep (`cutting onions`) inside a real **enclosed Home Kitchen** (tiled backsplash, counter, gas stove, utensil rack, window looking onto street) — NEVER out on an open road!
+   - Put clinic waiting/illness beats inside an **enclosed Clinic Waiting Room** (reception counter, doctor door, medical chart, waiting bench, glass windows looking onto the live town) — NEVER stranded on an open curb!
+   - NEVER place huge explanatory story-rule billboards (`"TEARS = GOLD COIN"`) in realistic towns—prove rules visually through real people reacting on screen!
+2. **True Multi-Block 360° Town Horizon (`HORIZON_AUDIT`):**
+   - Surround streets with **3 concentric rings of multi-story textured blocks, cross-streets, trees, and skyline silhouettes (`HORIZON_BOXES`)** so `36` horizontal rays (`10°` increments) from exterior hero zones hit 100% solid town architecture/trees (`0/36` empty checkerboard voids).
+3. **Held-Prop Gaze & Solid-Clearance Math (`PROP_GAZE` + `ROBLOX_CLIP` + `ROBLOX_OCCL`):**
+   - When a character inspects a held item (`medical receipt`), verify `dot(headForward, prop - eye) >= 0.50` (`character looks AT the sheet`, filmed 3/4 OTS, NEVER flashing it forward toward lens like a card!).
+   - Verify `0` intersections between standing `ROBLOX` limbs/torsos and furniture (`ROBLOX_SOLIDS`), and `0` unpermitted walkers inside active camera cones.
+4. **Millisecond Syllable-Valley Caption Lock + Gold-Yellow Keywords (`TIMELINE_SYNC` + `HIGHLIGHTS`):**
+   - Split multi-word speech islands at exact `5–10 ms` acoustic energy valleys (verified by short ear clips) and pass `HIGHLIGHTS` in `timeline.ts` so `Video.tsx` renders story-hook/emotional words in bold **gold-yellow (`#ffe14d`)** (`82px` @ 1080p) instead of flat white text.
+5. **High-Contrast Expressive Pro-Pack Emotions (`v24+`):**
+   - Never reuse plain dot-eye faces across tragic/comedy extremes—use verified `hd:` peaks (`anguished`, `big_sad_eyes`, `crying`, `crybaby`, `nillu_dad_tear`, `ny_teary_healing_smile`, `yum`, `laughing_fun_face`) on reaction holds and `+TearDrops` / `+Blush` Pro-Pack composites (`sadsquint+sadeeeeeeee+TearDrops`, `TearsRedOnion+yellingsad+TearDrops`) on talking lip-sync lines.

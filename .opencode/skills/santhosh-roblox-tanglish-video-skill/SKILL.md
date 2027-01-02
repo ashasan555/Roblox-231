@@ -285,3 +285,23 @@ Follow this exact operational sequence to keep credit usage minimal, eliminate s
      - **`arjun`** (Indian Village Schoolboy): compact height (`stud: 0.235`), sky-blue cotton collared Tamil school shirt, navy shorts, white socks + black strap school shoes, and a faded patched blue **school backpack**.
 4. **Crisp "Thin" Visual Staging (Avoid Muddy 3D Complexity):**
    - Prefer clean **open-air sunlit plazas/tea stalls + bold unmistakable hand/counter props** (cash notes, brass tea boiler/tumbler, biscuit, hot vada plates, framed photo, broom) paired with rapid `1.2–2.2 s` reaction cuts over cramped multi-room interiors, foreground-blocking veranda pillars, or hard-to-read floor gimmicks (`ActShadow`). Simple open geometry + expressive lighting + crisp `hd:` reaction faces render razor-sharp on Render #1!
+
+---
+
+## 10. Zero-Repeat Logic, Gaze, Horizon & Keyword-Caption Gates (Video 24v3+ Permanent Rules)
+
+Never repeat visual-logic, caption-drift, flat-face, or box-horizon errors—these rules are enforced automatically by `gates.ts` (`STRICT_GATES = true`) and `Video.tsx`:
+
+1. **Physical Staging & Setting Logic (`0` Illogical Locations / `0` Carnival Billboards):**
+   - Put cooking/food prep (`cutting onions`) inside a real **enclosed Home Kitchen** (tiled backsplash, counter, gas stove, utensil rack, window looking onto street) — NEVER out on an open road!
+   - Put clinic waiting/illness beats inside an **enclosed Clinic Waiting Room** (reception counter, doctor door, medical chart, waiting bench, glass windows looking onto the live town) — NEVER stranded on an open curb!
+   - NEVER place huge explanatory story-rule billboards (`"TEARS = GOLD COIN"`) in realistic towns—prove rules visually through real people reacting on screen!
+2. **True Multi-Block 360° Town Horizon (`HORIZON_AUDIT`):**
+   - Surround streets with **3 concentric rings of multi-story textured blocks, cross-streets, trees, and skyline silhouettes (`HORIZON_BOXES`)** so `36` horizontal rays (`10°` increments) from exterior hero zones hit 100% solid town architecture/trees (`0/36` empty checkerboard voids).
+3. **Held-Prop Gaze & Solid-Clearance Math (`PROP_GAZE` + `ROBLOX_CLIP` + `ROBLOX_OCCL`):**
+   - When a character inspects a held item (`medical receipt`), verify `dot(headForward, prop - eye) >= 0.50` (`character looks AT the sheet`, filmed 3/4 OTS, NEVER flashing it forward toward lens like a card!).
+   - Verify `0` intersections between standing `ROBLOX` limbs/torsos and furniture (`ROBLOX_SOLIDS`), and `0` unpermitted walkers inside active camera cones.
+4. **Millisecond Syllable-Valley Caption Lock + Gold-Yellow Keywords (`TIMELINE_SYNC` + `HIGHLIGHTS`):**
+   - Split multi-word speech islands at exact `5–10 ms` acoustic energy valleys (verified by short ear clips) and pass `HIGHLIGHTS` in `timeline.ts` so `Video.tsx` renders story-hook/emotional words in bold **gold-yellow (`#ffe14d`)** (`82px` @ 1080p) instead of flat white text.
+5. **High-Contrast Expressive Pro-Pack Emotions (`v24+`):**
+   - Never reuse plain dot-eye faces across tragic/comedy extremes—use verified `hd:` peaks (`anguished`, `big_sad_eyes`, `crying`, `crybaby`, `nillu_dad_tear`, `ny_teary_healing_smile`, `yum`, `laughing_fun_face`) on reaction holds and `+TearDrops` / `+Blush` Pro-Pack composites (`sadsquint+sadeeeeeeee+TearDrops`, `TearsRedOnion+yellingsad+TearDrops`) on talking lip-sync lines.

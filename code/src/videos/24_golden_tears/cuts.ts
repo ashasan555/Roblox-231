@@ -1,13 +1,14 @@
 import {SHOT_REAL, END_REAL} from './timeline';
 
 export const ORDER = [
-  't01_onion_hook', 't02_water_drops', 't03_sign_reveal', 't04_fake_laugh',
-  't05_puppy_boy', 't06_coin_drop',
-  't07_kadhir_biryani', 't08_kadhir_scream', 't09_kadhir_fail',
-  't10_clinic_est', 't11_kadhir_nudge', 't12_dry_squeeze', 't13_kadhir_ask',
-  't14_arjun_confess', 't15_meenu_hear', 't16_meenu_speak',
-  't17_arjun_break', 't18_coin_rain',
-  't19_kadhir_sniffle', 't20_kadhir_thoosu', 't21_loop_outro',
+  't01_onion_hook', 't02_sign_reveal', 't03_fake_laugh',
+  't04_puppy_boy', 't05_coin_drop',
+  't06_kadhir_biryani', 't07_kadhir_scream', 't08_kadhir_fail',
+  't09_clinic_est', 't10_kadhir_ots', 't11_dry_squeeze', 't12_kadhir_rev_ots',
+  't13_arjun_confess', 't14_meenu_react', 't15_arjun_eye_cu',
+  't16_meenu_touch', 't17_meenu_comfort',
+  't18_arjun_break', 't19_coin_rain',
+  't20_kadhir_sniffle', 't21_kadhir_thoosu', 't22_loop_outro',
 ] as const;
 
 export type BeatName = typeof ORDER[number];

@@ -16,7 +16,7 @@ export const INTERIOR = {
 
 export const MOOD = (f: number) => {
   const t = f / 30;
-  if (t >= 19.25 && t < 44.75) return 0.36; // warm emotional late-afternoon clinic mood
-  if (t >= 44.75) return 0.02;               // glowing golden-hour warmth on release & finale
-  return 0.00;                               // crisp sunny plaza opening
+  if (t >= 19.25 && t < 45.50) return 0.28; // Kollywood emotional late-afternoon cool/warm contrast at clinic
+  if (t >= 45.50) return 0.02;               // radiant golden-hour release & finale
+  return 0.00;                               // sunlit Tamil bazaar street opening
 };

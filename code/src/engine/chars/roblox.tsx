@@ -773,7 +773,7 @@ const SPECS: Record<RWho, Spec> = {
       for (const t of b.thigh) for (const o of t.children) if ((o as THREE.Mesh).isMesh) o.scale.set(0.84, 1, 0.88);
     }},
   // Indianized Poor Village Boy (Little Arjun: weathered faded dusty shirt, worn shorts, old torn backpack, dusty sandals)
-  arjun: {stud: 0.235, legH: 1.72, torsoH: 1.48, torsoW: 1.80, depth: 0.94, arm: 0.88, headW: 1.40, headD: 1.24, headH: 1.38, lowH: 0.24, hipSway: 1.1,
+  arjun: {stud: 0.268, legH: 1.72, torsoH: 1.48, torsoW: 1.80, depth: 0.94, arm: 0.88, headW: 1.40, headD: 1.24, headH: 1.38, lowH: 0.24, hipSway: 1.1,
     skin: '#8d583c', stepLen: 0.37, ankle: 0.26, face: {brow: '#18100c', eyeK: 1.05},
     hair: {color: '#1a1412', front: 0.48, side: 0.20, back: -0.45, thick: 0.06, clumps: 30, clumpAmp: 0.04, lift: 0.04, part: 0.35},
     build: (b) => {
@@ -1075,7 +1075,7 @@ const SPECS: Record<RWho, Spec> = {
       dressLimbs(b, {sleeve: blouse, shirtL: 0.42, armSkin: true, pants: fab(s.skin, 'skin', 1), shortsL: 0.0, shoe: fab('#6a3c22', 'leather', 1, 0.015), sole: '#3a2214'});
     }},
   // Video 24: Little Sister Meenu (Bright coral-gold Tamil pattu-pavadai, twin hair buns w/ ribbons + cozy clinic shawl)
-  meenu: {stud: 0.235, legH: 1.65, torsoH: 1.48, torsoW: 1.72, depth: 0.88, arm: 0.82, headW: 1.34, headD: 1.22, headH: 1.34, lowH: 0.24, hipSway: 1.0,
+  meenu: {stud: 0.195, legH: 1.65, torsoH: 1.48, torsoW: 1.72, depth: 0.88, arm: 0.82, headW: 1.34, headD: 1.22, headH: 1.34, lowH: 0.24, hipSway: 1.0,
     skin: '#a56d49', stepLen: 0.36, ankle: 0.24, face: {lashes: true, brow: '#1a1210', lip: '#b64c5a'},
     hair: {color: '#191414', front: 0.46, side: 0.14, back: -0.42, thick: 0.12, clumps: 18, clumpAmp: 0.05, lift: 0.06, part: 0.45},
     head: ({head, hairM, s, Hh}) => {
